@@ -114,7 +114,7 @@ h2 {
     font-weight: 600;
 }
 
-/* 已支付及倒數卡片 */
+/* 資訊卡 */
 .stat-box {
     padding: 22px 15px;
     border-radius: 19px;
@@ -179,6 +179,26 @@ h2 {
     opacity: .8;
 }
 
+/* 剩餘應支付金額 */
+.remaining-amount {
+    display: block;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(214,106,50,.2);
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #c45b27;
+    font-variant-numeric: tabular-nums;
+}
+
+.remaining-amount-note {
+    display: block;
+    margin-top: 5px;
+    font-size: .78rem;
+    font-weight: 500;
+    opacity: .75;
+}
+
 .footer {
     margin-top: 20px;
     color: #a4a9b9;
@@ -208,6 +228,10 @@ h2 {
 
     .gauge-value {
         font-size: 2.4rem;
+    }
+
+    .remaining-amount {
+        font-size: 1.15rem;
     }
 }
 
@@ -312,8 +336,7 @@ h2 {
 
         </div>
 
-        <div class="progress-detail" id="progressDetail">
-        </div>
+        <div class="progress-detail" id="progressDetail"></div>
 
     </div>
 
@@ -340,6 +363,12 @@ h2 {
         <span class="number" id="remainingMonths"></span>
 
         <span id="remainingYears" class="sub-text"></span>
+
+        <span id="remainingAmount" class="remaining-amount"></span>
+
+        <span class="remaining-amount-note">
+            剩餘月份 × 每月 NT$5,000
+        </span>
 
     </div>
 
@@ -413,6 +442,9 @@ window.onload = function() {
     const totalAmount =
         finalPaid * monthlyAmount;
 
+    const remainingAmount =
+        monthsRemaining * monthlyAmount;
+
     // -------------------------
     // 整體成長進度
     // -------------------------
@@ -425,15 +457,21 @@ window.onload = function() {
         Math.max(0, finalPaid / totalMonths * 100)
     );
 
-    // 已支付月份
+    // -------------------------
+    // 寫入已支付月份
+    // -------------------------
+
     document.getElementById('paidMonths').innerText =
         finalPaid + " 個月";
 
-    // 累積金額
+    // 累積支付金額
     document.getElementById('totalAmount').innerText =
         "NT$ " + totalAmount.toLocaleString('en-US');
 
-    // 成年倒數
+    // -------------------------
+    // 寫入成年倒數
+    // -------------------------
+
     document.getElementById('remainingMonths').innerText =
         monthsRemaining + " 個月";
 
@@ -448,6 +486,11 @@ window.onload = function() {
             "(已成年)";
 
     }
+
+    // 剩餘應支付金額
+    document.getElementById('remainingAmount').innerText =
+        "剩餘 NT$ " +
+        remainingAmount.toLocaleString('en-US');
 
     // -------------------------
     // 儀表板更新
