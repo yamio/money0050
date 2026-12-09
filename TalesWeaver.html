@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5ef">
+  <title>天翼之鍊：冒險手記</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5ef;
+      --panel: #fffdf8;
+      --panel-2: #f5f7f1;
+      --line: #cbd8d1;
+      --muted: #687d7b;
+      --text: #2b4143;
+      --cyan: #4b8986;
+      --gold: #a97734;
+      --red: #b95f59;
+      --green: #4f7b60;
+      --pixel: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(ellipse at 50% -20%, #e0eeea 0, transparent 48%), var(--bg);
+      font: 14px/1.55 var(--pixel);
+    }
+    button, select { font: inherit; }
+    button {
+      color: var(--text);
+      background: #fffefb;
+      border: 1px solid #bdcec7;
+      border-radius: 4px;
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    button:hover:not(:disabled) { background: #e9f2ed; border-color: var(--cyan); transform: translateY(-1px); }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    button.primary { color: #fff; background: #548d86; border-color: #548d86; font-weight: 800; }
+    button.primary:hover:not(:disabled) { background: #427972; }
+    button.gold { color: #fffdf7; background: #ad7e3f; border-color: #ad7e3f; font-weight: 800; }
+    .shell { max-width: 1200px; margin: 0 auto; padding: 22px 18px 34px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 18px; }
+    .brand { display: flex; gap: 13px; align-items: center; }
+    .sigil { display: grid; place-items: center; width: 48px; height: 48px; color: var(--cyan); border: 1px solid #9cbcb2; background: #e7f0e9; font-size: 23px; box-shadow: 0 4px 14px #345e4e18; }
+    h1 { font-size: clamp(19px, 4vw, 27px); line-height: 1.2; margin: 0; letter-spacing: .04em; }
+    .subtitle { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .save-state { white-space: nowrap; color: var(--green); border: 1px solid #b7cfbc; background: #edf5eb; border-radius: 3px; padding: 5px 8px; font-size: 11px; }
+    .topline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 13px; }
+    .metric, .panel { border: 1px solid var(--line); background: linear-gradient(145deg, #fffefa, #f8f7f0); box-shadow: 0 6px 20px #52685c12; }
+    .metric { padding: 10px 12px; min-height: 66px; }
+    .label { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+    .value { display: block; color: var(--gold); font-size: 16px; margin-top: 4px; }
+    .xp-wrap { height: 5px; background: #dce6df; margin-top: 6px; overflow: hidden; }
+    .xp-fill { height: 100%; width: 0; background: linear-gradient(90deg, #65c8bb, #b2df9e); transition: width .25s; }
+    .layout { display: grid; grid-template-columns: minmax(220px, .85fr) minmax(320px, 1.45fr) minmax(235px, .9fr); gap: 13px; align-items: start; }
+    .panel { padding: 14px; }
+    .panel + .panel { margin-top: 13px; }
+    .panel h2 { color: var(--cyan); margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; font-weight: 700; }
+    .panel h2:before { content: "▸ "; color: var(--gold); }
+    .hero { display: flex; gap: 11px; align-items: center; margin-bottom: 12px; }
+    .avatar { flex: 0 0 156px; display: grid; place-items: center; width: 156px; height: 146px; color: var(--gold); background: #fff; border: 1px solid #c5b895; font-size: 20px; overflow: hidden; }
+    .avatar img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
+    .avatar--portrait { height: 146px; }
+    .avatar--portrait img { object-fit: contain; image-rendering: auto; }
+    .hero-name { font-size: 15px; font-weight: 700; }
+    .hero-class { color: var(--muted); font-size: 10px; }
+    .bars { display: grid; gap: 7px; margin: 10px 0 13px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+    .bar { height: 7px; background: #e1e9e4; border: 1px solid #c7d3ce; }
+    .bar > i { display: block; height: 100%; transition: width .2s; }
+    #hpFill { background: #c96e70; }
+    #enemyFill { background: #e8a862; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .stat { display: flex; justify-content: space-between; border-bottom: 1px dashed #d3ded9; padding: 3px 0; color: var(--muted); font-size: 11px; }
+    .stat b { color: var(--text); }
+    .stat-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+    .stat-actions button { padding: 5px 6px; font-size: 10px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
+    .actions button { font-size: 11px; }
+    .battle-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .location { color: var(--gold); font-size: 12px; }
+    .enemy-name { font-size: 20px; font-weight: 800; margin: 2px 0; }
+    .enemy-sub { color: var(--muted); font-size: 10px; }
+    .battle-scene { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 152px; margin: 12px 0 10px; border: 1px solid #b7ccc4; background: linear-gradient(180deg, #e4f1ee 0%, #d9eae6 56%, #dce9cf 57%, #cfe0bd 100%); }
+    .battle-scene:before { content: ""; position: absolute; inset: 0; opacity: .2; background-image: linear-gradient(90deg, transparent 49%, #537b7020 50%), linear-gradient(0deg, transparent 49%, #537b7020 50%); background-size: 22px 22px; }
+    .moon { position: absolute; top: 18px; right: 26px; color: #b89554; opacity: .7; font-size: 22px; }
+    .combatants { position: relative; z-index: 1; display: flex; align-items: end; justify-content: space-around; width: 100%; padding: 18px 25px 13px; }
+    .sprite { display: grid; place-items: center; width: 55px; height: 62px; border: 1px solid #81aaa0; background: #e8f2ec; color: #37756c; font-size: 26px; box-shadow: 4px 4px 0 #9eafa5; }
+    .sprite.player { width: 78px; height: 126px; overflow: visible; border: 0; background: transparent; box-shadow: none; }
+    .sprite.foe { color: #956629; border-color: #c6a978; background: #f6edde; }
+    #playerBattleImage { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; transform: scaleX(-1); filter: drop-shadow(0 3px 2px #31463b25); }
+    #enemyImage { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+    .vs { color: #778d89; font-size: 10px; padding-bottom: 22px; }
+    .starting-panel { margin: 13px auto 0; padding: 13px; max-width: 720px; text-align: left; border: 1px solid var(--line); background: #fffefa; box-shadow: 0 6px 20px #52685c12; }
+    .starting-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .starting-heading h2 { margin: 0; color: var(--cyan); font-size: 12px; }
+    .starting-heading label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+    #startingTypeChoice { width: auto; min-width: 175px; }
+    .starting-stats { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+    .starting-stat { padding: 5px 7px; border: 1px solid #d9e3dc; background: #f7faf6; text-align: center; }
+    .starting-stat span { display: block; color: var(--muted); font-size: 9px; }
+    .starting-stat b { color: var(--text); font-size: 11px; }
+    .starting-note { margin-top: 8px; color: var(--muted); font-size: 9px; }
+    .battle-status { color: var(--muted); min-height: 20px; font-size: 10px; text-align: center; }
+    .battle-actions { display: flex; gap: 7px; margin-top: 11px; }
+    .battle-actions button { flex: 1; }
+    .drop-line { color: var(--gold); font-size: 10px; min-height: 18px; margin-top: 7px; }
+    .map-list { display: grid; gap: 7px; }
+    .map-option { text-align: left; padding: 8px 9px; background: #fbfaf5; }
+    .map-option.selected { border-color: var(--cyan); box-shadow: inset 3px 0 var(--cyan); background: #eef5f0; }
+    .map-title { display: flex; justify-content: space-between; gap: 5px; font-size: 11px; }
+    .map-meta { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .map-preview { margin-top: 10px; padding: 5px; border: 1px solid #c8d3c8; background: #f4f0df; }
+    .map-preview img { display: block; width: 100%; max-height: 220px; object-fit: contain; image-rendering: pixelated; }
+    .map-caption { color: var(--muted); margin-top: 6px; font-size: 9px; }
+    .lock { color: var(--red); }
+    .inventory { margin-top: 13px; }
+    .inventory-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 25px; }
+    .item-chip { color: #76572a; background: #f6f0df; border: 1px solid #d4c7a7; padding: 4px 7px; font-size: 10px; }
+    .empty { color: #7d918f; font-size: 10px; }
+    .settings { display: grid; gap: 7px; }
+    .settings label { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
+    select { width: 130px; color: var(--text); background: #fffefb; border: 1px solid #bdcec7; border-radius: 3px; padding: 5px; font-size: 10px; }
+    .feed { min-height: 173px; max-height: 240px; overflow-y: auto; padding: 8px; background: #fafbf7; border: 1px solid #d3ded9; font-size: 10px; }
+    .feed p { margin: 0; padding: 3px 0; border-bottom: 1px dotted #d9e2dd; color: #526b6a; }
+    .feed p:first-child { color: var(--cyan); }
+    .feed time { color: #839692; margin-right: 7px; }
+    .foot { color: #7a8f8b; text-align: center; margin-top: 15px; font-size: 9px; }
+    .toast { position: fixed; left: 50%; bottom: 18px; z-index: 5; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 9px 14px; border: 1px solid #9cbea3; background: #eff7eb; color: #38664c; box-shadow: 0 8px 25px #455c451c; transition: .2s; font-size: 11px; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .offline { display: none; margin: 0 0 12px; padding: 10px 12px; color: #4f6e53; border: 1px solid #bfd1b8; background: #edf4e8; font-size: 11px; }
+    [hidden] { display: none !important; }
+    .entry-screen { min-height: calc(100vh - 56px); display: grid; place-items: center; }
+    .entry-card { width: min(720px, 100%); padding: clamp(24px, 5vw, 48px); text-align: center; border: 1px solid #c5d5cc; background: radial-gradient(ellipse at 50% 0, #edf5ef 0, #fffdf7 56%, #f8f6ed 100%); box-shadow: 0 14px 38px #68786618, inset 0 0 0 4px #ffffff99; }
+    .entry-logo-frame { position: relative; width: min(360px, 100%); height: 175px; margin: 0 auto 13px; overflow: hidden; background: #fff; }
+    .entry-logo-frame img { position: absolute; display: block; top: 50%; left: 50%; width: 100%; height: auto; transform: translate(-50%, -50%); }
+    .entry-kicker, .screen-kicker { color: #8b6a38; font-size: 9px; letter-spacing: .28em; text-transform: uppercase; }
+    .entry-card h1 { margin-top: 6px; color: #3e7b78; font-size: clamp(23px, 5vw, 34px); }
+    .entry-copy { max-width: 470px; margin: 12px auto; color: var(--muted); font-size: 12px; }
+    .entry-copy span { display: block; }
+    .entry-location { margin: 20px 0 14px; color: #d4bd88; font-size: 10px; letter-spacing: .12em; }
+    .entry-button { min-width: 190px; padding: 11px 18px; }
+    .entry-foot { margin-top: 15px; color: #7a8f8b; font-size: 9px; }
+    .character-screen { padding: clamp(8px, 3vw, 24px) 0 30px; }
+    .screen-heading { margin: 0 0 18px; text-align: center; }
+    .screen-heading h1 { margin: 5px 0; color: var(--cyan); font-size: clamp(22px, 4vw, 30px); }
+    .screen-heading p:last-child { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .character-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .character-card { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 8px; padding: 9px; text-align: center; background: linear-gradient(145deg, #fffefa, #f5f5ee); border-color: #cbd8d1; }
+    .character-card.selected { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan), 0 0 14px #4b89861c; background: #edf5ef; }
+    .character-card img { display: block; width: 100%; height: 132px; object-fit: contain; image-rendering: pixelated; background: #fff; border: 1px solid #c5b895; }
+    .character-card img.portrait { image-rendering: auto; object-fit: cover; }
+    .character-card span { font-size: 11px; font-weight: 700; }
+    .screen-actions { display: flex; justify-content: center; gap: 9px; margin-top: 17px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr); } .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 13px; } .right-col .panel + .panel { margin-top: 0; } }
+    @media (max-width: 620px) { .shell { padding: 15px 11px 24px; } header { align-items: center; } .sigil { width: 39px; height: 39px; } .save-state { font-size: 9px; padding: 4px 6px; } .topline { grid-template-columns: 1fr 1fr; } .layout { grid-template-columns: 1fr; } .right-col { grid-column: auto; display: flex; flex-direction: column; } .right-col .panel + .panel { margin-top: 13px; } .center-col { grid-row: 1; } .panel { padding: 12px; } .character-grid { gap: 7px; } .character-card { padding: 6px; gap: 6px; } .character-card img { height: 112px; } .character-card span { font-size: 10px; } .starting-panel { padding: 10px; } .starting-heading { align-items: flex-start; flex-direction: column; } #startingTypeChoice { width: 100%; } .starting-stats { grid-template-columns: repeat(4,minmax(0,1fr)); } .battle-scene { min-height: 178px; } .combatants { padding-left: 13px; padding-right: 13px; } .sprite.player { width: 68px; height: 114px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="entry-screen" id="startScreen" aria-labelledby="startTitle">
+      <div class="entry-card">
+        <div class="entry-logo-frame"><img src="assets/talesweaver-logo.png" alt="天翼之鍊 TalesWeaver"></div>
+        <div class="entry-kicker">A TALESWEAVER IDLE JOURNEY</div>
+        <h1 id="startTitle">天翼之鍊：冒險手記</h1>
+        <p class="entry-copy"><span>那維克郊外的旅途即將展開。</span><span>選擇一位夥伴，踏上探索克蘭迪平原的冒險。</span></p>
+        <div class="entry-location">那維克郊外　✦　克蘭迪平原</div>
+        <button class="primary entry-button" id="enterCharacterSelection">開始旅程</button>
+        <div class="entry-foot">冒險進度會儲存在這台裝置上。</div>
+      </div>
+    </section>
+
+    <section class="character-screen" id="characterScreen" hidden aria-labelledby="characterScreenTitle">
+      <div class="screen-heading">
+        <div class="screen-kicker">CHOOSE YOUR TRAVELER</div>
+        <h1 id="characterScreenTitle">選擇角色</h1>
+        <p>選一位夥伴，和你一起踏上旅程。</p>
+      </div>
+      <div class="character-grid" id="characterChoices" aria-label="可選角色"></div>
+      <section class="starting-panel" aria-labelledby="startingPanelTitle">
+        <div class="starting-heading">
+          <h2 id="startingPanelTitle">武器型態與起始能力</h2>
+          <label for="startingTypeChoice">選擇型態<select id="startingTypeChoice"></select></label>
+        </div>
+        <div class="starting-stats" id="startingStats" aria-live="polite"></div>
+        <div class="starting-note">起始資料參考官方人物介紹；素質摘要依 STAB、HACK、DEX、AGI、INT、MR、DEF 換算。</div>
+      </section>
+      <div class="screen-actions">
+        <button id="backToStart">返回</button>
+        <button class="gold" id="confirmCharacter">進入遊戲</button>
+      </div>
+    </section>
+
+    <div id="gameScreen" hidden>
+    <header>
+      <div class="brand">
+        <div class="sigil" aria-hidden="true">✦</div>
+        <div><h1>天翼之鍊：冒險手記</h1><div class="subtitle">一段從那維克郊外開始的放置冒險</div></div>
+      </div>
+      <div class="save-state" id="saveState">● 本機存檔</div>
+    </header>
+
+    <section class="offline" id="offlineNotice" aria-live="polite"></section>
+    <section class="topline" aria-label="冒險進度">
+      <div class="metric"><span class="label">角色等級</span><span class="value" id="levelValue">Lv. 1</span></div>
+      <div class="metric"><span class="label">經驗值</span><span class="value" id="xpValue">0 / 48</span><div class="xp-wrap"><div class="xp-fill" id="xpFill"></div></div></div>
+      <div class="metric"><span class="label">銀幣</span><span class="value" id="goldValue">50 G</span></div>
+      <div class="metric"><span class="label">擊退魔物</span><span class="value" id="killsValue">0</span></div>
+    </section>
+
+    <section class="layout">
+      <div class="left-col">
+        <section class="panel">
+          <h2>角色狀態</h2>
+          <div class="hero"><div class="avatar" id="avatar"><img id="characterImage" src="assets/portrait-boris.jpg" alt="波里斯"></div><div><div class="hero-name" id="heroName">波里斯</div><div class="hero-class" id="heroClass">冒險者 · Lv. 1</div></div></div>
+          <div class="bars">
+            <div><div class="bar-head"><span>生命 HP</span><span id="hpText">90 / 90</span></div><div class="bar"><i id="hpFill" style="width:100%"></i></div></div>
+          </div>
+          <div class="stats">
+            <div class="stat"><span>STAB</span><b id="stabValue">3</b></div>
+            <div class="stat"><span>HACK</span><b id="hackValue">4</b></div>
+            <div class="stat"><span>DEX</span><b id="dexValue">1</b></div>
+            <div class="stat"><span>AGI</span><b id="agiValue">1</b></div>
+            <div class="stat"><span>INT</span><b id="intValue">1</b></div>
+            <div class="stat"><span>MR</span><b id="mrValue">2</b></div>
+            <div class="stat"><span>DEF</span><b id="defValue">3</b></div>
+            <div class="stat"><span>MP</span><b id="mpValue">50</b></div>
+            <div class="stat"><span>SP</span><b id="spValue">950</b></div>
+            <div class="stat"><span>ATK</span><b id="atkValue">18</b></div>
+          </div>
+          <div class="stat-actions">
+            <button data-stat="stab">STAB <span id="stabPoints">0</span></button>
+            <button data-stat="hack">HACK <span id="hackPoints">0</span></button>
+            <button data-stat="dex">DEX <span id="dexPoints">0</span></button>
+            <button data-stat="agi">AGI <span id="agiPoints">0</span></button>
+            <button data-stat="int">INT <span id="intPoints">0</span></button>
+            <button data-stat="mr">MR <span id="mrPoints">0</span></button>
+            <button data-stat="def">DEF <span id="defPoints">0</span></button>
+          </div>
+          <div class="actions">
+            <button class="gold" id="upgradeButton">強化武器 +0</button>
+            <button id="potionButton">補給藥水 ×5</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>冒險設定</h2>
+          <div class="settings">
+            <label>更換角色<select id="characterSelect" aria-label="更換角色"></select></label>
+            <label>自動技能<select id="skillSelect" aria-label="選擇自動技能"><option value="slash">重斬｜高傷害</option><option value="quick">迅擊｜攻速提升</option><option value="focus">專注｜經驗提升</option></select></label>
+          </div>
+          <div class="subtitle" style="margin-top:9px">每次升級獲得 3 點素質點數。</div>
+        </section>
+      </div>
+
+      <div class="center-col">
+        <section class="panel">
+          <div class="battle-top"><div><div class="location" id="locationName">克蘭迪平原1</div><div class="enemy-name" id="enemyName">果凍雞</div><div class="enemy-sub" id="enemyLevel">魔物 Lv. 1</div></div><div class="enemy-sub" id="enemyCount">本區 0 隻</div></div>
+          <div class="bars"><div><div class="bar-head"><span>魔物 HP</span><span id="enemyHpText">110 / 110</span></div><div class="bar"><i id="enemyFill" style="width:100%"></i></div></div></div>
+          <div class="battle-scene" aria-label="戰鬥場景"><div class="moon">☾</div><div class="combatants"><div class="sprite player" id="playerSprite"><img id="playerBattleImage" src="assets/fullbody-boris.gif" alt="波里斯"></div><div class="vs">VS</div><div class="sprite foe" id="enemySprite"><img id="enemyImage" src="assets/jelly-chicken.gif" alt="果凍雞"></div></div></div>
+          <div class="battle-status" id="battleStatus">旅程開始了。冒險會在你離線時繼續。</div>
+          <div class="battle-actions"><button class="primary" id="toggleBattle">暫停冒險</button><button id="manualAttack">施展技能</button></div>
+          <div class="drop-line" id="dropLine">今日的風，從那維克的方向吹來。</div>
+        </section>
+        <section class="panel">
+          <h2>旅途紀錄</h2>
+          <div class="feed" id="feed" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section class="panel">
+          <h2>探索地圖</h2>
+          <div class="map-list" id="mapList"></div>
+          <div class="map-preview"><img id="mapImage" src="assets/crandia-plain-1.gif" alt="克蘭迪平原1地圖"></div>
+          <div class="map-caption" id="mapCaption">地圖導覽｜克蘭迪平原1</div>
+        </section>
+        <section class="panel inventory">
+          <h2>冒險行囊</h2>
+          <div class="inventory-list" id="inventoryList"><span class="empty">還沒有拾獲物品。</span></div>
+        </section>
+      </div>
+    </section>
+    <div class="foot">粉絲創作原型 · 圖片素材來源與版本說明見 assets/README.md</div>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      const SAVE_KEY = 'talesweaver_idle_prototype_v1';
+      const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
+      const characters = {
+        boris: { name: '波里斯', bonus: 1, portrait: 'portrait-boris.jpg', fullBody: 'fullbody-boris.gif', starts: [
+          { weapon: '太刀', type: '複合型', hp: 200, mp: 50, sp: 950, stab: 3, hack: 4, int: 1, def: 3, mr: 2, dex: 1, agi: 1 },
+          { weapon: '巨劍', type: '魔劍型', hp: 220, mp: 55, sp: 900, stab: 2, hack: 5, int: 1, def: 2, mr: 2, dex: 1, agi: 1 },
+          { weapon: '彎刀', type: '劈砍型', hp: 185, mp: 65, sp: 850, stab: 2, hack: 4, int: 2, def: 2, mr: 2, dex: 1, agi: 1 }
+        ] },
+        lucian: { name: '路西安', bonus: 1, portrait: 'portrait-lucian.jpg', fullBody: 'fullbody-lucian.gif', starts: [
+          { weapon: '長劍', type: '複合型', hp: 220, mp: 50, sp: 1100, stab: 4, hack: 3, int: 1, def: 2, mr: 1, dex: 2, agi: 2 },
+          { weapon: '彎刀', type: '劈砍型', hp: 240, mp: 55, sp: 900, stab: 3, hack: 4, int: 1, def: 2, mr: 1, dex: 2, agi: 1 },
+          { weapon: '細劍', type: '戳刺型', hp: 200, mp: 55, sp: 1000, stab: 4, hack: 3, int: 1, def: 3, mr: 1, dex: 1, agi: 3 }
+        ] },
+        mila: { name: '美拉', bonus: 1, portrait: 'portrait-mila.jpg', fullBody: 'fullbody-mila.gif', starts: [
+          { weapon: '鞭', type: '劈砍型', hp: 210, mp: 35, sp: 1000, stab: 2, hack: 4, int: 1, def: 1, mr: 2, dex: 3, agi: 2 },
+          { weapon: '鏈錘', type: '複合型', hp: 190, mp: 40, sp: 1100, stab: 4, hack: 4, int: 1, def: 1, mr: 1, dex: 2, agi: 2 },
+          { weapon: '鞭', type: '戳刺型', hp: 170, mp: 35, sp: 1200, stab: 4, hack: 2, int: 1, def: 1, mr: 2, dex: 3, agi: 2 }
+        ] },
+        tichiel: { name: '蒂琪愛兒', bonus: 1, portrait: 'portrait-tichiel.jpg', fullBody: 'fullbody-tichiel.gif', starts: [
+          { weapon: '法杖', type: '攻擊型', hp: 160, mp: 80, sp: 800, stab: 1, hack: 2, int: 4, def: 1, mr: 3, dex: 2, agi: 2 },
+          { weapon: '權杖', type: '輔助型', hp: 170, mp: 90, sp: 900, stab: 1, hack: 2, int: 2, def: 2, mr: 3, dex: 2, agi: 3 },
+          { weapon: '釘錘', type: '戰鬥型', hp: 180, mp: 70, sp: 1100, stab: 1, hack: 3, int: 1, def: 3, mr: 2, dex: 2, agi: 3 }
+        ] },
+        maximin: { name: '麥克斯明', bonus: 1, portrait: 'portrait-maximin.jpg', fullBody: 'fullbody-maximin.gif', starts: [
+          { weapon: '太刀', type: '複合型', hp: 190, mp: 50, sp: 950, stab: 4, hack: 4, int: 1, def: 1, mr: 1, dex: 2, agi: 1 },
+          { weapon: '彎刀', type: '劈砍型', hp: 210, mp: 55, sp: 900, stab: 3, hack: 5, int: 1, def: 1, mr: 1, dex: 2, agi: 1 },
+          { weapon: '巨劍', type: '魔劍型', hp: 175, mp: 65, sp: 850, stab: 2, hack: 4, int: 2, def: 1, mr: 2, dex: 2, agi: 1 }
+        ] },
+        ispin: { name: '伊絲萍', bonus: 1, portrait: 'portrait-ispin.jpg', fullBody: 'fullbody-ispin.gif', starts: [
+          { weapon: '細劍', type: '戳刺型', hp: 190, mp: 45, sp: 1200, stab: 4, hack: 2, int: 1, def: 2, mr: 1, dex: 3, agi: 2 },
+          { weapon: '長劍', type: '複合型', hp: 210, mp: 50, sp: 1100, stab: 4, hack: 3, int: 1, def: 2, mr: 1, dex: 2, agi: 2 },
+          { weapon: '彎刀', type: '劈砍型', hp: 200, mp: 55, sp: 1000, stab: 2, hack: 4, int: 1, def: 2, mr: 1, dex: 2, agi: 2 }
+        ] },
+        sivelin: { name: '希培林', bonus: 1, portrait: 'portrait-sivelin.jpg', fullBody: 'fullbody-sivelin.gif', starts: [
+          { weapon: '槍', type: 'STAB型', hp: 220, mp: 45, sp: 1300, stab: 5, hack: 2, int: 1, def: 2, mr: 1, dex: 2, agi: 1 },
+          { weapon: '棍', type: '物理型', hp: 240, mp: 40, sp: 1200, stab: 4, hack: 4, int: 1, def: 2, mr: 1, dex: 1, agi: 1 },
+          { weapon: '體術', type: 'HACK型', hp: 260, mp: 40, sp: 1100, stab: 2, hack: 5, int: 1, def: 3, mr: 1, dex: 1, agi: 1 }
+        ] },
+        naya: { name: '娜雅', bonus: 1, portrait: 'portrait-naya.jpg', fullBody: 'fullbody-nayatrei.gif', starts: [
+          { weapon: '短劍', type: 'STAB型', hp: 185, mp: 40, sp: 1400, stab: 4, hack: 2, int: 1, def: 1, mr: 1, dex: 4, agi: 3 },
+          { weapon: '短刀', type: 'HACK型', hp: 205, mp: 45, sp: 1300, stab: 4, hack: 3, int: 1, def: 1, mr: 1, dex: 3, agi: 2 },
+          { weapon: '斧頭', type: 'STAB型', hp: 225, mp: 50, sp: 1200, stab: 2, hack: 4, int: 1, def: 1, mr: 1, dex: 4, agi: 2 }
+        ] }
+      };
+      const maps = [
+        { id: 'crandia1', name: '克蘭迪平原1', image: 'crandia-plain-1.gif', requirement: 1, foes: [
+          { name: '果凍雞', level: 1, hp: 110, dex: 1, agi: 1, atk: 2, exp: 10, gold: 4, drop: '果凍', image: 'jelly-chicken.gif' },
+          { name: '綠葉果凍雞', level: 2, hp: 95, dex: 2, agi: 2, atk: 2, exp: 13, gold: 5, drop: '果凍葉', image: 'green-leaf-jelly-chicken.gif' },
+          { name: '布布', level: 4, hp: 255, dex: 4, agi: 4, atk: 4, exp: 24, gold: 8, drop: '布布的殼', image: 'bubu.gif' },
+          { name: '咕嚕咕布布', level: 4, hp: 200, dex: 5, agi: 6, atk: 4, exp: 24, gold: 8, drop: '布布的頭巾', image: 'gulugubu.gif' },
+          { name: '黑貓', level: 6, hp: 40, dex: 6, agi: 6, atk: 5, exp: 16, gold: 7, drop: '黑貓蝴蝶結', image: 'black-cat.gif' },
+          { name: '蠍子', level: 7, hp: 550, dex: 7, agi: 7, atk: 6, exp: 34, gold: 11, drop: '蠍殼', image: 'scorpion.gif' }
+        ] },
+        { id: 'crandia12', name: '克蘭迪平原1-2', image: 'crandia-plain-1-2.gif', requirement: 5, foes: [
+          { name: '果子樹', level: 1, hp: 500, dex: 1, agi: 1, atk: 2, exp: 12, gold: 4, drop: '果子', image: 'fruit-tree.gif' },
+          { name: '嘟嘟', level: 5, hp: 300, dex: 6, agi: 6, atk: 5, exp: 30, gold: 10, drop: '羽毛', image: 'dudu.gif' },
+          { name: '黑貓', level: 6, hp: 40, dex: 6, agi: 6, atk: 5, exp: 16, gold: 7, drop: '黑貓蝴蝶結', image: 'black-cat.gif' },
+          { name: '紅貓', level: 12, hp: 1755, dex: 5, agi: 5, atk: 9, exp: 52, gold: 18, drop: '紅貓蝴蝶結', image: 'red-cat.gif' },
+          { name: '鴨戰士', level: 10, hp: 1430, dex: 5, agi: 5, atk: 8, exp: 44, gold: 16, drop: '鴨戰士的羽毛', image: 'duck-warrior.gif' },
+          { name: '蠍子', level: 7, hp: 550, dex: 7, agi: 7, atk: 6, exp: 34, gold: 11, drop: '蠍殼', image: 'scorpion.gif' }
+        ] },
+        { id: 'crandia13', name: '克蘭迪平原1-3', image: 'crandia-plain-1-3.gif', requirement: 10, foes: [
+          { name: '綠葉毒果凍雞', level: 9, hp: 800, dex: 5, agi: 9, atk: 7, exp: 38, gold: 13, drop: '毒果凍葉', image: 'green-poison-jelly-chicken.gif' },
+          { name: '黑貓', level: 6, hp: 40, dex: 6, agi: 6, atk: 5, exp: 16, gold: 7, drop: '黑貓蝴蝶結', image: 'black-cat.gif' },
+          { name: '庫洛米濃', level: 11, hp: 1560, dex: 9, agi: 16, atk: 9, exp: 48, gold: 17, drop: '庫洛米濃的毛', image: 'kuromino.gif' },
+          { name: '明庫斯', level: 11, hp: 1200, dex: 9, agi: 18, atk: 9, exp: 48, gold: 17, drop: '明庫斯的毛', image: 'mingkus.gif' },
+          { name: '千年樹精', level: 10, hp: 1365, dex: 5, agi: 5, atk: 8, exp: 44, gold: 16, drop: '樹精嫩芽', image: 'millennium-tree-spirit.gif' },
+          { name: '羅克貝克', level: 14, hp: 2015, dex: 10, agi: 5, atk: 11, exp: 62, gold: 21, drop: '羅克貝克的羽毛', image: 'rockbeak.gif' },
+          { name: '毒蠍', level: 17, hp: 2150, dex: 10, agi: 5, atk: 13, exp: 75, gold: 25, drop: '毒蠍尾', image: 'poison-scorpion.gif' }
+        ] }
+      ];
+      const defaults = {
+        character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
+        stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
+        weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
+        inventory: {}, lastSeen: Date.now()
+      };
+      let state = loadState();
+      if (!characters[state.character]) state.character = 'boris';
+      let pendingCharacter = state.character;
+      let pendingType = Number.isInteger(state.startingType) ? state.startingType : 0;
+      let gameStarted = false;
+      if (!maps.some((map) => map.id === state.map)) state.map = 'crandia1';
+      let currentHp = maxHp();
+      let currentFoe = pickFoe(currentMap());
+      let enemyHp = currentFoe.hp;
+      let attackRemainder = 0;
+      let lastTick = Date.now();
+      let toastTimer;
+      let suppressLog = true;
+      const $ = (id) => document.getElementById(id);
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+          if (!saved || !saved.stats) return structuredClone(defaults);
+          const legacyStats = saved.stats && !('stab' in saved.stats);
+          const savedStats = legacyStats ? {
+            stab: Number(saved.stats.str) || 0, hack: 0,
+            dex: Number(saved.stats.agi) || 0, agi: 0,
+            int: Number(saved.stats.int) || 0, mr: 0,
+            def: Number(saved.stats.vit) || 0
+          } : (saved.stats || {});
+          const loaded = { ...structuredClone(defaults), ...saved, stats: { ...defaults.stats, ...savedStats }, inventory: saved.inventory || {} };
+          if (!characters[loaded.character]) loaded.character = 'boris';
+          if (!Number.isInteger(loaded.startingType) || !characters[loaded.character].starts[loaded.startingType]) {
+            loaded.startingType = 0;
+            loaded.stats = statsFromStart(characters[loaded.character].starts[0]);
+          }
+          return loaded;
+        } catch (_) { return structuredClone(defaults); }
+      }
+      function startFor(characterId, typeIndex) {
+        const character = characters[characterId] || characters.boris;
+        return character.starts[typeIndex] || character.starts[0];
+      }
+      function statsFromStart(start) {
+        return { stab: start.stab, hack: start.hack, dex: start.dex, agi: start.agi, int: start.int, mr: start.mr, def: start.def };
+      }
+      function applyBuild(characterId, typeIndex) {
+        const oldBase = statsFromStart(startFor(state.character, state.startingType));
+        const newStart = startFor(characterId, typeIndex);
+        const newBase = statsFromStart(newStart);
+        const invested = Object.fromEntries(Object.keys(newBase).map((key) => [key, Math.max(0, state.stats[key] - oldBase[key])]));
+        state.character = characterId;
+        state.startingType = typeIndex;
+        state.stats = Object.fromEntries(Object.keys(newBase).map((key) => [key, newBase[key] + invested[key]]));
+        if (typeof currentHp === 'number') currentHp = Math.min(currentHp, maxHp());
+      }
+      function currentMap() { return maps.find((m) => m.id === state.map) || maps[0]; }
+      function pickFoe(map) {
+        const candidates = map.foes.filter((foe) => foe.level <= state.level + 3);
+        const pool = candidates.length ? candidates : map.foes;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + state.stats.def * 4; }
+      function attackPower() { return 6 + state.level * 2 + (state.stats.stab + state.stats.hack) * 2 + state.weapon * 3 + characters[state.character].bonus; }
+      function defense() { return 1 + Math.floor(state.stats.def / 3) + Math.floor(state.weapon / 2); }
+      function expNeeded() { return 30 + state.level * state.level * 18; }
+      function attackInterval() {
+        const haste = Math.min(.7, (state.stats.agi + state.stats.dex * .5) * .015 + (state.skill === 'quick' ? .25 : 0));
+        return Math.max(850, 2500 * (1 - haste));
+      }
+      function save() {
+        state.lastSeen = Date.now();
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); $('saveState').textContent = '● 本機存檔'; }
+        catch (_) { $('saveState').textContent = '! 存檔空間不足'; }
+      }
+      function pushLog(message) {
+        if (suppressLog) return;
+        const row = document.createElement('p');
+        const time = document.createElement('time');
+        time.textContent = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        row.append(time, document.createTextNode(message));
+        $('feed').prepend(row);
+        while ($('feed').children.length > 35) $('feed').lastElementChild.remove();
+      }
+      function toast(message) {
+        $('toast').textContent = message;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2100);
+      }
+      function showScreen(name) {
+        $('startScreen').hidden = name !== 'start';
+        $('characterScreen').hidden = name !== 'characters';
+        $('gameScreen').hidden = name !== 'game';
+      }
+      function renderCharacterChoices() {
+        const root = $('characterChoices');
+        root.replaceChildren();
+        Object.entries(characters).forEach(([id, character]) => {
+          const selected = pendingCharacter === id;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'character-card' + (selected ? ' selected' : '');
+          button.setAttribute('aria-pressed', String(selected));
+          const image = document.createElement('img');
+          image.src = 'assets/' + (character.fullBody || character.portrait);
+          image.alt = '';
+          if (!character.fullBody) image.className = 'portrait';
+          const label = document.createElement('span');
+          label.textContent = character.name;
+          button.append(image, label);
+          button.addEventListener('click', () => {
+            pendingCharacter = id;
+            pendingType = id === state.character ? state.startingType : 0;
+            renderCharacterChoices();
+          });
+          root.append(button);
+        });
+        renderStartingPreview();
+      }
+      function renderStartingPreview() {
+        const character = characters[pendingCharacter] || characters.boris;
+        const select = $('startingTypeChoice');
+        select.replaceChildren();
+        character.starts.forEach((start, index) => {
+          const option = document.createElement('option');
+          option.value = String(index);
+          option.textContent = start.weapon + '｜' + start.type;
+          select.append(option);
+        });
+        pendingType = Math.max(0, Math.min(character.starts.length - 1, pendingType));
+        select.value = String(pendingType);
+        const start = character.starts[pendingType];
+        const stats = $('startingStats');
+        stats.replaceChildren();
+        [['HP', 'hp'], ['MP', 'mp'], ['SP', 'sp'], ['STAB', 'stab'], ['HACK', 'hack'], ['INT', 'int'], ['DEF', 'def'], ['MR', 'mr'], ['DEX', 'dex'], ['AGI', 'agi']].forEach(([label, key]) => {
+          const item = document.createElement('div');
+          item.className = 'starting-stat';
+          const name = document.createElement('span'); name.textContent = label;
+          const value = document.createElement('b'); value.textContent = start[key];
+          item.append(name, value); stats.append(item);
+        });
+      }
+      function gainExp(amount) {
+        state.exp += amount;
+        while (state.exp >= expNeeded() && state.level < 99) {
+          state.exp -= expNeeded();
+          state.level += 1;
+          state.statPoints += 3;
+          currentHp = maxHp();
+          pushLog('等級提升！現在是 Lv. ' + state.level + '，獲得 3 點素質點數。');
+          toast('等級提升！Lv. ' + state.level);
+        }
+      }
+      function defeatEnemy() {
+        const map = currentMap();
+        const foe = currentFoe;
+        state.kills += 1;
+        state.gold += foe.gold;
+        const expBonus = state.skill === 'focus' ? 1.2 : 1;
+        gainExp(Math.floor(foe.exp * expBonus));
+        if (state.kills % 4 === 0) {
+          state.inventory[foe.drop] = (state.inventory[foe.drop] || 0) + 1;
+          $('dropLine').textContent = '拾獲了「' + foe.drop + '」';
+          pushLog('拾獲道具：' + foe.drop + '。');
+        }
+        if (state.kills % 5 === 0) {
+          const coin = 10 + Math.floor(Math.random() * 16);
+          state.gold += coin;
+          pushLog('發現銀幣袋，額外獲得 ' + coin + ' G。');
+        }
+        currentFoe = pickFoe(map);
+        enemyHp = currentFoe.hp;
+      }
+      function oneAttack() {
+        const foe = currentFoe;
+        const skillMult = state.skill === 'slash' ? 1.65 : 1;
+        const damage = Math.max(1, Math.floor(attackPower() * skillMult * (.9 + Math.random() * .2)));
+        enemyHp -= damage;
+        if (!suppressLog) { $('battleStatus').textContent = '你對 ' + foe.name + ' 造成 ' + damage + ' 點傷害。'; }
+        if (enemyHp <= 0) {
+          defeatEnemy();
+          pushLog('擊退了 ' + foe.name + '，獲得 ' + foe.exp + ' EXP、' + foe.gold + ' G。');
+          $('battleStatus').textContent = '擊退 ' + foe.name + '！下一隻魔物出現了。';
+        } else {
+          const incoming = Math.max(1, foe.atk - defense());
+          currentHp -= incoming;
+          if (currentHp <= 0) {
+            currentHp = maxHp();
+            enemyHp = currentFoe.hp;
+            pushLog('你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
+            $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
+          }
+        }
+      }
+      function simulate(ms) {
+        if (!state.autoBattle || ms <= 0) return 0;
+        const total = attackRemainder + ms;
+        let hits = Math.floor(total / attackInterval());
+        attackRemainder = total % attackInterval();
+        const wasSuppressing = suppressLog;
+        if (hits > 3) suppressLog = true;
+        const count = Math.min(hits, 30000);
+        for (let i = 0; i < count; i++) oneAttack();
+        suppressLog = wasSuppressing;
+        if (hits > 3) pushLog('冒險持續進行中……這段時間擊退了 ' + hits + ' 隻魔物。');
+        return hits;
+      }
+      function renderMaps() {
+        const root = $('mapList');
+        root.replaceChildren();
+        maps.forEach((map) => {
+          const locked = state.level < map.requirement;
+          const button = document.createElement('button');
+          button.className = 'map-option' + (state.map === map.id ? ' selected' : '');
+          button.disabled = locked;
+          const title = document.createElement('span');
+          title.className = 'map-title';
+          const name = document.createElement('b'); name.textContent = map.name;
+          const tag = document.createElement('span'); tag.className = locked ? 'lock' : '';
+          tag.textContent = locked ? 'Lv.' + map.requirement + ' 開放' : '可探索';
+          title.append(name, tag);
+          const meta = document.createElement('div'); meta.className = 'map-meta';
+          const levels = map.foes.map((foe) => foe.level);
+          meta.textContent = map.foes.length + ' 種魔物 · Lv.' + Math.min(...levels) + '–' + Math.max(...levels);
+          button.append(title, meta);
+          button.addEventListener('click', () => changeMap(map.id));
+          root.append(button);
+        });
+      }
+      function renderInventory() {
+        const root = $('inventoryList'); root.replaceChildren();
+        const entries = Object.entries(state.inventory).filter((entry) => entry[1] > 0);
+        if (!entries.length) { const empty = document.createElement('span'); empty.className = 'empty'; empty.textContent = '還沒有拾獲物品。'; root.append(empty); return; }
+        entries.forEach(([name, count]) => { const chip = document.createElement('span'); chip.className = 'item-chip'; chip.textContent = name + ' ×' + count; root.append(chip); });
+      }
+      function render() {
+        const character = characters[state.character] || characters.boris;
+        const map = currentMap();
+        const hp = maxHp();
+        $('levelValue').textContent = 'Lv. ' + state.level;
+        $('xpValue').textContent = state.exp.toLocaleString() + ' / ' + expNeeded().toLocaleString();
+        $('xpFill').style.width = Math.min(100, state.exp / expNeeded() * 100) + '%';
+        $('goldValue').textContent = state.gold.toLocaleString() + ' G';
+        $('killsValue').textContent = state.kills.toLocaleString();
+        $('heroName').textContent = character.name;
+        const startingBuild = startFor(state.character, state.startingType);
+        $('heroClass').textContent = startingBuild.weapon + '｜' + startingBuild.type + ' · Lv. ' + state.level;
+        $('characterImage').src = 'assets/' + character.portrait;
+        $('characterImage').alt = character.name;
+        $('avatar').classList.toggle('avatar--portrait', !character.fullBody);
+        $('playerBattleImage').src = 'assets/' + (character.fullBody || character.portrait);
+        $('playerBattleImage').alt = character.name;
+        ['stab','hack','dex','agi','int','mr','def'].forEach((key) => { $(key + 'Value').textContent = state.stats[key]; });
+        $('mpValue').textContent = startingBuild.mp; $('spValue').textContent = startingBuild.sp;
+        $('atkValue').textContent = attackPower(); $('defValue').textContent = defense();
+        ['stab','hack','dex','agi','int','mr','def'].forEach((key) => { $(key + 'Points').textContent = state.statPoints; document.querySelector('[data-stat="'+key+'"]').disabled = state.statPoints < 1; });
+        $('hpText').textContent = Math.ceil(currentHp) + ' / ' + hp;
+        $('hpFill').style.width = Math.max(0, Math.min(100, currentHp / hp * 100)) + '%';
+        $('locationName').textContent = map.name;
+        $('enemyName').textContent = currentFoe.name;
+        $('enemyLevel').textContent = '魔物 Lv. ' + currentFoe.level + ' · HP ' + currentFoe.hp + ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi;
+        $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
+        $('enemyImage').src = 'assets/' + currentFoe.image;
+        $('enemyImage').alt = currentFoe.name;
+        $('enemyHpText').textContent = Math.max(0, Math.ceil(enemyHp)) + ' / ' + currentFoe.hp;
+        $('enemyFill').style.width = Math.max(0, Math.min(100, enemyHp / currentFoe.hp * 100)) + '%';
+        $('mapImage').src = 'assets/' + map.image;
+        $('mapImage').alt = map.name + '地圖';
+        $('mapCaption').textContent = '地圖導覽｜' + map.name;
+        $('upgradeButton').textContent = '強化武器 +' + state.weapon + ' · ' + (45 * (state.weapon + 1)) + ' G';
+        $('upgradeButton').disabled = state.gold < 45 * (state.weapon + 1) || state.weapon >= 10;
+        $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · 25 G';
+        $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
+        $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
+        $('characterSelect').value = state.character;
+        $('skillSelect').value = state.skill;
+        $('mapList').querySelectorAll('.map-option').forEach((button, index) => button.classList.toggle('selected', maps[index].id === state.map));
+        renderInventory();
+        renderMaps();
+      }
+      function changeMap(id) {
+        const map = maps.find((m) => m.id === id);
+        if (!map || state.level < map.requirement) return;
+        state.map = id; currentFoe = pickFoe(map); enemyHp = currentFoe.hp; attackRemainder = 0;
+        pushLog('你前往「' + map.name + '」開始探索。');
+        $('dropLine').textContent = '探索中：' + map.name;
+        save(); render();
+      }
+      function attackNow() {
+        oneAttack();
+        save(); render();
+      }
+
+      const select = $('characterSelect');
+      Object.entries(characters).forEach(([id, c]) => { const option = document.createElement('option'); option.value = id; option.textContent = c.name; select.append(option); });
+      $('enterCharacterSelection').addEventListener('click', () => {
+        pendingCharacter = state.character;
+        renderCharacterChoices();
+        showScreen('characters');
+      });
+      $('backToStart').addEventListener('click', () => showScreen('start'));
+      $('startingTypeChoice').addEventListener('change', (event) => {
+        pendingType = Number(event.target.value);
+        renderStartingPreview();
+      });
+      $('confirmCharacter').addEventListener('click', () => {
+        applyBuild(pendingCharacter, pendingType);
+        currentHp = maxHp();
+        gameStarted = true;
+        lastTick = Date.now();
+        pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
+        render(); save(); showScreen('game');
+      });
+      $('toggleBattle').addEventListener('click', () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); });
+      $('manualAttack').addEventListener('click', attackNow);
+      $('characterSelect').addEventListener('change', (event) => { applyBuild(event.target.value, 0); pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); });
+      $('skillSelect').addEventListener('change', (event) => { state.skill = event.target.value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); });
+      document.querySelectorAll('[data-stat]').forEach((button) => button.addEventListener('click', () => {
+        const stat = button.dataset.stat;
+        if (!state.statPoints) return;
+        state.stats[stat] += 1; state.statPoints -= 1;
+        if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
+        pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
+      }));
+      $('upgradeButton').addEventListener('click', () => {
+        const cost = 45 * (state.weapon + 1);
+        if (state.gold < cost || state.weapon >= 10) return;
+        state.gold -= cost; state.weapon += 1;
+        toast('武器強化成功！攻擊力提升。'); pushLog('武器強化至 +' + state.weapon + '。'); save(); render();
+      });
+      $('potionButton').addEventListener('click', () => {
+        if (state.gold < 25) { toast('銀幣不足，無法補給。'); return; }
+        state.gold -= 25; state.potions += 1; toast('補給藥水 ×1'); pushLog('在旅店補充了一瓶藥水。'); save(); render();
+      });
+
+      // 離線期間以同一套戰鬥規則結算，最多累積八小時。
+      const now = Date.now();
+      const elapsed = Math.max(0, Math.min(MAX_OFFLINE_MS, now - (Number(state.lastSeen) || now)));
+      if (elapsed > 60_000 && state.autoBattle) {
+        const beforeKills = state.kills;
+        const beforeGold = state.gold;
+        simulate(elapsed);
+        const minutes = Math.floor(elapsed / 60_000);
+        const earnedKills = state.kills - beforeKills;
+        const notice = $('offlineNotice');
+        notice.style.display = 'block';
+        notice.textContent = '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G。離線收益最多計算 8 小時。';
+        pushLog('離線冒險結算：' + earnedKills + ' 隻魔物。');
+      }
+      suppressLog = false;
+      pushLog('旅程開始。你正在「' + currentMap().name + '」探索。');
+      render(); save();
+      showScreen('start');
+      setInterval(() => {
+        if (!gameStarted) return;
+        const current = Date.now();
+        const delta = Math.min(10_000, Math.max(0, current - lastTick));
+        lastTick = current;
+        simulate(delta);
+        render(); save();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
