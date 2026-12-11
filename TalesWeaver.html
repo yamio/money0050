@@ -80,6 +80,7 @@
     .stat b { color: var(--text); }
     .stat-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
     .stat-actions button { padding: 5px 6px; font-size: 10px; }
+    .stat-points-summary { margin-top: 8px; padding: 6px 8px; color: var(--gold); background: #f7f3e8; border: 1px solid #e2d8bf; font-size: 11px; font-weight: 700; text-align: right; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px; }
     .actions button { font-size: 11px; }
     .battle-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -120,8 +121,16 @@
     .map-caption { color: var(--muted); margin-top: 6px; font-size: 9px; }
     .lock { color: var(--red); }
     .inventory { margin-top: 13px; }
-    .inventory-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 25px; }
-    .item-chip { color: #76572a; background: #f6f0df; border: 1px solid #d4c7a7; padding: 4px 7px; font-size: 10px; }
+    .inventory-list { display: grid; gap: 7px; min-height: 25px; }
+    .inventory-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border: 1px solid #d4dfd7; background: #fbfcf8; }
+    .item-name { color: #76572a; font-size: 10px; font-weight: 800; }
+    .item-meta { margin-top: 2px; color: var(--muted); font-size: 9px; line-height: 1.45; }
+    .item-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    .item-actions button { padding: 4px 6px; font-size: 9px; white-space: nowrap; }
+    .item-actions .use-item { color: #38664c; border-color: #b7cfbc; background: #f2f8ef; }
+    #spFill { background: #d69b36; }
+    #mpFill { background: #5797d1; }
+    @media (max-width: 420px) { .inventory-item { grid-template-columns: 1fr; } .item-actions { justify-content: flex-start; } }
     .empty { color: #7d918f; font-size: 10px; }
     .settings { display: grid; gap: 7px; }
     .settings label { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
@@ -219,7 +228,9 @@
           <h2>角色狀態</h2>
           <div class="hero"><div class="avatar" id="avatar"><img id="characterImage" src="assets/portrait-boris.jpg" alt="波里斯"></div><div><div class="hero-name" id="heroName">波里斯</div><div class="hero-class" id="heroClass">冒險者 · Lv. 1</div></div></div>
           <div class="bars">
-            <div><div class="bar-head"><span>生命 HP</span><span id="hpText">90 / 90</span></div><div class="bar"><i id="hpFill" style="width:100%"></i></div></div>
+            <div><div class="bar-head"><span>生命 HP</span><span id="hpText">200 / 200</span></div><div class="bar"><i id="hpFill" style="width:100%"></i></div></div>
+            <div><div class="bar-head"><span>技能 SP</span><span id="spText">970 / 970</span></div><div class="bar"><i id="spFill" style="width:100%"></i></div></div>
+            <div><div class="bar-head"><span>魔法 MP</span><span id="mpText">60 / 60</span></div><div class="bar"><i id="mpFill" style="width:100%"></i></div></div>
           </div>
           <div class="stats">
             <div class="stat"><span>STAB</span><b id="stabValue">3</b></div>
@@ -229,19 +240,22 @@
             <div class="stat"><span>INT</span><b id="intValue">1</b></div>
             <div class="stat"><span>MR</span><b id="mrValue">2</b></div>
             <div class="stat"><span>DEF</span><b id="defValue">3</b></div>
-            <div class="stat"><span>MP</span><b id="mpValue">50</b></div>
-            <div class="stat"><span>SP</span><b id="spValue">950</b></div>
+            <div class="stat"><span>PDEF</span><b id="pdefValue">2</b></div>
+            <div class="stat"><span>MP MAX</span><b id="mpValue">60</b></div>
+            <div class="stat"><span>SP MAX</span><b id="spValue">970</b></div>
+            <div class="stat"><span>MDEF</span><b id="mdefValue">1</b></div>
             <div class="stat"><span>ATK</span><b id="atkValue">18</b></div>
           </div>
           <div class="stat-actions">
-            <button data-stat="stab">STAB <span id="stabPoints">0</span></button>
-            <button data-stat="hack">HACK <span id="hackPoints">0</span></button>
-            <button data-stat="dex">DEX <span id="dexPoints">0</span></button>
-            <button data-stat="agi">AGI <span id="agiPoints">0</span></button>
-            <button data-stat="int">INT <span id="intPoints">0</span></button>
-            <button data-stat="mr">MR <span id="mrPoints">0</span></button>
-            <button data-stat="def">DEF <span id="defPoints">0</span></button>
+            <button data-stat="stab">STAB</button>
+            <button data-stat="hack">HACK</button>
+            <button data-stat="dex">DEX</button>
+            <button data-stat="agi">AGI</button>
+            <button data-stat="int">INT</button>
+            <button data-stat="mr">MR</button>
+            <button data-stat="def">DEF</button>
           </div>
+          <div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
           <div class="actions">
             <button class="gold" id="upgradeButton">強化武器 +0</button>
             <button id="potionButton">補給藥水 ×5</button>
@@ -251,7 +265,7 @@
           <h2>冒險設定</h2>
           <div class="settings">
             <label>更換角色<select id="characterSelect" aria-label="更換角色"></select></label>
-            <label>自動技能<select id="skillSelect" aria-label="選擇自動技能"><option value="slash">重斬｜高傷害</option><option value="quick">迅擊｜攻速提升</option><option value="focus">專注｜經驗提升</option></select></label>
+            <label>自動技能<select id="skillSelect" aria-label="選擇自動技能"><option value="slash">重斬｜165% 傷害・60 SP</option><option value="quick">迅擊｜雙擊・50 SP</option><option value="focus">專注｜3 次擊殺 +20% EXP・80 SP</option><option value="magic">魔法彈｜160% 魔法傷害・40 MP</option></select></label>
           </div>
           <div class="subtitle" style="margin-top:9px">每次升級獲得 3 點素質點數。</div>
         </section>
@@ -364,11 +378,34 @@
           { name: '毒蠍', level: 17, hp: 2150, dex: 10, agi: 5, atk: 13, exp: 75, gold: 25, drop: '毒蠍尾', image: 'poison-scorpion.gif' }
         ] }
       ];
+      // 物品資料庫：素材售價為本原型的初版經濟設定，可在後續平衡調整。
+      const itemDefinitions = {
+        health_potion: { name: '生命藥水', category: '消耗品', description: '使用後恢復最大 HP 的 35%。', sellPrice: 0, sellable: false, maxStack: 99 },
+        jelly: { name: '果凍', category: '素材', description: '果凍雞身上取得的黏稠素材。', sellPrice: 2, sellable: true, maxStack: 999999 },
+        jelly_leaf: { name: '果凍葉', category: '素材', description: '帶有葉片紋理的果凍素材。', sellPrice: 3, sellable: true, maxStack: 999999 },
+        bubu_shell: { name: '布布的殼', category: '素材', description: '布布掉落的硬質外殼。', sellPrice: 4, sellable: true, maxStack: 999999 },
+        bubu_scarf: { name: '布布的頭巾', category: '素材', description: '布布掉落的頭巾。', sellPrice: 5, sellable: true, maxStack: 999999 },
+        black_cat_bow: { name: '黑貓蝴蝶結', category: '素材', description: '黑貓身上取得的蝴蝶結。', sellPrice: 6, sellable: true, maxStack: 999999 },
+        scorpion_shell: { name: '蠍殼', category: '素材', description: '蠍子掉落的堅硬外殼。', sellPrice: 8, sellable: true, maxStack: 999999 },
+        fruit: { name: '果子', category: '素材', description: '果子樹產出的果實。', sellPrice: 3, sellable: true, maxStack: 999999 },
+        feather: { name: '羽毛', category: '素材', description: '嘟嘟掉落的羽毛。', sellPrice: 4, sellable: true, maxStack: 999999 },
+        red_cat_bow: { name: '紅貓蝴蝶結', category: '素材', description: '紅貓身上取得的蝴蝶結。', sellPrice: 10, sellable: true, maxStack: 999999 },
+        duck_feather: { name: '鴨戰士的羽毛', category: '素材', description: '鴨戰士掉落的羽毛。', sellPrice: 9, sellable: true, maxStack: 999999 },
+        poison_jelly_leaf: { name: '毒果凍葉', category: '素材', description: '帶有毒性的果凍葉。', sellPrice: 8, sellable: true, maxStack: 999999 },
+        kuromino_fur: { name: '庫洛米濃的毛', category: '素材', description: '庫洛米濃掉落的毛。', sellPrice: 10, sellable: true, maxStack: 999999 },
+        mingkus_fur: { name: '明庫斯的毛', category: '素材', description: '明庫斯掉落的毛。', sellPrice: 10, sellable: true, maxStack: 999999 },
+        tree_spirit_bud: { name: '樹精嫩芽', category: '素材', description: '千年樹精掉落的嫩芽。', sellPrice: 9, sellable: true, maxStack: 999999 },
+        rockbeak_feather: { name: '羅克貝克的羽毛', category: '素材', description: '羅克貝克掉落的羽毛。', sellPrice: 13, sellable: true, maxStack: 999999 },
+        poison_scorpion_tail: { name: '毒蠍尾', category: '素材', description: '毒蠍掉落的尾刺。', sellPrice: 16, sellable: true, maxStack: 999999 }
+      };
+      const itemIdByName = Object.create(null);
+      Object.entries(itemDefinitions).forEach(([id, item]) => { itemIdByName[item.name] = id; });
       const defaults = {
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
-        inventory: {}, lastSeen: Date.now(), currentHp: null, foeIndex: null, enemyHp: null, attackRemainder: 0
+        inventory: {}, focusKillsRemaining: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
+        foeIndex: null, enemyHp: null, attackRemainder: 0
       };
       const $ = (id) => document.getElementById(id);
       let state = loadState();
@@ -378,6 +415,12 @@
       let currentHp = Number.isFinite(state.currentHp)
         ? Math.max(1, Math.min(maxHp(), state.currentHp))
         : maxHp();
+      let currentSp = Number.isFinite(state.currentSp)
+        ? Math.max(0, Math.min(maxSp(), state.currentSp))
+        : maxSp();
+      let currentMp = Number.isFinite(state.currentMp)
+        ? Math.max(0, Math.min(maxMp(), state.currentMp))
+        : maxMp();
       const restoredFoe = Number.isInteger(state.foeIndex) ? currentMap().foes[state.foeIndex] : null;
       let currentFoe = restoredFoe || pickFoe(currentMap());
       let enemyHp = restoredFoe && Number.isFinite(state.enemyHp)
@@ -391,6 +434,7 @@
       let inventoryNeedsRender = true;
       let toastTimer;
       let suppressLog = true;
+      let lastResourceFallbackMessage = '';
 
       function cloneDefaults() {
         return { ...defaults, stats: { ...defaults.stats }, inventory: {} };
@@ -449,12 +493,16 @@
           const map = mapCandidate || maps[0];
           const inventory = Object.create(null);
           if (isRecord(saved.inventory)) {
-            Object.entries(saved.inventory).slice(0, 100).forEach(([name, count]) => {
-              const safeName = String(name).slice(0, 60);
+            Object.entries(saved.inventory).slice(0, 100).forEach(([rawId, count]) => {
+              const safeName = String(rawId).slice(0, 60);
               const safeCount = safeInt(count, 0, 0, 1_000_000);
-              if (safeName && safeCount > 0 && safeName !== '__proto__') inventory[safeName] = safeCount;
+              if (!safeName || safeCount < 1 || safeName === '__proto__') return;
+              const itemId = Object.prototype.hasOwnProperty.call(itemDefinitions, safeName) ? safeName : (itemIdByName[safeName] || 'legacy:' + safeName);
+              if (itemId !== 'health_potion') inventory[itemId] = Math.min(1_000_000, (inventory[itemId] || 0) + safeCount);
             });
           }
+          // 舊版未限制藥水持有量；讀取時保留既有數量，新購買才套用 99 瓶上限。
+          const savedPotionCount = safeInt(saved.potions, defaults.potions, 0, 1_000_000);
           const now = Date.now();
           const lastSeenValue = Number(saved.lastSeen);
           const lastSeen = Number.isFinite(lastSeenValue) && lastSeenValue > 0
@@ -474,13 +522,16 @@
             statPoints,
             stats,
             weapon: safeInt(saved.weapon, defaults.weapon, 0, 10),
-            potions: safeInt(saved.potions, defaults.potions, 0, 1_000_000),
+            potions: savedPotionCount,
             map: map.id,
-            skill: ['slash', 'quick', 'focus'].includes(saved.skill) ? saved.skill : defaults.skill,
+            skill: ['slash', 'quick', 'focus', 'magic'].includes(saved.skill) ? saved.skill : defaults.skill,
             autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
             inventory,
+            focusKillsRemaining: safeInt(saved.focusKillsRemaining, 0, 0, 3),
             lastSeen,
             currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
+            currentSp: typeof saved.currentSp === 'number' && Number.isFinite(saved.currentSp) ? saved.currentSp : null,
+            currentMp: typeof saved.currentMp === 'number' && Number.isFinite(saved.currentMp) ? saved.currentMp : null,
             foeIndex: validFoeIndex,
             enemyHp: Number.isFinite(enemyHpValue) && enemyHpValue > 0 ? enemyHpValue : null,
             attackRemainder: typeof saved.attackRemainder === 'number' && Number.isFinite(saved.attackRemainder)
@@ -500,6 +551,9 @@
       function applyBuild(characterId, typeIndex) {
         characterId = characters[characterId] ? characterId : state.character;
         typeIndex = Number.isInteger(typeIndex) && characters[characterId].starts[typeIndex] ? typeIndex : 0;
+        const hpRatio = currentHp / Math.max(1, maxHp());
+        const spRatio = currentSp / Math.max(1, maxSp());
+        const mpRatio = currentMp / Math.max(1, maxMp());
         const oldBase = statsFromStart(startFor(state.character, state.startingType));
         const newStart = startFor(characterId, typeIndex);
         const newBase = statsFromStart(newStart);
@@ -507,7 +561,9 @@
         state.character = characterId;
         state.startingType = typeIndex;
         state.stats = Object.fromEntries(Object.keys(newBase).map((key) => [key, newBase[key] + invested[key]]));
-        if (typeof currentHp === 'number') currentHp = Math.min(currentHp, maxHp());
+        currentHp = Math.max(1, Math.min(maxHp(), maxHp() * hpRatio));
+        currentSp = Math.max(0, Math.min(maxSp(), maxSp() * spRatio));
+        currentMp = Math.max(0, Math.min(maxMp(), maxMp() * mpRatio));
       }
       function currentMap() { return maps.find((m) => m.id === state.map) || maps[0]; }
       function pickFoe(map) {
@@ -516,17 +572,30 @@
         return pool[Math.floor(Math.random() * pool.length)];
       }
       function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + state.stats.def * 4; }
+      function maxSp() { return startFor(state.character, state.startingType).sp + state.stats.int * 20; }
+      function maxMp() { return startFor(state.character, state.startingType).mp + state.stats.int * 10; }
       function attackPower() { return 6 + state.level * 2 + (state.stats.stab + state.stats.hack) * 2 + state.weapon * 3 + characters[state.character].bonus; }
+      function magicAttackPower() { return 8 + state.level * 2 + state.stats.int * 4; }
       function defense() { return 1 + Math.floor(state.stats.def / 3) + Math.floor(state.weapon / 2); }
+      function magicDefense() { return 1 + Math.floor(state.stats.mr / 3); }
+      function advanceResources(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return;
+        const seconds = ms / 1000;
+        currentSp = Math.min(maxSp(), currentSp + (3 + state.stats.mr * .2) * seconds);
+        currentMp = Math.min(maxMp(), currentMp + (1 + state.stats.mr * .1) * seconds);
+      }
       function expNeeded() { return 30 + state.level * state.level * 18; }
       function attackInterval() {
-        const haste = Math.min(.7, (state.stats.agi + state.stats.dex * .5) * .015 + (state.skill === 'quick' ? .25 : 0));
+        const haste = Math.min(.7, (state.stats.agi + state.stats.dex * .5) * .015);
         return Math.max(850, 2500 * (1 - haste));
       }
       function save() {
         const savedAt = Date.now();
         state.lastSeen = savedAt;
         state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
+        state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
+        state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
+        state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, 3);
         state.foeIndex = Math.max(0, currentMap().foes.indexOf(currentFoe));
         state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(currentFoe.hp, enemyHp)) : currentFoe.hp;
         state.attackRemainder = Math.max(0, Math.min(attackInterval() - 1, attackRemainder));
@@ -602,7 +671,8 @@
           const item = document.createElement('div');
           item.className = 'starting-stat';
           const name = document.createElement('span'); name.textContent = label;
-          const value = document.createElement('b'); value.textContent = start[key];
+          const displayedValue = key === 'sp' ? start.sp + start.int * 20 : (key === 'mp' ? start.mp + start.int * 10 : start[key]);
+          const value = document.createElement('b'); value.textContent = displayedValue;
           item.append(name, value); stats.append(item);
         });
       }
@@ -619,18 +689,29 @@
         }
         if (state.level >= 99) state.exp = 0;
       }
-      function defeatEnemy() {
+      function itemIdForDrop(name) {
+        return itemIdByName[name] || 'legacy:' + String(name).slice(0, 60);
+      }
+      function defeatEnemy(foe) {
         const map = currentMap();
-        const foe = currentFoe;
         state.kills += 1;
         state.gold += foe.gold;
-        const expBonus = state.skill === 'focus' ? 1.2 : 1;
+        const expBonus = state.focusKillsRemaining > 0 ? 1.2 : 1;
+        if (state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
         gainExp(Math.floor(foe.exp * expBonus));
         if (state.kills % 4 === 0) {
-          state.inventory[foe.drop] = (state.inventory[foe.drop] || 0) + 1;
-          inventoryNeedsRender = true;
-          $('dropLine').textContent = '拾獲了「' + foe.drop + '」';
-          pushLog('拾獲道具：' + foe.drop + '。');
+          const itemId = itemIdForDrop(foe.drop);
+          const itemMeta = Object.prototype.hasOwnProperty.call(itemDefinitions, itemId) ? itemDefinitions[itemId] : null;
+          const maxStack = itemMeta && Number.isInteger(itemMeta.maxStack) ? itemMeta.maxStack : 1_000_000;
+          const owned = safeInt(state.inventory[itemId], 0, 0, 1_000_000);
+          if (owned < maxStack) {
+            state.inventory[itemId] = owned + 1;
+            inventoryNeedsRender = true;
+            $('dropLine').textContent = '拾獲了「' + foe.drop + '」';
+            pushLog('拾獲道具：' + foe.drop + '。');
+          } else {
+            pushLog('「' + foe.drop + '」已達堆疊上限，未能拾取。');
+          }
         }
         if (state.kills % 5 === 0) {
           const coin = 10 + Math.floor(Math.random() * 16);
@@ -640,47 +721,102 @@
         currentFoe = pickFoe(map);
         enemyHp = currentFoe.hp;
       }
-      function oneAttack() {
+      function strike(multiplier, isMagic) {
         const foe = currentFoe;
-        const skillMult = state.skill === 'slash' ? 1.65 : 1;
-        const damage = Math.max(1, Math.floor(attackPower() * skillMult * (.9 + Math.random() * .2)));
+        const basePower = isMagic ? magicAttackPower() : attackPower();
+        const damage = Math.max(1, Math.floor(basePower * multiplier * (.9 + Math.random() * .2)));
         enemyHp -= damage;
-        if (!suppressLog) $('battleStatus').textContent = '你對 ' + foe.name + ' 造成 ' + damage + ' 點傷害。';
+        if (!suppressLog) $('battleStatus').textContent = '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
         if (enemyHp <= 0) {
-          defeatEnemy();
+          defeatEnemy(foe);
           pushLog('擊退了 ' + foe.name + '，獲得 ' + foe.exp + ' EXP、' + foe.gold + ' G。');
           if (!suppressLog) $('battleStatus').textContent = '擊退 ' + foe.name + '！下一隻魔物出現了。';
-        } else {
-          const incoming = Math.max(1, foe.atk - defense());
-          currentHp -= incoming;
-          if (currentHp <= 0) {
-            currentHp = maxHp();
-            enemyHp = currentFoe.hp;
-            pushLog('你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
-            if (!suppressLog) $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
-          }
+          return { defeated: true, target: foe };
+        }
+        return { defeated: false, target: foe };
+      }
+      function enemyRetaliates(target) {
+        // 目前登場魔物均使用物理攻擊；保留 matk 欄位供後續魔法型魔物使用。
+        const incoming = Number.isFinite(target.matk) && target.matk > 0
+          ? Math.max(1, target.matk - magicDefense())
+          : Math.max(1, target.atk - defense());
+        currentHp -= incoming;
+        if (currentHp <= 0) {
+          currentHp = maxHp();
+          enemyHp = currentFoe.hp;
+          pushLog('你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
+          if (!suppressLog) $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
         }
       }
+      function performSelectedSkill(showFeedback) {
+        let retaliationTarget = currentFoe;
+        const basic = () => { retaliationTarget = currentFoe; strike(1, false); };
+        const fallback = (resource) => {
+          const message = resource + ' 不足，已改用普通攻擊。';
+          if (showFeedback) toast(message);
+          else if (lastResourceFallbackMessage !== message) $('battleStatus').textContent = message;
+          lastResourceFallbackMessage = message;
+          basic();
+        };
+        if (state.skill === 'slash') {
+          if (currentSp >= 60) { currentSp -= 60; lastResourceFallbackMessage = ''; retaliationTarget = currentFoe; strike(1.65, false); }
+          else { fallback('SP'); }
+        } else if (state.skill === 'quick') {
+          if (currentSp >= 50) {
+            currentSp -= 50;
+            lastResourceFallbackMessage = '';
+            for (let i = 0; i < 2; i++) { retaliationTarget = currentFoe; strike(.75, false); }
+          } else { fallback('SP'); }
+        } else if (state.skill === 'focus') {
+          if (state.focusKillsRemaining <= 0 && currentSp >= 80) {
+            currentSp -= 80;
+            lastResourceFallbackMessage = '';
+            state.focusKillsRemaining = 3;
+            if (!suppressLog) { pushLog('施展專注：接下來 3 次擊殺獲得 20% 額外經驗。'); if (showFeedback) toast('專注已啟動！'); }
+          } else if (state.focusKillsRemaining <= 0 && currentSp < 80) {
+            if (showFeedback) toast('SP 不足，改以普通攻擊。');
+            else $('battleStatus').textContent = 'SP 不足，專注未啟動，改以普通攻擊。';
+          }
+          basic();
+        } else if (state.skill === 'magic') {
+          if (currentMp >= 40) { currentMp -= 40; lastResourceFallbackMessage = ''; retaliationTarget = currentFoe; strike(1.6, true); }
+          else { fallback('MP'); }
+        } else {
+          basic();
+        }
+        // 只有最後受擊且仍存活的同一隻魔物會反擊；被擊倒的魔物不會在死後反擊。
+        if (currentFoe === retaliationTarget && enemyHp > 0) enemyRetaliates(retaliationTarget);
+      }
       function simulate(ms) {
-        if (!state.autoBattle || !Number.isFinite(ms) || ms <= 0) return 0;
+        if (!Number.isFinite(ms) || ms <= 0) return 0;
+        if (!state.autoBattle) { advanceResources(ms); return 0; }
         const interval = attackInterval();
-        const total = attackRemainder + ms;
-        const hits = Math.floor(total / interval);
-        attackRemainder = total % interval;
-        const wasSuppressing = suppressLog;
-        if (hits > 3) suppressLog = true;
+        let remaining = ms;
+        let untilNext = Math.max(0, interval - attackRemainder);
+        if (remaining < untilNext) {
+          advanceResources(remaining);
+          attackRemainder += remaining;
+          return 0;
+        }
+        advanceResources(untilNext);
+        remaining -= untilNext;
         let completed = 0;
+        const wasSuppressing = suppressLog;
         try {
-          // 八小時上限約 33,883 次攻擊，完整執行，避免統計與實際結算脫節。
-          while (completed < hits) {
-            const batchSize = Math.min(1000, hits - completed);
-            for (let i = 0; i < batchSize; i++) oneAttack();
-            completed += batchSize;
+          while (true) {
+            suppressLog = wasSuppressing || completed >= 3;
+            performSelectedSkill(false);
+            completed += 1;
+            if (remaining < interval) break;
+            advanceResources(interval);
+            remaining -= interval;
           }
         } finally {
           suppressLog = wasSuppressing;
         }
-        if (completed > 3) pushLog('冒險持續進行中……這段時間執行了 ' + completed + ' 次攻擊。');
+        advanceResources(remaining);
+        attackRemainder = remaining;
+        if (completed > 3) pushLog('冒險持續進行中……這段時間執行了 ' + completed + ' 次戰鬥行動。');
         return completed;
       }
       function renderMaps() {
@@ -723,9 +859,31 @@
       }
       function renderInventory() {
         const root = $('inventoryList'); root.replaceChildren();
-        const entries = Object.entries(state.inventory).filter((entry) => entry[1] > 0);
-        if (!entries.length) { const empty = document.createElement('span'); empty.className = 'empty'; empty.textContent = '還沒有拾獲物品。'; root.append(empty); return; }
-        entries.forEach(([name, count]) => { const chip = document.createElement('span'); chip.className = 'item-chip'; chip.textContent = name + ' ×' + count; root.append(chip); });
+        const entries = [['health_potion', state.potions], ...Object.entries(state.inventory).filter((entry) => entry[1] > 0)];
+        if (entries.length === 1 && entries[0][1] <= 0) {
+          const empty = document.createElement('span'); empty.className = 'empty'; empty.textContent = '尚無其他物品；可透過擊退魔物取得素材。'; root.append(empty);
+        }
+        entries.forEach(([itemId, count]) => {
+          const item = Object.prototype.hasOwnProperty.call(itemDefinitions, itemId) ? itemDefinitions[itemId] : { name: itemId.startsWith('legacy:') ? itemId.slice(7) : itemId, category: '舊存檔物品', description: '保留自舊版存檔，暫無物品資料。', sellPrice: 0, sellable: false };
+          const row = document.createElement('div'); row.className = 'inventory-item';
+          const info = document.createElement('div');
+          const name = document.createElement('div'); name.className = 'item-name'; name.textContent = item.name + ' ×' + count;
+          const meta = document.createElement('div'); meta.className = 'item-meta';
+          meta.textContent = item.category + '｜' + item.description + (item.sellable ? '｜收購價 ' + item.sellPrice + ' G／個' : '｜不可出售');
+          info.append(name, meta);
+          const actions = document.createElement('div'); actions.className = 'item-actions';
+          const addAction = (action, label, disabled, className) => {
+            const button = document.createElement('button'); button.type = 'button'; button.dataset.action = action; button.dataset.itemId = itemId;
+            button.textContent = label; button.disabled = Boolean(disabled); if (className) button.className = className; actions.append(button);
+          };
+          if (itemId === 'health_potion') {
+            addAction('use-potion', '使用', count < 1 || currentHp >= maxHp(), 'use-item');
+          } else {
+            addAction('sell-one', '出售 1 個', !item.sellable || count < 1 || state.gold >= 1_000_000_000_000, '');
+            addAction('sell-all', '全部出售', !item.sellable || count < 1 || state.gold >= 1_000_000_000_000, '');
+          }
+          row.append(info, actions); root.append(row);
+        });
       }
       function render() {
         const character = characters[state.character] || characters.boris;
@@ -745,11 +903,19 @@
         $('playerBattleImage').src = 'assets/' + (character.fullBody || character.portrait);
         $('playerBattleImage').alt = character.name;
         ['stab','hack','dex','agi','int','mr','def'].forEach((key) => { $(key + 'Value').textContent = state.stats[key]; });
-        $('mpValue').textContent = startingBuild.mp; $('spValue').textContent = startingBuild.sp;
-        $('atkValue').textContent = attackPower(); $('defValue').textContent = defense();
-        ['stab','hack','dex','agi','int','mr','def'].forEach((key) => { $(key + 'Points').textContent = state.statPoints; document.querySelector('[data-stat="'+key+'"]').disabled = state.statPoints < 1; });
+        $('mpValue').textContent = Math.floor(maxMp()); $('spValue').textContent = Math.floor(maxSp());
+        $('mdefValue').textContent = magicDefense();
+        $('atkValue').textContent = attackPower(); $('pdefValue').textContent = defense();
+        $('statPointsSummary').textContent = '自由點數：' + state.statPoints;
+        ['stab','hack','dex','agi','int','mr','def'].forEach((key) => {
+          document.querySelector('[data-stat="' + key + '"]').disabled = state.statPoints < 1;
+        });
         $('hpText').textContent = Math.ceil(currentHp) + ' / ' + hp;
         $('hpFill').style.width = Math.max(0, Math.min(100, currentHp / hp * 100)) + '%';
+        $('spText').textContent = Math.floor(currentSp) + ' / ' + Math.floor(maxSp());
+        $('spFill').style.width = Math.max(0, Math.min(100, currentSp / maxSp() * 100)) + '%';
+        $('mpText').textContent = Math.floor(currentMp) + ' / ' + Math.floor(maxMp());
+        $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
         $('enemyLevel').textContent = '魔物 Lv. ' + currentFoe.level + ' · HP ' + currentFoe.hp + ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi;
@@ -764,6 +930,7 @@
         $('upgradeButton').textContent = '強化武器 +' + state.weapon + ' · ' + (45 * (state.weapon + 1)) + ' G';
         $('upgradeButton').disabled = state.gold < 45 * (state.weapon + 1) || state.weapon >= 10;
         $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · 25 G';
+        $('potionButton').disabled = state.gold < 25 || state.potions >= 99;
         $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
         $('characterSelect').value = state.character;
@@ -783,7 +950,7 @@
         save(); render();
       }
       function attackNow() {
-        oneAttack();
+        performSelectedSkill(true);
         save(); render();
       }
 
@@ -801,7 +968,6 @@
       });
       $('confirmCharacter').addEventListener('click', () => {
         applyBuild(pendingCharacter, pendingType);
-        currentHp = maxHp();
         attackRemainder = 0;
         gameStarted = true;
         lastTick = Date.now();
@@ -827,14 +993,47 @@
       });
       $('potionButton').addEventListener('click', () => {
         if (state.gold < 25) { toast('銀幣不足，無法補給。'); return; }
-        state.gold -= 25; state.potions += 1; toast('補給藥水 ×1'); pushLog('在旅店補充了一瓶藥水。'); save(); render();
+        if (state.potions >= 99) { toast('生命藥水已達持有上限（99 瓶）。'); return; }
+        state.gold -= 25; state.potions += 1; inventoryNeedsRender = true; toast('補給生命藥水 ×1'); pushLog('在旅店補充了一瓶生命藥水。'); save(); render();
+      });
+      $('inventoryList').addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button || button.disabled) return;
+        const action = button.dataset.action;
+        const itemId = button.dataset.itemId;
+        if (action === 'use-potion' && itemId === 'health_potion') {
+          if (state.potions < 1) { toast('沒有生命藥水。'); return; }
+          if (currentHp >= maxHp()) { toast('HP 已滿，無須使用藥水。'); return; }
+          const recovery = Math.max(1, Math.round(maxHp() * .35));
+          const actual = Math.min(recovery, maxHp() - currentHp);
+          currentHp += actual;
+          state.potions -= 1;
+          inventoryNeedsRender = true;
+          toast('生命藥水生效，恢復 ' + Math.floor(actual) + ' HP。');
+          pushLog('使用生命藥水，恢復 ' + Math.floor(actual) + ' HP。');
+        } else if (action === 'sell-one' || action === 'sell-all') {
+          const item = itemDefinitions[itemId];
+          const owned = safeInt(state.inventory[itemId], 0, 0, 1_000_000);
+          if (!item || !item.sellable || owned < 1 || item.sellPrice < 0) return;
+          const quantity = action === 'sell-all' ? owned : 1;
+          const income = quantity * item.sellPrice;
+          if (income <= 0) { toast('此物品目前沒有收購價格。'); return; }
+          if (state.gold + income > 1_000_000_000_000) { toast('銀幣已達持有上限，無法出售。'); return; }
+          state.inventory[itemId] = owned - quantity;
+          if (state.inventory[itemId] <= 0) delete state.inventory[itemId];
+          state.gold += income;
+          inventoryNeedsRender = true;
+          toast('出售 ' + item.name + ' ×' + quantity + '，獲得 ' + income + ' G。');
+          pushLog('出售 ' + item.name + ' ×' + quantity + '，獲得 ' + income + ' G。');
+        }
+        save(); render();
       });
 
       // 離線期間以同一套戰鬥規則結算，最多累積八小時。
       const now = Date.now();
       const lastSeen = Number.isFinite(state.lastSeen) ? state.lastSeen : now;
       const elapsed = Math.max(0, Math.min(MAX_OFFLINE_MS, now - lastSeen));
-      if (elapsed > 0 && state.autoBattle) {
+      if (elapsed > 0) {
         const beforeKills = state.kills;
         const beforeGold = state.gold;
         simulate(elapsed);
@@ -843,7 +1042,9 @@
           const minutes = Math.floor(elapsed / 60_000);
           const notice = $('offlineNotice');
           notice.style.display = 'block';
-          notice.textContent = '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G。離線收益最多計算 8 小時。';
+          notice.textContent = state.autoBattle
+            ? '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G；SP、MP 已依時間恢復。離線收益最多計算 8 小時。'
+            : '角色離線了 ' + minutes + ' 分鐘；冒險已暫停，SP、MP 已依時間恢復。離線恢復最多計算 8 小時。';
         }
         if (earnedKills > 0) pushLog('離線冒險結算：' + earnedKills + ' 隻魔物。');
       }
