@@ -1,0 +1,5 @@
+﻿skill_id,name,skill_type,resource_type,resource_cost,power_multiplier,int_scaling,duration,cooldown,target_type,description,required_level
+slash,重斬,物理,SP,60,1.65,0.0,0,0,單體,消耗 60 SP，施展強力斬擊造成 165% 物理傷害。,1
+quick,迅擊,物理,SP,50,1.5,0.0,0,0,單體,消耗 50 SP，連續進行 2 次 75% 物理攻擊（總計 150%）。,1
+focus,專注,輔助,SP,80,1.0,0.0,3,0,自身,消耗 80 SP，接下來的 3 次擊殺獲得 +20% 經驗值，並進行一次普通攻擊。,1
+magic,魔法彈,魔法,MP,40,1.6,4.0,0,0,單體,消耗 40 MP，凝聚魔力發射魔法彈造成 160% 魔法傷害（受 INT × 4 加成）。,1

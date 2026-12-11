@@ -1,0 +1,10 @@
+﻿achievement_id,name,description,condition_type,condition_value,reward_gold,reward_item_id
+first_kill,初次狩獵,擊退第一隻魔物。,kills,1,30,
+slayer_100,百戰獵人,累計擊退 100 隻魔物。,kills,100,180,
+level_25,中階冒險者,角色達到 Lv.25。,level,25,250,
+level_60,遺跡征服者,角色達到 Lv.60。,level,60,800,
+map_explorer,遠征者,探索過至少 5 張不同地圖。,maps_visited,5,300,
+first_craft,初級工匠,成功製作第一件裝備。,crafted_count,1,120,
+boss_hunter,首領獵人,擊敗第一隻區域首領。,boss_kills,1,500,
+boss_all,終極討伐者,擊敗 7 種區域首領。,boss_clears,7,2500,
+quest_5,委託達人,完成 5 項冒險任務。,completed_quests,5,700,

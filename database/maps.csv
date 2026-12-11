@@ -1,0 +1,11 @@
+﻿map_id,name,description,min_level,max_level,required_level,monster_ids,boss_id,background,unlock_condition
+crandia1,克蘭迪平原1,那維克郊外微風吹拂的草原，適合新手冒險者起步探索。,1,7,1,mon_jelly_chicken;mon_green_leaf_jelly;mon_bubu;mon_gulugubu;mon_black_cat;mon_scorpion,,assets/crandia-plain-1.gif,角色等級達到 Lv.1
+crandia12,克蘭迪平原1-2,克蘭迪平原深處，出現果子樹與身手敏捷的鴨戰士、紅貓。,1,12,5,mon_fruit_tree;mon_dudu;mon_black_cat;mon_red_cat;mon_duck_warrior;mon_scorpion,,assets/crandia-plain-1-2.gif,角色等級達到 Lv.5
+crandia13,克蘭迪平原1-3,平原邊境的危險地帶，棲息著千年樹精與劇毒蠍群。,6,17,10,mon_poison_jelly;mon_black_cat;mon_kuromino;mon_mingkus;mon_tree_spirit;mon_rockbeak;mon_poison_scorpion,,assets/crandia-plain-1-3.gif,角色等級達到 Lv.10
+mistwood,霧影森林,終年籠罩薄霧的古老森林，深處沉睡著千年古樹守衛。,18,22,18,mon_mist_wolf;mon_moss_shroom;mon_moon_fairy;mon_vine_guard,mistwood_guardian,assets/crandia-plain-1-3.gif,角色等級達到 Lv.18
+crystalcave,水晶洞窟,閃耀著魔力微光的地下晶窟，由深層晶窟魔像鎮守。,25,30,25,mon_crystal_bug;mon_cave_bat;mon_crystal_golem;mon_deep_crystal_beast,crystal_colossus,assets/crandia-plain-1-2.gif,角色等級達到 Lv.25
+emberwastes,赤焰荒原,炙熱熔岩流淌的焦土荒原，熔核巨獸在此咆哮。,35,40,35,mon_scorch_lizard;mon_ash_hound;mon_molten_beetle;mon_volcano_giant,ember_behemoth,assets/crandia-plain-1-3.gif,角色等級達到 Lv.35
+frostvalley,冰封山谷,寒風刺骨的永凍山谷，永霜女王統治著這片冰雪領域。,48,54,48,mon_snow_hound;mon_ice_spirit;mon_frost_crab;mon_frost_watcher,frost_queen,assets/crandia-plain-1-2.gif,角色等級達到 Lv.48
+ancientruins,失落古代遺跡,刻滿神秘符文的古代王陵遺跡，失落王陵守墓者守護著封印。,60,66,60,mon_ruin_statue;mon_rune_guard;mon_seal_mage;mon_ancient_automaton,ancient_sentinel,assets/crandia-plain-1-3.gif,角色等級達到 Lv.60
+magicrift,魔力裂谷,空間與魔力高度扭曲的裂隙地帶，裂隙監視者凝視著入侵者。,75,82,75,mon_rift_stalker;mon_chaos_beast;mon_mana_devourer;mon_void_ranger,rift_watcher,assets/crandia-plain-1-2.gif,角色等級達到 Lv.75
+finalaltar,終焉祭壇,旅途終點的古代祭壇，終焉巨龍在此等待最強的冒險者。,88,95,88,mon_final_acolyte;mon_abyss_wyvern;mon_end_warlock;mon_obsidian_guard,world_ender,assets/crandia-plain-1-3.gif,角色等級達到 Lv.88
