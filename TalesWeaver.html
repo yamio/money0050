@@ -368,42 +368,127 @@
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
-        inventory: {}, lastSeen: Date.now()
+        inventory: {}, lastSeen: Date.now(), currentHp: null, foeIndex: null, enemyHp: null, attackRemainder: 0
       };
+      const $ = (id) => document.getElementById(id);
       let state = loadState();
-      if (!characters[state.character]) state.character = 'boris';
       let pendingCharacter = state.character;
-      let pendingType = Number.isInteger(state.startingType) ? state.startingType : 0;
+      let pendingType = state.startingType;
       let gameStarted = false;
-      if (!maps.some((map) => map.id === state.map)) state.map = 'crandia1';
-      let currentHp = maxHp();
-      let currentFoe = pickFoe(currentMap());
-      let enemyHp = currentFoe.hp;
-      let attackRemainder = 0;
+      let currentHp = Number.isFinite(state.currentHp)
+        ? Math.max(1, Math.min(maxHp(), state.currentHp))
+        : maxHp();
+      const restoredFoe = Number.isInteger(state.foeIndex) ? currentMap().foes[state.foeIndex] : null;
+      let currentFoe = restoredFoe || pickFoe(currentMap());
+      let enemyHp = restoredFoe && Number.isFinite(state.enemyHp)
+        ? Math.max(1, Math.min(currentFoe.hp, state.enemyHp))
+        : currentFoe.hp;
+      let attackRemainder = Number.isFinite(state.attackRemainder)
+        ? Math.max(0, Math.min(attackInterval() - 1, state.attackRemainder))
+        : 0;
       let lastTick = Date.now();
+      let lastSaveAt = 0;
+      let inventoryNeedsRender = true;
       let toastTimer;
       let suppressLog = true;
-      const $ = (id) => document.getElementById(id);
 
+      function cloneDefaults() {
+        return { ...defaults, stats: { ...defaults.stats }, inventory: {} };
+      }
+      function isRecord(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value);
+      }
+      function safeInt(value, fallback, min, max) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return fallback;
+        return Math.max(min, Math.min(max, Math.trunc(number)));
+      }
       function loadState() {
         try {
-          const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-          if (!saved || !saved.stats) return structuredClone(defaults);
-          const legacyStats = saved.stats && !('stab' in saved.stats);
-          const savedStats = legacyStats ? {
-            stab: Number(saved.stats.str) || 0, hack: 0,
-            dex: Number(saved.stats.agi) || 0, agi: 0,
-            int: Number(saved.stats.int) || 0, mr: 0,
-            def: Number(saved.stats.vit) || 0
-          } : (saved.stats || {});
-          const loaded = { ...structuredClone(defaults), ...saved, stats: { ...defaults.stats, ...savedStats }, inventory: saved.inventory || {} };
-          if (!characters[loaded.character]) loaded.character = 'boris';
-          if (!Number.isInteger(loaded.startingType) || !characters[loaded.character].starts[loaded.startingType]) {
-            loaded.startingType = 0;
-            loaded.stats = statsFromStart(characters[loaded.character].starts[0]);
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return cloneDefaults();
+          const saved = JSON.parse(raw);
+          if (!isRecord(saved)) return cloneDefaults();
+
+          const character = characters[saved.character] ? saved.character : defaults.character;
+          const characterData = characters[character];
+          const validStartingType = Number.isInteger(saved.startingType) && Boolean(characterData.starts[saved.startingType]);
+          const startingType = validStartingType ? saved.startingType : 0;
+          const level = safeInt(saved.level, defaults.level, 1, 99);
+          const rawStats = isRecord(saved.stats) ? saved.stats : {};
+          const legacyStats = !Object.prototype.hasOwnProperty.call(rawStats, 'stab');
+          const migratedStats = legacyStats ? {
+            stab: Number(rawStats.str) || 0,
+            hack: 0,
+            dex: Number(rawStats.agi) || 0,
+            agi: 0,
+            int: Number(rawStats.int) || 0,
+            mr: 0,
+            def: Number(rawStats.vit) || 0
+          } : rawStats;
+          const baseStats = statsFromStart(characterData.starts[startingType]);
+          const stats = {};
+          Object.keys(defaults.stats).forEach((key) => {
+            stats[key] = safeInt(migratedStats[key], baseStats[key], 0, 9999);
+          });
+          if (!validStartingType || !Object.keys(rawStats).length) {
+            Object.assign(stats, baseStats);
           }
-          return loaded;
-        } catch (_) { return structuredClone(defaults); }
+
+          let exp = safeInt(saved.exp, 0, 0, 1_000_000_000);
+          let normalizedLevel = level;
+          let statPoints = safeInt(saved.statPoints, 0, 0, 1_000_000);
+          while (normalizedLevel < 99 && exp >= 30 + normalizedLevel * normalizedLevel * 18) {
+            exp -= 30 + normalizedLevel * normalizedLevel * 18;
+            normalizedLevel += 1;
+            statPoints = Math.min(1_000_000, statPoints + 3);
+          }
+          if (normalizedLevel >= 99) exp = 0;
+
+          const mapCandidate = maps.find((item) => item.id === saved.map && item.requirement <= normalizedLevel);
+          const map = mapCandidate || maps[0];
+          const inventory = Object.create(null);
+          if (isRecord(saved.inventory)) {
+            Object.entries(saved.inventory).slice(0, 100).forEach(([name, count]) => {
+              const safeName = String(name).slice(0, 60);
+              const safeCount = safeInt(count, 0, 0, 1_000_000);
+              if (safeName && safeCount > 0 && safeName !== '__proto__') inventory[safeName] = safeCount;
+            });
+          }
+          const now = Date.now();
+          const lastSeenValue = Number(saved.lastSeen);
+          const lastSeen = Number.isFinite(lastSeenValue) && lastSeenValue > 0
+            ? Math.min(now, lastSeenValue) : now;
+          const foeIndex = Number.isInteger(saved.foeIndex)
+            ? safeInt(saved.foeIndex, -1, -1, map.foes.length - 1) : -1;
+          const validFoeIndex = foeIndex >= 0 ? foeIndex : null;
+          const enemyHpValue = typeof saved.enemyHp === 'number' ? saved.enemyHp : NaN;
+
+          return {
+            character,
+            startingType,
+            level: normalizedLevel,
+            exp,
+            gold: safeInt(saved.gold, defaults.gold, 0, 1_000_000_000_000),
+            kills: safeInt(saved.kills, 0, 0, 1_000_000_000_000),
+            statPoints,
+            stats,
+            weapon: safeInt(saved.weapon, defaults.weapon, 0, 10),
+            potions: safeInt(saved.potions, defaults.potions, 0, 1_000_000),
+            map: map.id,
+            skill: ['slash', 'quick', 'focus'].includes(saved.skill) ? saved.skill : defaults.skill,
+            autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
+            inventory,
+            lastSeen,
+            currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
+            foeIndex: validFoeIndex,
+            enemyHp: Number.isFinite(enemyHpValue) && enemyHpValue > 0 ? enemyHpValue : null,
+            attackRemainder: typeof saved.attackRemainder === 'number' && Number.isFinite(saved.attackRemainder)
+              ? Math.max(0, Math.min(2500, saved.attackRemainder)) : 0
+          };
+        } catch (_) {
+          return cloneDefaults();
+        }
       }
       function startFor(characterId, typeIndex) {
         const character = characters[characterId] || characters.boris;
@@ -413,6 +498,8 @@
         return { stab: start.stab, hack: start.hack, dex: start.dex, agi: start.agi, int: start.int, mr: start.mr, def: start.def };
       }
       function applyBuild(characterId, typeIndex) {
+        characterId = characters[characterId] ? characterId : state.character;
+        typeIndex = Number.isInteger(typeIndex) && characters[characterId].starts[typeIndex] ? typeIndex : 0;
         const oldBase = statsFromStart(startFor(state.character, state.startingType));
         const newStart = startFor(characterId, typeIndex);
         const newBase = statsFromStart(newStart);
@@ -437,9 +524,19 @@
         return Math.max(850, 2500 * (1 - haste));
       }
       function save() {
-        state.lastSeen = Date.now();
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); $('saveState').textContent = '● 本機存檔'; }
-        catch (_) { $('saveState').textContent = '! 存檔空間不足'; }
+        const savedAt = Date.now();
+        state.lastSeen = savedAt;
+        state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
+        state.foeIndex = Math.max(0, currentMap().foes.indexOf(currentFoe));
+        state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(currentFoe.hp, enemyHp)) : currentFoe.hp;
+        state.attackRemainder = Math.max(0, Math.min(attackInterval() - 1, attackRemainder));
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          lastSaveAt = savedAt;
+          $('saveState').textContent = '● 本機存檔';
+        } catch (_) {
+          $('saveState').textContent = '! 存檔失敗（儲存空間或權限不足）';
+        }
       }
       function pushLog(message) {
         if (suppressLog) return;
@@ -510,15 +607,17 @@
         });
       }
       function gainExp(amount) {
+        if (!Number.isFinite(amount) || amount <= 0 || state.level >= 99) return;
         state.exp += amount;
         while (state.exp >= expNeeded() && state.level < 99) {
           state.exp -= expNeeded();
           state.level += 1;
-          state.statPoints += 3;
+          state.statPoints = Math.min(1_000_000, state.statPoints + 3);
           currentHp = maxHp();
           pushLog('等級提升！現在是 Lv. ' + state.level + '，獲得 3 點素質點數。');
           toast('等級提升！Lv. ' + state.level);
         }
+        if (state.level >= 99) state.exp = 0;
       }
       function defeatEnemy() {
         const map = currentMap();
@@ -529,6 +628,7 @@
         gainExp(Math.floor(foe.exp * expBonus));
         if (state.kills % 4 === 0) {
           state.inventory[foe.drop] = (state.inventory[foe.drop] || 0) + 1;
+          inventoryNeedsRender = true;
           $('dropLine').textContent = '拾獲了「' + foe.drop + '」';
           pushLog('拾獲道具：' + foe.drop + '。');
         }
@@ -545,11 +645,11 @@
         const skillMult = state.skill === 'slash' ? 1.65 : 1;
         const damage = Math.max(1, Math.floor(attackPower() * skillMult * (.9 + Math.random() * .2)));
         enemyHp -= damage;
-        if (!suppressLog) { $('battleStatus').textContent = '你對 ' + foe.name + ' 造成 ' + damage + ' 點傷害。'; }
+        if (!suppressLog) $('battleStatus').textContent = '你對 ' + foe.name + ' 造成 ' + damage + ' 點傷害。';
         if (enemyHp <= 0) {
           defeatEnemy();
           pushLog('擊退了 ' + foe.name + '，獲得 ' + foe.exp + ' EXP、' + foe.gold + ' G。');
-          $('battleStatus').textContent = '擊退 ' + foe.name + '！下一隻魔物出現了。';
+          if (!suppressLog) $('battleStatus').textContent = '擊退 ' + foe.name + '！下一隻魔物出現了。';
         } else {
           const incoming = Math.max(1, foe.atk - defense());
           currentHp -= incoming;
@@ -557,22 +657,31 @@
             currentHp = maxHp();
             enemyHp = currentFoe.hp;
             pushLog('你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
-            $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
+            if (!suppressLog) $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
           }
         }
       }
       function simulate(ms) {
-        if (!state.autoBattle || ms <= 0) return 0;
+        if (!state.autoBattle || !Number.isFinite(ms) || ms <= 0) return 0;
+        const interval = attackInterval();
         const total = attackRemainder + ms;
-        let hits = Math.floor(total / attackInterval());
-        attackRemainder = total % attackInterval();
+        const hits = Math.floor(total / interval);
+        attackRemainder = total % interval;
         const wasSuppressing = suppressLog;
         if (hits > 3) suppressLog = true;
-        const count = Math.min(hits, 30000);
-        for (let i = 0; i < count; i++) oneAttack();
-        suppressLog = wasSuppressing;
-        if (hits > 3) pushLog('冒險持續進行中……這段時間擊退了 ' + hits + ' 隻魔物。');
-        return hits;
+        let completed = 0;
+        try {
+          // 八小時上限約 33,883 次攻擊，完整執行，避免統計與實際結算脫節。
+          while (completed < hits) {
+            const batchSize = Math.min(1000, hits - completed);
+            for (let i = 0; i < batchSize; i++) oneAttack();
+            completed += batchSize;
+          }
+        } finally {
+          suppressLog = wasSuppressing;
+        }
+        if (completed > 3) pushLog('冒險持續進行中……這段時間執行了 ' + completed + ' 次攻擊。');
+        return completed;
       }
       function renderMaps() {
         const root = $('mapList');
@@ -580,12 +689,14 @@
         maps.forEach((map) => {
           const locked = state.level < map.requirement;
           const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.mapId = map.id;
           button.className = 'map-option' + (state.map === map.id ? ' selected' : '');
           button.disabled = locked;
           const title = document.createElement('span');
           title.className = 'map-title';
           const name = document.createElement('b'); name.textContent = map.name;
-          const tag = document.createElement('span'); tag.className = locked ? 'lock' : '';
+          const tag = document.createElement('span'); tag.className = 'map-status' + (locked ? ' lock' : '');
           tag.textContent = locked ? 'Lv.' + map.requirement + ' 開放' : '可探索';
           title.append(name, tag);
           const meta = document.createElement('div'); meta.className = 'map-meta';
@@ -594,6 +705,20 @@
           button.append(title, meta);
           button.addEventListener('click', () => changeMap(map.id));
           root.append(button);
+        });
+      }
+      function updateMapListState() {
+        $('mapList').querySelectorAll('[data-map-id]').forEach((button) => {
+          const map = maps.find((item) => item.id === button.dataset.mapId);
+          if (!map) return;
+          const locked = state.level < map.requirement;
+          button.disabled = locked;
+          button.classList.toggle('selected', state.map === map.id);
+          const tag = button.querySelector('.map-status');
+          if (tag) {
+            tag.textContent = locked ? 'Lv.' + map.requirement + ' 開放' : '可探索';
+            tag.classList.toggle('lock', locked);
+          }
         });
       }
       function renderInventory() {
@@ -607,8 +732,8 @@
         const map = currentMap();
         const hp = maxHp();
         $('levelValue').textContent = 'Lv. ' + state.level;
-        $('xpValue').textContent = state.exp.toLocaleString() + ' / ' + expNeeded().toLocaleString();
-        $('xpFill').style.width = Math.min(100, state.exp / expNeeded() * 100) + '%';
+        $('xpValue').textContent = state.level >= 99 ? 'MAX' : state.exp.toLocaleString() + ' / ' + expNeeded().toLocaleString();
+        $('xpFill').style.width = (state.level >= 99 ? 100 : Math.min(100, state.exp / expNeeded() * 100)) + '%';
         $('goldValue').textContent = state.gold.toLocaleString() + ' G';
         $('killsValue').textContent = state.kills.toLocaleString();
         $('heroName').textContent = character.name;
@@ -643,9 +768,11 @@
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
         $('characterSelect').value = state.character;
         $('skillSelect').value = state.skill;
-        $('mapList').querySelectorAll('.map-option').forEach((button, index) => button.classList.toggle('selected', maps[index].id === state.map));
-        renderInventory();
-        renderMaps();
+        updateMapListState();
+        if (inventoryNeedsRender) {
+          renderInventory();
+          inventoryNeedsRender = false;
+        }
       }
       function changeMap(id) {
         const map = maps.find((m) => m.id === id);
@@ -675,6 +802,7 @@
       $('confirmCharacter').addEventListener('click', () => {
         applyBuild(pendingCharacter, pendingType);
         currentHp = maxHp();
+        attackRemainder = 0;
         gameStarted = true;
         lastTick = Date.now();
         pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
@@ -682,7 +810,7 @@
       });
       $('toggleBattle').addEventListener('click', () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); });
       $('manualAttack').addEventListener('click', attackNow);
-      $('characterSelect').addEventListener('change', (event) => { applyBuild(event.target.value, 0); pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); });
+      $('characterSelect').addEventListener('change', (event) => { applyBuild(event.target.value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); });
       $('skillSelect').addEventListener('change', (event) => { state.skill = event.target.value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); });
       document.querySelectorAll('[data-stat]').forEach((button) => button.addEventListener('click', () => {
         const stat = button.dataset.stat;
@@ -704,30 +832,41 @@
 
       // 離線期間以同一套戰鬥規則結算，最多累積八小時。
       const now = Date.now();
-      const elapsed = Math.max(0, Math.min(MAX_OFFLINE_MS, now - (Number(state.lastSeen) || now)));
-      if (elapsed > 60_000 && state.autoBattle) {
+      const lastSeen = Number.isFinite(state.lastSeen) ? state.lastSeen : now;
+      const elapsed = Math.max(0, Math.min(MAX_OFFLINE_MS, now - lastSeen));
+      if (elapsed > 0 && state.autoBattle) {
         const beforeKills = state.kills;
         const beforeGold = state.gold;
         simulate(elapsed);
-        const minutes = Math.floor(elapsed / 60_000);
         const earnedKills = state.kills - beforeKills;
-        const notice = $('offlineNotice');
-        notice.style.display = 'block';
-        notice.textContent = '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G。離線收益最多計算 8 小時。';
-        pushLog('離線冒險結算：' + earnedKills + ' 隻魔物。');
+        if (elapsed > 60_000) {
+          const minutes = Math.floor(elapsed / 60_000);
+          const notice = $('offlineNotice');
+          notice.style.display = 'block';
+          notice.textContent = '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G。離線收益最多計算 8 小時。';
+        }
+        if (earnedKills > 0) pushLog('離線冒險結算：' + earnedKills + ' 隻魔物。');
       }
       suppressLog = false;
       pushLog('旅程開始。你正在「' + currentMap().name + '」探索。');
-      render(); save();
+      renderMaps();
+      render();
+      save();
       showScreen('start');
       setInterval(() => {
         if (!gameStarted) return;
         const current = Date.now();
-        const delta = Math.min(10_000, Math.max(0, current - lastTick));
+        // 以實際經過時間結算；單次最多八小時，與離線收益上限一致。
+        const delta = Math.min(MAX_OFFLINE_MS, Math.max(0, current - lastTick));
         lastTick = current;
         simulate(delta);
-        render(); save();
+        render();
+        if (current - lastSaveAt >= 5000) save();
       }, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') save();
+      });
+      window.addEventListener('pagehide', save);
     })();
   </script>
 </body>
