@@ -1,24 +1,78 @@
 affix_id,name,category,stat,operation,value,min_level,max_level,weight
-hp_minor,生命,defense,hp,flat,20,1,200,100
-hp_major,強韌,defense,hp,flat,60,20,200,45
-atk_minor,鋒利,offense,atk,flat,3,1,200,100
-atk_major,破壞,offense,atk,flat,12,30,200,40
-matk_minor,魔力,offense,matk,flat,3,1,200,100
-matk_major,奧術,offense,matk,flat,12,30,200,40
-def_minor,堅固,defense,def,flat,2,1,200,100
-def_major,壁壘,defense,def,flat,8,30,200,40
-mdef_minor,抗魔,defense,mdef,flat,2,1,200,100
-mdef_major,魔障,defense,mdef,flat,8,30,200,40
-stab_bonus,刺擊專精,offense,stab,flat,2,1,200,80
-hack_bonus,斬擊專精,offense,hack,flat,2,1,200,80
-int_bonus,智慧,utility,int,flat,2,1,200,80
-dex_bonus,精準,utility,dex,flat,2,1,200,80
-agi_bonus,迅捷,utility,agi,flat,2,1,200,80
-mr_bonus,精神,utility,mr,flat,2,1,200,80
-sp_bonus,耐力,utility,sp,flat,30,1,200,65
-mp_bonus,法力,utility,mp,flat,30,1,200,65
-crit_rate,致命,offense,critPct,pct,0.02,10,200,35
-evasion_rate,靈巧,defense,evasionPct,pct,0.02,10,200,35
-accuracy_rate,命中,offense,accuracyPct,pct,0.03,10,200,35
-attack_speed,迅速,offense,attackSpeedPct,pct,0.02,20,200,25
-damage_reduction,守護,defense,damageReductionPct,pct,0.02,20,200,25
+hp_minor,生命,defense,hp,flat,20,1,24,100
+hp_major,強韌,defense,hp,flat,60,20,59,45
+atk_minor,鋒利,offense,atk,flat,3,1,24,100
+atk_major,破壞,offense,atk,flat,12,30,59,40
+matk_minor,魔力,offense,matk,flat,3,1,24,100
+matk_major,奧術,offense,matk,flat,12,30,59,40
+def_minor,堅固,defense,def,flat,2,1,24,100
+def_major,壁壘,defense,def,flat,8,30,59,40
+mdef_minor,抗魔,defense,mdef,flat,2,1,24,100
+mdef_major,魔障,defense,mdef,flat,8,30,59,40
+stab_bonus,刺擊專精,offense,stab,flat,2,1,24,80
+hack_bonus,斬擊專精,offense,hack,flat,2,1,24,80
+int_bonus,智慧,utility,int,flat,2,1,24,80
+dex_bonus,精準,utility,dex,flat,2,1,24,80
+agi_bonus,迅捷,utility,agi,flat,2,1,24,80
+mr_bonus,精神,utility,mr,flat,2,1,24,80
+sp_bonus,耐力,utility,sp,flat,30,1,24,65
+mp_bonus,法力,utility,mp,flat,30,1,24,65
+crit_rate,致命,offense,critPct,pct,0.02,10,24,35
+evasion_rate,靈巧,defense,evasionPct,pct,0.02,10,24,35
+accuracy_rate,命中,offense,accuracyPct,pct,0.03,10,24,35
+attack_speed,迅速,offense,attackSpeedPct,pct,0.02,20,59,25
+damage_reduction,守護,defense,damageReductionPct,pct,0.02,20,59,25
+hp_minor_t3,生命 III,defense,hp,flat,60,60,99,75
+hp_minor_t4,生命 IV,defense,hp,flat,100,100,149,50
+hp_minor_t5,生命 V,defense,hp,flat,160,150,200,30
+atk_minor_t3,鋒利 III,offense,atk,flat,9,60,99,75
+atk_minor_t4,鋒利 IV,offense,atk,flat,15,100,149,50
+atk_minor_t5,鋒利 V,offense,atk,flat,24,150,200,30
+matk_minor_t3,魔力 III,offense,matk,flat,9,60,99,75
+matk_minor_t4,魔力 IV,offense,matk,flat,15,100,149,50
+matk_minor_t5,魔力 V,offense,matk,flat,24,150,200,30
+def_minor_t3,堅固 III,defense,def,flat,6,60,99,75
+def_minor_t4,堅固 IV,defense,def,flat,10,100,149,50
+def_minor_t5,堅固 V,defense,def,flat,16,150,200,30
+mdef_minor_t3,抗魔 III,defense,mdef,flat,6,60,99,75
+mdef_minor_t4,抗魔 IV,defense,mdef,flat,10,100,149,50
+mdef_minor_t5,抗魔 V,defense,mdef,flat,16,150,200,30
+stab_bonus_t3,刺擊專精 III,offense,stab,flat,6,60,99,60
+stab_bonus_t4,刺擊專精 IV,offense,stab,flat,10,100,149,40
+stab_bonus_t5,刺擊專精 V,offense,stab,flat,16,150,200,24
+hack_bonus_t3,斬擊專精 III,offense,hack,flat,6,60,99,60
+hack_bonus_t4,斬擊專精 IV,offense,hack,flat,10,100,149,40
+hack_bonus_t5,斬擊專精 V,offense,hack,flat,16,150,200,24
+int_bonus_t3,智慧 III,utility,int,flat,6,60,99,60
+int_bonus_t4,智慧 IV,utility,int,flat,10,100,149,40
+int_bonus_t5,智慧 V,utility,int,flat,16,150,200,24
+dex_bonus_t3,精準 III,utility,dex,flat,6,60,99,60
+dex_bonus_t4,精準 IV,utility,dex,flat,10,100,149,40
+dex_bonus_t5,精準 V,utility,dex,flat,16,150,200,24
+agi_bonus_t3,迅捷 III,utility,agi,flat,6,60,99,60
+agi_bonus_t4,迅捷 IV,utility,agi,flat,10,100,149,40
+agi_bonus_t5,迅捷 V,utility,agi,flat,16,150,200,24
+mr_bonus_t3,精神 III,utility,mr,flat,6,60,99,60
+mr_bonus_t4,精神 IV,utility,mr,flat,10,100,149,40
+mr_bonus_t5,精神 V,utility,mr,flat,16,150,200,24
+sp_bonus_t3,耐力 III,utility,sp,flat,90,60,99,49
+sp_bonus_t4,耐力 IV,utility,sp,flat,150,100,149,33
+sp_bonus_t5,耐力 V,utility,sp,flat,240,150,200,20
+mp_bonus_t3,法力 III,utility,mp,flat,90,60,99,49
+mp_bonus_t4,法力 IV,utility,mp,flat,150,100,149,33
+mp_bonus_t5,法力 V,utility,mp,flat,240,150,200,20
+crit_rate_t3,致命 III,offense,critPct,pct,0.06,60,99,26
+crit_rate_t4,致命 IV,offense,critPct,pct,0.1,100,149,18
+crit_rate_t5,致命 V,offense,critPct,pct,0.16,150,200,11
+evasion_rate_t3,靈巧 III,defense,evasionPct,pct,0.06,60,99,26
+evasion_rate_t4,靈巧 IV,defense,evasionPct,pct,0.1,100,149,18
+evasion_rate_t5,靈巧 V,defense,evasionPct,pct,0.16,150,200,11
+accuracy_rate_t3,命中 III,offense,accuracyPct,pct,0.09,60,99,26
+accuracy_rate_t4,命中 IV,offense,accuracyPct,pct,0.15,100,149,18
+accuracy_rate_t5,命中 V,offense,accuracyPct,pct,0.24,150,200,11
+attack_speed_t3,迅速 III,offense,attackSpeedPct,pct,0.06,60,99,19
+attack_speed_t4,迅速 IV,offense,attackSpeedPct,pct,0.1,100,149,13
+attack_speed_t5,迅速 V,offense,attackSpeedPct,pct,0.16,150,200,8
+damage_reduction_t3,守護 III,defense,damageReductionPct,pct,0.06,60,99,19
+damage_reduction_t4,守護 IV,defense,damageReductionPct,pct,0.1,100,149,13
+damage_reduction_t5,守護 V,defense,damageReductionPct,pct,0.16,150,200,8
