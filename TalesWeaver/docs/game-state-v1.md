@@ -685,3 +685,33 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 新增 equipment-controller.js：集中裝備穿戴／卸下、裝備需求檢查、強化材料／金幣消耗、保護符消耗、裝備破壞處理、修理費用及資源比例保留。
 - main.js 改以依賴注入組裝角色與裝備控制器，保留狀態、存檔與主迴圈協調。
 - 新增 tests/character-system.test.js 與 tests/equipment-controller.test.js，分別驗證角色素質／狀態／恢復公式及裝備操作交易；reward-system.test.js 驗證 EXP、掉落、裝備入包及 Boss 獎勵。
+
+
+## 19. 職業技能樹與角色天賦存檔（第一版資料層）
+
+### 19.1 Game Data
+
+- `database/class_mastery.csv`：8 個職業定義、熟練度上限及每級技能點規則。
+- `database/skill_tree.csv`：208 個職業技能節點，每職業 26 個，包含核心、兩條分支、前置節點、熟練度門檻及互斥終極節點。
+- `database/character_talents.csv`：64 個角色專屬天賦節點，每名角色 8 個。
+- `js/systems/skill-tree-system.js`：載入時驗證職業／節點數量、ID 唯一、職業歸屬、前置節點、依賴循環、終極節點互斥及角色天賦依賴。
+
+### 19.2 Game State
+
+`skillProgressByCharacter` 按角色 ID 保存技能進度。每個角色資料包含：
+- `characterId`、`activeClassId`。
+- `classProgress[classId]`：`masteryLevel`、`masteryExp`、未使用 `skillPoints`、`nodeRanks`、兩組 Build 與目前 Build ID。
+- `characterTalentProgress`：角色天賦點數與節點階級。
+
+每個角色的職業熟練度及天賦分開保存。新角色初始沒有選定職業；所有職業熟練度從 Lv.1、0 技能點開始。職業每升一級取得 1 點，故 Lv.100 最多取得 99 點。角色天賦點數來源尚未定案，初始為 0。
+
+### 19.3 舊存檔相容
+
+- SAVE_VERSION 維持 3，新增欄位屬於向後相容擴充。
+- 舊存檔沒有 `skillProgressByCharacter` 時，正規化器為每名角色建立空技能進度。
+- 新存檔的每角色技能子資料先由 Skill Tree System 驗證；若單一角色的技能子資料無效，只重置該角色技能進度，不丟棄其他角色、裝備、物品或世界進度。
+- 匯入存檔先檢查技能進度外層結構，再由正規化器驗證各角色內容。
+
+### 19.4 尚未完成
+
+目前節點的 `skill_id`、`effect_id` 尚未綁定；Build 是空配置結構。職業熟練度 EXP 曲線與取得來源、角色天賦點來源、技能效果執行器、戰鬥接入、技能樹 UI、轉職與重置費用仍待後續階段完成。現有 `state.skill` 舊版自動技能保持不變。
