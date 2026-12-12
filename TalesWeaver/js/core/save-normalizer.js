@@ -103,6 +103,7 @@
                   .filter(key => Number.isFinite(saved.monsterInstance.stats[key]) && saved.monsterInstance.stats[key] >= 0)
                   .map(key => [key, saved.monsterInstance.stats[key]])),
                 currentHp: saved.monsterInstance.currentHp,
+                rewardGold: safeInt(saved.monsterInstance.rewardGold, safeInt(activeFoe.gold, 0, 0, 1_000_000_000), 0, 1_000_000_000),
                 runtimeEffects: Array.isArray(saved.monsterInstance.runtimeEffects) ? saved.monsterInstance.runtimeEffects.slice(0, 20) : [],
                 createdAt: safeInt(saved.monsterInstance.createdAt, now, 0, Number.MAX_SAFE_INTEGER)
               };
