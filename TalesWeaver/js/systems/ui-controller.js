@@ -9,7 +9,7 @@ const {
  craftingRecipes,questDefinitions,achievementDefinitions,maps,changeMap,craftItem,acceptQuest,
  refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level,
  startFor,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
- getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel,updateMapListState,updateBossButton
+ getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel
 }=d;
 let activeQuestTab='inProgress';
 let activeAchievementTab='incomplete';
