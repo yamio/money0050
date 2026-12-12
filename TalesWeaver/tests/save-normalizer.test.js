@@ -12,7 +12,8 @@ const defaults = {
   currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
   bossClears: [], bossCooldowns: {}, mapsVisited: ['test_map'], activeQuestId: null,
   questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {},
-  dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: []
+  dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [],
+  skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'boris', marker: 'fresh' } }
 };
 const safeInt = (value, fallback, min, max) => Number.isSafeInteger(Number(value))
   ? Math.max(min, Math.min(max, Number(value))) : fallback;
@@ -23,7 +24,9 @@ const normalizer = TalesWeaverSaveNormalizer.createSaveNormalizer({
   maps: [{ id: 'test_map', requirement: 1, foes: [], boss: null }],
   itemDefinitions: {}, itemIdByName: {}, equipmentSlots: [['weapon', '武器']],
   emptyEquipment: () => ({ weapon: null }), economyConfig: { weapon_upgrade_cap: 30 },
-  skillsById: { slash: { duration: 0 } }, questDefinitions: [], achievementDefinitions: []
+  skillsById: { slash: { duration: 0 } }, questDefinitions: [], achievementDefinitions: [],
+  skillTreeSystem: { normalizeProgress: (saved, characterId) => saved && saved.characterId === characterId
+    ? { ...saved } : { schemaVersion: 1, characterId, marker: 'fresh' } }
 });
 const normalized = normalizer.normalize({
   character: 'boris', startingType: 0, level: 150, exp: 123, gold: 10,
@@ -31,6 +34,11 @@ const normalized = normalizer.normalize({
 });
 assert.equal(normalized.level, 150, 'normalizer must preserve a valid level 150 save');
 assert.equal(normalized.exp, 123, 'normalizer must preserve EXP below the level 200 cap');
+assert.equal(normalized.skillProgressByCharacter.boris.marker, 'fresh', 'legacy saves receive initialized skill progress');
+const retained = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'boris', marker: 'retained' } } });
+assert.equal(retained.skillProgressByCharacter.boris.marker, 'retained', 'valid per-character skill progress must survive normalization');
+const repaired = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'lucian', marker: 'wrong-character' } } });
+assert.equal(repaired.skillProgressByCharacter.boris.marker, 'fresh', 'invalid skill progress resets only its own character substate');
 const maxed = normalizer.normalize({
   character: 'boris', startingType: 0, level: 200, exp: 999, gold: 10,
   stats: { ...defaults.stats }, map: 'test_map', skill: 'slash'
