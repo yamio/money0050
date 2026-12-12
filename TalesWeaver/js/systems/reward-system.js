@@ -26,10 +26,14 @@ function rollEquipmentDrop(foe){
  const guaranteed=state.kills%200===0,base=foe.level>=13?.005:(foe.level>=8?.0035:.0025);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;
  let id='';
  if(equipmentDropPools.length&&equipmentDropPools[0].itemId){
-  let candidates=equipmentDropPools.filter(row=>row.requiredLevel<=foe.level&&row.requiredLevel>=Math.max(1,foe.level-9));
-  if(!candidates.length)candidates=equipmentDropPools.filter(row=>row.requiredLevel<=foe.level).sort((a,b)=>b.requiredLevel-a.requiredLevel).slice(0,12);
+  const map=currentMap(),mapPool=equipmentDropPools.filter(row=>!row.mapId||(map&&row.mapId===map.id));
+  let candidates=mapPool.filter(row=>row.requiredLevel<=foe.level&&row.requiredLevel>=Math.max(1,foe.level-9));
+  if(!candidates.length)candidates=mapPool.filter(row=>row.requiredLevel<=foe.level).sort((a,b)=>b.requiredLevel-a.requiredLevel).slice(0,12);
   if(!candidates.length)return;
-  id=candidates[Math.floor(Math.random()*candidates.length)].itemId;
+  const totalWeight=candidates.reduce((sum,row)=>sum+Math.max(0,Number(row.dropWeight)||1),0);
+  let ticket=Math.random()*totalWeight;
+  const selected=candidates.find(row=>{ticket-=Math.max(0,Number(row.dropWeight)||1);return ticket<0;})||candidates[candidates.length-1];
+  id=selected.itemId;
  }else{
   const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1];
   id=pool.ids[Math.floor(Math.random()*pool.ids.length)];
