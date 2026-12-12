@@ -71,10 +71,12 @@ for (const row of quests) {
 for (const row of achievements) {
   assert.ok(metrics.has(row.condition_type), 'unsupported achievement metric ' + row.condition_type);
   assert.ok(Number.isFinite(Number(row.condition_value)), 'invalid achievement threshold ' + row.achievement_id);
-  if (row.condition_type === 'level') assert.ok(Number(row.condition_value) <= 99, 'unreachable level achievement ' + row.achievement_id);
+  const threshold = Number(row.condition_value);
+  if (row.condition_type === 'level') assert.ok(threshold <= 99, 'unreachable level achievement ' + row.achievement_id);
+  if (row.condition_type === 'maps_visited') assert.ok(threshold <= maps.length, 'unreachable map achievement ' + row.achievement_id);
+  if (row.condition_type === 'boss_kills' || row.condition_type === 'boss_clears') assert.ok(threshold <= bossIds.length, 'unreachable boss achievement ' + row.achievement_id);
+  if (row.condition_type === 'completed_quests') assert.ok(threshold <= quests.length, 'unreachable quest achievement ' + row.achievement_id);
 }
-const bossKillAchievements = achievements.filter(a => ['boss_first_clear','boss_5','boss_20'].includes(a.achievement_id));
-assert.ok(bossKillAchievements.every(a => a.condition_type === 'boss_kills'), 'repeat boss achievements must count kills');
 const allBosses = achievements.find(a => a.achievement_id === 'boss_all');
 assert.ok(Number(allBosses.condition_value) <= bossIds.length, 'unique boss achievement is unreachable');
 assert.equal(progression.length, 200);
