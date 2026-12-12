@@ -632,3 +632,10 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - Shop Controller 接管 NPC 列表與商店目錄渲染，包含商人商品、素材收購商素材／裝備收購清單、工匠裝備維護操作。
 - Shop Controller 接管 NPC 切換、商品購買、素材出售、裝備個體出售、強化、保護強化及修理事件委派。
 - main.js 僅提供 state／遊戲服務依賴並呼叫 renderShop，不再直接處理商店 DOM 與商店事件。
+
+
+### 17.2 UI Controller 事件整合
+
+- UI Controller 除背包與裝備欄渲染外，現在也接管背包物品使用、舊裝備堆疊轉換、裝備穿戴／卸下等事件委派。
+- main.js 不再直接綁定背包及裝備欄的 DOM click handler；只透過依賴注入提供角色操作、存檔與畫面刷新服務。
+- 商店 NPC 清單、商品購買／出售與工匠維護事件由 Shop Controller 綁定；main.js 保留系統初始化、遊戲主迴圈及其他尚未拆分的畫面事件。
