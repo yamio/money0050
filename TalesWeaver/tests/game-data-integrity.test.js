@@ -15,6 +15,13 @@ assert.match(uiControllerSource, /data-inventory-tab/,'inventory category button
 assert.match(uiControllerSource,/data-map-band/,'map explorer must expose 20-level range tabs');
 assert.match(uiControllerSource,/Math\.floor\(\(Math\.max\(1,map\.minLevel\)-1\)\/20\)===activeMapBand/,'maps must be grouped into 20-level ranges');
 assert.match(uiControllerSource,/地圖分佈：.*map\.foes\.map\(foe=>foe\.name\+' Lv\.'\+foe\.level\)/,'map cards must list each monster name and level');
+assert.match(uiControllerSource,/data-inventory-sort/,'inventory must expose sort controls');
+assert.match(uiControllerSource,/equipment-comparison/,'inventory gear entries must compare stats against equipped gear');
+assert.match(uiControllerSource,/achievement-progress-bar/,'achievements must display progress bars');
+assert.match(uiControllerSource,/questLocationLabel/,'targeted quests must display their destination map');
+assert.match(uiControllerSource,/目前 Build 生效加成/,'Build summary must show active passive and talent bonuses');
+assert.match(mainSource,/targetMonsterId:/,'quest definitions must preserve target monster identifiers');
+assert.match(mainSource,/currentValue: metric/,'achievement definitions must expose current progress values');
 
 
 const equipmentAffixEffectSource = fs.readFileSync(path.join(root, 'js/systems/equipment-affix-effect-system.js'), 'utf8');
