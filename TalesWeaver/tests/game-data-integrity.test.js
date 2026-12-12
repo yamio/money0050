@@ -92,7 +92,7 @@ assert.match(mainSource,/gameStarted = true; lastTick = Date\.now\(\); showScree
 assert.ok(mainSource.includes("typeof imported.characterSelectionLocked !== 'boolean') normalized.characterSelectionLocked = true"),'legacy imported saves must also migrate to locked selection');
 assert.match(mainSource,/if\s*\(state\.characterSelectionLocked\)\s*return false/,'character build changes must be blocked after initial confirmation');
 assert.match(uiControllerSource,/button\.disabled=Boolean\(progress\.activeClassId\)/,'class choices must be disabled after one class is selected');
-assert.match(uiControllerSource,/if\(target\.dataset\.classId\)h\.selectClass\(target\.dataset\.classId\)/,'class choice clicks must use the delegated class panel handler');
+assert.match(uiControllerSource,/button\.addEventListener\('click',event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);if\(!progress\.activeClassId\)selectClass\(cls\.id\);\}\)/,'each available class choice must invoke the injected selection callback directly');
 assert.match(mainSource,/職業已選定，無法更改/,'main must reject attempts to change an already selected class');
 
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
