@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
+const combatSystem = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 const questSystem = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
@@ -28,6 +29,6 @@ assert.ok(normalizer.includes('bossCooldowns:'), 'boss cooldowns survive save no
 assert.ok(normalizer.includes('dailyQuestCompletions:'), 'daily quest counts survive save normalization');
 assert.ok(validator.includes('bossCooldowns'), 'boss cooldowns are structurally validated');
 assert.ok(validator.includes('dailyQuestCompletions'), 'daily quest counts are structurally validated');
-assert.ok(main.includes("const poison = monsterEffectValue(target, 'proc_poison')"), 'poison affix applies player status');
-assert.ok(main.includes("const stagger = monsterEffectValue(target, 'proc_stagger')"), 'stagger affix applies control status');
+assert.ok(combatSystem.includes("const poison = monsterEffectValue(target, 'proc_poison')"), 'poison affix applies player status');
+assert.ok(combatSystem.includes("const stagger = monsterEffectValue(target, 'proc_stagger')"), 'stagger affix applies control status');
 console.log('Boss cooldown and repeatable quest checks passed (' + repeatables.length + ' repeatable quests).');
