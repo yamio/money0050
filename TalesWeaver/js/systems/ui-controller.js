@@ -3,6 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
+ classSkillPanel,skillTreeSystem,classSkillSystem,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -13,6 +14,7 @@ const {
 }=d;
 let activeQuestTab='inProgress';
 let activeAchievementTab='incomplete';
+let activeSkillBranch='core';
 function showScreen(name){$('startScreen').hidden=name!=='start';$('characterScreen').hidden=name!=='characters';$('gameScreen').hidden=name!=='game';}
 function renderStartingPreview(characterId,typeIndex){
  const character=characters[characterId]||characters.boris,select=$('startingTypeChoice');select.replaceChildren();
@@ -26,6 +28,65 @@ function renderCharacterChoices(selectedCharacter,selectedType,onSelect){
  const root=$('characterChoices');root.replaceChildren();
  Object.entries(characters).forEach(([id,character])=>{const selected=selectedCharacter===id,button=document.createElement('button');button.type='button';button.className='character-card'+(selected?' selected':'');button.setAttribute('aria-pressed',String(selected));const image=document.createElement('img');image.src='assets/'+(character.fullBody||character.portrait);image.alt='';if(!character.fullBody)image.className='portrait';const label=document.createElement('span');label.textContent=character.name;button.append(image,label);button.addEventListener('click',()=>onSelect(id));root.append(button);});
  return renderStartingPreview(selectedCharacter,selectedType);
+}
+function renderSkillTree(){
+ const progress=state.skillProgressByCharacter&&state.skillProgressByCharacter[state.character];
+ const classList=$('classChoiceList'),summary=$('classMasterySummary'),tabs=$('skillBranchTabs'),nodesRoot=$('skillNodeList'),buildSummary=$('skillBuildSummary'),talentSummary=$('characterTalentSummary');
+ if(!progress||!classSkillPanel)return;
+ classList.replaceChildren();
+ Object.values(skillTreeSystem.classes).forEach(cls=>{
+  const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
+  const name=document.createElement('strong');name.textContent=cls.name;
+  const role=document.createElement('span');role.textContent=cls.role;
+  button.append(name,role);classList.append(button);
+ });
+ const classId=progress.activeClassId;
+ if(!classId){
+  summary.textContent='尚未選擇職業。選擇職業後即可查看專屬技能樹；角色起始型態不會自動指定職業。';
+  tabs.replaceChildren();nodesRoot.replaceChildren();
+  buildSummary.textContent='請先選擇職業。';
+ }else{
+  const cls=skillTreeSystem.classes[classId],data=progress.classProgress[classId];
+  summary.replaceChildren();
+  const info=document.createElement('div');info.className='skill-mastery-line';info.textContent=cls.name+'｜熟練度 Lv.'+data.masteryLevel+'/'+cls.masteryCap+'｜技能點 '+data.skillPoints+'｜熟練 EXP '+data.masteryExp;summary.append(info);
+  const note=document.createElement('div');note.className='skill-note';note.textContent='職業熟練度經驗來源尚未接入；轉職費用尚未定案，目前切換職業暫不扣金幣。';summary.append(note);
+  const reset=document.createElement('button');reset.type='button';reset.dataset.skillReset='true';reset.textContent='重置此職業技能樹';reset.disabled=!Object.keys(data.nodeRanks||{}).length;summary.append(reset);
+  const build=(Array.isArray(data.builds)?data.builds:[]).find(item=>item&&item.buildId===data.activeBuildId);
+  buildSummary.textContent='目前配置：'+(build?.name||'配置一')+'｜'+(build?.activeSkillsConfigured?'自訂技能輪替（依下方順序）':'預設自動輪替（依技能優先序）');
+  tabs.replaceChildren();
+  const branchLabels={core:'核心',a:cls.branchAName||'分支 A',b:cls.branchBName||'分支 B'};
+  ['core','a','b'].forEach(branch=>{
+   const button=document.createElement('button');button.type='button';button.dataset.skillBranch=branch;button.className=activeSkillBranch===branch?'active':'';button.textContent=branchLabels[branch];tabs.append(button);
+  });
+  nodesRoot.replaceChildren();
+  skillTreeSystem.nodesByClass[classId].filter(node=>node.branchId===activeSkillBranch).forEach(node=>{
+   const rank=Number(data.nodeRanks[node.id])||0,check=skillTreeSystem.canInvest(progress,classId,node.id);
+   const card=document.createElement('article');card.className='skill-node-card'+(rank?' invested':'');
+   const heading=document.createElement('div');heading.className='skill-node-heading';
+   const name=document.createElement('strong');name.textContent=node.name;
+   const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
+   heading.append(name,rankText);
+   const meta=document.createElement('div');meta.className='skill-node-meta';meta.textContent='熟練 Lv.'+node.requiredMasteryLevel+'｜消耗 '+node.pointCost+' 點｜'+({active:'主動',passive:'被動',chain:'連鎖',support:'輔助',ultimate:'終極'}[node.type]||node.type);
+   const description=document.createElement('div');description.className='skill-node-description';description.textContent=node.description;
+   card.append(heading,meta,description);
+   const actions=document.createElement('div');actions.className='skill-node-actions';
+   const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資技能點';invest.disabled=!check.ok;invest.title=check.ok?'投資此節點':check.reason;actions.append(invest);
+   const skill=classSkillSystem.byNode[node.id];
+   if(skill&&rank>0){
+    const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
+    const configured=Boolean(build&&build.activeSkillsConfigured),inRotation=activeSkills.includes(skill.id);
+    const toggle=document.createElement('button');toggle.type='button';toggle.dataset.buildSkill=skill.id;
+    toggle.textContent=configured?(inRotation?'移出自動輪替':'加入自動輪替'):'加入自訂輪替';actions.append(toggle);
+    if(configured&&inRotation){
+     const up=document.createElement('button');up.type='button';up.dataset.skillMove=skill.id;up.dataset.direction='up';up.textContent='↑';up.disabled=activeSkills.indexOf(skill.id)===0;actions.append(up);
+     const down=document.createElement('button');down.type='button';down.dataset.skillMove=skill.id;down.dataset.direction='down';down.textContent='↓';down.disabled=activeSkills.indexOf(skill.id)===activeSkills.length-1;actions.append(down);
+    }
+   }
+   card.append(actions);nodesRoot.append(card);
+  });
+ }
+ const talent=progress.characterTalentProgress||{points:0};
+ talentSummary.textContent='角色專屬天賦點：'+(Number(talent.points)||0)+'｜天賦點取得來源尚未定案，暫不開放投資。';
 }
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
@@ -260,8 +321,17 @@ function bindGameEvents(h){
  document.getElementById('characterSelect').addEventListener('change',event=>h.characterChange(event.target.value));
  skillSelectElement.addEventListener('change',event=>h.skillChange(event.target.value));
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
+ classSkillPanel.addEventListener('click',event=>{
+  const target=event.target.closest('button');if(!target)return;
+  if(target.dataset.classId)h.selectClass(target.dataset.classId);
+  else if(target.dataset.skillReset)h.resetClassTree();
+  else if(target.dataset.nodeInvest)h.investClassNode(target.dataset.nodeInvest);
+  else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
+  else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
+  else if(target.dataset.skillBranch){activeSkillBranch=target.dataset.skillBranch;renderSkillTree();}
+ });
 }
-return Object.freeze({showScreen,renderCharacterChoices,renderStartingPreview,renderGame,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
+return Object.freeze({showScreen,renderCharacterChoices,renderStartingPreview,renderGame,renderSkillTree,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
 }
 g.TalesWeaverUIController=Object.freeze({create});
 })(window);
