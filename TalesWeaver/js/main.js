@@ -67,12 +67,14 @@
         }
         return result;
       }
-      const [characters, monsterRows, questRows, recipeRows, achievementRows] = await Promise.all([
+      const [characters, monsterRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('quests.csv'),
         loadCSV('recipes.csv'),
-        loadCSV('achievements.csv')
+        loadCSV('achievements.csv'),
+        loadCSV('items.csv'),
+        loadCSV('equipment.csv')
       ]);
       const monstersById = Object.fromEntries(monsterRows.map(row => [row.monster_id, row]));
       const maps = [
@@ -152,80 +154,54 @@
         foe.dropItemId = String(monster.drop_item_ids || '').split(';').map(value => value.trim()).filter(Boolean)[0] || null;
         foe.dropRate = Math.max(0, Math.min(1, Number(monster.drop_rates) || 0));
       }));
-      // 物品資料庫：素材售價為本原型的初版經濟設定，可在後續平衡調整。
-      const itemDefinitions = {
-        health_potion: { name: '生命藥水', category: '消耗品', description: '使用後恢復最大 HP 的 35%。', sellPrice: 0, sellable: false, maxStack: 99 },
-        jelly: { name: '果凍', category: '素材', description: '果凍雞身上取得的黏稠素材。', sellPrice: 2, sellable: true, maxStack: 999999 },
-        jelly_leaf: { name: '果凍葉', category: '素材', description: '帶有葉片紋理的果凍素材。', sellPrice: 3, sellable: true, maxStack: 999999 },
-        bubu_shell: { name: '布布的殼', category: '素材', description: '布布掉落的硬質外殼。', sellPrice: 4, sellable: true, maxStack: 999999 },
-        bubu_scarf: { name: '布布的頭巾', category: '素材', description: '布布掉落的頭巾。', sellPrice: 5, sellable: true, maxStack: 999999 },
-        black_cat_bow: { name: '黑貓蝴蝶結', category: '素材', description: '黑貓身上取得的蝴蝶結。', sellPrice: 6, sellable: true, maxStack: 999999 },
-        scorpion_shell: { name: '蠍殼', category: '素材', description: '蠍子掉落的堅硬外殼。', sellPrice: 8, sellable: true, maxStack: 999999 },
-        fruit: { name: '果子', category: '素材', description: '果子樹產出的果實。', sellPrice: 3, sellable: true, maxStack: 999999 },
-        feather: { name: '羽毛', category: '素材', description: '嘟嘟掉落的羽毛。', sellPrice: 4, sellable: true, maxStack: 999999 },
-        red_cat_bow: { name: '紅貓蝴蝶結', category: '素材', description: '紅貓身上取得的蝴蝶結。', sellPrice: 10, sellable: true, maxStack: 999999 },
-        duck_feather: { name: '鴨戰士的羽毛', category: '素材', description: '鴨戰士掉落的羽毛。', sellPrice: 9, sellable: true, maxStack: 999999 },
-        poison_jelly_leaf: { name: '毒果凍葉', category: '素材', description: '帶有毒性的果凍葉。', sellPrice: 8, sellable: true, maxStack: 999999 },
-        kuromino_fur: { name: '庫洛米濃的毛', category: '素材', description: '庫洛米濃掉落的毛。', sellPrice: 10, sellable: true, maxStack: 999999 },
-        mingkus_fur: { name: '明庫斯的毛', category: '素材', description: '明庫斯掉落的毛。', sellPrice: 10, sellable: true, maxStack: 999999 },
-        tree_spirit_bud: { name: '樹精嫩芽', category: '素材', description: '千年樹精掉落的嫩芽。', sellPrice: 9, sellable: true, maxStack: 999999 },
-        rockbeak_feather: { name: '羅克貝克的羽毛', category: '素材', description: '羅克貝克掉落的羽毛。', sellPrice: 13, sellable: true, maxStack: 999999 },
-        poison_scorpion_tail: { name: '毒蠍尾', category: '素材', description: '毒蠍掉落的尾刺。', sellPrice: 16, sellable: true, maxStack: 999999 },
-        gear_training_blade: { name: '新手短刃', category: '武器', description: '適合初期冒險者使用的輕型短刃。', sellPrice: 18, sellable: true, maxStack: 999999, equipSlot: 'weapon', requiredLevel: 1, stats: { stab: 1, hack: 2 } },
-        gear_iron_sword: { name: '鐵製長劍', category: '武器', description: '經過鍛造的長劍，能穩定提升物理攻擊。', sellPrice: 55, sellable: true, maxStack: 999999, equipSlot: 'weapon', requiredLevel: 6, stats: { stab: 3, hack: 4 } },
-        gear_mage_staff: { name: '學徒法杖', category: '武器', description: '適合魔法入門者使用的法杖。', sellPrice: 70, sellable: true, maxStack: 999999, equipSlot: 'weapon', requiredLevel: 10, stats: { int: 4, mr: 2 } },
-        gear_cloth_band: { name: '旅人頭巾', category: '頭部', description: '輕便的頭部防具。', sellPrice: 15, sellable: true, maxStack: 999999, equipSlot: 'head', requiredLevel: 1, stats: { def: 1 } },
-        gear_leather_cap: { name: '皮革帽', category: '頭部', description: '具有基本防護能力的皮帽。', sellPrice: 40, sellable: true, maxStack: 999999, equipSlot: 'head', requiredLevel: 6, stats: { def: 2, mr: 1 } },
-        gear_scout_hood: { name: '斥候兜帽', category: '頭部', description: '不妨礙視線與行動的輕型兜帽。', sellPrice: 60, sellable: true, maxStack: 999999, equipSlot: 'head', requiredLevel: 10, stats: { dex: 2, agi: 1 } },
-        gear_leather_armor: { name: '皮革胸甲', category: '身體', description: '初期冒險者常用的胸甲。', sellPrice: 30, sellable: true, maxStack: 999999, equipSlot: 'body', requiredLevel: 1, stats: { def: 3 } },
-        gear_chain_armor: { name: '鎖子甲', category: '身體', description: '以金屬環編成，提供較高防護。', sellPrice: 70, sellable: true, maxStack: 999999, equipSlot: 'body', requiredLevel: 6, stats: { def: 5, mr: 1 } },
-        gear_scale_armor: { name: '鱗片護甲', category: '身體', description: '以重疊鱗片製成的進階護甲。', sellPrice: 100, sellable: true, maxStack: 999999, equipSlot: 'body', requiredLevel: 10, stats: { def: 7 } },
-        gear_cloth_gloves: { name: '旅人手套', category: '手部', description: '方便操作武器的輕便手套。', sellPrice: 15, sellable: true, maxStack: 999999, equipSlot: 'hands', requiredLevel: 1, stats: { dex: 1 } },
-        gear_hunter_gloves: { name: '獵人護手', category: '手部', description: '提升握持與瞄準穩定度的護手。', sellPrice: 40, sellable: true, maxStack: 999999, equipSlot: 'hands', requiredLevel: 6, stats: { dex: 2, stab: 1 } },
-        gear_precision_gauntlets: { name: '精準護臂', category: '手部', description: '適合熟練戰士使用的精準護臂。', sellPrice: 70, sellable: true, maxStack: 999999, equipSlot: 'hands', requiredLevel: 10, stats: { dex: 3, agi: 1 } },
-        gear_traveler_boots: { name: '旅人長靴', category: '腳部', description: '耐走的基本長靴。', sellPrice: 15, sellable: true, maxStack: 999999, equipSlot: 'feet', requiredLevel: 1, stats: { agi: 1 } },
-        gear_wind_boots: { name: '疾風短靴', category: '腳部', description: '輕量化設計，有助於快速移動。', sellPrice: 45, sellable: true, maxStack: 999999, equipSlot: 'feet', requiredLevel: 6, stats: { agi: 2, dex: 1 } },
-        gear_swift_boots: { name: '迅捷長靴', category: '腳部', description: '為敏捷型冒險者打造的長靴。', sellPrice: 75, sellable: true, maxStack: 999999, equipSlot: 'feet', requiredLevel: 10, stats: { agi: 3, dex: 2 } },
-        gear_copper_ring: { name: '銅製靈力戒指', category: '飾品', description: '蘊含微弱靈力的戒指。', sellPrice: 25, sellable: true, maxStack: 999999, equipSlot: 'accessory', requiredLevel: 1, stats: { int: 1, mr: 1 } },
-        gear_mana_pendant: { name: '魔力項鍊', category: '飾品', description: '能增強魔力運行的項鍊。', sellPrice: 55, sellable: true, maxStack: 999999, equipSlot: 'accessory', requiredLevel: 6, stats: { int: 3 } },
-        gear_guard_amulet: { name: '守護護符', category: '飾品', description: '具有防護魔力的護符。', sellPrice: 80, sellable: true, maxStack: 999999, equipSlot: 'accessory', requiredLevel: 10, stats: { mr: 3, def: 2 } },
-        forest_essence: { name: '森林精華', category: '素材', description: '霧影森林凝聚的自然能量。', sellPrice: 18, sellable: true, maxStack: 999999 },
-        moss_spore: { name: '苔甲孢子', category: '素材', description: '帶有韌性的苔甲孢子。', sellPrice: 14, sellable: true, maxStack: 999999 },
-        moon_dust: { name: '月光粉塵', category: '素材', description: '夜間妖精留下的微光粉塵。', sellPrice: 22, sellable: true, maxStack: 999999 },
-        vine_core: { name: '古藤木芯', category: '素材', description: '古老藤木的堅硬核心。', sellPrice: 24, sellable: true, maxStack: 999999 },
-        crystal_shard: { name: '水晶碎片', category: '素材', description: '洞窟晶殼生物掉落的碎片。', sellPrice: 28, sellable: true, maxStack: 999999 },
-        bat_membrane: { name: '蝙蝠翼膜', category: '素材', description: '輕薄而堅韌的翼膜。', sellPrice: 26, sellable: true, maxStack: 999999 },
-        automaton_gear: { name: '魔偶齒輪', category: '素材', description: '古代魔偶使用的精密齒輪。', sellPrice: 32, sellable: true, maxStack: 999999 },
-        pure_crystal: { name: '純淨晶核', category: '素材', description: '高純度的魔力結晶。', sellPrice: 38, sellable: true, maxStack: 999999 },
-        ember_ore: { name: '熔岩礦石', category: '素材', description: '蘊含高熱的礦石。', sellPrice: 40, sellable: true, maxStack: 999999 },
-        ash_pelt: { name: '灰燼毛皮', category: '素材', description: '經火焰淬鍊的魔物毛皮。', sellPrice: 36, sellable: true, maxStack: 999999 },
-        molten_shell: { name: '熔火甲殼', category: '素材', description: '耐熱的厚重甲殼。', sellPrice: 44, sellable: true, maxStack: 999999 },
-        volcano_core: { name: '火山岩心', category: '素材', description: '凝固的火山能量核心。', sellPrice: 52, sellable: true, maxStack: 999999 },
-        frost_pelt: { name: '寒霜毛皮', category: '素材', description: '帶有寒氣的厚實毛皮。', sellPrice: 58, sellable: true, maxStack: 999999 },
-        ice_dust: { name: '冰晶粉末', category: '素材', description: '低溫結晶研磨而成。', sellPrice: 54, sellable: true, maxStack: 999999 },
-        frost_plate: { name: '霜甲碎片', category: '素材', description: '霜甲巨蟹脫落的甲片。', sellPrice: 62, sellable: true, maxStack: 999999 },
-        ice_core: { name: '寒冰核心', category: '素材', description: '封存冷冽魔力的核心。', sellPrice: 70, sellable: true, maxStack: 999999 },
-        ancient_fragment: { name: '古代碎片', category: '素材', description: '遺跡中發現的古代金屬碎片。', sellPrice: 76, sellable: true, maxStack: 999999 },
-        rune_stone: { name: '符文石', category: '素材', description: '刻有古代文字的石片。', sellPrice: 82, sellable: true, maxStack: 999999 },
-        seal_ink: { name: '封印墨水', category: '素材', description: '可用於刻印魔法符文的墨水。', sellPrice: 78, sellable: true, maxStack: 999999 },
-        ancient_gear: { name: '古代齒輪', category: '素材', description: '遺跡戰偶的核心傳動零件。', sellPrice: 88, sellable: true, maxStack: 999999 },
-        rift_essence: { name: '裂隙精華', category: '素材', description: '空間裂隙凝聚的能量。', sellPrice: 110, sellable: true, maxStack: 999999 },
-        chaos_crystal: { name: '混沌晶片', category: '素材', description: '不穩定的混沌結晶。', sellPrice: 120, sellable: true, maxStack: 999999 },
-        mana_residue: { name: '魔力殘渣', category: '素材', description: '魔力吞噬者留下的殘留物。', sellPrice: 125, sellable: true, maxStack: 999999 },
-        void_core: { name: '虛空核心', category: '素材', description: '虛空巡狩者的核心。', sellPrice: 140, sellable: true, maxStack: 999999 },
-        dragon_scale: { name: '龍鱗碎片', category: '素材', description: '終焉龍族脫落的堅硬鱗片。', sellPrice: 155, sellable: true, maxStack: 999999 },
-        dragon_membrane: { name: '龍翼膜', category: '素材', description: '深淵翼龍的翼膜。', sellPrice: 165, sellable: true, maxStack: 999999 },
-        end_rune: { name: '終末符文', category: '素材', description: '帶有終末魔力的符文。', sellPrice: 175, sellable: true, maxStack: 999999 },
-        obsidian_core: { name: '黑曜核心', category: '素材', description: '黑曜守衛的能量核心。', sellPrice: 185, sellable: true, maxStack: 999999 },
-        boss_core: { name: '首領核心', category: '素材', description: '區域首領留下的高濃度核心，可用於高階製作。', sellPrice: 250, sellable: true, maxStack: 999999 },
-        gear_forest_blade: { name: '森影長刃', category: '武器', description: '以古藤木芯與森林精華鍛造的長刃。', sellPrice: 180, sellable: true, maxStack: 999999, equipSlot: 'weapon', requiredLevel: 18, stats: { stab: 7, hack: 9, dex: 2 } },
-        gear_crystal_hood: { name: '晶紋兜帽', category: '頭部', description: '鑲嵌純淨晶核的法術兜帽。', sellPrice: 260, sellable: true, maxStack: 999999, equipSlot: 'head', requiredLevel: 25, stats: { int: 5, mr: 4, mp: 20 } },
-        gear_ember_armor: { name: '熔火胸鎧', category: '身體', description: '以熔火甲殼鍛造的重型護甲。', sellPrice: 420, sellable: true, maxStack: 999999, equipSlot: 'body', requiredLevel: 35, stats: { def: 12, mr: 3, hp: 80 } },
-        gear_frost_boots: { name: '霜行長靴', category: '腳部', description: '以寒霜毛皮與冰晶製成的輕靴。', sellPrice: 560, sellable: true, maxStack: 999999, equipSlot: 'feet', requiredLevel: 48, stats: { agi: 8, dex: 5 } },
-        gear_ancient_staff: { name: '古代符文杖', category: '武器', description: '能引導古代符文能量的法杖。', sellPrice: 900, sellable: true, maxStack: 999999, equipSlot: 'weapon', requiredLevel: 60, stats: { int: 12, mr: 8, hack: 4 } },
-        gear_rift_gauntlets: { name: '裂隙護手', category: '手部', description: '以裂隙核心穩定空間能量的護手。', sellPrice: 1450, sellable: true, maxStack: 999999, equipSlot: 'hands', requiredLevel: 75, stats: { dex: 10, agi: 10, int: 5 } },
-        gear_dragon_circlet: { name: '終焉龍冠', category: '頭部', description: '以龍鱗與首領核心打造的終階頭冠。', sellPrice: 2600, sellable: true, maxStack: 999999, equipSlot: 'head', requiredLevel: 88, stats: { int: 14, mr: 12, def: 8, hp: 120 } }
+      // 物品與裝備資料以 items.csv、equipment.csv 為唯一執行時來源。
+      const equipmentByItemId = Object.fromEntries(equipmentRows.map(row => [row.item_id, row]));
+      const equipmentStatFields = {
+        atk: 'atk', matk: 'matk', def: 'def', mdef: 'mdef',
+        hp: 'hp', sp: 'sp', mp: 'mp'
       };
+      const itemDefinitions = Object.fromEntries(itemRows.map(row => {
+        const id = String(row.item_id || '').trim();
+        if (!id) throw new Error('items.csv 存在空白 item_id');
+        const equipment = equipmentByItemId[id];
+        const stats = {};
+        if (equipment) {
+          Object.entries(equipmentStatFields).forEach(([field, stat]) => {
+            const value = Number(equipment[field]) || 0;
+            if (value) stats[stat] = value;
+          });
+        }
+        const item = {
+          name: row.name,
+          category: row.category,
+          description: row.description,
+          sellPrice: Math.max(0, Number(row.sell_price) || 0),
+          buyPrice: Math.max(0, Number(row.buy_price) || 0),
+          sellable: String(row.sellable).toLowerCase() === 'true',
+          usable: String(row.usable).toLowerCase() === 'true',
+          maxStack: Math.max(1, Number(row.max_stack) || 1),
+          icon: row.icon || '',
+          equipSlot: equipment ? equipment.slot : null,
+          requiredLevel: equipment ? Math.max(1, Number(equipment.required_level) || 1) : 1,
+          requiredStats: equipment ? {
+            stab: Number(equipment.required_stab) || 0,
+            hack: Number(equipment.required_hack) || 0,
+            int: Number(equipment.required_int) || 0,
+            def: Number(equipment.required_def) || 0,
+            agi: Number(equipment.required_agi) || 0,
+            dex: Number(equipment.required_dex) || 0,
+            mr: Number(equipment.required_mr) || 0
+          } : {},
+          stats
+        };
+        if (equipment && !['weapon','head','body','hands','feet','accessory'].includes(equipment.slot)) {
+          throw new Error('equipment.csv 裝備部位無效：' + id);
+        }
+        return [id, item];
+      }));
+      const missingEquipmentItems = equipmentRows.filter(row => !Object.prototype.hasOwnProperty.call(itemDefinitions, row.item_id));
+      if (missingEquipmentItems.length) throw new Error('equipment.csv 引用了不存在的物品：' + missingEquipmentItems.map(row => row.item_id).join(', '));
+      if (new Set(itemRows.map(row => row.item_id)).size !== itemRows.length) throw new Error('items.csv 存在重複 item_id');
       const itemIdByName = Object.create(null);
       Object.entries(itemDefinitions).forEach(([id, item]) => { itemIdByName[item.name] = id; });
       const equipmentSlots = [
