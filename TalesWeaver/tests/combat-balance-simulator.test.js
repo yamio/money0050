@@ -47,29 +47,34 @@ function buildProgress(characterId,classId,branch){
 const gearCache=new Map();
 function gearFor(level,gearSet,random){
  const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
- const totals={},equippedAffixes=[],used=new Set();
+ const gearRandom=seeded(level*100000+gearSet.upgrade*100+gearSet.quality.length),totals={},equippedAffixes=[];
+ const quality=qualities.find(q=>q.quality_id===gearSet.quality);
  const slots=['weapon','head','body','hands','feet','accessory'];
  for(const slot of slots){
   const candidates=equipmentRows.filter(r=>r.slot===slot&&num(r.required_level)<=level).sort((a,b)=>num(b.required_level)-num(a.required_level));
   const definition=candidates[0];if(!definition)continue;
-  const quality=qualities.find(q=>q.quality_id===gearSet.quality);
-  const pool=equipmentPools.filter(p=>p.slot===slot&&['primary','general'].includes(p.pool_type)&&equipmentAffixes.some(a=>a.affix_id===p.affix_id&&num(a.min_level)<=level&&num(a.max_level)>=level))
-   .sort((a,b)=>num(b.weight)-num(a.weight));
-  const ids=[];
-  for(const p of pool){if(ids.length>=num(quality.affix_min,2))break;if(!used.has(p.affix_id)){ids.push(p.affix_id);used.add(p.affix_id);}}
-  if(ids.length<num(quality.affix_min,2)){
-   for(const a of equipmentAffixes.filter(a=>num(a.min_level)<=level&&num(a.max_level)>=level).sort((a,b)=>num(b.weight)-num(a.weight))){
-    if(ids.length>=num(quality.affix_min,2))break;if(!used.has(a.affix_id)){ids.push(a.affix_id);used.add(a.affix_id);}
-   }
+  const slotPools={primary:equipmentPools.filter(p=>p.slot===slot&&p.pool_type==='primary'),general:equipmentPools.filter(p=>p.slot===slot&&p.pool_type==='general')};
+  const eligible=pool=>pool.map(row=>equipmentAffixes.find(a=>a.affix_id===row.affix_id)).filter(a=>a&&num(a.min_level,1)<=level&&num(a.max_level,200)>=level);
+  const primary=eligible(slotPools.primary),general=eligible(slotPools.general),min=Math.max(0,num(quality.affix_min)),max=Math.max(min,num(quality.affix_max));
+  const count=min+Math.floor(gearRandom()*(max-min+1)),useGeneral=general.length>0&&(count>=5||(count===4&&gearRandom()<.35));
+  const targetCount=Math.max(0,count-(useGeneral?1:0)),pool=primary.slice(),selected=[],groups=new Set();
+  while(selected.length<targetCount&&pool.length){
+   const total=pool.reduce((sum,a)=>sum+Math.max(0,num(a.weight,1)),0);
+   let roll=gearRandom()*Math.max(1,total),chosen=pool[0];
+   for(const a of pool){roll-=Math.max(0,num(a.weight,1));if(roll<0){chosen=a;break;}}
+   selected.push(chosen.affix_id);groups.add(chosen.stack_group||chosen.stat);
+   for(let i=pool.length-1;i>=0;i--)if((pool[i].stack_group||pool[i].stat)===(chosen.stack_group||chosen.stat))pool.splice(i,1);
   }
-  const instance=equipmentSystem.createInstance(definition,{quality:gearSet.quality,upgradeLevel:gearSet.upgrade,affixes:ids,durability:100});
+  if(useGeneral&&selected.length<count){
+   const choices=general.filter(a=>!selected.includes(a.affix_id)&&!groups.has(a.stack_group||a.stat));
+   if(choices.length)selected.push(choices[Math.floor(gearRandom()*choices.length)].affix_id);
+  }
+  const instance=equipmentSystem.createInstance(definition,{quality:gearSet.quality,upgradeLevel:gearSet.upgrade,affixes:selected,durability:100});
   const stats=equipmentSystem.calculateStats(definition,instance);
   Object.entries(stats).forEach(([k,v])=>totals[k]=(totals[k]||0)+num(v));
-  ids.forEach(id=>{const affix=equipmentAffixes.find(a=>a.affix_id===id);if(affix&&affix.effect_type==='proc')equippedAffixes.push(affix);});
+  selected.forEach(id=>{const affix=equipmentAffixes.find(a=>a.affix_id===id);if(affix&&affix.effect_type==='proc')equippedAffixes.push(affix);});
  }
- const procAffixes=equipmentAffixes.filter(a=>a.effect_type==='proc'&&num(a.min_level)<=level&&num(a.max_level)>=level&&['on_hit','on_damage_taken','on_lethal'].includes(a.trigger)&&!equippedAffixes.some(x=>x.affix_id===a.affix_id));
- for(const a of procAffixes){if(equippedAffixes.length>=6)break;equippedAffixes.push(a);}
- const result={totals,affixes:equippedAffixes,random};gearCache.set(cacheKey,result);return result;
+ const result={totals,affixes:equippedAffixes};gearCache.set(cacheKey,result);return result;
 }
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
