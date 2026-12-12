@@ -88,6 +88,9 @@
         def: Math.max(0, number(monster.def)),
         matk: Math.max(0, number(monster.matk)),
         mdef: Math.max(0, number(monster.mdef)),
+        dex: Math.max(0, number(monster.dex)), agi: Math.max(0, number(monster.agi)),
+        accuracyPct: 0, attackSpeedPct: 0, evasionPct: 0, critPct: 0,
+        armorPenPct: 0, damagePct: 0, damageReductionPct: 0,
         exp: Math.max(0, number(monster.exp)),
         goldMin: Math.max(0, number(monster.goldMin ?? monster.gold_min)),
         goldMax: Math.max(0, number(monster.goldMax ?? monster.gold_max))
@@ -100,8 +103,14 @@
         const effect = effects[idOf(affix.affix_id)];
         const code = idOf(effect.effect_code);
         const value = Math.max(0, number(effect.effect_value));
-        const statKey = ({ stat_hp_pct: 'hp', stat_atk_pct: 'atk', stat_def_pct: 'def',
-          stat_matk_pct: 'matk', stat_mdef_pct: 'mdef' })[code];
+        const statKey = ({
+          stat_hp_pct: 'hp', stat_atk_pct: 'atk', stat_def_pct: 'def',
+          stat_matk_pct: 'matk', stat_mdef_pct: 'mdef',
+          stat_accuracy_pct: 'accuracyPct', stat_attack_speed_pct: 'attackSpeedPct',
+          stat_evasion_pct: 'evasionPct', stat_crit_pct: 'critPct',
+          stat_damage_pct: 'damagePct', stat_damage_reduction: 'damageReductionPct',
+          combat_armor_pen: 'armorPenPct'
+        })[code];
         const rewardKey = ({ reward_exp_pct: 'exp', reward_gold_pct: 'gold',
           reward_drop_pct: 'drop', reward_exp_drop_pct: 'expDrop', reward_all_pct: 'all' })[code];
         if (statKey) statEffects[statKey] = (statEffects[statKey] || 0) + value;
@@ -121,7 +130,8 @@
       // because of binary floating-point representation.
       stats.hp = Math.max(1, Math.floor(stats.hp + 1e-9));
       Object.keys(stats).forEach(key => {
-        if (!['hp', 'exp', 'goldMin', 'goldMax', 'dropMultiplier'].includes(key)) {
+        if (!['accuracyPct', 'attackSpeedPct', 'evasionPct', 'critPct', 'armorPenPct',
+          'damagePct', 'damageReductionPct', 'dropMultiplier'].includes(key)) {
           stats[key] = Math.floor(stats[key] + 1e-9);
         }
       });
@@ -133,8 +143,9 @@
       if (String(monster.monsterType || '').toUpperCase() === 'BOSS' || monster.isBoss === true) {
         return { rankId: 'boss', affixIds: [], seed: int(options.seed, 0), stats: {
           hp: Math.max(1, number(monster.hp, 1)), atk: number(monster.atk), def: number(monster.def),
-          matk: number(monster.matk), mdef: number(monster.mdef), exp: number(monster.exp),
-          goldMin: number(monster.goldMin), goldMax: number(monster.goldMax)
+          matk: number(monster.matk), mdef: number(monster.mdef),
+          dex: number(monster.dex), agi: number(monster.agi),
+          exp: number(monster.exp), goldMin: number(monster.goldMin), goldMax: number(monster.goldMax)
         } };
       }
       const seed = int(options.seed, -1);
