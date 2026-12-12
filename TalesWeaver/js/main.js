@@ -420,14 +420,21 @@
       function triggerMonsterThresholdEffects(foe) {
         if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id || enemyHp <= 0) return;
         const ratio = enemyHp / foeMaxHp(foe);
-        if (ratio <= .7 && !monsterRuntimeFlag('summons_triggered')) {
-          const single = monsterEffectValue(foe, 'proc_summon_minion');
-          const apocalypse = monsterEffectValue(foe, 'proc_apocalypse_summon');
-          const count = Math.min(3, Math.max(single > 0 ? 1 : 0, Math.floor(apocalypse)));
-          if (count > 0) {
-            setMonsterRuntimeFlag('summons_triggered', { count, turn: 0 });
-            pushLog('魔物「' + foe.name + '」召喚 ' + count + ' 隻支援單位！');
-          }
+        const single = monsterEffectValue(foe, 'proc_summon_minion');
+        if (ratio <= .7 && single > 0 && !monsterRuntimeFlag('summoner_triggered')) {
+          setMonsterRuntimeFlag('summoner_triggered', { used: true });
+          const existing = monsterRuntimeFlag('summons_triggered');
+          const count = Math.min(3, (existing ? existing.count : 0) + 1);
+          setMonsterRuntimeFlag('summons_triggered', { count, turn: existing ? existing.turn : 0 });
+          pushLog('魔物「' + foe.name + '」召喚 1 隻支援單位！');
+        }
+        const apocalypse = monsterEffectValue(foe, 'proc_apocalypse_summon');
+        if (ratio <= .4 && apocalypse > 0 && !monsterRuntimeFlag('apocalypse_triggered')) {
+          setMonsterRuntimeFlag('apocalypse_triggered', { used: true });
+          const existing = monsterRuntimeFlag('summons_triggered');
+          const count = Math.min(3, (existing ? existing.count : 0) + Math.max(1, Math.floor(apocalypse)));
+          setMonsterRuntimeFlag('summons_triggered', { count, turn: existing ? existing.turn : 0 });
+          pushLog('魔物「' + foe.name + '」發動末日召喚，增援 ' + Math.max(1, Math.floor(apocalypse)) + ' 隻單位！');
         }
         if (ratio <= .5 && !monsterRuntimeFlag('mirror_triggered')) {
           const mirror = monsterEffectValue(foe, 'proc_mirror_clone');
