@@ -86,7 +86,7 @@
           Object.keys(characters).forEach(characterId => {
             const savedProgress = isRecord(saved.skillProgressByCharacter)
               ? saved.skillProgressByCharacter[characterId] : null;
-            if (skillTreeSystem) skillProgressByCharacter[characterId] = skillTreeSystem.normalizeProgress(savedProgress, characterId);
+            if (skillTreeSystem) skillProgressByCharacter[characterId] = skillTreeSystem.normalizeProgress(savedProgress, characterId, normalizedLevel);
             else if (defaults.skillProgressByCharacter && defaults.skillProgressByCharacter[characterId]) {
               skillProgressByCharacter[characterId] = JSON.parse(JSON.stringify(defaults.skillProgressByCharacter[characterId]));
             }
