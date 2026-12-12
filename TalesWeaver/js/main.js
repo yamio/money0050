@@ -688,6 +688,7 @@
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
         state, skillsById,
         getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
+         getClassSkillChain: sourceSkill => classSkillSystem.selectChain(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], sourceSkill && sourceSkill.id, state.classSkillCooldowns, state.classSkillTurn),
         recordClassSkillUse: skill => { state.classSkillCooldowns = classSkillSystem.commit(skill, state.classSkillCooldowns, state.classSkillTurn); state.classSkillTurn += 1; },
         advanceClassSkillTurn: () => { state.classSkillTurn += 1; },
         getCurrentFoe: () => currentFoe,
