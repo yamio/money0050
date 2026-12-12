@@ -41,11 +41,12 @@
         }
         return result;
       }
-      const [classRows, skillTreeRows, characterTalentRows, skillEffectRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, skillTreeRows, characterTalentRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('skill_tree.csv'),
         loadCSV('character_talents.csv'),
         loadCSV('skill_effects.csv'),
+        loadCSV('class_skills.csv'),
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -69,6 +70,9 @@
       });
       const skillEffectSystem = window.TalesWeaverSkillEffectSystem.create({
         effects: skillEffectRows, skillTreeSystem
+      });
+      const classSkillSystem = window.TalesWeaverClassSkillSystem.create({
+        skills: classSkillRows, skillTreeSystem
       });
       const monsterAffixGenerator = window.TalesWeaverMonsterAffixSystem.create({
         affixes: monsterAffixRows,
@@ -327,7 +331,7 @@
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
-        inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
+        inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
@@ -349,6 +353,10 @@
       });
       const stateStore = window.TalesWeaverGameState.createStore(loadState());
       let state=stateStore.getState(),equipmentInstanceSequence=0;
+      state.classSkillCooldowns = state.classSkillCooldowns && typeof state.classSkillCooldowns === 'object' && !Array.isArray(state.classSkillCooldowns) ? state.classSkillCooldowns : {};
+      state.classSkillTurn = safeInt(state.classSkillTurn, 0, 0, Number.MAX_SAFE_INTEGER);
+      state.classGuardTurns = safeInt(state.classGuardTurns, 0, 0, 100);
+      state.classGuardRate = Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0));
       function newEquipmentInstanceId(){return 'gear-'+Date.now().toString(36)+'-'+(++equipmentInstanceSequence).toString(36)+'-'+Math.floor(Math.random()*0x7fffffff).toString(36);}
       function makeEquipmentInstance(itemId,legacy=false){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:state.level});}
       if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;const quantity=safeInt(count,0,0,100000),reserved=Object.values(oldSlots).filter(Boolean).length,room=Math.max(0,5000-state.equipmentInstances.length-reserved),converted=Math.min(quantity,room);for(let i=0;i<converted;i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}if(converted>=quantity)delete state.inventory[id];else state.inventory[id]=quantity-converted;});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
@@ -646,7 +654,11 @@
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false),
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
-        state, skillsById, getCurrentFoe: () => currentFoe,
+        state, skillsById,
+        getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
+        recordClassSkillUse: skill => { state.classSkillCooldowns = classSkillSystem.commit(skill, state.classSkillCooldowns, state.classSkillTurn); state.classSkillTurn += 1; },
+        advanceClassSkillTurn: () => { state.classSkillTurn += 1; },
+        getCurrentFoe: () => currentFoe,
         CombatRules, effectiveFoeStats, effectiveStat, equipmentBonuses, magicAttackPower, attackPower,
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; },
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; },
@@ -729,13 +741,11 @@
       const select = $('characterSelect');
       Object.entries(characters).forEach(([id, c]) => { const option = document.createElement('option'); option.value = id; option.textContent = c.name; select.append(option); });
       $('skillSelect').replaceChildren();
-      Object.values(skillsById).forEach(skill => {
-        const option = document.createElement('option');
-        option.value = skill.id;
-        option.textContent = skill.name + '｜' + skill.description;
-        option.disabled = state.level < skill.requiredLevel;
-        $('skillSelect').append(option);
-      });
+      const skillMode = document.createElement('option');
+      skillMode.value = 'class_auto';
+      skillMode.textContent = '職業技能自動施放（依技能樹投資與冷卻輪替）';
+      $('skillSelect').append(skillMode);
+      $('skillSelect').value = 'class_auto';
       uiController.bindGameEvents({
         enterCharacterSelection: () => { pendingCharacter = state.character; renderCharacterChoices(); showScreen('characters'); },
         backToStart: () => showScreen('start'),
@@ -769,7 +779,7 @@
         toggleBattle: () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
         manualAttack: attackNow,
         characterChange: value => { applyBuild(value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); },
-        skillChange: value => { state.skill = value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); },
+        skillChange: () => { state.skill = 'class_auto'; attackRemainder = 0; pushLog('已切換為職業技能自動施放。'); save(); render(); },
         allocateStat: stat => {
           if (!state.statPoints) return;
           state.stats[stat] += 1; state.statPoints -= 1;
