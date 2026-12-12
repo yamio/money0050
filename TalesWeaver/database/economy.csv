@@ -1,0 +1,7 @@
+﻿parameter,value
+battle_fee_rate,0.08
+recovery_fee_rate,0.015
+boss_clear_bonus,0
+weapon_upgrade_cap,30
+weapon_upgrade_base_cost,45
+weapon_upgrade_cost_exponent,1.45
