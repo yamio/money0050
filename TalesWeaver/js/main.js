@@ -534,17 +534,15 @@
       }
       function gainExp(amount) {
         const result = Progression.applyExperience(state.level, state.exp, amount, Progression.LEGACY_MAX_LEVEL);
+        state.exp = result.exp;
+        craftingNeedsRender = true;
         if (!result.levelsGained) return;
         state.level = result.level;
-        state.exp = result.exp;
         state.statPoints = Math.min(1_000_000,
-          state.statPoints + result.levelsGained * Progression.ATTRIBUTE_POINTS_PER_LEVEL);
+          state.statPoints + Progression.ATTRIBUTE_POINTS_PER_LEVEL);
         currentHp = maxHp();
-        for (let index = 0; index < result.levelsGained; index += 1) {
-          pushLog('等級提升！現在是 Lv. ' + (result.level - result.levelsGained + index + 1) + '，獲得 3 點素質點數。');
-        }
+        pushLog('等級提升！現在是 Lv. ' + state.level + '，獲得 3 點素質點數。');
         toast('等級提升！Lv. ' + state.level);
-        craftingNeedsRender = true;
       }
       function itemIdForDrop(name) {
         return itemIdByName[name] || 'legacy:' + String(name).slice(0, 60);
