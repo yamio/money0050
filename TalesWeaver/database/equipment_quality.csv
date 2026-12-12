@@ -1,7 +1,7 @@
-quality_id,name,stat_multiplier,affix_min,affix_max,drop_weight,notes
-common,普通,1.00,0,0,62,基礎品質
-uncommon,優良,1.08,0,1,22,低階品質
-rare,稀有,1.18,1,2,10,中階品質
-epic,史詩,1.32,2,3,4.5,高階品質
-legendary,傳說,1.50,3,4,1.3,頂級品質
-mythic,神話,1.70,4,5,0.2,終局品質
+quality_id,name,stat_multiplier,affix_min,affix_max,drop_weight,notes,min_level,max_level
+common,普通,1.00,0,0,62,基礎品質,1,200
+uncommon,優良,1.08,0,1,22,低階品質,1,200
+rare,稀有,1.18,1,2,10,中階品質,20,200
+epic,史詩,1.32,2,3,4.5,高階品質,60,200
+legendary,傳說,1.50,3,4,1.3,頂級品質,100,200
+mythic,神話,1.70,4,5,0.2,終局品質,150,200
