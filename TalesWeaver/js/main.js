@@ -41,11 +41,12 @@
         }
         return result;
       }
-      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('class_mastery_progression.csv'),
         loadCSV('skill_tree.csv'),
         loadCSV('character_talents.csv'),
+        loadCSV('character_talent_progression.csv'),
         loadCSV('skill_effects.csv'),
         loadCSV('class_skills.csv'),
         loadCharacters(),
@@ -67,7 +68,7 @@
       Progression.loadTable(levelProgressionRows);
       const skillTreeSystem = window.TalesWeaverSkillTreeSystem.create({
         classes: classRows, nodes: skillTreeRows, talents: characterTalentRows,
-        masteryProgression: masteryProgressionRows, characterIds: Object.keys(characters)
+        masteryProgression: masteryProgressionRows, talentProgression: talentProgressionRows, characterIds: Object.keys(characters)
       });
       const skillEffectSystem = window.TalesWeaverSkillEffectSystem.create({
         effects: skillEffectRows, skillTreeSystem
