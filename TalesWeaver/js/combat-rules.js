@@ -4,17 +4,18 @@
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   root.TalesWeaverCombatRules = {
     playerAccuracy(dex, level, targetAgi, targetEvasionPct = 0) {
-      const base = .91 + dex * .003 + level * .0005 - targetAgi * .0015;
+      const base = clamp(.91 + dex * .003 + level * .0005 - targetAgi * .0015, .75, .98);
       return clamp(base * (1 - clamp(targetEvasionPct, 0, .75)), .05, .98);
     },
     playerCriticalChance(dex, agi) {
       return clamp(.04 + dex * .002 + agi * .001, .03, .3);
     },
     enemyAccuracy(dex, playerAgi, accuracyPct = 0) {
-      return clamp((.9 + dex * .0015 - playerAgi * .0015) * (1 + clamp(accuracyPct, 0, 1)), .05, .99);
+      const base = clamp(.9 + dex * .0015 - playerAgi * .0015, .65, .97);
+      return clamp(base * (1 + clamp(accuracyPct, 0, 1)), .05, .99);
     },
     enemyCriticalChance(critPct = 0) {
-      return clamp(.03 + clamp(critPct, 0, .75), .03, .8);
+      return clamp(critPct, 0, .75);
     },
     hit(chance, roll = Math.random()) {
       return roll <= chance;
