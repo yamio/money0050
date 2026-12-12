@@ -673,7 +673,6 @@
       function renderMaps() { uiController.renderMaps(); }
       function updateMapListState() { uiController.updateMapListState(); }
       function updateBossButton() { uiController.updateBossButton(); }
-      const changeMap = id => worldSystem.changeMap(id);
       const uiController = window.TalesWeaverUIController.create({
         document, $: id => $(id), skillSelectElement: $('skillSelect'), skillsById, characters,
         equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
@@ -686,7 +685,7 @@
         safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
         setInventoryNeedsRender: value => { inventoryNeedsRender = value; },
         craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
-        changeMap, craftItem, acceptQuest,
+        changeMapHandler: id => worldSystem.changeMap(id), craftItem, acceptQuest,
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
         startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
         getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
