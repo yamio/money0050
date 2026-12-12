@@ -23,6 +23,8 @@ assert.match(main, /summons\.turn % 3/, 'summoned units must deal actual periodi
 assert.match(main, /enemyHp = Math\.min\(foeMaxHp\(foe\), enemyHp \+ healed\)/, 'eternal phase must heal');
 assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
 assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
+assert.match(main, /options\.offline === true && currentFoe && currentFoe\.isBoss/, 'offline boss fights must be paused');
+assert.match(main, /simulate\(elapsed, \{ offline: true \}\)/, 'offline settlement must use offline mode');
 const defenseBody = main.slice(main.indexOf('function applyMonsterDefenses'), main.indexOf('function tryMonsterSplit'));
 assert.ok(!defenseBody.includes('handlePlayerDefeat()'), 'defeat resolution must occur after incoming damage is fully applied');
 console.log('Monster affix combat integration checks passed (' + required.length + ' effects).');
