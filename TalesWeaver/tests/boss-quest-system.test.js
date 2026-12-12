@@ -21,6 +21,8 @@ assert.ok(main.includes('cooldownUntil > Date.now()'), 'boss challenge must enfo
 assert.ok(main.includes("timeZone: 'Asia/Taipei'"), 'daily reset must use Taiwan time');
 assert.ok(main.includes('state.dailyQuestCompletions[quest.id]'), 'daily completion counts are tracked');
 assert.ok(main.includes("quest.target === 'any_boss'"), 'any-boss task condition must match all bosses');
+assert.ok(main.includes('Array.isArray(st.completedQuestIds) ? st.completedQuestIds.length : 0'), 'quest achievements must count unique one-time quests, not repeatable bounties');
+assert.ok(main.includes('Math.min(5, Math.max(1, state.level / 20))'), 'daily bounty EXP scales with player level');
 assert.ok(normalizer.includes('bossCooldowns:'), 'boss cooldowns survive save normalization');
 assert.ok(normalizer.includes('dailyQuestCompletions:'), 'daily quest counts survive save normalization');
 assert.ok(validator.includes('bossCooldowns'), 'boss cooldowns are structurally validated');
