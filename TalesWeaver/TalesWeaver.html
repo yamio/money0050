@@ -309,6 +309,8 @@
               <label>自動技能<select id="skillSelect" aria-label="選擇自動技能"><option value="slash">重斬｜165% 傷害・60 SP</option><option value="quick">迅擊｜雙擊・50 SP</option><option value="focus">專注｜3 次擊殺 +20% EXP・80 SP</option><option value="magic">魔法彈｜160% 魔法傷害・40 MP</option></select></label>
             </div>
             <div class="subtitle" style="margin-top:9px">每次升級獲得 3 點素質點數。</div>
+            <div class="actions"><button id="exportSaveButton" type="button">匯出存檔</button><button id="importSaveButton" type="button">匯入存檔</button></div>
+            <input id="importSaveInput" type="file" accept="application/json,.json" hidden>
           </div>
         </details>
       </div>
@@ -371,6 +373,7 @@
   <div class="toast" id="toast" role="status"></div>
 
  
+   <script src="./js/data-loader.js" defer></script>
    <script src="./js/main.js" defer></script>
 
 </body>
