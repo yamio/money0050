@@ -219,7 +219,7 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 
 | 檔案 | 責任 |
 |---|---|
-| `js/systems/monster-affix-system.js` | 驗證詞綴／效果／規則／相容資料；以 seed 決定怪物 rank 與詞綴；檢查互斥及難度上限；計算已支援的基礎素質與 EXP／金幣倍率 |
+| `js/systems/monster-affix-system.js` | 驗證詞綴／效果／規則／相容資料；以 seed 決定怪物 rank 與詞綴；檢查互斥及難度上限；計算已支援的基礎素質與 EXP／金幣／掉落倍率 |
 | `js/systems/monster-instance.js` | 建立可序列化的怪物個體、驗證並還原存檔個體、更新目前 HP |
 
 **API 與資料契約：**
@@ -233,7 +233,7 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 
 **第一版計算範圍：**
 
-- 已計算：HP、ATK、DEF、MATK、MDEF，以及 CSV 有提供對應 effect code 時的 EXP／金幣倍率。
+- 已計算：HP、ATK、DEF、MATK、MDEF，以及 CSV 有提供對應 effect code 時的 EXP／金幣／掉落倍率（以 dropMultiplier 回傳）。
 - 同一素質的百分比效果採加總後套用，並受該怪物 rank 的 `max_stat_multiplier_pct` 上限限制；獎勵倍率受 `max_reward_multiplier_pct` 限制。
 - 控制、元素、召喚、護盾、閃避、反傷等需戰鬥事件或持續狀態的效果，目前只保留 effect 定義，不執行實際戰鬥行為。
 - 詞綴不足規則數量時，生成器會在候選不足或難度上限阻擋時回傳可合法生成的較少詞綴，不會突破組合上限。
