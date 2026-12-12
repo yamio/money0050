@@ -26,11 +26,6 @@ assert.match(shopControllerSource,/shop-equipment-comparison/,'merchant equipmen
 assert.match(mainSource,/combatStats: \{ damageDealt: 0, damageTaken: 0, healing: 0 \}/,'save defaults must include lifetime combat metrics');
 assert.match(mainSource,/function recordCombatMetric\(key,amount\)/,'main must persist combat metric updates');
 assert.match(mainSource,/resetCurrentCombatStats\(\); currentFoe = value/,'encounter metrics must reset when the target changes');
-assert.match(combatSource,/function setEnemyHp\(value\)/,'combat system must count actual damage dealt');
-assert.match(combatSource,/function setCurrentHp\(value\)/,'combat system must count damage taken and healing');
-assert.match(uiControllerSource,/renderCombatStats/,'battle UI must render encounter and lifetime metrics');
-assert.match(htmlSource,/combatCurrent-damageDealt/,'battle panel must show encounter damage');
-assert.match(htmlSource,/combatTotal-healing/,'battle panel must show lifetime healing');
 assert.match(mainSource,/targetMonsterId:/,'quest definitions must preserve target monster identifiers');
 assert.match(mainSource,/currentValue: metric/,'achievement definitions must expose current progress values');
 
@@ -43,6 +38,11 @@ const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
 const combatSource = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
+assert.match(combatSource,/function setEnemyHp\(value\)/,'combat system must count actual damage dealt');
+assert.match(combatSource,/function setCurrentHp\(value\)/,'combat system must count damage taken and healing');
+assert.match(uiControllerSource,/renderCombatStats/,'battle UI must render encounter and lifetime metrics');
+assert.match(htmlSource,/combatCurrent-damageDealt/,'battle panel must show encounter damage');
+assert.match(htmlSource,/combatTotal-healing/,'battle panel must show lifetime healing');
 assert.doesNotMatch(mainSource, /\bconst\s+skillSelect\b/, 'main must not retain a lexical skillSelect binding');
 assert.match(mainSource, /skillSelectElement:\s*\$\('skillSelect'\)/, 'UI controller receives the selector through a uniquely named binding');
 assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must not retain the ambiguous skillSelect binding');
