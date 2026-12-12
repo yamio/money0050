@@ -128,9 +128,9 @@ assert.match(uiControllerSource, /classSkillPanel,skillTreeSystem,skillEffectSys
 assert.match(uiControllerSource, /else if\(target\.dataset\.skillReset\)resetClassTree\(\)/, 'reset button must invoke the injected reset callback directly');
 assert.doesNotMatch(uiControllerSource, /h\.resetClassTree\(\)/, 'reset button must not call a callback absent from the event-handler object');
 assert.match(uiControllerSource, /restoreClassProgress,discardClassRecovery/, 'UI controller must receive both recovery callbacks');
-assert.match(uiControllerSource, /data-save-recovery-notice/, 'skill UI must display preserved save recovery information');
-assert.match(uiControllerSource, /data\.dataset\.saveRecovery==='restore'/, 'recovery restore control must invoke the validated restore callback');
-assert.match(uiControllerSource, /data\.dataset\.saveRecovery==='discard'/, 'recovery discard control must invoke the discard callback');
+assert.match(uiControllerSource, /saveRecoveryNotice/, 'skill UI must display preserved save recovery information');
+assert.match(uiControllerSource, /target\.dataset\.saveRecovery==='restore'/, 'recovery restore control must invoke the validated restore callback');
+assert.match(uiControllerSource, /target\.dataset\.saveRecovery==='discard'/, 'recovery discard control must invoke the discard callback');
 assert.match(mainSource, /skillTreeSystem\.restoreRecovery\(current, state\.character\)/, 'main must validate original progress before restoring it');
 assert.match(mainSource, /skillTreeSystem\.discardRecovery\(current\)/, 'main must use the recovery discard API');
 
