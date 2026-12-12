@@ -38,6 +38,10 @@
     if (headers.some(header => !header) || new Set(headers).size !== headers.length) {
       throw new Error('CSV 標題欄位空白或重複');
     }
+    const malformedRow = rows.findIndex(values => values.length !== headers.length);
+    if (malformedRow !== -1) {
+      throw new Error('CSV 第 ' + (malformedRow + 2) + ' 筆資料欄位數錯誤：預期 ' + headers.length + ' 欄，實際 ' + rows[malformedRow].length + ' 欄');
+    }
     return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
   }
 
