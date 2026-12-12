@@ -1,0 +1,7 @@
+quality_id,name,stat_multiplier,affix_min,affix_max,notes
+common,普通,1.00,0,0,基礎品質
+uncommon,優良,1.08,0,1,低階品質
+rare,稀有,1.18,1,2,中階品質
+epic,史詩,1.32,2,3,高階品質
+legendary,傳說,1.50,3,4,頂級品質
+mythic,神話,1.70,4,5,終局品質
