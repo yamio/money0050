@@ -354,6 +354,16 @@
       let currentMp = Number.isFinite(state.currentMp)
         ? Math.max(0, Math.min(maxMp(), state.currentMp))
         : maxMp();
+      const worldSystem = window.TalesWeaverWorldSystem.create({
+        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { currentFoe = value; },
+        setCurrentMonsterInstance: value => { currentMonsterInstance = value; }, setEnemyHp: value => { enemyHp = value; },
+        foeMaxHp: (...args) => monsterRuntimeSystem.foeMaxHp(...args),
+        createMonsterInstance: (...args) => monsterRuntimeSystem.createInstance(...args),
+        getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
+        checkAchievements, pushLog, toast, save, render, setDropLine: value => { $('dropLine').textContent = value; }
+      });
+      const currentMap = (...args) => worldSystem.currentMap(...args);
+      const pickFoe = (...args) => worldSystem.pickFoe(...args);
       const restoredFoe = Number.isInteger(state.foeIndex) ? currentMap().foes[state.foeIndex] : null;
       const restoredBoss = state.currentEnemyKind === 'boss' && currentMap().boss && currentMap().boss.id === state.bossId ? currentMap().boss : null;
       let currentFoe = restoredBoss || restoredFoe || pickFoe(currentMap());
@@ -505,14 +515,6 @@
         const bonus = equipmentBonuses()[key] || 0;
         return (state.stats[key] || 0) + bonus;
       }
-      function currentMap() { return maps.find((m) => m.id === state.map) || maps[0]; }
-      function pickFoe(map) {
-        const inRange = map.foes.filter((foe) => foe.level >= (map.minLevel || 1) && foe.level <= (map.maxLevel || 99));
-        const candidates = inRange.filter((foe) => foe.level <= state.level + 3);
-        const pool = candidates.length ? candidates : (inRange.length ? inRange : map.foes);
-        const selected = pool[Math.floor(Math.random() * pool.length)];
-        return { ...selected, gold: selected.goldMin + Math.floor(Math.random() * (selected.goldMax - selected.goldMin + 1)) };
-      }
       function trackQuestKill(foe) { questSystem.trackKill(foe); }
       function checkAchievements() { achievementSystem.check(); }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
@@ -552,25 +554,7 @@
         setBattleStatus: message => { $('battleStatus').textContent = message; }
       });
       function simulate(ms, options = {}) { return combatSystem.simulate(ms, options); }
-      function challengeBoss(mapId) {
-        const map = maps.find((entry) => entry.id === mapId);
-        if (!map || !map.boss || state.level < map.requirement) return;
-        if (currentFoe && currentFoe.isBoss && currentFoe.id === map.boss.id) { toast('首領戰已經開始。'); return; }
-        const cooldownUntil = safeInt(state.bossCooldowns && state.bossCooldowns[map.boss.id], 0, 0, Number.MAX_SAFE_INTEGER);
-        if (cooldownUntil > Date.now()) { toast('首領尚在冷卻，剩餘 ' + Math.ceil((cooldownUntil - Date.now()) / 3600000) + ' 小時。'); return; }
-        state.map = map.id;
-        if (!state.mapsVisited.includes(map.id)) state.mapsVisited.push(map.id);
-        currentFoe = { ...map.boss, isBoss: true };
-        currentMonsterInstance = null;
-        state.monsterInstance = null;
-        enemyHp = foeMaxHp(currentFoe);
-        state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
-        attackRemainder = 0;
-        pushLog('你開始挑戰區域首領「' + currentFoe.name + '」！');
-        toast('首領戰開始！');
-        checkAchievements();
-        save(); render();
-      }
+      const challengeBoss = mapId => worldSystem.challengeBoss(mapId);
       const craftingSystem = window.TalesWeaverCraftingSystem.create({
         state, recipes: craftingRecipes, itemDefinitions, safeInt, addInventoryItem, checkAchievements, toast, pushLog, save, render,
         onChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; }
@@ -624,20 +608,7 @@
         if (inventoryNeedsRender) { renderInventory(); inventoryNeedsRender = false; }
         if (equipmentNeedsRender) { renderEquipment(); equipmentNeedsRender = false; }
       }
-      function changeMap(id) {
-        const map = maps.find((m) => m.id === id);
-        if (!map || state.level < map.requirement) return;
-        state.map = id; currentFoe = pickFoe(map); attackRemainder = 0;
-        currentFoe.isBoss = false;
-        currentMonsterInstance = createMonsterInstance(currentFoe);
-        enemyHp = foeMaxHp(currentFoe);
-        state.monsterInstance = null; state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
-        if (!state.mapsVisited.includes(id)) state.mapsVisited.push(id);
-        checkAchievements();
-        pushLog('你前往「' + map.name + '」開始探索。');
-        $('dropLine').textContent = '探索中：' + map.name;
-        save(); render();
-      }
+      const changeMap = id => worldSystem.changeMap(id);
       function attackNow() {
         performSelectedSkill(true);
         save(); render();
