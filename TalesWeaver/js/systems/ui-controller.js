@@ -3,7 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
- classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -131,7 +131,7 @@ function renderSkillTree(){
    const detail=createSkillDetail(node,rank);detail.id='skillDetail_'+node.id;
    card.append(detailButton,detail);
    const actions=document.createElement('div');actions.className='skill-node-actions';
-   const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資技能點';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此節點':check.reason;actions.append(invest);
+   const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資技能點';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此節點':check.reason;invest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!check.ok){toast(check.reason);return;}investClassNode(node.id);});actions.append(invest);
    const skill=classSkillSystem.byNode[node.id];
    if(skill&&rank>0){
     const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
@@ -388,7 +388,6 @@ function bindGameEvents(h){
   const target=event.target.closest('button');if(!target)return;
   if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)h.resetClassTree();
-  else if(target.dataset.nodeInvest)h.investClassNode(target.dataset.nodeInvest);
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
