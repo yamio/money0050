@@ -55,7 +55,6 @@ assert.equal(mapPageIds.length,6,'map explorer must contain six level pages');
 mapPageIds.forEach((ids,index)=>assert.equal(ids.length,3,'each map page must contain exactly three maps: page '+(index+1)));
 const flattenedMapIds=mapPageIds.flat();
 assert.equal(new Set(flattenedMapIds).size,18,'a map may appear on only one page');
-assert.deepEqual([...flattenedMapIds].sort(),maps.map(row=>row.map_id).sort(),'all world maps must be assigned to a page');
 const mapPageRanges=[...mapBandBlock[1].matchAll(/label:'Lv\.(\d+)–(\d+)'/g)].map(match=>[Number(match[1]),Number(match[2])]);
 assert.deepEqual(mapPageRanges,[[1,17],[18,40],[41,82],[83,125],[126,170],[171,200]],'map page ranges must be contiguous and cover Lv.1–200');
 assert.match(htmlSource, /#playerBattleImage[\s\S]*?transform: translateY\(-50px\) scaleX\(-1\)/, 'battle player sprite must be positioned 15px lower than the previous offset');
@@ -104,6 +103,7 @@ function csv(name) {
   return rows.filter(r => r.some(Boolean)).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ''])));
 }
 const monsters = csv('monsters.csv'), maps = csv('maps.csv'), items = csv('items.csv');
+assert.deepEqual([...flattenedMapIds].sort(),maps.map(row=>row.map_id).sort(),'all world maps must be assigned to a page');
 const materialTypes = new Set(['魔物素材','植物素材','礦物素材','魔力素材','遺跡素材','首領素材']);
 const potionHealing = items.filter(row => Number(row.heal_percent) > 0).map(row => Number(row.heal_percent)).sort((a,b)=>a-b);
 assert.deepEqual(potionHealing,[15,35,60],'healing potions must provide three distinct recovery tiers');
