@@ -117,8 +117,14 @@
       stats.goldMin = Math.floor(stats.goldMin * (1 + goldBonus));
       stats.goldMax = Math.floor(stats.goldMax * (1 + goldBonus));
       stats.dropMultiplier = 1 + dropBonus;
-      stats.hp = Math.max(1, Math.floor(stats.hp));
-      Object.keys(stats).forEach(key => { if (!['hp', 'exp', 'goldMin', 'goldMax', 'dropMultiplier'].includes(key)) stats[key] = Math.floor(stats[key]); });
+      // Add a tiny epsilon before flooring to avoid 100 * 1.15 becoming 114
+      // because of binary floating-point representation.
+      stats.hp = Math.max(1, Math.floor(stats.hp + 1e-9));
+      Object.keys(stats).forEach(key => {
+        if (!['hp', 'exp', 'goldMin', 'goldMax', 'dropMultiplier'].includes(key)) {
+          stats[key] = Math.floor(stats[key] + 1e-9);
+        }
+      });
       return stats;
     }
 
