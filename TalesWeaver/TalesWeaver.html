@@ -152,8 +152,8 @@
     .feature-empty { color: var(--muted); font-size: 10px; }
     .inventory-list { display: grid; gap: 7px; min-height: 25px; }
     .equipment-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .equipment-slot { display: flex; justify-content: space-between; align-items: center; gap: 7px; min-width: 0; padding: 7px 8px; border: 1px solid #d4dfd7; background: #fbfcf8; }
-    .equipment-slot-info { min-width: 0; }
+    .equipment-slot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; min-width: 0; padding: 7px 8px; border: 1px solid #d4dfd7; background: #fbfcf8; }
+    .equipment-slot-info { min-width: 0; flex: 1 1 100%; }
     .equipment-slot-label { color: var(--muted); font-size: 9px; }
     .equipment-slot-name { color: #76572a; font-size: 10px; font-weight: 800; overflow-wrap: anywhere; }
     .equipment-slot-bonus { color: var(--muted); font-size: 9px; }
@@ -211,7 +211,7 @@
   <main class="shell">
     <div id="csvLoaderOverlay" hidden style="margin-bottom:14px;padding:12px 14px;border:1px solid #d9aaa2;background:#fff5f1;color:#8a3d35;font-size:11px;">
       <div style="font-weight:800;margin-bottom:4px;">⚠ 無法自動讀取 database/*.csv（可能是直接以 file:// 開啟網頁，受瀏覽器安全性限制）</div>
-      <div style="margin-bottom:8px;">請使用本地伺服器（如 <code>python -m http.server</code> 或 VS Code Live Server）開啟，或直接點擊下方按鈕選取整個 <b>database</b> 資料夾載入 10 個 CSV：</div>
+      <div style="margin-bottom:8px;">請使用本地伺服器（如 <code>python -m http.server</code> 或 VS Code Live Server）開啟，或直接點擊下方按鈕選取整個 <b>database</b> 資料夾載入必要 CSV：</div>
       <input type="file" id="csvFolderInput" webkitdirectory directory multiple accept=".csv" style="font-size:11px;">
     </div>
     <section class="entry-screen" id="startScreen" aria-labelledby="startTitle">
