@@ -35,9 +35,12 @@ function create(config={}){
   if(!progress||!progress.activeClassId)return null;
   const classId=progress.activeClassId,data=progress.classProgress&&progress.classProgress[classId];
   if(!data||!data.nodeRanks)return null;
+  const build=(Array.isArray(data.builds)?data.builds:[]).find(item=>item&&item.buildId===data.activeBuildId);
+  const configured=Boolean(build&&build.activeSkillsConfigured);
+  const order=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
   const available=Object.values(byNode).filter(skill=>skill.classId===classId&&(Number(data.nodeRanks[skill.nodeId])||0)>0&&
-   (Number(cooldowns[skill.id])||0)<=turn);
-  available.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
+   (Number(cooldowns[skill.id])||0)<=turn&&(!configured||order.includes(skill.id)));
+  available.sort((a,b)=>configured?order.indexOf(a.id)-order.indexOf(b.id):(b.priority-a.priority||a.id.localeCompare(b.id)));
   if(!available.length)return null;
   const skill=available[0],rank=Number(data.nodeRanks[skill.nodeId])||1;
   return Object.freeze({...skill,rank,effectivePower:skill.powerMultiplier+skill.perRankMultiplier*(rank-1)});
