@@ -21,7 +21,7 @@
           const characterData = characters[character];
           const validStartingType = Number.isInteger(saved.startingType) && Boolean(characterData.starts[saved.startingType]);
           const startingType = validStartingType ? saved.startingType : 0;
-          const level = safeInt(saved.level, defaults.level, 1, 99);
+          const level = safeInt(saved.level, defaults.level, 1, 200);
           const rawStats = isRecord(saved.stats) ? saved.stats : {};
           const legacyStats = !Object.prototype.hasOwnProperty.call(rawStats, 'stab');
           const migratedStats = legacyStats ? {
@@ -43,7 +43,7 @@
           }
 
           const normalizedLevel = level;
-          const exp = normalizedLevel >= 99 ? 0 : safeInt(saved.exp, 0, 0, 1_000_000_000);
+          const exp = normalizedLevel >= 200 ? 0 : safeInt(saved.exp, 0, 0, 1_000_000_000);
           const statPoints = safeInt(saved.statPoints, 0, 0, 1_000_000);
 
           const mapCandidate = maps.find((item) => item.id === saved.map && item.requirement <= normalizedLevel);
