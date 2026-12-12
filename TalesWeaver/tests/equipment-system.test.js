@@ -14,12 +14,15 @@ function csv(name) {
   });
 }
 assert.equal(csv('equipment_quality.csv').length, 6);
-assert.ok(csv('equipment_affixes.csv').length >= 75, 'equipment affixes must include level tiers through T5');
+assert.ok(csv('equipment_affixes.csv').length >= 1200, 'equipment affixes must include tier variants');
+assert.equal(new Set(csv('equipment_affixes.csv').map(row=>row.family_id)).size,250,'equipment affix database must contain exactly 250 base families');
+assert.ok(csv('equipment_affix_pools.csv').length>12000,'equipment affix pools must cover all slots');
 assert.equal(csv('equipment_quality.csv').filter(row => Number(row.min_level) >= 150).length, 1);
 assert.equal(csv('upgrade_rates.csv').length, 30);
 const system = TalesWeaverEquipmentSystem.create({
   qualities: csv('equipment_quality.csv'),
   affixes: csv('equipment_affixes.csv'),
+  pools: csv('equipment_affix_pools.csv'),
   upgrades: csv('upgrade_rates.csv'),
   protection: csv('upgrade_protection.csv'),
   durability: csv('durability.csv')
@@ -27,7 +30,7 @@ const system = TalesWeaverEquipmentSystem.create({
 const definitions = Object.fromEntries(csv('items.csv').map(row => [row.item_id, {
   item_id: row.item_id, equipSlot: row.category === '武器' ? 'weapon' : null
 }]));
-const definition = { item_id: 'test_blade', atk: 10 };
+const definition = { item_id: 'test_blade', equipSlot:'weapon', atk: 10 };
 const common = system.createInstance(definition, {
   instanceId: 'test-common', quality: 'common', affixes: [], upgradeLevel: 0
 });
@@ -43,7 +46,8 @@ const generated = system.generateInstance(definition, {
   instanceId: 'test-generated', level: 40, random: () => .9
 });
 assert.equal(system.validateInstance(generated, { test_blade: definition }), true);
-assert.ok(generated.affixes.length >= 1);
+assert.ok(generated.affixes.length >= 2);
+assert.ok(generated.affixes.every(id=>csv('equipment_affix_pools.csv').some(row=>row.affix_id===id&&row.slot==='weapon')),'generated affixes must belong to the equipment slot pools');
 assert.equal(new Set(generated.affixes.map(id => system.getAffix(id).stat)).size, generated.affixes.length, 'generated affixes must not repeat the same stat');
 const lowLevel = system.generateInstance(definition, { instanceId: 'low-level', level: 1, random: () => .999 });
 assert.ok(['common','uncommon'].includes(lowLevel.quality), 'level 1 cannot roll rare or higher quality');
