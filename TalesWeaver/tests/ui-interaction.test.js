@@ -92,6 +92,8 @@ assert.equal(detailPanel.hidden,true,'second detail click must collapse details'
 const branchButton=roots.skillBranchTabs.children.find(el=>el.dataset.skillBranch==='a');
 classSkillPanel.handlers.click.at(-1)({target:branchButton});
 assert.equal(roots.skillNodeList.children.length,0,'switching to an empty branch must update rendered nodes');
+const coreButton=roots.skillBranchTabs.children.find(el=>el.dataset.skillBranch==='core');
+classSkillPanel.handlers.click.at(-1)({target:coreButton});
 
 progress.classProgress.swordsman.nodeRanks[node.id]=1;
 ui.renderSkillTree();
