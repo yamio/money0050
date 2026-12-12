@@ -121,7 +121,7 @@ function renderGame(){
         $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
         $('characterSelect').value = state.character;
-        $('skillSelectElement').value = state.skill;
+        skillSelectElement.value = state.skill;
         updateMapListState();
         $('expPenalty').textContent = expPenaltyLabel(currentFoe);
         updateBossButton();
