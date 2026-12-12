@@ -2,7 +2,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const context = { window: { document: { getElementById: () => null } } };
+const document = { getElementById: () => null };
+const context = { document, window: { document } };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname + '/../js/data-loader.js', 'utf8'), context);
 const parse = context.window.TalesWeaverData.parseCSV;
