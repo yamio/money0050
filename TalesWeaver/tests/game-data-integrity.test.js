@@ -14,7 +14,7 @@ assert.match(uiControllerSource, /entry\.category===activeInventoryTab/, 'invent
 assert.match(uiControllerSource, /data-inventory-tab/,'inventory category buttons must be wired to click handling');
 
 const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
-assert.match(htmlSource, /#playerBattleImage[\\s\\S]*?transform: translateY\\(-50px\\) scaleX\\(-1\\)/, 'battle player sprite must be positioned 15px lower than the previous offset');
+assert.match(htmlSource, /#playerBattleImage[\s\S]*?transform: translateY\(-50px\) scaleX\(-1\)/, 'battle player sprite must be positioned 15px lower than the previous offset');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
