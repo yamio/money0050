@@ -1,0 +1,27 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+global.window = global;
+require('../js/systems/shop-system.js');
+const base = path.resolve(__dirname, '../database');
+function csv(name) {
+  const lines = fs.readFileSync(path.join(base, name), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  const headers = lines.shift().split(',');
+  return lines.map(line => Object.fromEntries(headers.map((key, i) => [key, line.split(',')[i] || ''])));
+}
+const items = Object.fromEntries(csv('items.csv').map(row => [row.item_id, {
+  name: row.name, sellable: row.sellable.toLowerCase() === 'true',
+  sellPrice: Number(row.sell_price), equipSlot: row.category === '武器' || ['頭部','身體','手部','腳部','飾品'].includes(row.category) ? 'equipment' : null
+}]));
+const system = TalesWeaverShopSystem.create({ npcs: csv('npcs.csv'), inventory: csv('shop_inventory.csv'), items });
+assert.equal(system.listNpcs().length, 4);
+assert.equal(system.getNpc('blacksmith').role, 'service');
+assert.ok(system.listStock('weapon_merchant', 1).some(row => row.itemId === 'gear_training_blade'));
+assert.ok(!system.listStock('weapon_merchant', 1).some(row => row.itemId === 'gear_iron_sword'));
+assert.ok(system.listStock('weapon_merchant', 6).some(row => row.itemId === 'gear_iron_sword'));
+assert.equal(system.sellPrice('material_buyer', 'jelly'), 1);
+assert.equal(system.sellPrice('material_buyer', 'gear_training_blade'), 0);
+assert.equal(system.sellPrice('general_merchant', 'jelly'), 0);
+assert.throws(() => TalesWeaverShopSystem.create({ npcs: csv('npcs.csv'), inventory: [{ npc_id: 'missing', item_id: 'jelly', buy_price: '1', required_level: '1', stock_limit: '-1' }], items }), /商品設定無效/);
+console.log('Shop system tests passed.');
