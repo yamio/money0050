@@ -131,7 +131,21 @@ function bindEvents(){
  craftingRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-craft-id]');if(button&&!button.disabled)craftItem(button.dataset.craftId);});
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMap(button.dataset.mapId);});
 }
-return Object.freeze({renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents});
+function bindGameEvents(h){
+ document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
+ document.getElementById('backToStart').addEventListener('click',h.backToStart);
+ document.getElementById('startingTypeChoice').addEventListener('change',event=>h.startingTypeChange(Number(event.target.value)));
+ document.getElementById('confirmCharacter').addEventListener('click',h.confirmCharacter);
+ document.getElementById('exportSaveButton').addEventListener('click',h.exportSave);
+ document.getElementById('importSaveButton').addEventListener('click',()=>document.getElementById('importSaveInput').click());
+ document.getElementById('importSaveInput').addEventListener('change',h.importSave);
+ document.getElementById('toggleBattle').addEventListener('click',h.toggleBattle);
+ document.getElementById('manualAttack').addEventListener('click',h.manualAttack);
+ document.getElementById('characterSelect').addEventListener('change',event=>h.characterChange(event.target.value));
+ document.getElementById('skillSelect').addEventListener('change',event=>h.skillChange(event.target.value));
+ document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
+}
+return Object.freeze({renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
 }
 g.TalesWeaverUIController=Object.freeze({create});
 })(window);
