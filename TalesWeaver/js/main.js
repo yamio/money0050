@@ -12,6 +12,7 @@
       const CombatRules = window.TalesWeaverCombatRules;
       const { isRecord, safeInt } = window.TalesWeaverCore;
       const { parseBossAbilities } = window.TalesWeaverDataParsers;
+      const { validateImport } = window.TalesWeaverSaveValidator;
       async function loadCharacters() {
         const rows = await loadCSV('characters.csv');
         const result = {};
@@ -1373,9 +1374,9 @@
         reader.onload = () => {
           try {
             const imported = JSON.parse(String(reader.result || ''));
-            if (!isRecord(imported) || !characters[imported.character] ||
-                !Number.isFinite(Number(imported.level)) || !Number.isFinite(Number(imported.gold))) {
-              throw new Error('存檔格式或角色資料不正確。');
+            const validation = validateImport(imported, { maxVersion: SAVE_VERSION });
+            if (validation !== true || !characters[imported.character]) {
+              throw new Error(validation === true ? '存檔角色 ID 不存在。' : validation);
             }
             imported.saveVersion = SAVE_VERSION;
             saveManager.write(JSON.stringify(imported));
