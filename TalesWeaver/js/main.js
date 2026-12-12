@@ -9,6 +9,7 @@
       const SAVE_VERSION = 3;
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
       const { parseCSV, loadCSV } = window.TalesWeaverData;
+      const CombatRules = window.TalesWeaverCombatRules;
       async function loadCharacters() {
         const rows = await loadCSV('characters.csv');
         const result = {};
@@ -868,16 +869,16 @@
       }
       function strike(multiplier, isMagic, intScaling = 4) {
         const foe = currentFoe;
-        const accuracy = Math.max(.75, Math.min(.98, .91 + effectiveStat('dex') * .003 + state.level * .0005 - (Number(foe.agi) || 0) * .0015));
-        if (Math.random() > accuracy) {
+        const accuracy = CombatRules.playerAccuracy(effectiveStat('dex'), state.level, Number(foe.agi) || 0);
+        if (!CombatRules.hit(accuracy)) {
           if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
           return { defeated: false, target: foe, missed: true, damage: 0 };
         }
         const basePower = isMagic ? magicAttackPower(intScaling) : attackPower();
         const targetDefense = isMagic ? (Number(foe.mdef) || 0) : (Number(foe.def) || 0);
-        const critChance = Math.max(.03, Math.min(.3, .04 + effectiveStat('dex') * .002 + effectiveStat('agi') * .001));
-        const critical = Math.random() < critChance;
-        let damage = Math.max(1, Math.floor(basePower * multiplier * (.9 + Math.random() * .2) * (critical ? 1.5 : 1) - targetDefense));
+        const critChance = CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi'));
+        const critical = CombatRules.hit(critChance);
+        let damage = CombatRules.damage(basePower, multiplier, .9 + Math.random() * .2, critical ? 1.5 : 1, targetDefense);
         const shield = foe.specialAbilities && foe.specialAbilities.shield;
         if (foe.isBoss && shield && state.bossTurn > 0 && state.bossTurn % 4 === 3) {
           damage = Math.max(1, Math.floor(damage * (1 - Math.max(0, Math.min(.8, shield[0])))));
@@ -929,14 +930,14 @@
             if (!suppressLog) $('battleStatus').textContent = '受到首領流血效果，額外損失 ' + bleed + ' HP。';
           }
         } else {
-          const enemyHit = Math.max(.65, Math.min(.97, .9 + (Number(target.dex) || 0) * .0015 - effectiveStat('agi') * .0015));
-          if (Math.random() > enemyHit) {
+          const enemyHit = CombatRules.enemyAccuracy(Number(target.dex) || 0, effectiveStat('agi'));
+          if (!CombatRules.hit(enemyHit)) {
             if (!suppressLog) $('battleStatus').textContent = target.name + ' 的攻擊被你閃避。';
             return;
           }
           incoming = Number.isFinite(target.matk) && target.matk > 0
-            ? Math.max(1, target.matk - magicDefense())
-            : Math.max(1, target.atk - defense());
+            ? CombatRules.incomingDamage(target.matk, magicDefense())
+            : CombatRules.incomingDamage(target.atk, defense());
         }
         currentHp -= incoming;
         if (target.isBoss && target.specialAbilities && target.specialAbilities.drain) {
