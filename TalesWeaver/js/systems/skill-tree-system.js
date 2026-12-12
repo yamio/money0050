@@ -15,6 +15,7 @@
     const nodeRows = Array.isArray(config.nodes) ? config.nodes : [];
     const talentRows = Array.isArray(config.talents) ? config.talents : [];
     const masteryRows = Array.isArray(config.masteryProgression) ? config.masteryProgression : [];
+    const talentProgressionRows = Array.isArray(config.talentProgression) ? config.talentProgression : [];
     const characterIds = new Set(Array.isArray(config.characterIds) ? config.characterIds : []);
     const classes = Object.create(null), nodes = Object.create(null), talents = Object.create(null);
     const nodesByClass = Object.create(null), talentsByCharacter = Object.create(null);
@@ -49,6 +50,21 @@
       masteryProgression[level] = Object.freeze({ expRequired: required, cumulativeExp: cumulative });
       expectedMasteryCumulative += required;
       if (!Number.isSafeInteger(expectedMasteryCumulative)) throw new Error('職業熟練度累積經驗超出安全整數範圍。');
+    });
+
+    if (talentProgressionRows.length !== 200) throw new Error('character_talent_progression.csv 必須包含 200 筆資料。');
+    const talentProgression = Object.create(null);
+    let expectedTalentCumulative = 0;
+    talentProgressionRows.forEach((row, index) => {
+      const level = integer(row.character_level, -1);
+      const awarded = integer(row.points_awarded, -1);
+      const cumulative = integer(row.cumulative_points, -1);
+      if (level !== index + 1 || awarded < 0 || awarded > 1 ||
+          cumulative !== expectedTalentCumulative + awarded) {
+        throw new Error('character_talent_progression.csv 資料錯誤：Lv.' + (index + 1));
+      }
+      talentProgression[level] = Object.freeze({ pointsAwarded: awarded, cumulativePoints: cumulative });
+      expectedTalentCumulative = cumulative;
     });
 
     for (const row of nodeRows) {
@@ -180,7 +196,7 @@
       });
       return {
         schemaVersion: 1, characterId: selectedCharacter, activeClassId: selectedClass, classProgress,
-        characterTalentProgress: { characterId: selectedCharacter, points: 0, nodeRanks: {} }
+        characterTalentProgress: { characterId: selectedCharacter, points: 0, earnedPoints: 0, nodeRanks: {} }
       };
     }
 
@@ -248,6 +264,26 @@
       return true;
     }
 
+    function investedTalentCost(nodeRanks = {}) {
+      return Object.entries(nodeRanks).reduce((sum, [id, rank]) => {
+        const talent = talents[id];
+        return talent ? sum + integer(rank) * talent.pointCost : sum;
+      }, 0);
+    }
+
+    function normalizeTalentProgress(savedTalent, characterId, characterLevel) {
+      if (!savedTalent || typeof savedTalent !== 'object' || Array.isArray(savedTalent)) return savedTalent;
+      const next = JSON.parse(JSON.stringify(savedTalent));
+      if (!Number.isSafeInteger(next.earnedPoints)) {
+        const level = Math.max(1, Math.min(200, integer(characterLevel, 1)));
+        const totalEarned = talentProgression[level].cumulativePoints;
+        const spent = investedTalentCost(next.nodeRanks || {});
+        next.earnedPoints = totalEarned;
+        next.points = Math.max(integer(next.points), totalEarned - spent, 0);
+      }
+      return next;
+    }
+
     function validateProgress(progress) {
       if (!progress || typeof progress !== 'object' || progress.schemaVersion !== 1 ||
           !characterIds.has(progress.characterId) ||
@@ -260,6 +296,8 @@
       const talentProgress = progress.characterTalentProgress;
       if (!talentProgress || talentProgress.characterId !== progress.characterId || !characterIds.has(talentProgress.characterId) ||
           !Number.isSafeInteger(talentProgress.points) || talentProgress.points < 0 ||
+          !Number.isSafeInteger(talentProgress.earnedPoints) || talentProgress.earnedPoints < 0 ||
+          talentProgress.points + investedTalentCost(talentProgress.nodeRanks) !== talentProgress.earnedPoints ||
           !talentProgress.nodeRanks || typeof talentProgress.nodeRanks !== 'object' ||
           Array.isArray(talentProgress.nodeRanks)) return '角色天賦進度格式無效。';
       for (const [talentId, rankValue] of Object.entries(talentProgress.nodeRanks)) {
@@ -274,10 +312,12 @@
       return true;
     }
 
-    function normalizeProgress(saved, characterId) {
+    function normalizeProgress(saved, characterId, characterLevel = 1) {
       const fresh = createProgress(characterId);
-      if (saved && saved.characterId === characterId && validateProgress(saved) === true) {
-        return cloneProgress(saved);
+      if (saved && saved.characterId === characterId) {
+        const candidate = cloneProgress(saved);
+        candidate.characterTalentProgress = normalizeTalentProgress(candidate.characterTalentProgress, characterId, characterLevel);
+        if (validateProgress(candidate) === true) return candidate;
       }
       if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return fresh;
 
@@ -306,7 +346,7 @@
       return fresh;
     }
 
-    function restoreRecovery(progress, characterId) {
+    function restoreRecovery(progress, characterId, characterLevel = 1) {
       const recovery = progress && progress.recovery;
       const original = recovery && recovery.originalProgress;
       if (!original || typeof original !== 'object' || Array.isArray(original)) {
@@ -331,7 +371,7 @@
       else if (original.activeClassId !== null) skippedSections.push('已選職業');
 
       const candidateTalent = cloneProgress(restored);
-      candidateTalent.characterTalentProgress = original.characterTalentProgress;
+      candidateTalent.characterTalentProgress = normalizeTalentProgress(original.characterTalentProgress, characterId, characterLevel);
       if (validateProgress(candidateTalent) === true) {
         restored.characterTalentProgress = JSON.parse(JSON.stringify(original.characterTalentProgress));
       } else {
@@ -457,7 +497,7 @@
       return { ok: true, progress: next, refunded, skillPoints: data.skillPoints };
     }
 
-    function investTalent(progress, characterLevel, talentId) {
+    function canInvestTalent(progress, characterLevel, talentId) {
       const talent = talents[talentId], current = progress && progress.characterTalentProgress;
       if (!talent || !current || talent.characterId !== current.characterId) return { ok: false, reason: '角色天賦不存在或角色不符。' };
       const rank = integer(current.nodeRanks[talentId]);
@@ -467,18 +507,53 @@
       if (talent.prerequisiteTalentId && integer(current.nodeRanks[talent.prerequisiteTalentId]) < talent.prerequisiteRank) {
         return { ok: false, reason: '尚未滿足前置天賦。' };
       }
+      return { ok: true, talent, rank };
+    }
+
+    function investTalent(progress, characterLevel, talentId) {
+      const check = canInvestTalent(progress, characterLevel, talentId);
+      if (!check.ok) return check;
       const next = cloneProgress(progress), data = next.characterTalentProgress;
-      data.points -= talent.pointCost;
-      data.nodeRanks[talentId] = rank + 1;
-      return { ok: true, progress: next, rank: rank + 1, points: data.points };
+      data.points -= check.talent.pointCost;
+      data.nodeRanks[talentId] = check.rank + 1;
+      return { ok: true, progress: next, rank: check.rank + 1, points: data.points };
+    }
+
+    function grantTalentPoints(progress, characterLevel) {
+      const level = integer(characterLevel, -1);
+      if (!progress || !progress.characterTalentProgress || level < 1 || level > 200) {
+        return { ok: false, reason: '角色等級或天賦進度無效。' };
+      }
+      const data = progress.characterTalentProgress;
+      const targetEarned = talentProgression[level].cumulativePoints;
+      const alreadyEarned = integer(data.earnedPoints, -1);
+      if (alreadyEarned < 0 || data.points + investedTalentCost(data.nodeRanks) !== alreadyEarned) {
+        return { ok: false, reason: '天賦點數帳目不一致。' };
+      }
+      if (targetEarned <= alreadyEarned) return { ok: true, progress: cloneProgress(progress), pointsGranted: 0, points: data.points };
+      const next = cloneProgress(progress), nextData = next.characterTalentProgress;
+      const granted = targetEarned - alreadyEarned;
+      nextData.points += granted;
+      nextData.earnedPoints = targetEarned;
+      return { ok: true, progress: next, pointsGranted: granted, points: nextData.points };
+    }
+
+    function resetTalentTree(progress) {
+      const data = progress && progress.characterTalentProgress;
+      if (!data || !characterIds.has(data.characterId)) return { ok: false, reason: '角色天賦進度不存在。' };
+      const refunded = investedTalentCost(data.nodeRanks);
+      const next = cloneProgress(progress);
+      next.characterTalentProgress.points += refunded;
+      next.characterTalentProgress.nodeRanks = {};
+      return { ok: true, progress: next, refunded, points: next.characterTalentProgress.points };
     }
 
     return Object.freeze({
       classes: Object.freeze(classes), nodes: Object.freeze(nodes), talents: Object.freeze(talents),
       nodesByClass: Object.freeze(nodesByClass), talentsByCharacter: Object.freeze(talentsByCharacter),
       createProgress, normalizeProgress, validateProgress, validateClassProgress, restoreRecovery, discardRecovery, setActiveClass, grantMasteryLevel,
-      masteryExpRequired, applyMasteryExperience, masteryProgression: Object.freeze(masteryProgression),
-      canInvest, investNode, resetClassTree, investTalent, investedCost
+      masteryExpRequired, applyMasteryExperience, masteryProgression: Object.freeze(masteryProgression), talentProgression: Object.freeze(talentProgression),
+      canInvest, investNode, resetClassTree, canInvestTalent, investTalent, grantTalentPoints, resetTalentTree, investedCost
     });
   }
 
