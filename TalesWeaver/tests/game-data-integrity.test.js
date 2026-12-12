@@ -89,7 +89,7 @@ for (const row of achievements) {
   if (row.condition_type === 'level') assert.ok(threshold <= 99, 'unreachable level achievement ' + row.achievement_id);
   if (row.condition_type === 'maps_visited') assert.ok(threshold <= maps.length, 'unreachable map achievement ' + row.achievement_id);
   if (row.condition_type === 'boss_kills' || row.condition_type === 'boss_clears') assert.ok(threshold <= bossIds.length, 'unreachable boss achievement ' + row.achievement_id);
-  if (row.condition_type === 'completed_quests') assert.ok(threshold <= quests.length, 'unreachable quest achievement ' + row.achievement_id);
+  if (row.condition_type === 'completed_quests') assert.ok(threshold <= quests.filter(q => q.quest_type !== 'repeatable').length, 'unreachable unique quest achievement ' + row.achievement_id);
 }
 const allBosses = achievements.find(a => a.achievement_id === 'boss_all');
 assert.ok(Number(allBosses.condition_value) <= bossIds.length, 'unique boss achievement is unreachable');
