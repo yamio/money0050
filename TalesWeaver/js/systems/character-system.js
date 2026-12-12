@@ -1,11 +1,11 @@
 (function(g){'use strict';function create(d){
-const {state,Progression,startFor,effectiveStat,equipmentBonuses,playerStatusMagnitude:getStatusMagnitude,
+const {state,characters,Progression,startFor,effectiveStat,equipmentBonuses,
 getCurrentHp,setCurrentHp,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,getCurrentFoe,getEnemyHp,setEnemyHp,
 monsterAffixEffect,monsterRuntimeFlag,setMonsterRuntimeFlag,foeMaxHp,handlePlayerDefeat,getSuppressLog,pushLog}=d;
 function maxHp(){return startFor(state.character,state.startingType).hp+(state.level-1)*10+effectiveStat('def')*4+equipmentBonuses().hp;}
 function maxSp(){return startFor(state.character,state.startingType).sp+effectiveStat('int')*20+equipmentBonuses().sp;}
 function maxMp(){return startFor(state.character,state.startingType).mp+effectiveStat('int')*10+equipmentBonuses().mp;}
-function attackPower(){return Math.max(1,(6+state.level*2+(effectiveStat('stab')+effectiveStat('hack'))*2+state.characterBonus+equipmentBonuses().atk)*(1-getStatusMagnitude('weaken_atk')));}
+function attackPower(){return Math.max(1,(6+state.level*2+(effectiveStat('stab')+effectiveStat('hack'))*2+characters[state.character].bonus+equipmentBonuses().atk)*(1-playerStatusMagnitude('weaken_atk')));}
 function magicAttackPower(intScaling=4){return(8+state.level*2+effectiveStat('int')*intScaling+equipmentBonuses().matk)*(1-getStatusMagnitude('weaken_atk'));}
 function defense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('def')/3)+equipmentBonuses().def)*(1-getStatusMagnitude('weaken_def'))));}
 function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('mr')/3)+equipmentBonuses().mdef)*(1-getStatusMagnitude('weaken_def'))));}
