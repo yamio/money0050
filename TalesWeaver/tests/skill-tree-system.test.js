@@ -52,10 +52,38 @@ assert.ok(multiMastery.levelsGained > 1, 'large valid awards can advance multipl
 assert.equal(system.validateProgress(multiMastery.progress), true);
 assert.equal(progress.activeClassId, null, 'a new character must not be assigned a class without player choice');
 assert.equal(system.validateProgress(system.normalizeProgress(progress, 'boris')), true);
-assert.equal(system.normalizeProgress({ ...progress, characterId: 'lucian' }, 'boris').characterId, 'boris');
+const wrongCharacter = system.normalizeProgress({ ...progress, characterId: 'lucian' }, 'boris');
+assert.equal(wrongCharacter.characterId, 'boris');
+assert.equal(wrongCharacter.recovery.originalProgress.characterId, 'lucian',
+  'mismatched character progress must be preserved for recovery');
+
 const selected = system.setActiveClass(progress, 'swordsman');
 assert.equal(selected.ok, true);
 assert.equal(selected.progress.activeClassId, 'swordsman');
+
+const learnedOnce = system.grantMasteryLevel(selected.progress, 'swordsman');
+assert.equal(learnedOnce.ok, true);
+const investedOnce = system.investNode(learnedOnce.progress, 'swordsman', 'sw_core_01');
+assert.equal(investedOnce.ok, true);
+const damagedProgress = JSON.parse(JSON.stringify(investedOnce.progress));
+damagedProgress.classProgress.swordsman.builds[0].activeSkills = ['missing_skill'];
+damagedProgress.classProgress.swordsman.builds[0].activeSkillsConfigured = true;
+const recoveredProgress = system.normalizeProgress(damagedProgress, 'boris');
+assert.equal(system.validateProgress(recoveredProgress), true,
+  'invalid progress must be replaced by a safe playable state');
+assert.equal(recoveredProgress.activeClassId, null,
+  'unsafe progress must not be used as live gameplay state');
+assert.equal(recoveredProgress.recovery.originalProgress.activeClassId, 'swordsman',
+  'the original locked class must remain recoverable');
+assert.equal(recoveredProgress.recovery.originalProgress.classProgress.swordsman.masteryLevel, 2,
+  'the original mastery level must remain recoverable');
+assert.equal(recoveredProgress.recovery.originalProgress.classProgress.swordsman.nodeRanks.sw_core_01, 1,
+  'the original invested skill rank must remain recoverable');
+assert.match(recoveredProgress.recovery.reason, /Build/);
+const recoveredAgain = system.normalizeProgress(recoveredProgress, 'boris');
+assert.equal(recoveredAgain.recovery.originalProgress.classProgress.swordsman.nodeRanks.sw_core_01, 1,
+  'recovery data must survive subsequent normalization and saves');
+
 const attemptedClassChange = system.setActiveClass(selected.progress, 'guardian');
 assert.equal(attemptedClassChange.ok, false, 'a selected class cannot be changed');
 assert.match(attemptedClassChange.reason, /無法更改/);
