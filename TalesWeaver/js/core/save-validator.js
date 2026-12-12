@@ -46,6 +46,12 @@
            !Array.isArray(instance.gems) || instance.gems.length > 6))) {
       return 'equipmentInstances 裝備個體資料格式無效。';
     }
+    if (Array.isArray(value.equipmentInstances)) {
+      const instanceIds = value.equipmentInstances.map(instance => instance.instanceId);
+      if (new Set(instanceIds).size !== instanceIds.length) {
+        return 'equipmentInstances 裝備個體 ID 不可重複。';
+      }
+    }
     if (value.equipment !== undefined && isPlainRecord(value.equipment) &&
         Object.values(value.equipment).some(id => id !== null && typeof id !== 'string')) {
       return 'equipment 裝備欄必須保存裝備個體 ID。';
