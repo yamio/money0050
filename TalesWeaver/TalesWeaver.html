@@ -201,6 +201,14 @@
     .skill-node-meta,.skill-node-description { color:var(--muted); font-size:9px; margin-top:4px; line-height:1.5; }
     .skill-node-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
     .skill-node-actions button { padding:4px 7px; font-size:9px; }
+    .skill-node-card > [data-skill-detail] { margin-top:6px; padding:5px 9px; font-size:10px; }
+    .skill-detail-panel { display:grid; gap:5px; margin-top:7px; padding:8px; border:1px solid #cbd9d1; background:#f3f7f3; }
+    .skill-detail-panel[hidden] { display:none; }
+    .skill-detail-line { display:grid; grid-template-columns:minmax(88px,34%) minmax(0,1fr); gap:8px; align-items:start; font-size:10px; line-height:1.5; }
+    .skill-detail-line strong { color:#49645c; }
+    .skill-detail-line span { min-width:0; overflow-wrap:anywhere; color:#263e37; }
+    .skill-detail-note { margin:2px 0 0; padding-top:5px; border-top:1px dashed #c7d6ce; color:#78613c; font-size:9px; line-height:1.55; }
+
     .skill-tree-reset { margin-top:7px; }
     .skill-tree-reset button { font-size:9px; padding:5px 8px; }
     .empty { color: #7d918f; font-size: 10px; }
@@ -446,34 +454,34 @@
   <div class="toast" id="toast" role="status"></div>
 
  
-   <script src="./js/data-loader.js?v=20261212-15" defer></script>
-   <script src="./js/combat-rules.js?v=20261212-15" defer></script>
-   <script src="./js/core/utils.js?v=20261212-15" defer></script>
-   <script src="./js/core/game-state.js?v=20261212-15" defer></script>
-   <script src="./js/core/save-manager.js?v=20261212-15" defer></script>
-   <script src="./js/core/save-validator.js?v=20261212-15" defer></script>
-   <script src="./js/core/save-normalizer.js?v=20261212-15" defer></script>
-   <script src="./js/systems/progression-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/skill-tree-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/skill-effect-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/class-skill-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/monster-affix-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/monster-instance.js?v=20261212-15" defer></script>
-   <script src="./js/systems/monster-runtime-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/reward-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/crafting-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/world-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/character-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/equipment-controller.js?v=20261212-15" defer></script>
-   <script src="./js/systems/equipment-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/shop-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/quest-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/achievement-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/combat-system.js?v=20261212-15" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261212-15" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261212-15" defer></script>
-   <script src="./js/data/boss-abilities.js?v=20261212-15" defer></script>
-   <script src="./js/main.js?v=20261212-15" defer></script>
+   <script src="./js/data-loader.js?v=20261212-16" defer></script>
+   <script src="./js/combat-rules.js?v=20261212-16" defer></script>
+   <script src="./js/core/utils.js?v=20261212-16" defer></script>
+   <script src="./js/core/game-state.js?v=20261212-16" defer></script>
+   <script src="./js/core/save-manager.js?v=20261212-16" defer></script>
+   <script src="./js/core/save-validator.js?v=20261212-16" defer></script>
+   <script src="./js/core/save-normalizer.js?v=20261212-16" defer></script>
+   <script src="./js/systems/progression-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/skill-tree-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/skill-effect-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/class-skill-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/monster-affix-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/monster-instance.js?v=20261212-16" defer></script>
+   <script src="./js/systems/monster-runtime-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/reward-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/crafting-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/world-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/character-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/equipment-controller.js?v=20261212-16" defer></script>
+   <script src="./js/systems/equipment-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/shop-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/quest-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/achievement-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/combat-system.js?v=20261212-16" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261212-16" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261212-16" defer></script>
+   <script src="./js/data/boss-abilities.js?v=20261212-16" defer></script>
+   <script src="./js/main.js?v=20261212-16" defer></script>
 
 </body>
 </html>
