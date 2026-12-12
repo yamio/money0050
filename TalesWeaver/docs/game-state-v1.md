@@ -244,3 +244,25 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 尚未將 Monster Instance 寫入現有 v3 存檔；正式接入前需設計向下相容的戰鬥狀態保存／還原，以及唯一 instance ID 的生成來源。
 - 本版 `createdAt` 僅供記錄，不參與生成結果；若要確保重載後一致，應保存完整 instance snapshot，而不是只保存 seed 後依賴可能已更新的 CSV 重算。
 - 目前僅提供模組 API，尚未完成真實瀏覽器與手機測試。
+
+
+### 9.4 Monster Instance 存檔整合（第二階段；已接入保存與還原，尚未套用戰鬥效果）
+
+**本階段已完成：**
+
+- `main.js` 載入四份怪物詞綴 CSV，建立共用 `MonsterAffixSystem`。
+- 一般怪物首次進入遭遇時建立 Monster Instance；擊敗怪物、切換地圖或離開 Boss 戰後產生下一隻一般怪物時，建立新的個體。
+- Boss 不建立一般怪物個體，`monsterInstance` 保持 `null`。
+- 存檔增加可選欄位 `monsterInstance`，包含完整 snapshot：schemaVersion、instanceId、monsterId、rankId、affixIds、seed、生成後 stats、currentHp、runtimeEffects、createdAt。
+- 每次保存時同步目前怪物 HP 至個體 snapshot；讀檔時先確認怪物 ID、rank ID、詞綴 ID、數值範圍及目前 HP，再還原個體。
+- 舊版 v3 存檔沒有 `monsterInstance` 時仍可載入；首次建立新個體後，在正常存檔時寫入新欄位。SAVE_VERSION 維持 3，未強迫玩家遷移或重開。
+- 匯入存檔驗證器增加個體 snapshot 結構檢查；Normalizer 會依目前地圖與 CSV 定義再次驗證引用，無效個體資料會被忽略並重新建立，不會因此丟棄玩家其他進度。
+- 修正一般怪物保存索引：使用怪物 ID 對應地圖配置索引，避免因遭遇物件是複製物件而無法正確取得陣列索引。
+
+**重要限制：**
+
+- 本階段已生成並保存 rank／詞綴／有效素質資料，但尚未把這些數值套用到玩家與怪物的傷害、攻速、閃避、狀態效果、EXP、金幣或掉落計算；因此目前遊戲難度及獎勵不應因本次改動而改變。
+- 離線模擬仍沿用原本戰鬥規則；離線擊敗怪物後會建立下一個一般怪物個體，但尚未執行詞綴的戰鬥行為。
+- Instance snapshot 儲存生成後的 stats，不依賴重載時重新計算數值；CSV 更新不會改變已存在個體的已保存素質。
+- SAVE_VERSION 仍為 3；未來若加入更多 runtime effect 欄位，需擴充個體 schemaVersion 與驗證規則，不應直接破壞既有 snapshot。
+- 尚未完成真實瀏覽器、手機、長時間離線及匯入／匯出回歸測試。
