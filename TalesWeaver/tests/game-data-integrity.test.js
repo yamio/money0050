@@ -190,8 +190,8 @@ assert.ok(uiControllerSource.includes('resetCharacterTalentTree'),'talent UI mus
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
 assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must initialize skill effect system');
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
-assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261213-43'), 'HTML must load skill effect system before main');
-assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261213-43'), 'HTML must load skill tree system before main');
+assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261213-44'), 'HTML must load skill effect system before main');
+assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261213-44'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
 assert.match(uiControllerSource, /Object\.values\(skillTreeSystem\.classes\)\.filter\(cls=>!progress\.activeClassId\|\|cls\.id===progress\.activeClassId\)/, 'after class selection, only the permanently selected class should remain visible');
@@ -228,7 +228,7 @@ assert.match(uiControllerSource, /node\.requiredMasteryLevel/, 'skill details mu
 assert.match(uiControllerSource, /node\.prerequisiteNodeId/, 'skill details must show prerequisite nodes');
 assert.match(mainSource, /classSkillPanel: \$\('classSkillPanel'\), skillTreeSystem, skillEffectSystem, classSkillSystem/, 'UI must receive actual passive effect data');
 assert.ok(htmlSource.includes('.skill-detail-panel[hidden]'), 'skill detail panels must support collapsed state');
-assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261213-43'), 'HTML must load the detailed skill UI version');
+assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261213-44'), 'HTML must load the detailed skill UI version');
 assert.match(uiControllerSource, /dataset\.buildSkill/, 'skill tree UI must expose Build rotation actions');
 assert.match(mainSource, /investClassNode:/, 'main must connect skill node investment');
 assert.match(mainSource, /selectClass:/, 'main must connect class selection');
@@ -356,7 +356,7 @@ assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200},
 console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
 
 assert.ok(mainSource.includes('TalesWeaverEquipmentAffixEffectSystem.create'),'main must initialize equipment affix runtime');
-assert.ok(htmlSource.includes('equipment-affix-effect-system.js?v=20261213-43'),'HTML must load equipment affix runtime');
+assert.ok(htmlSource.includes('equipment-affix-effect-system.js?v=20261213-44'),'HTML must load equipment affix runtime');
 assert.ok(combatSource.includes("triggerEquipmentAffixes('on_hit'"),'combat must execute offensive equipment affixes');
 assert.ok(combatSource.includes("triggerEquipmentAffixes('on_damage_taken'"),'combat must execute defensive equipment affixes');
 assert.ok(combatSource.includes("triggerEquipmentAffixes('on_lethal'"),'combat must execute lethal protection affixes');
