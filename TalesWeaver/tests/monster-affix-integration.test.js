@@ -23,6 +23,7 @@ assert.match(main, /summons\.turn % 3/, 'summoned units must deal actual periodi
 assert.match(main, /enemyHp = Math\.min\(foeMaxHp\(foe\), enemyHp \+ healed\)/, 'eternal phase must heal');
 assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
 assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
+assert.match(main, /active-effect-badge/, 'active monster shields and phases must be visible in battle UI');
 assert.match(main, /options\.offline === true && currentFoe && currentFoe\.isBoss/, 'offline boss fights must be paused');
 assert.match(main, /simulate\(elapsed, \{ offline: true \}\)/, 'offline settlement must use offline mode');
 assert.match(main, /ratio <= \.4 && apocalypse > 0/, 'apocalypse summon must honor its 40% HP trigger');
