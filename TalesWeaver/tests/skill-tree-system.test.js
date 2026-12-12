@@ -84,6 +84,28 @@ const recoveredAgain = system.normalizeProgress(recoveredProgress, 'boris');
 assert.equal(recoveredAgain.recovery.originalProgress.classProgress.swordsman.nodeRanks.sw_core_01, 1,
   'recovery data must survive subsequent normalization and saves');
 
+const rejectedRecovery = system.restoreRecovery(recoveredProgress, 'boris');
+assert.equal(rejectedRecovery.ok, false,
+  'invalid original progress must never be restored into live state');
+assert.match(rejectedRecovery.reason, /未通過驗證/);
+const recoverableShell = system.createProgress('boris');
+recoverableShell.recovery = {
+  schemaVersion: 1,
+  reason: 'test recovery',
+  originalProgress: JSON.parse(JSON.stringify(selected.progress))
+};
+const restored = system.restoreRecovery(recoverableShell, 'boris');
+assert.equal(restored.ok, true, 'valid original progress can be restored');
+assert.equal(restored.progress.activeClassId, 'swordsman');
+assert.equal(Object.hasOwn(restored.progress, 'recovery'), false,
+  'successful recovery must clear recovery metadata');
+const discarded = system.discardRecovery(recoverableShell);
+assert.equal(discarded.ok, true);
+assert.equal(Object.hasOwn(discarded.progress, 'recovery'), false,
+  'discard action must remove only recovery metadata');
+assert.equal(recoverableShell.recovery.reason, 'test recovery',
+  'discard must not mutate the input progress object');
+
 const attemptedClassChange = system.setActiveClass(selected.progress, 'guardian');
 assert.equal(attemptedClassChange.ok, false, 'a selected class cannot be changed');
 assert.match(attemptedClassChange.reason, /無法更改/);
