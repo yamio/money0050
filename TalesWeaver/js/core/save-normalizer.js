@@ -12,7 +12,7 @@
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), monsterInstance: null, playerStatusEffects: [] };
+      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [] };
     }
 
     function normalize(saved) {
@@ -60,10 +60,20 @@
           }
           const equipment = emptyEquipment();
           if (isRecord(saved.equipment)) {
+            const instanceIds = new Set(Array.isArray(saved.equipmentInstances)
+              ? saved.equipmentInstances.filter(instance => isRecord(instance) &&
+                  typeof instance.instanceId === 'string' && typeof instance.equipmentId === 'string' &&
+                  itemDefinitions[instance.equipmentId] && itemDefinitions[instance.equipmentId].equipSlot)
+                .map(instance => instance.instanceId) : []);
             equipmentSlots.forEach(([slot]) => {
-              const itemId = saved.equipment[slot];
-              const item = typeof itemId === 'string' ? itemDefinitions[itemId] : null;
-              if (item && item.equipSlot === slot) equipment[slot] = itemId;
+              const savedId = saved.equipment[slot];
+              if (typeof savedId !== 'string') return;
+              const legacyItem = itemDefinitions[savedId];
+              if (legacyItem && legacyItem.equipSlot === slot) equipment[slot] = savedId;
+              else if (instanceIds.has(savedId) && Array.isArray(saved.equipmentInstances)) {
+                const instance = saved.equipmentInstances.find(entry => entry.instanceId === savedId);
+                if (instance && itemDefinitions[instance.equipmentId].equipSlot === slot) equipment[slot] = savedId;
+              }
             });
           }
           // 舊版未限制藥水持有量；讀取時保留既有數量，新購買才套用 99 瓶上限。
