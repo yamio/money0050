@@ -1491,9 +1491,6 @@
         $('mapImage').src = 'assets/' + map.image;
         $('mapImage').alt = map.name + '地圖';
         $('mapCaption').textContent = '地圖導覽｜' + map.name;
-        const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
-        $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · ' + potionPrice + ' G';
-        $('potionButton').disabled = state.gold < potionPrice || state.potions >= 99;
         $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
         $('characterSelect').value = state.character;
@@ -1620,12 +1617,6 @@
         if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
         pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
       }));
-      $('potionButton').addEventListener('click', () => {
-        const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
-        if (state.gold < potionPrice) { toast('銀幣不足，無法補給。'); return; }
-        if (state.potions >= 99) { toast('生命藥水已達持有上限（99 瓶）。'); return; }
-        state.gold -= potionPrice; state.potions += 1; inventoryNeedsRender = true; craftingNeedsRender = true; toast('補給生命藥水 ×1'); pushLog('在旅店補充了一瓶生命藥水。'); save(); render();
-      });
       $('shopNpcList').addEventListener('click', event => {
         const button = event.target.closest('button[data-shop-npc]');
         if (!button) return;
