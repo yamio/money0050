@@ -48,6 +48,10 @@
           typeof instance.rankId !== 'string' || !Number.isSafeInteger(instance.seed) || instance.seed < 0 ||
           !Array.isArray(instance.affixIds) || instance.affixIds.length > 5 ||
           !isPlainRecord(instance.stats) || !Number.isFinite(instance.stats.hp) || instance.stats.hp < 1 ||
+          Object.entries(instance.stats).some(([key, stat]) =>
+            !['hp','atk','def','matk','mdef','dex','agi','accuracyPct','attackSpeedPct','evasionPct','critPct','armorPenPct','damagePct','damageReductionPct','exp','goldMin','goldMax','dropMultiplier'].includes(key) ||
+            !Number.isFinite(stat) || stat < 0 || stat > 1000000000 ||
+            (['accuracyPct','attackSpeedPct','evasionPct','critPct','armorPenPct','damagePct','damageReductionPct'].includes(key) && stat > 2)) ||
           !Number.isFinite(instance.currentHp) || instance.currentHp < 0 || instance.currentHp > instance.stats.hp ||
           (instance.rewardGold !== undefined && (!Number.isSafeInteger(instance.rewardGold) || instance.rewardGold < 0)) ||
           (instance.runtimeEffects !== undefined && (!Array.isArray(instance.runtimeEffects) || instance.runtimeEffects.length > 20 || instance.runtimeEffects.some(effect => !isPlainRecord(effect))))) {
