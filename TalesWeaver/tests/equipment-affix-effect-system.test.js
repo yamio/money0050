@@ -20,6 +20,7 @@ affixes.push({name:'暈擊 I',effect_type:'proc',trigger:'on_hit',effect_code:'s
 const control=system.trigger('on_hit',{damage:10,log:false});
 assert.equal(control.statusEffects.length,1);
 assert.equal(control.statusEffects[0].type,'stun');
+assert.equal(control.statusEffects[0].duration,1,'stun is limited to one enemy action');
 console.log('Equipment affix effect system tests passed.');
 
 const targetStatus=TalesWeaverEquipmentAffixTargetStatusSystem.create();
