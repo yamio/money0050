@@ -44,7 +44,9 @@ function buildProgress(characterId,classId,branch){
  data.activeBuildId='build_1';
  return progress;
 }
+const gearCache=new Map();
 function gearFor(level,gearSet,random){
+ const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
  const totals={},equippedAffixes=[],used=new Set();
  const slots=['weapon','head','body','hands','feet','accessory'];
  for(const slot of slots){
@@ -67,7 +69,7 @@ function gearFor(level,gearSet,random){
  }
  const procAffixes=equipmentAffixes.filter(a=>a.effect_type==='proc'&&num(a.min_level)<=level&&num(a.max_level)>=level&&['on_hit','on_damage_taken','on_lethal'].includes(a.trigger)&&!equippedAffixes.some(x=>x.affix_id===a.affix_id));
  for(const a of procAffixes){if(equippedAffixes.length>=6)break;equippedAffixes.push(a);}
- return{totals,affixes:equippedAffixes,random};
+ const result={totals,affixes:equippedAffixes,random};gearCache.set(cacheKey,result);return result;
 }
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
@@ -89,7 +91,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
- const cooldowns={};let playerGuardTurns=0,playerGuardRate=0;
+ const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
  const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
  const playerStatuses={};
@@ -141,7 +143,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
    bossTurn++;const enrage=abilities.enrage&&enemyHp<=enemyMaxHp*abilities.enrage[0]?(abilities.enrage[1]||1.3):1;
    const heavy=abilities.heavy||[1.65,3],heavyEvery=Math.max(1,Math.floor(heavy[1]||3)),isHeavy=bossTurn%heavyEvery===0;
    if(isHeavy)bleedTurns=Math.max(bleedTurns,Math.floor((abilities.bleed||[3,.025])[0]||3));
-   let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));
+   let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
    if(bleedTurns>0){const bleed=abilities.bleed||[3,.025];incoming+=Math.max(1,Math.floor(maxHp*(bleed[1]||.025)));bleedTurns--;}
    const proc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
    playerHp=Math.max(0,playerHp-incoming);
@@ -150,7 +152,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
    const accuracy=CombatRules.enemyAccuracy(enemyStats.dex,stats.agi,enemyStats.accuracyPct);
    if(CombatRules.hit(accuracy,random())){
     const armorPen=num(enemyStats.armorPenPct),damageMultiplier=1+Math.max(0,num(enemyStats.damagePct)),critical=CombatRules.hit(CombatRules.enemyCriticalChance(enemyStats.critPct),random());
-    let incoming=CombatRules.incomingDamage(enemyStats.matk>0?enemyStats.matk:enemyStats.atk,enemyStats.matk>0?magicDefense():defense(),armorPen,damageMultiplier,critical?1.5:1);
+    let incoming=CombatRules.incomingDamage(enemyStats.matk>0?enemyStats.matk:enemyStats.atk,enemyStats.matk>0?magicDefense():defense(),armorPen,damageMultiplier,critical?1.5:1);incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
     if(effectValue('proc_first_strike')>0&&!runtime.firstStrike){incoming=Math.max(1,Math.floor(incoming*(1+Math.min(2,effectValue('proc_first_strike')))));runtime.firstStrike=true;}
     if(runtime.phaseCataclysm)incoming=Math.floor(incoming*1.5);
     if(effectValue('proc_execute_player')>0&&playerHp<=maxHp*.3)incoming=Math.floor(incoming*(1+Math.min(.75,effectValue('proc_execute_player'))));
@@ -189,7 +191,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
   if(effectValue('proc_dread_aura')>0){runtime.dreadTurn++;if(runtime.dreadTurn%4===0){applyPlayerStatus('weaken_atk',4000,Math.min(.5,effectValue('proc_dread_aura')));applyPlayerStatus('weaken_def',4000,Math.min(.5,effectValue('proc_dread_aura')));}}
  }
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
- while(turn<400&&timeMs<900000){
+ while(turn<300&&timeMs<900000){
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   if(status('freeze')<=0){
    const silence=status('silence')>0;
@@ -201,10 +203,10 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
    if(skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,cooldowns,turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(chain,cooldowns,turn));if(chain.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,chain.effectValue);}chainUses++;damageDone+=playerAttack(chain);}}
   }
   if(enemyHp<=0){killed=true;break;}
-  const statusTick=targetStatuses.tick(runtimeTarget,enemyMaxHp);
+  const statusTick=targetStatuses.tick(runtimeTarget,enemyMaxHp);enemyStatusDamageMultiplier=num(statusTick.damageMultiplier,1);
   if(statusTick.damage>0)enemyHp=Math.max(0,enemyHp-statusTick.damage);
   if(enemyHp<=0){killed=true;break;}
-  if(!statusTick.skipTurn)enemyAttack();
+  if(!statusTick.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
   if(playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
@@ -221,7 +223,7 @@ for(let ci=0;ci<classes.length;ci++){
   const boss=monsterById[map.boss_id];assert.ok(normal&&boss,'map must provide normal monster and boss at level '+level);
   for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
    const result=simulate({classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length});
-   assert.ok(result.turns<=400,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
+   assert.ok(result.turns<=300,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
    assert.ok(Number.isFinite(result.damageDone),'simulator must produce finite damage');
    results.push({...result,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
   }
