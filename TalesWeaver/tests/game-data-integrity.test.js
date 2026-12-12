@@ -5,11 +5,14 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const mainSource = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const loaderSource = fs.readFileSync(path.join(root, 'js/data-loader.js'), 'utf8');
+const uiControllerSource = fs.readFileSync(path.join(root, 'js/systems/ui-controller.js'), 'utf8');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
 assert.doesNotMatch(mainSource, /\bconst\s+skillSelect\b/, 'main must not retain a lexical skillSelect binding');
-assert.match(mainSource, /skillSelect:\s*\$\('skillSelect'\)/, 'UI controller receives the DOM element directly');
+assert.match(mainSource, /skillSelectElement:\s*\$\('skillSelect'\)/, 'UI controller receives the selector through a uniquely named binding');
+assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must not retain the ambiguous skillSelect binding');
+assert.match(mainSource, /const changeMap = id => worldSystem\.changeMap\(id\);[\s\S]*?const uiController =/, 'UI dependencies are initialized before controller creation');
 assert.match(mainSource, /\$\('skillSelect'\)\.replaceChildren\(\)/, 'skill list is populated through a fresh DOM lookup');
 function read(name) { return fs.readFileSync(path.join(root, 'database', name), 'utf8').replace(/^\uFEFF/, ''); }
 function csv(name) {
