@@ -465,6 +465,18 @@
       const rollEquipmentDrop = (...args) => rewardSystem.rollEquipmentDrop(...args);
       const defeatBoss = (...args) => rewardSystem.defeatBoss(...args);
       const defeatEnemy = (...args) => rewardSystem.defeatEnemy(...args);
+      const equipmentController = window.TalesWeaverEquipmentController.create({
+        state, equipmentSlots, getEquipmentInstance, getEquipmentDefinition, equipmentSystem, equipmentUpgradeCosts, equipmentRepairConfig, safeInt,
+        maxHp, maxSp, maxMp, getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; },
+        getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
+        getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; },
+        toast, save, render, onChange: () => { inventoryNeedsRender = true; equipmentNeedsRender = true; shopNeedsRender = true; }
+      });
+      const preserveResources = (...args) => equipmentController.preserveResources(...args);
+      const equipItem = (...args) => equipmentController.equipItem(...args);
+      const unequipItem = (...args) => equipmentController.unequipItem(...args);
+      const upgradeEquipment = (...args) => equipmentController.upgradeEquipment(...args);
+      const repairEquipment = (...args) => equipmentController.repairEquipment(...args);
       const shopController = window.TalesWeaverShopController.create({
         state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
         getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
@@ -605,21 +617,6 @@
         return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
           .map(([key, value]) => labels[key] + ' +' + (['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(key) ? (Math.round(value * 10000) / 100) + '%' : value)).join('／');
       }
-      function preserveResources(action) {
-        const ratios = {
-          hp: currentHp / Math.max(1, maxHp()),
-          sp: currentSp / Math.max(1, maxSp()),
-          mp: currentMp / Math.max(1, maxMp())
-        };
-        action();
-        currentHp = Math.max(1, Math.min(maxHp(), maxHp() * ratios.hp));
-        currentSp = Math.max(0, Math.min(maxSp(), maxSp() * ratios.sp));
-        currentMp = Math.max(0, Math.min(maxMp(), maxMp() * ratios.mp));
-      }
-      function equipItem(id){const inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst);if(!inst||!item||!item.equipSlot||inst.durability<=0)return false;if(state.level<item.requiredLevel){toast('需要 Lv.'+item.requiredLevel+' 才能裝備。');return false;}const unmet=Object.entries(item.requiredStats||{}).find(([k,n])=>n>0&&(state.stats[k]||0)<n);if(unmet){toast('裝備需求不足：'+unmet[0].toUpperCase()+' '+unmet[1]);return false;}preserveResources(()=>{state.equipment[item.equipSlot]=id;});inventoryNeedsRender=true;equipmentNeedsRender=true;toast('已裝備「'+item.name+'」。');return true;}
-      function unequipItem(slot){if(!equipmentSlots.some(([s])=>s===slot)||!state.equipment[slot])return false;preserveResources(()=>{state.equipment[slot]=null;});inventoryNeedsRender=true;equipmentNeedsRender=true;return true;}
-      function upgradeEquipment(id,useProtection=false){const inst=getEquipmentInstance(id);if(!inst)return false;const row=equipmentUpgradeCosts[String(inst.upgradeLevel+1)];if(!row){toast('已達強化上限。');return false;}const mat=row.material_id,n=safeInt(row.material_count,0,0,999),gold=safeInt(row.gold_cost,0,0,1e9);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('強化所需銀幣或素材不足。');return false;}if(useProtection&&safeInt(state.inventory.basic_protection_seal,0,0,999)<1){toast('沒有普通保護符。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];if(useProtection){state.inventory.basic_protection_seal--;if(!state.inventory.basic_protection_seal)delete state.inventory.basic_protection_seal;}const result=equipmentSystem.attemptUpgrade(inst,{protectionId:useProtection?'basic_seal':null});const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);if(result.destroyed){state.equipmentInstances.splice(ix,1);for(const [slot] of equipmentSlots)if(state.equipment[slot]===id)state.equipment[slot]=null;}else state.equipmentInstances[ix]=result.instance;toast(result.success?'強化成功：+'+result.instance.upgradeLevel:(result.destroyed?'強化失敗，裝備破壞。':'強化失敗。'));inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
-      function repairEquipment(id){const inst=getEquipmentInstance(id);if(!inst||inst.durability>=inst.maxDurability)return false;const missing=inst.maxDurability-inst.durability,gold=Math.ceil(Number(equipmentRepairConfig.gold_base)+missing*Number(equipmentRepairConfig.gold_per_missing_durability)),mat=equipmentRepairConfig.material_id,n=Math.ceil(missing/20)*Number(equipmentRepairConfig.material_per_20_missing);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('修理所需銀幣或素材不足。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);state.equipmentInstances[ix]=equipmentSystem.repair(inst);toast('裝備已修復。');inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
       function trackQuestKill(foe) { questSystem.trackKill(foe); }
       function checkAchievements() { achievementSystem.check(); }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
