@@ -1,0 +1,97 @@
+skill_id,class_id,node_id,name,skill_type,resource_type,resource_cost,power_multiplier,per_rank_multiplier,int_scaling,hit_count,cooldown_turns,effect_type,effect_value,priority,description
+cs_sw_core_03,swordsman,sw_core_03,劍氣掌握,active,SP,22,1.25,0.12,0,1,2,damage,0,3,職業核心能力：劍氣掌握。實際數值效果待效果模組完成後定義。
+cs_sw_core_06,swordsman,sw_core_06,劍意凝聚,active,SP,22,1.25,0.12,0,1,2,damage,0,6,職業核心能力：劍意凝聚。實際數值效果待效果模組完成後定義。
+cs_sw_a_01,swordsman,sw_a_01,迅劍連斬,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,9,專精分支：迅劍連斬。實際數值效果待效果模組完成後定義。
+cs_sw_a_03,swordsman,sw_a_03,追擊步伐,chain,SP,30,1.19,0.12,0,3,1,multi_hit,0,11,專精分支：追擊步伐。實際數值效果待效果模組完成後定義。
+cs_sw_a_04,swordsman,sw_a_04,疾風劍幕,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,12,專精分支：疾風劍幕。實際數值效果待效果模組完成後定義。
+cs_sw_a_07,swordsman,sw_a_07,劍舞節奏,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,15,專精分支：劍舞節奏。實際數值效果待效果模組完成後定義。
+cs_sw_ult_a,swordsman,sw_ult_a,無雙劍舞,ultimate,SP,53,2.66,0,0,5,7,multi_hit,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_sw_b_01,swordsman,sw_b_01,蓄力斬,active,SP,22,1.5,0.12,0,1,2,execute,0.2,17,專精分支：蓄力斬。實際數值效果待效果模組完成後定義。
+cs_sw_b_03,swordsman,sw_b_03,裂甲一擊,chain,SP,30,1.275,0.12,0,2,1,execute,0.2,19,專精分支：裂甲一擊。實際數值效果待效果模組完成後定義。
+cs_sw_b_04,swordsman,sw_b_04,穩定架勢,active,SP,22,1.5,0.12,0,1,2,execute,0.2,20,專精分支：穩定架勢。實際數值效果待效果模組完成後定義。
+cs_sw_b_07,swordsman,sw_b_07,重刃蓄勢,active,SP,22,1.5,0.12,0,1,2,execute,0.2,23,專精分支：重刃蓄勢。實際數值效果待效果模組完成後定義。
+cs_sw_ult_b,swordsman,sw_ult_b,天崩斬,ultimate,SP,53,2.85,0,0,3,7,execute,0.45,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_gd_core_03,guardian,gd_core_03,防禦架勢,active,SP,24,0.9,0.08,0,1,3,guard_strike,0.25,3,職業核心能力：防禦架勢。實際數值效果待效果模組完成後定義。
+cs_gd_core_06,guardian,gd_core_06,傷害調節,active,SP,24,0.9,0.08,0,1,3,guard_strike,0.25,6,職業核心能力：傷害調節。實際數值效果待效果模組完成後定義。
+cs_gd_a_01,guardian,gd_a_01,鋼壁護盾,active,SP,24,1.05,0.08,0,1,3,guard_strike,0.25,9,專精分支：鋼壁護盾。實際數值效果待效果模組完成後定義。
+cs_gd_a_03,guardian,gd_a_03,守護領域,chain,SP,32,0.892,0.08,0,2,2,guard_strike,0.25,11,專精分支：守護領域。實際數值效果待效果模組完成後定義。
+cs_gd_a_04,guardian,gd_a_04,不動如山,active,SP,24,1.05,0.08,0,1,3,guard_strike,0.25,12,專精分支：不動如山。實際數值效果待效果模組完成後定義。
+cs_gd_a_07,guardian,gd_a_07,守護回響,active,SP,24,1.05,0.08,0,1,3,guard_strike,0.25,15,專精分支：守護回響。實際數值效果待效果模組完成後定義。
+cs_gd_ult_a,guardian,gd_ult_a,絕對壁壘,ultimate,SP,58,1.65,0,0,3,7,guard_strike,0.55,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_gd_b_01,guardian,gd_b_01,精準格擋,active,SP,24,1.15,0.08,0,1,3,guard_strike,0.25,17,專精分支：精準格擋。實際數值效果待效果模組完成後定義。
+cs_gd_b_03,guardian,gd_b_03,挑釁,chain,SP,32,0.977,0.08,0,2,2,guard_strike,0.25,19,專精分支：挑釁。實際數值效果待效果模組完成後定義。
+cs_gd_b_04,guardian,gd_b_04,反震,active,SP,24,1.15,0.08,0,1,3,guard_strike,0.25,20,專精分支：反震。實際數值效果待效果模組完成後定義。
+cs_gd_b_07,guardian,gd_b_07,守勢轉攻,active,SP,24,1.15,0.08,0,1,3,guard_strike,0.25,23,專精分支：守勢轉攻。實際數值效果待效果模組完成後定義。
+cs_gd_ult_b,guardian,gd_ult_b,王者反擊,ultimate,SP,58,1.65,0,0,3,7,guard_strike,0.55,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_bz_core_03,berserker,bz_core_03,狂暴姿態,active,SP,28,1.6,0.15,0,1,3,drain_strike,0.12,3,職業核心能力：狂暴姿態。實際數值效果待效果模組完成後定義。
+cs_bz_core_06,berserker,bz_core_06,怒意控制,active,SP,28,1.6,0.15,0,1,3,drain_strike,0.12,6,職業核心能力：怒意控制。實際數值效果待效果模組完成後定義。
+cs_bz_a_01,berserker,bz_a_01,血怒斬,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,9,專精分支：血怒斬。實際數值效果待效果模組完成後定義。
+cs_bz_a_03,berserker,bz_a_03,嗜血連斬,chain,SP,38,1.502,0.15,0,2,2,drain_strike,0.12,11,專精分支：嗜血連斬。實際數值效果待效果模組完成後定義。
+cs_bz_a_04,berserker,bz_a_04,狂戰續航,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,12,專精分支：狂戰續航。實際數值效果待效果模組完成後定義。
+cs_bz_a_07,berserker,bz_a_07,狂怒延燒,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,15,專精分支：狂怒延燒。實際數值效果待效果模組完成後定義。
+cs_bz_ult_a,berserker,bz_ult_a,血色終焉,ultimate,SP,67,3.235,0,0,3,7,drain_strike,0.32,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_bz_b_01,berserker,bz_b_01,魔刃灌注,active,SP,28,1.85,0.15,0,1,3,drain_strike,0.12,17,專精分支：魔刃灌注。實際數值效果待效果模組完成後定義。
+cs_bz_b_03,berserker,bz_b_03,侵蝕斬,chain,SP,38,1.588,0.15,0,2,2,drain_strike,0.12,19,專精分支：侵蝕斬。實際數值效果待效果模組完成後定義。
+cs_bz_b_04,berserker,bz_b_04,吞噬能量,active,SP,28,1.85,0.15,0,1,3,drain_strike,0.12,20,專精分支：吞噬能量。實際數值效果待效果模組完成後定義。
+cs_bz_b_07,berserker,bz_b_07,魔刃擴散,active,SP,28,1.85,0.15,0,1,3,drain_strike,0.12,23,專精分支：魔刃擴散。實際數值效果待效果模組完成後定義。
+cs_bz_ult_b,berserker,bz_ult_b,深淵魔劍,ultimate,SP,67,3.425,0,0,3,7,drain_strike,0.32,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_du_core_03,duelist,du_core_03,試探攻擊,active,SP,20,1.15,0.1,0,1,2,execute,0.25,3,職業核心能力：試探攻擊。實際數值效果待效果模組完成後定義。
+cs_du_core_06,duelist,du_core_06,破綻辨識,active,SP,20,1.15,0.1,0,1,2,execute,0.25,6,職業核心能力：破綻辨識。實際數值效果待效果模組完成後定義。
+cs_du_a_01,duelist,du_a_01,穿心刺,active,SP,20,1.3,0.1,0,1,2,execute,0.25,9,專精分支：穿心刺。實際數值效果待效果模組完成後定義。
+cs_du_a_03,duelist,du_a_03,致命標記,chain,SP,27,1.105,0.1,0,2,1,execute,0.25,11,專精分支：致命標記。實際數值效果待效果模組完成後定義。
+cs_du_a_04,duelist,du_a_04,精準連刺,active,SP,20,1.3,0.1,0,1,2,execute,0.25,12,專精分支：精準連刺。實際數值效果待效果模組完成後定義。
+cs_du_a_07,duelist,du_a_07,致命校準,active,SP,20,1.3,0.1,0,1,2,execute,0.25,15,專精分支：致命校準。實際數值效果待效果模組完成後定義。
+cs_du_ult_a,duelist,du_ult_a,絕命突刺,ultimate,SP,48,2.47,0,0,3,7,execute,0.5,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_du_b_01,duelist,du_b_01,招架姿態,active,SP,20,1.4,0.1,0,1,2,execute,0.25,17,專精分支：招架姿態。實際數值效果待效果模組完成後定義。
+cs_du_b_03,duelist,du_b_03,迅步閃避,chain,SP,27,1.19,0.1,0,2,1,execute,0.25,19,專精分支：迅步閃避。實際數值效果待效果模組完成後定義。
+cs_du_b_04,duelist,du_b_04,反制節奏,active,SP,20,1.4,0.1,0,1,2,execute,0.25,20,專精分支：反制節奏。實際數值效果待效果模組完成後定義。
+cs_du_b_07,duelist,du_b_07,反擊洞察,active,SP,20,1.4,0.1,0,1,2,execute,0.25,23,專精分支：反擊洞察。實際數值效果待效果模組完成後定義。
+cs_du_ult_b,duelist,du_ult_b,無懈決鬥,ultimate,SP,48,2.66,0,0,3,7,execute,0.5,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_ma_core_03,martial_artist,ma_core_03,起手訓練,active,SP,25,1.05,0.1,0,3,2,multi_hit,0,3,職業核心能力：起手訓練。實際數值效果待效果模組完成後定義。
+cs_ma_core_06,martial_artist,ma_core_06,力量傳導,active,SP,25,1.05,0.1,0,3,2,multi_hit,0,6,職業核心能力：力量傳導。實際數值效果待效果模組完成後定義。
+cs_ma_a_01,martial_artist,ma_a_01,旋身連踢,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,9,專精分支：旋身連踢。實際數值效果待效果模組完成後定義。
+cs_ma_a_03,martial_artist,ma_a_03,追身打擊,chain,SP,34,1.02,0.1,0,3,1,multi_hit,0,11,專精分支：追身打擊。實際數值效果待效果模組完成後定義。
+cs_ma_a_04,martial_artist,ma_a_04,破空拳,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,12,專精分支：破空拳。實際數值效果待效果模組完成後定義。
+cs_ma_a_07,martial_artist,ma_a_07,氣勁迴流,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,15,專精分支：氣勁迴流。實際數值效果待效果模組完成後定義。
+cs_ma_ult_a,martial_artist,ma_ult_a,百裂奧義,ultimate,SP,60,2.7,0,0,6,7,multi_hit,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_ma_b_01,martial_artist,ma_b_01,剛身架勢,active,SP,25,1.3,0.1,0,3,2,multi_hit,0,17,專精分支：剛身架勢。實際數值效果待效果模組完成後定義。
+cs_ma_b_03,martial_artist,ma_b_03,鐵骨,chain,SP,34,1.105,0.1,0,3,1,multi_hit,0,19,專精分支：鐵骨。實際數值效果待效果模組完成後定義。
+cs_ma_b_04,martial_artist,ma_b_04,破防連拳,active,SP,25,1.3,0.1,0,3,2,multi_hit,0,20,專精分支：破防連拳。實際數值效果待效果模組完成後定義。
+cs_ma_b_07,martial_artist,ma_b_07,不動氣脈,active,SP,25,1.3,0.1,0,3,2,multi_hit,0,23,專精分支：不動氣脈。實際數值效果待效果模組完成後定義。
+cs_ma_ult_b,martial_artist,ma_ult_b,崩山擊,ultimate,SP,60,2.7,0,0,6,7,multi_hit,0,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_sc_core_03,scout,sc_core_03,快速突襲,active,SP,22,1.2,0.1,0,1,2,execute,0.25,3,職業核心能力：快速突襲。實際數值效果待效果模組完成後定義。
+cs_sc_core_06,scout,sc_core_06,機動技巧,active,SP,22,1.2,0.1,0,1,2,execute,0.25,6,職業核心能力：機動技巧。實際數值效果待效果模組完成後定義。
+cs_sc_a_01,scout,sc_a_01,影刃,active,SP,22,1.35,0.1,0,1,2,execute,0.25,9,專精分支：影刃。實際數值效果待效果模組完成後定義。
+cs_sc_a_03,scout,sc_a_03,標記獵殺,chain,SP,30,1.147,0.1,0,2,1,execute,0.25,11,專精分支：標記獵殺。實際數值效果待效果模組完成後定義。
+cs_sc_a_04,scout,sc_a_04,乘隙追擊,active,SP,22,1.35,0.1,0,1,2,execute,0.25,12,專精分支：乘隙追擊。實際數值效果待效果模組完成後定義。
+cs_sc_a_07,scout,sc_a_07,弱點追蹤,active,SP,22,1.35,0.1,0,1,2,execute,0.25,15,專精分支：弱點追蹤。實際數值效果待效果模組完成後定義。
+cs_sc_ult_a,scout,sc_ult_a,暗影處刑,ultimate,SP,53,2.565,0,0,3,7,execute,0.5,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_sc_b_01,scout,sc_b_01,捕獸陷阱,active,SP,22,1.45,0.1,0,1,2,execute,0.25,17,專精分支：捕獸陷阱。實際數值效果待效果模組完成後定義。
+cs_sc_b_03,scout,sc_b_03,衰弱毒霧,chain,SP,30,1.232,0.1,0,2,1,execute,0.25,19,專精分支：衰弱毒霧。實際數值效果待效果模組完成後定義。
+cs_sc_b_04,scout,sc_b_04,連鎖機關,active,SP,22,1.45,0.1,0,1,2,execute,0.25,20,專精分支：連鎖機關。實際數值效果待效果模組完成後定義。
+cs_sc_b_07,scout,sc_b_07,毒性調製,active,SP,22,1.45,0.1,0,1,2,execute,0.25,23,專精分支：毒性調製。實際數值效果待效果模組完成後定義。
+cs_sc_ult_b,scout,sc_ult_b,絕境獵場,ultimate,SP,53,2.755,0,0,3,7,execute,0.5,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_el_core_03,elementalist,el_core_03,元素控制,active,MP,26,1.45,0.14,4,1,3,damage,0,3,職業核心能力：元素控制。實際數值效果待效果模組完成後定義。
+cs_el_core_06,elementalist,el_core_06,魔力調諧,active,MP,26,1.45,0.14,4,1,3,damage,0,6,職業核心能力：魔力調諧。實際數值效果待效果模組完成後定義。
+cs_el_a_01,elementalist,el_a_01,烈焰術,active,MP,26,1.6,0.14,4,1,3,damage,0,9,專精分支：烈焰術。實際數值效果待效果模組完成後定義。
+cs_el_a_03,elementalist,el_a_03,雷擊術,chain,MP,35,1.36,0.14,4,1,2,damage,0,11,專精分支：雷擊術。實際數值效果待效果模組完成後定義。
+cs_el_a_04,elementalist,el_a_04,元素過載,active,MP,26,1.6,0.14,4,1,3,damage,0,12,專精分支：元素過載。實際數值效果待效果模組完成後定義。
+cs_el_a_07,elementalist,el_a_07,雷鳴共振,active,MP,26,1.6,0.14,4,1,3,damage,0,15,專精分支：雷鳴共振。實際數值效果待效果模組完成後定義。
+cs_el_ult_a,elementalist,el_ult_a,元素風暴,ultimate,MP,62,2.4,0,4,4,7,damage,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_el_b_01,elementalist,el_b_01,冰霜術,active,MP,26,1.7,0.14,4,1,3,guard_strike,0.15,17,專精分支：冰霜術。實際數值效果待效果模組完成後定義。
+cs_el_b_03,elementalist,el_b_03,奧術飛彈,chain,MP,35,1.445,0.14,4,1,2,guard_strike,0.15,19,專精分支：奧術飛彈。實際數值效果待效果模組完成後定義。
+cs_el_b_04,elementalist,el_b_04,魔力護盾,active,MP,26,1.7,0.14,4,1,3,guard_strike,0.15,20,專精分支：魔力護盾。實際數值效果待效果模組完成後定義。
+cs_el_b_07,elementalist,el_b_07,奧術折射,active,MP,26,1.7,0.14,4,1,3,guard_strike,0.15,23,專精分支：奧術折射。實際數值效果待效果模組完成後定義。
+cs_el_ult_b,elementalist,el_ult_b,原初元素,ultimate,MP,62,2.4,0,4,4,7,guard_strike,0.35,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_cl_core_03,cleric,cl_core_03,治癒基礎,active,MP,24,1.05,0.1,4,1,3,heal_strike,0.08,3,職業核心能力：治癒基礎。實際數值效果待效果模組完成後定義。
+cs_cl_core_06,cleric,cl_core_06,神聖調和,active,MP,24,1.05,0.1,4,1,3,heal_strike,0.08,6,職業核心能力：神聖調和。實際數值效果待效果模組完成後定義。
+cs_cl_a_01,cleric,cl_a_01,強效治癒,active,MP,24,1.2,0.1,4,1,3,heal_strike,0.08,9,專精分支：強效治癒。實際數值效果待效果模組完成後定義。
+cs_cl_a_03,cleric,cl_a_03,聖光護盾,chain,MP,32,1.02,0.1,4,2,2,heal_strike,0.08,11,專精分支：聖光護盾。實際數值效果待效果模組完成後定義。
+cs_cl_a_04,cleric,cl_a_04,淨化術,active,MP,24,1.2,0.1,4,1,3,heal_strike,0.08,12,專精分支：淨化術。實際數值效果待效果模組完成後定義。
+cs_cl_a_07,cleric,cl_a_07,庇護延展,active,MP,24,1.2,0.1,4,1,3,heal_strike,0.08,15,專精分支：庇護延展。實際數值效果待效果模組完成後定義。
+cs_cl_ult_a,cleric,cl_ult_a,神聖救贖,ultimate,MP,58,2.28,0,4,1,7,heal_strike,0.28,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
+cs_cl_b_01,cleric,cl_b_01,聖光箭,active,MP,24,1.3,0.1,4,1,3,heal_strike,0.08,17,專精分支：聖光箭。實際數值效果待效果模組完成後定義。
+cs_cl_b_03,cleric,cl_b_03,懲戒之錘,chain,MP,32,1.105,0.1,4,2,2,heal_strike,0.08,19,專精分支：懲戒之錘。實際數值效果待效果模組完成後定義。
+cs_cl_b_04,cleric,cl_b_04,神聖共鳴,active,MP,24,1.3,0.1,4,1,3,heal_strike,0.08,20,專精分支：神聖共鳴。實際數值效果待效果模組完成後定義。
+cs_cl_b_07,cleric,cl_b_07,聖光穿透,active,MP,24,1.3,0.1,4,1,3,heal_strike,0.08,23,專精分支：聖光穿透。實際數值效果待效果模組完成後定義。
+cs_cl_ult_b,cleric,cl_ult_b,天罰降臨,ultimate,MP,58,2.47,0,4,1,7,heal_strike,0.28,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
