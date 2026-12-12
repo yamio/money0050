@@ -963,8 +963,6 @@
         return expAward;
       }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
-      function enemyRetaliates(target) { return combatSystem.enemyRetaliates(target); }
-      function enemyBonusAttacks(target) { return combatSystem.enemyBonusAttacks(target); }
       function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
       const combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
@@ -990,10 +988,9 @@
         runEnemyRetaliate: target => combatSystem.enemyRetaliates(target),
         getPlayerDefeatedThisAction: () => playerDefeatedThisAction,
         setPlayerDefeatedThisAction: value => { playerDefeatedThisAction = value; },
-        getCurrentHp: () => currentHp, getEnemyHp: () => enemyHp,
         getCurrentMonsterInstance: () => currentMonsterInstance,
-        monsterRuntimeFlag, monsterEffectValue, effectiveFoeStats, setMonsterRuntimeFlag,
-        enemyRetaliates, runEnemyBonusAttacks: target => combatSystem.enemyBonusAttacks(target),
+        monsterRuntimeFlag, monsterEffectValue, setMonsterRuntimeFlag,
+        runEnemyBonusAttacks: target => combatSystem.enemyBonusAttacks(target),
         strike, playerStatusMagnitude, pushLog, toast,
         getLastResourceFallbackMessage: () => lastResourceFallbackMessage,
         setLastResourceFallbackMessage: value => { lastResourceFallbackMessage = value; },
