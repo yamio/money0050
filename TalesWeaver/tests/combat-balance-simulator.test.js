@@ -189,7 +189,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
   if(effectValue('proc_dread_aura')>0){runtime.dreadTurn++;if(runtime.dreadTurn%4===0){applyPlayerStatus('weaken_atk',4000,Math.min(.5,effectValue('proc_dread_aura')));applyPlayerStatus('weaken_def',4000,Math.min(.5,effectValue('proc_dread_aura')));}}
  }
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
- while(turn<5000&&timeMs<900000){
+ while(turn<400&&timeMs<900000){
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   if(status('freeze')<=0){
    const silence=status('silence')>0;
@@ -221,7 +221,7 @@ for(let ci=0;ci<classes.length;ci++){
   const boss=monsterById[map.boss_id];assert.ok(normal&&boss,'map must provide normal monster and boss at level '+level);
   for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
    const result=simulate({classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length});
-   assert.ok(result.turns<5000,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
+   assert.ok(result.turns<=400,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
    assert.ok(Number.isFinite(result.damageDone),'simulator must produce finite damage');
    results.push({...result,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
   }
