@@ -15,6 +15,7 @@ const {
 let activeQuestTab='inProgress';
 let activeInventoryTab='all';
 let activeAchievementTab='incomplete';
+let activeMapBand=Math.max(0,Math.min(9,Math.floor((Math.max(1,level())-1)/20)));
 let activeSkillBranch='core';
  let activeTalentBranch='a';
 function showScreen(name){$('startScreen').hidden=name!=='start';$('characterScreen').hidden=name!=='characters';$('gameScreen').hidden=name!=='game';}
@@ -430,11 +431,18 @@ function renderAchievements(){
  visible.forEach(a=>{const done=unlocked.has(a.id),card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title'+(done?' achievement-done':'');title.textContent=(done?'✓ ':'◇ ')+a.name;const meta=document.createElement('div');meta.className='feature-meta';meta.textContent=a.description+' 獎勵：'+a.reward+' G'+(done?'｜已領取':'｜尚未解鎖');card.append(title,meta);achievementRoot.append(card);});
 }
 function renderMaps(){
+ const tabs=$('mapLevelTabs');tabs.replaceChildren();
+ for(let band=0;band<10;band++){
+  const min=band*20+1,max=Math.min(200,(band+1)*20),tab=document.createElement('button');tab.type='button';tab.dataset.mapBand=String(band);tab.className='map-level-tab'+(activeMapBand===band?' active':'');tab.textContent='Lv.'+min+'–'+max;tab.setAttribute('aria-pressed',String(activeMapBand===band));tabs.append(tab);
+ }
  mapRoot.replaceChildren();
- maps.forEach(map=>{
+ maps.filter(map=>Math.floor((Math.max(1,map.minLevel)-1)/20)===activeMapBand).forEach(map=>{
+
   const locked=level()<map.requirement,button=document.createElement('button');button.type='button';button.dataset.mapId=map.id;button.className='map-option'+(state.map===map.id?' selected':'');button.disabled=locked;
   const title=document.createElement('span');title.className='map-title';const name=document.createElement('b');name.textContent=map.name;const tag=document.createElement('span');tag.className='map-status'+(locked?' lock':'');tag.textContent=locked?'Lv.'+map.requirement+' 開放':'可探索';title.append(name,tag);
-  const meta=document.createElement('div');meta.className='map-meta';const levels=map.foes.map(foe=>foe.level);meta.textContent=map.foes.length+' 種魔物 · Lv.'+Math.min(...levels)+'–'+Math.max(...levels);button.append(title,meta);mapRoot.append(button);
+  const meta=document.createElement('div');meta.className='map-meta';const levels=map.foes.map(foe=>foe.level);meta.textContent=map.foes.length+' 種魔物 · Lv.'+Math.min(...levels)+'–'+Math.max(...levels);
+  const distribution=document.createElement('div');distribution.className='map-distribution';distribution.textContent='地圖分佈：'+map.foes.map(foe=>foe.name+' Lv.'+foe.level).join('、')+(map.boss?'；區域首領：'+map.boss.name+' Lv.'+map.boss.level:'');
+  button.append(title,meta,distribution);mapRoot.append(button);
  });
 }
 function updateMapListState(){
@@ -448,6 +456,7 @@ function bindEvents(){
  questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
  achievementTabs.addEventListener('click',event=>{const button=event.target.closest('[data-achievement-tab]');if(!button)return;activeAchievementTab=button.dataset.achievementTab;renderAchievements();});
  craftingRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-craft-id]');if(button&&!button.disabled)craftItem(button.dataset.craftId);});
+ const mapLevelTabs=$('mapLevelTabs');mapLevelTabs.addEventListener('click',event=>{const tab=event.target.closest('button[data-map-band]');if(!tab)return;activeMapBand=safeInt(tab.dataset.mapBand,0,0,9);renderMaps();});
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
