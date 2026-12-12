@@ -65,7 +65,7 @@ assert.equal(protectedResult.instance.upgradeLevel, 4);
 assert.equal(system.maxUpgrade, 30);
 
 const percentAffix = system.createInstance(definition, {
-  instanceId: 'test-percent-affix', quality: 'common', affixes: ['crit_rate'], upgradeLevel: 0
+  instanceId: 'test-percent-affix', quality: 'rare', affixes: ['crit_rate'], upgradeLevel: 0
 });
 assert.equal(system.calculateStats(definition, percentAffix).critPct, 0.02,
   'percentage affixes must contribute percentage-point values to ratio stats');
