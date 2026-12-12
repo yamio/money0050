@@ -139,6 +139,9 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 | Boss 能力解析器抽離 | 已完成第一批 | `data/boss-abilities.js` |
 | Game State store | 已建立相容層 | `core/game-state.js`；提供 getState、update、replace、snapshot、subscribe |
 | 存檔儲存介面 | 已抽離 | `core/save-manager.js`；負責主存檔、備份、回復及寫入 |
+
+| 存檔匯入結構驗證 | 已抽離第一版 | `core/save-validator.js`；先檢查根物件、版本、必要欄位、容器型別及數值型別，再允許匯入寫入。 |
+| v3 → v4 遷移器 | 尚未啟用 | 目前不變更存檔 schema；仍須先定義 Lv.200 經驗曲線及完整欄位映射。 |
 | 存檔正規化 | 尚在 main.js | 仍依賴 CSV 定義資料，尚未抽成獨立遷移模組 |
 | 狀態資料結構 v4 | 尚未實作 | 目前仍保留 v3 存檔格式及欄位 |
 | 系統直接修改 state | 尚未完全收斂 | 舊系統仍持有相容的 state 參考；後續需逐步改用 store API |
