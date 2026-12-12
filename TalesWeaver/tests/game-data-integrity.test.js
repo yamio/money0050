@@ -56,10 +56,10 @@ function csv(name) {
 const monsters = csv('monsters.csv'), maps = csv('maps.csv'), items = csv('items.csv');
 const materialTypes = new Set(['魔物素材','植物素材','礦物素材','魔力素材','遺跡素材','首領素材']);
 for (const item of items.filter(row => row.category === '素材')) assert.ok(materialTypes.has(item.material_type), 'material must have a valid subcategory: ' + item.item_id);
-assert.match(mainSource, /materialType: row\\.material_type/, 'main must pass material subcategories to NPC shop rendering');
+assert.match(mainSource, /materialType: row\.material_type/, 'main must pass material subcategories to NPC shop rendering');
 assert.match(uiControllerSource, /data-shop-category/, 'NPC shop must expose category tab controls');
-assert.match(uiControllerSource, /MATERIAL_CATEGORIES=\\['魔物素材','植物素材','礦物素材','魔力素材','遺跡素材','首領素材'\\]/, 'material buyer must provide all explicit material categories');
-assert.match(uiControllerSource, /SLOT_LABELS=\\{weapon:'武器',head:'頭部',body:'身體',hands:'手部',feet:'腳部',accessory:'飾品'\\}/, 'blacksmith must categorize by equipment slot');
+assert.match(uiControllerSource, /MATERIAL_CATEGORIES=\['魔物素材','植物素材','礦物素材','魔力素材','遺跡素材','首領素材'\]/, 'material buyer must provide all explicit material categories');
+assert.match(uiControllerSource, /SLOT_LABELS=\{weapon:'武器',head:'頭部',body:'身體',hands:'手部',feet:'腳部',accessory:'飾品'\}/, 'blacksmith must categorize by equipment slot');
 const equipment = csv('equipment.csv'), recipes = csv('recipes.csv'), quests = csv('quests.csv');
 const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv');
 const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
