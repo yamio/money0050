@@ -258,7 +258,7 @@ function bindGameEvents(h){
  document.getElementById('toggleBattle').addEventListener('click',h.toggleBattle);
  document.getElementById('manualAttack').addEventListener('click',h.manualAttack);
  document.getElementById('characterSelect').addEventListener('change',event=>h.characterChange(event.target.value));
- document.getElementById('skillSelectElement').addEventListener('change',event=>h.skillChange(event.target.value));
+ skillSelectElement.addEventListener('change',event=>h.skillChange(event.target.value));
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
 }
 return Object.freeze({showScreen,renderCharacterChoices,renderStartingPreview,renderGame,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
