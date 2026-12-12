@@ -1272,8 +1272,9 @@
             if (validation !== true || !characters[imported.character]) {
               throw new Error(validation === true ? '存檔角色 ID 不存在。' : validation);
             }
-            imported.saveVersion = SAVE_VERSION;
-            saveManager.write(JSON.stringify(imported));
+            const normalized = saveNormalizer.normalize(imported);
+            normalized.saveVersion = SAVE_VERSION;
+            saveManager.write(JSON.stringify(normalized));
             toast('存檔匯入成功，正在重新載入。');
             location.reload();
           } catch (error) {
