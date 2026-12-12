@@ -116,8 +116,15 @@
         if (statKey) statEffects[statKey] = (statEffects[statKey] || 0) + value;
         if (rewardKey) rewardEffects[rewardKey] = (rewardEffects[rewardKey] || 0) + value;
       });
+      const additiveCombatStats = new Set([
+        'accuracyPct', 'attackSpeedPct', 'evasionPct', 'critPct',
+        'armorPenPct', 'damagePct', 'damageReductionPct'
+      ]);
       Object.entries(statEffects).forEach(([key, value]) => {
-        stats[key] = Math.max(key === 'hp' ? 1 : 0, stats[key] * (1 + Math.min(statCaps, value)));
+        const cappedValue = Math.min(statCaps, value);
+        stats[key] = additiveCombatStats.has(key)
+          ? Math.max(0, cappedValue)
+          : Math.max(key === 'hp' ? 1 : 0, stats[key] * (1 + cappedValue));
       });
       const expBonus = Math.min(rewardCap, (rewardEffects.exp || 0) + (rewardEffects.expDrop || 0) + (rewardEffects.all || 0));
       const goldBonus = Math.min(rewardCap, (rewardEffects.gold || 0) + (rewardEffects.all || 0));
