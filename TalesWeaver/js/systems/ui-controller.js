@@ -48,8 +48,12 @@ function renderSkillTree(){
  }else{
   const cls=skillTreeSystem.classes[classId],data=progress.classProgress[classId];
   summary.replaceChildren();
-  const info=document.createElement('div');info.className='skill-mastery-line';info.textContent=cls.name+'｜熟練度 Lv.'+data.masteryLevel+'/'+cls.masteryCap+'｜技能點 '+data.skillPoints+'｜熟練 EXP '+data.masteryExp;summary.append(info);
-  const note=document.createElement('div');note.className='skill-note';note.textContent='職業熟練度經驗來源尚未接入；轉職費用尚未定案，目前切換職業暫不扣金幣。';summary.append(note);
+  const info=document.createElement('div');info.className='skill-mastery-line';info.textContent=cls.name+'｜熟練度 Lv.'+data.masteryLevel+'/'+cls.masteryCap+'｜技能點 '+data.skillPoints;summary.append(info);
+  const required=skillTreeSystem.masteryExpRequired(data.masteryLevel),currentExp=Number(data.masteryExp)||0;
+  const expLine=document.createElement('div');expLine.className='skill-mastery-exp';expLine.textContent=data.masteryLevel>=cls.masteryCap?'熟練度 EXP：MAX':('熟練度 EXP：'+currentExp.toLocaleString()+' / '+required.toLocaleString());summary.append(expLine);
+  const expBar=document.createElement('div');expBar.className='mastery-exp-bar';expBar.setAttribute('role','progressbar');expBar.setAttribute('aria-label','職業熟練度經驗');expBar.setAttribute('aria-valuemin','0');expBar.setAttribute('aria-valuemax',String(Math.max(1,required)));expBar.setAttribute('aria-valuenow',String(currentExp));
+  const expFill=document.createElement('i');expFill.style.width=(data.masteryLevel>=cls.masteryCap?100:Math.min(100,currentExp/Math.max(1,required)*100))+'%';expBar.append(expFill);summary.append(expBar);
+  const note=document.createElement('div');note.className='skill-note';note.textContent='熟練 EXP：一般魔物獎勵 EXP 的 5%，首領 2.5%；依角色等級差距後的實得 EXP 計算，離線擊殺同樣累積。只有目前啟用的職業取得熟練 EXP。';summary.append(note);
   const reset=document.createElement('button');reset.type='button';reset.dataset.skillReset='true';reset.textContent='重置此職業技能樹';reset.disabled=!Object.keys(data.nodeRanks||{}).length;summary.append(reset);
   const build=(Array.isArray(data.builds)?data.builds:[]).find(item=>item&&item.buildId===data.activeBuildId);
   buildSummary.textContent='目前配置：'+(build?.name||'配置一')+'｜'+(build?.activeSkillsConfigured?'自訂技能輪替（依下方順序）':'預設自動輪替（依技能優先序）');
@@ -101,7 +105,9 @@ function renderGame(){
         $('killsValue').textContent = state.kills.toLocaleString();
         $('heroName').textContent = character.name;
         const startingBuild = startFor(state.character, state.startingType);
-        $('heroClass').textContent = startingBuild.weapon + '｜' + startingBuild.type + ' · Lv. ' + state.level;
+        const activeClassId = state.skillProgressByCharacter && state.skillProgressByCharacter[state.character] && state.skillProgressByCharacter[state.character].activeClassId;
+        const activeClassName = activeClassId && skillTreeSystem.classes[activeClassId] ? skillTreeSystem.classes[activeClassId].name : '未選擇職業';
+        $('heroClass').textContent = startingBuild.weapon + '｜' + startingBuild.type + ' · ' + activeClassName + ' · Lv. ' + state.level;
         $('characterImage').src = 'assets/' + character.portrait;
         $('characterImage').alt = character.name;
         $('avatar').classList.toggle('avatar--portrait', !character.fullBody);
