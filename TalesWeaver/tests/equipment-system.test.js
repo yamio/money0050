@@ -13,6 +13,9 @@ function csv(name) {
     return Object.fromEntries(headers.map((key, i) => [key, cells[i] || '']));
   });
 }
+assert.equal(csv('equipment_quality.csv').length, 6);
+assert.equal(csv('equipment_affixes.csv').length, 23);
+assert.equal(csv('upgrade_rates.csv').length, 30);
 const system = TalesWeaverEquipmentSystem.create({
   qualities: csv('equipment_quality.csv'),
   affixes: csv('equipment_affixes.csv'),
@@ -44,8 +47,9 @@ const success = system.attemptUpgrade({ ...common, upgradeLevel: 0 }, { random: 
 assert.equal(success.success, true);
 assert.equal(success.instance.upgradeLevel, 1);
 const destroyInput = { ...common, upgradeLevel: 5 };
-const destroyed = system.attemptUpgrade(destroyInput, { random: () => .999 });
-assert.equal(destroyed.destroyed, false);
+let destructionRolls = [.999, 0];
+const destroyed = system.attemptUpgrade(destroyInput, { random: () => destructionRolls.shift() ?? 0 });
+assert.equal(destroyed.destroyed, true);
 const protectedInput = { ...common, upgradeLevel: 5 };
 let rolls = [.999, 0];
 const protectedResult = system.attemptUpgrade(protectedInput, {
