@@ -614,6 +614,7 @@
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
         state.playerStatusEffects = Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects.slice(0, 5) : [];
+        state.equipmentInstances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances.slice(0, 500) : [];
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
         const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
         state.foeIndex = currentFoeIndex >= 0 ? currentFoeIndex : null;
@@ -1267,58 +1268,32 @@
           }
         });
       }
-      function renderEquipment() {
-        const root = $('equipmentList');
-        root.replaceChildren();
-        equipmentSlots.forEach(([slot, label]) => {
-          const itemId = state.equipment[slot];
-          const item = itemId ? itemDefinitions[itemId] : null;
-          const row = document.createElement('div'); row.className = 'equipment-slot';
-          const info = document.createElement('div'); info.className = 'equipment-slot-info';
-          const slotLabel = document.createElement('div'); slotLabel.className = 'equipment-slot-label'; slotLabel.textContent = label;
-          const name = document.createElement('div'); name.className = 'equipment-slot-name'; name.textContent = item ? item.name : '尚未裝備';
-          info.append(slotLabel, name);
-          if (item) {
-            const bonus = document.createElement('div'); bonus.className = 'equipment-slot-bonus'; bonus.textContent = formatEquipmentStats(item.stats) || '無素質加成';
-            info.append(bonus);
-          }
-          row.append(info);
-          if (item) {
-            const button = document.createElement('button'); button.type = 'button'; button.dataset.equipAction = 'unequip'; button.dataset.slot = slot; button.textContent = '卸下';
-            row.append(button);
-          }
-          root.append(row);
+      function renderEquipment(){
+        const root=$('equipmentList');root.replaceChildren();
+        equipmentSlots.forEach(([slot,label])=>{const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');row.className='equipment-slot';
+          const info=document.createElement('div');info.className='equipment-slot-info';const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;
+          const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+inst.quality+']':'尚未裝備';info.append(sl,nm);
+          if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');info.append(meta);}
+          row.append(info);if(item){const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction='unequip';btn.dataset.slot=slot;btn.textContent='卸下';row.append(btn);}root.append(row);
         });
       }
-      function renderInventory() {
-        const root = $('inventoryList'); root.replaceChildren();
-        const entries = [['health_potion', state.potions], ...Object.entries(state.inventory).filter((entry) => entry[1] > 0)];
-        if (entries.length === 1 && entries[0][1] <= 0) {
-          const empty = document.createElement('span'); empty.className = 'empty'; empty.textContent = '尚無其他物品；可透過擊退魔物取得素材。'; root.append(empty);
-        }
-        entries.forEach(([itemId, count]) => {
-          const item = Object.prototype.hasOwnProperty.call(itemDefinitions, itemId) ? itemDefinitions[itemId] : { name: itemId.startsWith('legacy:') ? itemId.slice(7) : itemId, category: '舊存檔物品', description: '保留自舊版存檔，暫無物品資料。', sellPrice: 0, sellable: false };
-          const row = document.createElement('div'); row.className = 'inventory-item';
-          const info = document.createElement('div');
-          const name = document.createElement('div'); name.className = 'item-name'; name.textContent = item.name + ' ×' + count;
-          const meta = document.createElement('div'); meta.className = 'item-meta';
-          const equipHint = item.equipSlot ? '｜需求 Lv.' + item.requiredLevel + '｜部位：' + (equipmentSlots.find(([slot]) => slot === item.equipSlot) || ['', '裝備'])[1] : '';
-          meta.textContent = item.category + '｜' + item.description + equipHint + (item.sellable ? '｜收購價 ' + item.sellPrice + ' G／個' : '｜不可出售');
-          info.append(name, meta);
-          const actions = document.createElement('div'); actions.className = 'item-actions';
-          const addAction = (action, label, disabled, className) => {
-            const button = document.createElement('button'); button.type = 'button'; button.dataset.action = action; button.dataset.itemId = itemId;
-            button.textContent = label; button.disabled = Boolean(disabled); if (className) button.className = className; actions.append(button);
-          };
-          if (itemId === 'health_potion') {
-            addAction('use-potion', '使用', count < 1 || currentHp >= maxHp(), 'use-item');
-          } else {
-            if (item.equipSlot) addAction('equip', '裝備', count < 1 || state.level < item.requiredLevel, 'use-item');
-            addAction('sell-one', '出售 1 個', !item.sellable || count < 1 || state.gold >= 1_000_000_000_000, '');
-            addAction('sell-all', '全部出售', !item.sellable || count < 1 || state.gold >= 1_000_000_000_000, '');
-          }
-          row.append(info, actions); root.append(row);
+      function renderInventory(){
+        const root=$('inventoryList');root.replaceChildren();
+        const entries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([,n])=>n>0)];
+        entries.forEach(([itemId,count])=>{const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};const row=document.createElement('div');row.className='inventory-item';
+          const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;
+          const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
+          const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'sell-one';btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':'出售 1 個';btn.disabled=itemId==='health_potion'?(count<1||currentHp>=maxHp()):(!item.sellable||count<1);actions.append(btn);row.append(info,actions);root.append(row);
         });
+        const equipped=new Set(Object.values(state.equipment).filter(Boolean));
+        state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{const item=getEquipmentDefinition(inst);if(!item)return;const row=document.createElement('div');row.className='inventory-item';
+          const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+inst.quality;
+          const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
+          const actions=document.createElement('div');actions.className='item-actions';
+          [['equip','裝備',inst.durability<=0],['upgrade','強化',inst.durability<=0||inst.upgradeLevel>=30],['repair','修理',inst.durability>=inst.maxDurability]].forEach(([act,label,disabled])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction=act;btn.dataset.instanceId=inst.instanceId;btn.textContent=label;btn.disabled=disabled;actions.append(btn);});
+          row.append(info,actions);root.append(row);
+        });
+        if(!root.children.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='尚無物品。';root.append(empty);}
       }
       function render() {
         Array.from(skillSelect.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
@@ -1523,6 +1498,8 @@
         state.gold -= potionPrice; state.potions += 1; inventoryNeedsRender = true; craftingNeedsRender = true; toast('補給生命藥水 ×1'); pushLog('在旅店補充了一瓶生命藥水。'); save(); render();
       });
       $('inventoryList').addEventListener('click', (event) => {
+        const gear = event.target.closest('button[data-gear-action]');
+        if(gear&&!gear.disabled){const id=gear.dataset.instanceId,act=gear.dataset.gearAction;if(act==='equip')equipItem(id);else if(act==='upgrade')upgradeEquipment(id);else if(act==='repair')repairEquipment(id);save();render();return;}
         const button = event.target.closest('button[data-action]');
         if (!button || button.disabled) return;
         const action = button.dataset.action;
