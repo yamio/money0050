@@ -3,7 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
- classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -387,7 +387,7 @@ function bindGameEvents(h){
  classSkillPanel.addEventListener('click',event=>{
   const target=event.target.closest('button');if(!target)return;
   if(target.dataset.classId)h.selectClass(target.dataset.classId);
-  else if(target.dataset.skillReset)h.resetClassTree();
+  else if(target.dataset.skillReset)resetClassTree();
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
