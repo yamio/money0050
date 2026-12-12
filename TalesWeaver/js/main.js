@@ -719,7 +719,7 @@
       function updateBossButton() { uiController.updateBossButton(); }
       const uiController = window.TalesWeaverUIController.create({
         document, $: id => $(id), skillSelectElement: $('skillSelect'), skillsById, characters,
-        classSkillPanel: $('classSkillPanel'), skillTreeSystem, classSkillSystem,
+        classSkillPanel: $('classSkillPanel'), skillTreeSystem, skillEffectSystem, classSkillSystem,
         equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
         craftingRoot: $('craftingList'), questRoot: $('questList'), questTabs: $('questTabs'),
         achievementRoot: $('achievementList'), achievementTabs: $('achievementTabs'),
