@@ -11,7 +11,7 @@
   const getMaxSp=config.maxSp||(()=>1),log=typeof config.pushLog==='function'?config.pushLog:()=>{};
   function active(){return (getAffixes()||[]).filter(a=>a&&a.effect_type==='proc'&&a.effect_code);}
   function trigger(event,context={}){
-   const result={bonusDamage:0,damageReduction:0,healing:0,mpRestore:0,spRestore:0,goldMultiplier:0,dropMultiplier:0,revive:false,procs:[]};
+   const result={bonusDamage:0,damageReduction:0,healing:0,mpRestore:0,spRestore:0,goldMultiplier:0,dropMultiplier:0,revive:false,statusEffects:[],procs:[]};
    for(const affix of active()){
     if(affix.trigger!==event)continue;
     const chance=clamp(affix.proc_chance,0,.75);
@@ -28,6 +28,7 @@
      case 'gold_bonus': result.goldMultiplier=Math.min(.5,result.goldMultiplier+value);break;
      case 'drop_bonus': result.dropMultiplier=Math.min(.5,result.dropMultiplier+value);break;
      case 'revive': result.revive=true;result.healing=Math.max(result.healing,Math.floor(getMaxHp()*Math.max(.1,value)));break;
+     case 'bleed_dot': case 'burn_dot': case 'poison_dot': case 'stun': case 'bind': case 'silence': case 'fear': result.statusEffects.push({type:code,magnitude:value,duration:3});break;
     }
     result.procs.push(affix.name||affix.affix_id);
    }
