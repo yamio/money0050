@@ -84,10 +84,30 @@ const recoveredAgain = system.normalizeProgress(recoveredProgress, 'boris');
 assert.equal(recoveredAgain.recovery.originalProgress.classProgress.swordsman.nodeRanks.sw_core_01, 1,
   'recovery data must survive subsequent normalization and saves');
 
-const rejectedRecovery = system.restoreRecovery(recoveredProgress, 'boris');
-assert.equal(rejectedRecovery.ok, false,
-  'invalid original progress must never be restored into live state');
-assert.match(rejectedRecovery.reason, /未通過驗證/);
+const restoredPartial = system.restoreRecovery(recoveredProgress, 'boris');
+assert.equal(restoredPartial.ok, true,
+  'valid sections can be salvaged without reintroducing the invalid section');
+assert.equal(restoredPartial.progress.activeClassId, 'swordsman',
+  'the permanently selected class must remain locked during partial recovery');
+assert.equal(restoredPartial.progress.classProgress.swordsman.nodeRanks.sw_core_01, undefined,
+  'invalid class records must not be restored into live state');
+assert.equal(restoredPartial.partial, true);
+assert.ok(restoredPartial.skippedSections.includes('職業：劍士'));
+
+const intactButOtherClassDamaged = JSON.parse(JSON.stringify(selected.progress));
+intactButOtherClassDamaged.classProgress.guardian.builds[0].activeSkills = ['missing_skill'];
+intactButOtherClassDamaged.classProgress.guardian.builds[0].activeSkillsConfigured = true;
+const partialShell = system.normalizeProgress(intactButOtherClassDamaged, 'boris');
+const salvaged = system.restoreRecovery(partialShell, 'boris');
+assert.equal(salvaged.ok, true);
+assert.equal(salvaged.progress.activeClassId, 'swordsman');
+assert.equal(salvaged.progress.classProgress.swordsman.masteryLevel, 1);
+assert.equal(salvaged.progress.classProgress.guardian.masteryLevel, 1,
+  'invalid class record must fall back to safe defaults');
+assert.equal(salvaged.partial, true);
+assert.equal(system.validateProgress(salvaged.progress), true,
+  'partially recovered progress must remain valid for gameplay');
+
 const recoverableShell = system.createProgress('boris');
 recoverableShell.recovery = {
   schemaVersion: 1,
@@ -98,7 +118,7 @@ const restored = system.restoreRecovery(recoverableShell, 'boris');
 assert.equal(restored.ok, true, 'valid original progress can be restored');
 assert.equal(restored.progress.activeClassId, 'swordsman');
 assert.equal(Object.hasOwn(restored.progress, 'recovery'), false,
-  'successful recovery must clear recovery metadata');
+  'fully successful recovery must clear recovery metadata');
 const discarded = system.discardRecovery(recoverableShell);
 assert.equal(discarded.ok, true);
 assert.equal(Object.hasOwn(discarded.progress, 'recovery'), false,
