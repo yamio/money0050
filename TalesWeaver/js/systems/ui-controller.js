@@ -110,8 +110,19 @@ function renderSkillTree(){
   const expFill=document.createElement('i');expFill.style.width=(data.masteryLevel>=cls.masteryCap?100:Math.min(100,currentExp/Math.max(1,required)*100))+'%';expBar.append(expFill);summary.append(expBar);
   const note=document.createElement('div');note.className='skill-note';note.textContent='熟練 EXP：一般魔物獎勵 EXP 的 5%，首領 2.5%；依角色等級差距後的實得 EXP 計算，離線擊殺同樣累積。只有目前啟用的職業取得熟練 EXP。';summary.append(note);
   const reset=document.createElement('button');reset.type='button';reset.dataset.skillReset='true';reset.textContent='重置此職業技能樹';reset.disabled=!Object.keys(data.nodeRanks||{}).length;summary.append(reset);
-  const build=(Array.isArray(data.builds)?data.builds:[]).find(item=>item&&item.buildId===data.activeBuildId);
-  buildSummary.textContent='目前配置：'+(build?.name||'配置一')+'｜'+(build?.activeSkillsConfigured?'自訂技能輪替（依下方順序）':'預設自動輪替（依技能優先序）');
+  const builds=Array.isArray(data.builds)?data.builds:[];
+  const build=builds.find(item=>item&&item.buildId===data.activeBuildId);
+  buildSummary.replaceChildren();
+  const buildLabel=document.createElement('div');
+  buildLabel.textContent='目前配置：'+(build?.name||'配置一')+'｜'+(build?.activeSkillsConfigured?'自訂技能輪替（依下方順序）':'預設自動輪替（依技能優先序）')+'｜啟用被動 '+(build?.passiveSkills?.length||0)+' 項';
+  buildSummary.append(buildLabel);
+  const buildSwitches=document.createElement('div');buildSwitches.className='skill-build-switches';
+  builds.forEach(item=>{
+   const button=document.createElement('button');button.type='button';button.dataset.buildSelect=item.buildId;
+   button.textContent=item.name||item.buildId;button.className=item.buildId===data.activeBuildId?'active':'';
+   button.setAttribute('aria-pressed',String(item.buildId===data.activeBuildId));buildSwitches.append(button);
+  });
+  buildSummary.append(buildSwitches);
   tabs.replaceChildren();
   const branchLabels={core:'核心',a:cls.branchAName||'分支 A',b:cls.branchBName||'分支 B'};
   ['core','a','b'].forEach(branch=>{
@@ -135,6 +146,11 @@ function renderSkillTree(){
    const actions=document.createElement('div');actions.className='skill-node-actions';
    const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資技能點';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此節點':check.reason;invest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!check.ok){toast(check.reason);return;}investClassNode(node.id);});actions.append(invest);
    const skill=classSkillSystem.byNode[node.id];
+   if(node.type==='passive'&&rank>0){
+    const enabled=Boolean(build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id));
+    const togglePassive=document.createElement('button');togglePassive.type='button';togglePassive.dataset.buildPassive=node.id;
+    togglePassive.textContent=enabled?'目前配置：已啟用被動':'加入目前配置的被動';actions.append(togglePassive);
+   }
    if(skill&&rank>0){
     const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
     const configured=Boolean(build&&build.activeSkillsConfigured),inRotation=activeSkills.includes(skill.id);
@@ -162,7 +178,7 @@ function renderSkillTree(){
  talentHeader.textContent='角色專屬天賦｜可用點數 '+(Number(talent.points)||0)+'｜累計取得 '+(Number(talent.earnedPoints)||0)+'｜角色 Lv.'+level();
  talentSummary.append(talentHeader);
  const talentNote=document.createElement('div');talentNote.className='skill-note';
- talentNote.textContent='獨立天賦成長：角色每達 Lv.10、20、30……200，取得 1 點天賦點。與職業熟練度及職業技能點完全分離。';
+ talentNote.textContent='獨立天賦成長：角色每達 Lv.10，取得 1 點天賦點。與職業技能是分離計算。';
  talentSummary.append(talentNote);
  const talentReset=document.createElement('button');talentReset.type='button';talentReset.dataset.talentReset='true';talentReset.textContent='重置角色天賦';talentReset.disabled=!Object.keys(talent.nodeRanks||{}).length;talentSummary.append(talentReset);
  const talentTabs=document.createElement('div');talentTabs.className='skill-branch-tabs';
@@ -435,6 +451,8 @@ function bindGameEvents(h){
   else if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)resetClassTree();
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
+  else if(target.dataset.buildSelect)h.switchBuild(target.dataset.buildSelect);
+  else if(target.dataset.buildPassive)h.toggleBuildPassive(target.dataset.buildPassive);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
   else if(target.dataset.skillBranch){activeSkillBranch=target.dataset.skillBranch;renderSkillTree();}
