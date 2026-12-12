@@ -288,7 +288,7 @@
         <div><h1>天翼之鍊：冒險手記</h1><div class="subtitle">一段從那維克郊外開始的放置冒險</div></div>
       </div>
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end">
-        <a class="skill-nav-link" href="#classSkillPanel">職業／技能樹</a>
+        <a class="skill-nav-link" href="#classSkillPanel">職業&技能樹</a>
         <div class="save-state" id="saveState">● 本機存檔</div>
       </div>
     </header>
@@ -303,18 +303,6 @@
 
     <section class="layout">
       <div class="left-col">
-        <details class="panel fold-list" id="classSkillPanel" open>
-          <summary>職業選擇與技能樹（從這裡開始）</summary>
-          <div class="fold-content">
-            <div class="subtitle">先選擇職業，再投入技能點。手機可使用上方「職業／技能樹」快速跳轉。</div>
-            <div class="class-choice-list" id="classChoiceList" aria-label="選擇或切換職業"></div>
-            <div id="classMasterySummary" aria-live="polite">尚未選擇職業。</div>
-            <div class="skill-build-summary" id="skillBuildSummary"></div>
-            <div class="skill-branch-tabs" id="skillBranchTabs" aria-label="技能樹分支"></div>
-            <div class="skill-node-list" id="skillNodeList"></div>
-            <div class="skill-talent-summary" id="characterTalentSummary"></div>
-          </div>
-        </details>
         <details class="panel fold-list">
           <summary>角色狀態</summary>
           <div class="hero"><div class="avatar" id="avatar"><img id="characterImage" src="assets/portrait-boris.jpg" alt="波里斯"></div><div><div class="hero-name" id="heroName">波里斯</div><div class="hero-class" id="heroClass">冒險者 · Lv. 1</div></div></div>
@@ -348,6 +336,18 @@
           </div>
           <div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
         </details>
+        <details class="panel fold-list" id="classSkillPanel" open>
+          <summary>職業&技能樹</summary>
+          <div class="fold-content">
+            <div class="subtitle">選擇一個職業後即永久鎖定，再投入技能點。</div>
+            <div class="class-choice-list" id="classChoiceList" aria-label="選擇職業"></div>
+            <div id="classMasterySummary" aria-live="polite">尚未選擇職業。</div>
+            <div class="skill-build-summary" id="skillBuildSummary"></div>
+            <div class="skill-branch-tabs" id="skillBranchTabs" aria-label="技能樹分支"></div>
+            <div class="skill-node-list" id="skillNodeList"></div>
+            <div class="skill-talent-summary" id="characterTalentSummary"></div>
+          </div>
+        </details>
         <details class="panel fold-list">
           <summary>裝備欄</summary>
           <div class="fold-content">
@@ -359,7 +359,7 @@
           <summary>冒險設定</summary>
           <div class="fold-content">
             <div class="settings">
-              <label>更換角色<select id="characterSelect" aria-label="更換角色"></select></label>
+              <label>角色與型態<span>初始選定後永久鎖定</span></label>
               <label>戰鬥技能模式<span>依職業 Build 自動施放</span></label>
               <select id="skillSelect" aria-label="職業技能自動施放模式" hidden><option value="class_auto">職業技能自動施放</option></select>
             </div>
@@ -445,34 +445,34 @@
   <div class="toast" id="toast" role="status"></div>
 
  
-   <script src="./js/data-loader.js?v=20261212-13" defer></script>
-   <script src="./js/combat-rules.js?v=20261212-13" defer></script>
-   <script src="./js/core/utils.js?v=20261212-13" defer></script>
-   <script src="./js/core/game-state.js?v=20261212-13" defer></script>
-   <script src="./js/core/save-manager.js?v=20261212-13" defer></script>
-   <script src="./js/core/save-validator.js?v=20261212-13" defer></script>
-   <script src="./js/core/save-normalizer.js?v=20261212-13" defer></script>
-   <script src="./js/systems/progression-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/skill-tree-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/skill-effect-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/class-skill-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/monster-affix-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/monster-instance.js?v=20261212-13" defer></script>
-   <script src="./js/systems/monster-runtime-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/reward-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/crafting-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/world-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/character-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/equipment-controller.js?v=20261212-13" defer></script>
-   <script src="./js/systems/equipment-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/shop-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/quest-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/achievement-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/combat-system.js?v=20261212-13" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261212-13" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261212-13" defer></script>
-   <script src="./js/data/boss-abilities.js?v=20261212-13" defer></script>
-   <script src="./js/main.js?v=20261212-13" defer></script>
+   <script src="./js/data-loader.js?v=20261212-14" defer></script>
+   <script src="./js/combat-rules.js?v=20261212-14" defer></script>
+   <script src="./js/core/utils.js?v=20261212-14" defer></script>
+   <script src="./js/core/game-state.js?v=20261212-14" defer></script>
+   <script src="./js/core/save-manager.js?v=20261212-14" defer></script>
+   <script src="./js/core/save-validator.js?v=20261212-14" defer></script>
+   <script src="./js/core/save-normalizer.js?v=20261212-14" defer></script>
+   <script src="./js/systems/progression-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/skill-tree-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/skill-effect-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/class-skill-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/monster-affix-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/monster-instance.js?v=20261212-14" defer></script>
+   <script src="./js/systems/monster-runtime-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/reward-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/crafting-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/world-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/character-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/equipment-controller.js?v=20261212-14" defer></script>
+   <script src="./js/systems/equipment-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/shop-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/quest-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/achievement-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/combat-system.js?v=20261212-14" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261212-14" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261212-14" defer></script>
+   <script src="./js/data/boss-abilities.js?v=20261212-14" defer></script>
+   <script src="./js/main.js?v=20261212-14" defer></script>
 
 </body>
 </html>
