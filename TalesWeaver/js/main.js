@@ -927,7 +927,12 @@
           if (currentSp >= 50) {
             currentSp -= 50;
             lastResourceFallbackMessage = '';
-            for (let i = 0; i < 2; i++) { retaliationTarget = currentFoe; strike(.75, false); }
+            const lockedTarget = currentFoe;
+            for (let i = 0; i < 2; i++) {
+              if (currentFoe !== lockedTarget) break;
+              retaliationTarget = lockedTarget;
+              strike(.75, false);
+            }
           } else { fallback('SP'); }
         } else if (state.skill === 'focus') {
           if (state.focusKillsRemaining <= 0 && currentSp >= 80) {
