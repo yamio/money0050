@@ -205,6 +205,7 @@
           buyPrice: Math.max(0, Number(row.buy_price) || 0),
           sellable: String(row.sellable).toLowerCase() === 'true',
           usable: String(row.usable).toLowerCase() === 'true',
+          healPercent: Math.max(0, Math.min(100, Number(row.heal_percent) || 0)),
           maxStack: Math.max(1, Number(row.max_stack) || 1),
           icon: row.icon || '',
           equipSlot: equipment ? equipment.slot : null,
