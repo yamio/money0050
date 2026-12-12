@@ -6,7 +6,7 @@ addEquipmentInstance,addInventoryStack,onInventoryChange,onProgressChange,pushLo
 function expMultiplierFor(foeLevel){return Progression.expMultiplier(state.level,foeLevel);}
 function expPenaltyLabel(foe){const rate=expMultiplierFor(foe.level);return rate===0?'等級差距過大：無法獲得一般經驗值。':'等級差距經驗倍率：'+Math.round(rate*100)+'%';}
 function gainExp(amount){
- const result=Progression.applyExperience(state.level,state.exp,amount,Progression.LEGACY_MAX_LEVEL);state.exp=result.exp;onProgressChange();
+ const result=Progression.applyExperience(state.level,state.exp,amount,Progression.TABLE_MAX_LEVEL);state.exp=result.exp;onProgressChange();
  if(!result.levelsGained)return;state.level=result.level;state.statPoints=Math.min(1000000,state.statPoints+Progression.ATTRIBUTE_POINTS_PER_LEVEL);setCurrentHp(maxHp());
  pushLog('等級提升！現在是 Lv. '+state.level+'，獲得 3 點素質點數。');toast('等級提升！Lv. '+state.level);
 }
