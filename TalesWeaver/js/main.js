@@ -294,6 +294,20 @@
         };
       });
       if (!achievementDefinitions.length) throw new Error('achievements.csv 沒有成就資料');
+      const validItemIds = new Set(Object.keys(itemDefinitions));
+      monsterRows.forEach(row => {
+        const ids = String(row.drop_item_ids || '').split(';').map(value => value.trim()).filter(Boolean);
+        const rates = String(row.drop_rates || '').split(';').map(value => value.trim()).filter(Boolean);
+        if (ids.length !== rates.length) throw new Error('魔物掉落物與掉落率數量不一致：' + row.monster_id);
+        ids.forEach(id => { if (!validItemIds.has(id)) throw new Error('魔物掉落不存在的物品：' + row.monster_id + ' / ' + id); });
+      });
+      craftingRecipes.forEach(recipe => {
+        if (!validItemIds.has(recipe.output)) throw new Error('配方成品不存在：' + recipe.id);
+        Object.keys(recipe.ingredients).forEach(id => { if (!validItemIds.has(id)) throw new Error('配方素材不存在：' + recipe.id + ' / ' + id); });
+      });
+      questDefinitions.forEach(quest => { if (quest.rewardItemId && !validItemIds.has(quest.rewardItemId)) throw new Error('任務獎勵物品不存在：' + quest.id); });
+      achievementDefinitions.forEach(achievement => { if (achievement.rewardItemId && !validItemIds.has(achievement.rewardItemId)) throw new Error('成就獎勵物品不存在：' + achievement.id); });
+
       const emptyEquipment = () => Object.fromEntries(equipmentSlots.map(([slot]) => [slot, null]));
       const defaults = {
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
@@ -974,20 +988,23 @@
           basic();
         };
         const skill = skillsById[state.skill] || skillsById.slash;
-        if (state.level < skill.requiredLevel) { if (showFeedback) toast('需要 Lv.' + skill.requiredLevel + ' 才能使用此技能。'); basic(); return; }
         const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
         const hasResource = resource >= skill.resourceCost;
-        if (skill.id === 'focus') {
+        if (state.level < skill.requiredLevel) {
+          if (showFeedback) toast('需要 Lv.' + skill.requiredLevel + ' 才能使用此技能。');
+          basic();
+        } else if (skill.id === 'focus') {
           if (state.focusKillsRemaining <= 0 && hasResource) {
             if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
             lastResourceFallbackMessage = '';
             state.focusKillsRemaining = Math.max(1, skill.duration || 3);
             if (!suppressLog) { pushLog('施展專注：接下來 ' + state.focusKillsRemaining + ' 次擊殺獲得額外經驗。'); if (showFeedback) toast('專注已啟動！'); }
-          } else if (state.focusKillsRemaining <= 0 && !hasResource) {
+            basic();
+          } else if (state.focusKillsRemaining <= 0) {
             fallback(skill.resourceType);
-            return;
+          } else {
+            basic();
           }
-          basic();
         } else if (skill.id === 'quick') {
           if (hasResource) {
             if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
