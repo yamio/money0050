@@ -168,6 +168,13 @@
     .inventory-tabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px; }
     .inventory-tabs button { flex:1 1 68px; min-width:0; padding:7px 5px; font-size:10px; color:var(--muted); background:#f8faf6; border-color:#d4dfd7; }
     .inventory-tabs button.active { color:#fff; background:#548d86; border-color:#548d86; font-weight:800; }
+    .inventory-sort { display:flex; justify-content:flex-end; align-items:center; gap:6px; margin:7px 0; color:var(--muted); font-size:11px; }
+    .inventory-sort select { min-height:32px; max-width:160px; padding:4px 7px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); }
+    .equipment-comparison { color:var(--green); font-weight:600; }
+    .quest-location { color:var(--cyan); }
+    .achievement-progress-text { margin-top:7px; color:var(--muted); font-size:11px; }
+    .achievement-progress-bar { height:7px; margin-top:4px; overflow:hidden; border-radius:99px; background:var(--line); }
+    .achievement-progress-bar i { display:block; height:100%; border-radius:inherit; background:var(--cyan); }
     .inventory-items { display:grid; gap:7px; min-height:25px; }
     .equipment-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
     .equipment-slot { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 5px; min-width: 0; padding: 10px 5px; border: 0; border-bottom: 1px solid #d4dfd7; background: transparent; }
@@ -493,9 +500,9 @@
    <script src="./js/systems/achievement-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/combat-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/shop-controller.js?v=20261213-46" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261213-46" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261213-47" defer></script>
    <script src="./js/data/boss-abilities.js?v=20261213-46" defer></script>
-   <script src="./js/main.js?v=20261213-46" defer></script>
+   <script src="./js/main.js?v=20261213-47" defer></script>
 
 </body>
 </html>
