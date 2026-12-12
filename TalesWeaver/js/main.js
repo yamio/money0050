@@ -810,8 +810,6 @@
         save(); render();
       }
 
-      const select = $('characterSelect');
-      Object.entries(characters).forEach(([id, c]) => { const option = document.createElement('option'); option.value = id; option.textContent = c.name; select.append(option); });
       $('skillSelect').replaceChildren();
       const skillMode = document.createElement('option');
       skillMode.value = 'class_auto';
@@ -859,7 +857,6 @@
         },
         toggleBattle: () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
         manualAttack: attackNow,
-        characterChange: () => { toast('角色與起始型態已鎖定，無法更改。'); },
         skillChange: () => { state.skill = 'class_auto'; attackRemainder = 0; pushLog('已切換為職業技能自動施放。'); save(); render(); },
         allocateStat: stat => {
           if (!state.statPoints) return;
