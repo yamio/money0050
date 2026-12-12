@@ -87,6 +87,15 @@
     .location { color: var(--gold); font-size: 12px; }
     .enemy-name { font-size: 20px; font-weight: 800; margin: 2px 0; }
     .enemy-sub { color: var(--muted); font-size: 10px; }
+    .enemy-affixes { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:5px 0 7px; min-height:22px; }
+    .rank-badge, .affix-badge { display:inline-flex; align-items:center; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; line-height:1.35; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); }
+    .rank-normal .rank-badge { background:var(--panel-soft); color:var(--muted); }
+    .rank-empowered .rank-badge { border-color:#8a9bba; color:#607da9; background:rgba(110,140,190,.12); }
+    .rank-rare .rank-badge { border-color:#5c9c83; color:#3e8a6b; background:rgba(80,170,130,.12); }
+    .rank-elite .rank-badge { border-color:#bd9251; color:#a8792e; background:rgba(210,160,70,.13); }
+    .rank-legendary_elite .rank-badge { border-color:#ad75bf; color:#9253a6; background:rgba(170,100,195,.13); }
+    .rank-boss .rank-badge { border-color:#b56b65; color:#a64c45; background:rgba(190,90,80,.13); }
+    .affix-empty { color:var(--muted); font-size:10px; }
     .battle-scene { position: relative; overflow: hidden; display: grid; place-items: center; min-height: 152px; margin: 12px 0 10px; border: 1px solid #b7ccc4; background: linear-gradient(180deg, #e4f1ee 0%, #d9eae6 56%, #dce9cf 57%, #cfe0bd 100%); }
     .battle-scene:before { content: ""; position: absolute; inset: 0; opacity: .2; background-image: linear-gradient(90deg, transparent 49%, #537b7020 50%), linear-gradient(0deg, transparent 49%, #537b7020 50%); background-size: 22px 22px; }
     .moon { position: absolute; top: 18px; right: 26px; color: #b89554; opacity: .7; font-size: 22px; }
@@ -317,7 +326,7 @@
 
       <div class="center-col">
         <section class="panel">
-          <div class="battle-top"><div><div class="location" id="locationName">克蘭迪平原1</div><div class="enemy-name" id="enemyName">果凍雞</div><div class="enemy-sub" id="enemyLevel">魔物 Lv. 1</div></div><div class="enemy-sub" id="enemyCount">本區 0 隻</div></div>
+          <div class="battle-top"><div><div class="location" id="locationName">克蘭迪平原1</div><div class="enemy-name" id="enemyName">果凍雞</div><div class="enemy-affixes rank-normal" id="enemyAffixes" aria-label="魔物階級與詞綴"><span class="rank-badge">普通怪物</span><span class="affix-empty">無特殊詞綴</span></div><div class="enemy-sub" id="enemyLevel">Lv. 1 · HP 110</div></div><div class="enemy-sub" id="enemyCount">本區 0 隻</div></div>
           <div class="bars"><div><div class="bar-head"><span>魔物 HP</span><span id="enemyHpText">110 / 110</span></div><div class="bar"><i id="enemyFill" style="width:100%"></i></div></div></div>
           <div class="battle-scene" aria-label="戰鬥場景"><div class="moon">☾</div><div class="combatants"><div class="sprite player" id="playerSprite"><img id="playerBattleImage" src="assets/fullbody-boris.gif" alt="波里斯"></div><div class="vs">VS</div><div class="sprite foe" id="enemySprite"><img id="enemyImage" src="assets/jelly-chicken.gif" alt="果凍雞"></div></div></div>
           <div class="battle-status" id="battleStatus">旅程開始了。冒險會在你離線時繼續。</div>
