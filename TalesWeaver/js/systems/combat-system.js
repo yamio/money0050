@@ -143,7 +143,7 @@ function enemyRetaliatesAction(target) {
         }
         if (target.isBoss && target.specialAbilities && target.specialAbilities.drain) {
           const drainRate = Math.max(0, Math.min(.2, target.specialAbilities.drain[0]));
-          const healed = Math.floor(target.hp * drainRate);
+          const healed = Math.floor(incoming * drainRate);
           if (healed > 0 && getEnemyHp() > 0) {
             setEnemyHp(Math.min(target.hp, getEnemyHp() + healed));
             if (!getSuppressLog()) pushLog('首領吸收能量，恢復 ' + healed + ' HP。');
