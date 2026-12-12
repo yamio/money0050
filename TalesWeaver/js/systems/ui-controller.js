@@ -185,9 +185,9 @@ function renderCrafting(){
 }
 function renderQuests(){
  refreshDailyQuestDay();questRoot.replaceChildren();
- const completed=questDefinitions.filter(q=>q.repeatable?dailyQuestCount(q.id)>=q.dailyLimit:state.completedQuestIds.includes(q.id));
+ const completed=questDefinitions.filter(q=>q.repeatable?dailyQuestCount(q.id)>0:state.completedQuestIds.includes(q.id));
  const active=questDefinitions.find(q=>q.id===state.activeQuestId);
- const available=questDefinitions.filter(q=>!(q.repeatable?dailyQuestCount(q.id)>=q.dailyLimit:state.completedQuestIds.includes(q.id)));
+ const available=questDefinitions.filter(q=>q.repeatable?dailyQuestCount(q.id)<q.dailyLimit:!state.completedQuestIds.includes(q.id));
  const inProgressCount=available.length;
  const completeCount=completed.length;
  const inTab=questTabs.querySelector('[data-quest-tab="inProgress"]'),doneTab=questTabs.querySelector('[data-quest-tab="complete"]');
@@ -210,7 +210,7 @@ function renderQuests(){
   const daily=quest.repeatable?dailyQuestCount(quest.id):0;
   meta.textContent=quest.description+' 獎勵：'+quest.exp+' EXP、'+quest.gold+' G。'+(quest.repeatable?' 今日完成：'+daily+'/'+quest.dailyLimit+'（台灣時間每日重置）':'');
   const actions=document.createElement('div');actions.className='feature-actions';const button=document.createElement('button');button.type='button';button.dataset.questId=quest.id;
-  if(activeQuestTab==='complete'){button.textContent=quest.repeatable?'今日額度已用盡':'已完成';button.disabled=true;}
+  if(activeQuestTab==='complete'){button.textContent=quest.repeatable?(daily>=quest.dailyLimit?'今日額度已用盡':'今日完成 '+daily+'/'+quest.dailyLimit+' 次'):'已完成';button.disabled=true;}
   else {button.textContent=state.activeQuestId?'先完成目前任務':(quest.repeatable?'接受委託':'接受任務');button.disabled=Boolean(state.activeQuestId)||level()<(quest.requiredLevel||1);if(level()<(quest.requiredLevel||1)){button.textContent='需要 Lv.'+quest.requiredLevel;}}
   actions.append(button);card.append(title,meta,actions);questRoot.append(card);
  });
