@@ -49,7 +49,6 @@ assert.match(htmlSource, /#playerBattleImage[\s\S]*?transform: translateY\(-50px
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
-const combatSource = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 assert.match(combatSource,/function setEnemyHp\(value\)/,'combat system must count actual damage dealt');
 assert.match(combatSource,/function setCurrentHp\(value\)/,'combat system must count damage taken and healing');
 assert.match(uiControllerSource,/renderCombatStats/,'battle UI must render encounter and lifetime metrics');
