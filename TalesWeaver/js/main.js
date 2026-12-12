@@ -5,6 +5,8 @@
 (async function () {
       'use strict';
       const SAVE_KEY = 'talesweaver_idle_prototype_v1';
+      const SAVE_BACKUP_KEY = SAVE_KEY + '_backup';
+      const SAVE_VERSION = 2;
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
       // CSV 共用解析器：支援雙引號欄位、欄位內逗號與 BOM。
       function parseCSV(text) {
@@ -354,6 +356,7 @@
         if (!Number.isFinite(number)) return fallback;
         return Math.max(min, Math.min(max, Math.trunc(number)));
       }
+      let attemptedBackupRestore = false;
       function loadState() {
         try {
           const raw = localStorage.getItem(SAVE_KEY);
@@ -428,6 +431,7 @@
           const enemyHpValue = typeof saved.enemyHp === 'number' ? saved.enemyHp : NaN;
 
           return {
+            saveVersion: SAVE_VERSION,
             character,
             startingType,
             level: normalizedLevel,
@@ -468,6 +472,17 @@
             achievementsUnlocked: Array.isArray(saved.achievementsUnlocked) ? [...new Set(saved.achievementsUnlocked.filter((id) => achievementDefinitions.some((a) => a.id === id)))] : []
           };
         } catch (_) {
+          if (!attemptedBackupRestore) {
+            attemptedBackupRestore = true;
+            try {
+              const backup = localStorage.getItem(SAVE_BACKUP_KEY);
+              if (backup) {
+                JSON.parse(backup);
+                localStorage.setItem(SAVE_KEY, backup);
+                return loadState();
+              }
+            } catch (_) { /* 備份也無法讀取時保留預設狀態，不覆寫備份。 */ }
+          }
           return cloneDefaults();
         }
       }
@@ -565,6 +580,12 @@
         state.bossPhase = safeInt(state.bossPhase, 1, 1, 2);
         state.bossBleedTurns = safeInt(state.bossBleedTurns, 0, 0, 3);
         try {
+          const previousSave = localStorage.getItem(SAVE_KEY);
+          if (previousSave) {
+            try { localStorage.setItem(SAVE_BACKUP_KEY, previousSave); }
+            catch (_) { /* 備份空間不足時仍嘗試寫入最新存檔。 */ }
+          }
+          state.saveVersion = SAVE_VERSION;
           localStorage.setItem(SAVE_KEY, JSON.stringify(state));
           lastSaveAt = savedAt;
           $('saveState').textContent = '● 本機存檔';
