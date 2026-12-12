@@ -40,7 +40,7 @@
         }
         return result;
       }
-      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows] = await Promise.all([
+      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -51,9 +51,20 @@
         loadCSV('achievements.csv'),
         loadCSV('items.csv'),
         loadCSV('equipment.csv'),
-        loadCSV('level_progression.csv')
+        loadCSV('level_progression.csv'),
+        loadCSV('monster_affixes.csv'),
+        loadCSV('monster_affix_effects.csv'),
+        loadCSV('monster_affix_rules.csv'),
+        loadCSV('monster_affix_compatibility.csv')
       ]);
       Progression.loadTable(levelProgressionRows);
+      const monsterAffixGenerator = window.TalesWeaverMonsterAffixSystem.create({
+        affixes: monsterAffixRows,
+        effects: monsterAffixEffectRows,
+        rules: monsterAffixRuleRows,
+        compatibility: monsterAffixCompatibilityRows
+      });
+      const monsterAffixDefinitions = Object.fromEntries(monsterAffixRows.map(row => [String(row.affix_id).trim(), row]));
       const economyConfig = Object.fromEntries(economyRows.map(row => [String(row.parameter || '').trim(), Number(row.value)]));
       const economyDefaults = { battle_fee_rate: .08, recovery_fee_rate: .015, boss_clear_bonus: 0, weapon_upgrade_cap: 30, weapon_upgrade_base_cost: 45, weapon_upgrade_cost_exponent: 1.45 };
       Object.entries(economyDefaults).forEach(([key, fallback]) => {
@@ -303,7 +314,7 @@
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), focusKillsRemaining: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
-        foeIndex: null, enemyHp: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
+        foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         bossClears: [], mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], craftedCount: 0, bossKills: 0, achievementsUnlocked: []
       };
       const $ = (id) => document.getElementById(id);
@@ -329,6 +340,28 @@
       let enemyHp = (restoredBoss || restoredFoe) && Number.isFinite(state.enemyHp)
         ? Math.max(1, Math.min(currentFoe.hp, state.enemyHp))
         : currentFoe.hp;
+      let monsterInstanceSequence = 0;
+      function createMonsterInstance(foe, savedInstance = null) {
+        if (!foe || foe.isBoss || String(foe.monsterType || '').toUpperCase() === 'BOSS') return null;
+        const definition = monstersById[foe.id];
+        if (!definition) throw new Error('無法建立怪物個體：找不到原始怪物 ' + foe.id);
+        if (savedInstance && savedInstance.monsterId === foe.id) {
+          try { return window.TalesWeaverMonsterInstance.restore(savedInstance, monstersById, monsterAffixDefinitions); }
+          catch (_) { /* 舊版或損壞的個體資料不覆蓋整份玩家存檔；改建新個體。 */ }
+        }
+        const seed = Math.floor(Math.random() * 0x7fffffff);
+        const generated = monsterAffixGenerator.generate(definition, {
+          seed,
+          mapLevel: Math.max(1, Number(currentMap().minLevel) || Number(definition.level) || 1)
+        });
+        monsterInstanceSequence += 1;
+        return window.TalesWeaverMonsterInstance.create(definition, generated, {
+          instanceId: 'mi-' + seed.toString(36) + '-' + monsterInstanceSequence.toString(36),
+          seed,
+          currentHp: foe.hp
+        });
+      }
+      let currentMonsterInstance = createMonsterInstance(currentFoe, state.monsterInstance);
       let attackRemainder = Number.isFinite(state.attackRemainder)
         ? Math.max(0, Math.min(attackInterval() - 1, state.attackRemainder))
         : 0;
@@ -346,7 +379,8 @@
       const saveNormalizer = window.TalesWeaverSaveNormalizer.createSaveNormalizer({
         SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
         maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
-        economyConfig, skillsById, questDefinitions, achievementDefinitions
+        economyConfig, skillsById, questDefinitions, achievementDefinitions,
+        monsterDefinitions: monstersById, monsterAffixDefinitions
       });
       let attemptedBackupRestore = false;
       function loadState() {
@@ -446,8 +480,15 @@
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
-        state.foeIndex = currentFoe.isBoss ? null : Math.max(0, currentMap().foes.indexOf(currentFoe));
+        state.foeIndex = currentFoe.isBoss ? null : Math.max(0, currentMap().foes.findIndex(foe => foe.id === currentFoe.id));
         state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(currentFoe.hp, enemyHp)) : currentFoe.hp;
+        if (!currentFoe.isBoss && currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id) {
+          window.TalesWeaverMonsterInstance.setCurrentHp(currentMonsterInstance, enemyHp);
+          state.monsterInstance = JSON.parse(JSON.stringify(currentMonsterInstance));
+        } else {
+          currentMonsterInstance = null;
+          state.monsterInstance = null;
+        }
         state.attackRemainder = Math.max(0, Math.min(attackInterval() - 1, attackRemainder));
         state.currentEnemyKind = currentFoe.isBoss ? 'boss' : 'normal';
         state.bossId = currentFoe.isBoss ? currentFoe.id : null;
@@ -710,6 +751,7 @@
         trackQuestKill(foe);
         checkAchievements();
         currentFoe = pickFoe(map); enemyHp = currentFoe.hp;
+        currentMonsterInstance = createMonsterInstance(currentFoe);
         return expAward;
       }
       function defeatEnemy(foe) {
@@ -733,6 +775,7 @@
         checkAchievements();
         currentFoe = pickFoe(map);
         enemyHp = currentFoe.hp;
+        currentMonsterInstance = createMonsterInstance(currentFoe);
         return expAward;
       }
       function strike(multiplier, isMagic, intScaling = 4) {
@@ -926,6 +969,8 @@
         state.map = map.id;
         if (!state.mapsVisited.includes(map.id)) state.mapsVisited.push(map.id);
         currentFoe = { ...map.boss, isBoss: true };
+        currentMonsterInstance = null;
+        state.monsterInstance = null;
         enemyHp = currentFoe.hp;
         state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
         attackRemainder = 0;
@@ -1198,7 +1243,9 @@
         const map = maps.find((m) => m.id === id);
         if (!map || state.level < map.requirement) return;
         state.map = id; currentFoe = pickFoe(map); enemyHp = currentFoe.hp; attackRemainder = 0;
-        currentFoe.isBoss = false; state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
+        currentFoe.isBoss = false;
+        currentMonsterInstance = createMonsterInstance(currentFoe);
+        state.monsterInstance = null; state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
         if (!state.mapsVisited.includes(id)) state.mapsVisited.push(id);
         checkAchievements();
         pushLog('你前往「' + map.name + '」開始探索。');
