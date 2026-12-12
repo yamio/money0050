@@ -16,7 +16,16 @@ let activeQuestTab='inProgress';
 let activeInventoryTab='all';
 let activeInventorySort='name';
 let activeAchievementTab='incomplete';
-let activeMapBand=Math.max(0,Math.min(9,Math.floor((Math.max(1,level())-1)/20)));
+const MAP_BANDS=[
+ {label:'Lv.1–17',min:1,max:17,mapIds:['crandia1','crandia12','crandia13']},
+ {label:'Lv.18–40',min:18,max:40,mapIds:['mistwood','crystalcave','emberwastes']},
+ {label:'Lv.41–82',min:41,max:82,mapIds:['frostvalley','ancientruins','magicrift']},
+ {label:'Lv.83–125',min:83,max:125,mapIds:['finalaltar','astral_frontier','abyssal_forge']},
+ {label:'Lv.126–170',min:126,max:170,mapIds:['celestial_garden','timeworn_sanctum','void_sea']},
+ {label:'Lv.171–200',min:171,max:200,mapIds:['primordial_cradle','eternal_spire','shattered_rift']}
+];
+const initialMapBand=MAP_BANDS.findIndex(band=>level()>=band.min&&level()<=band.max);
+let activeMapBand=Math.max(0,initialMapBand);
 let activeSkillBranch='core';
  let activeTalentBranch='a';
 function showScreen(name){$('startScreen').hidden=name!=='start';$('characterScreen').hidden=name!=='characters';$('gameScreen').hidden=name!=='game';}
@@ -500,11 +509,12 @@ function renderAchievements(){
 }
 function renderMaps(){
  const tabs=document.getElementById('mapLevelTabs');tabs.replaceChildren();
- for(let band=0;band<10;band++){
-  const min=band*20+1,max=Math.min(200,(band+1)*20),tab=document.createElement('button');tab.type='button';tab.dataset.mapBand=String(band);tab.className='map-level-tab'+(activeMapBand===band?' active':'');tab.textContent='Lv.'+min+'–'+max;tab.setAttribute('aria-pressed',String(activeMapBand===band));tabs.append(tab);
- }
+ MAP_BANDS.forEach((band,index)=>{
+  const tab=document.createElement('button');tab.type='button';tab.dataset.mapBand=String(index);tab.className='map-level-tab'+(activeMapBand===index?' active':'');tab.textContent=band.label;tab.setAttribute('aria-pressed',String(activeMapBand===index));tabs.append(tab);
+ });
  mapRoot.replaceChildren();
- maps.filter(map=>Math.floor((Math.max(1,map.minLevel)-1)/20)===activeMapBand).forEach(map=>{
+ const selectedBand=MAP_BANDS[activeMapBand]||MAP_BANDS[0];
+ maps.filter(map=>selectedBand.mapIds.includes(map.id)).forEach(map=>{
 
   const locked=level()<map.requirement,button=document.createElement('button');button.type='button';button.dataset.mapId=map.id;button.className='map-option'+(state.map===map.id?' selected':'');button.disabled=locked;
   const title=document.createElement('span');title.className='map-title';const name=document.createElement('b');name.textContent=map.name;const tag=document.createElement('span');tag.className='map-status'+(locked?' lock':'');tag.textContent=locked?'Lv.'+map.requirement+' 開放':'可探索';title.append(name,tag);
@@ -525,7 +535,7 @@ function bindEvents(){
  questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
  achievementTabs.addEventListener('click',event=>{const button=event.target.closest('[data-achievement-tab]');if(!button)return;activeAchievementTab=button.dataset.achievementTab;renderAchievements();});
  craftingRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-craft-id]');if(button&&!button.disabled)craftItem(button.dataset.craftId);});
- const mapLevelTabs=document.getElementById('mapLevelTabs');mapLevelTabs.addEventListener('click',event=>{const tab=event.target.closest('button[data-map-band]');if(!tab)return;activeMapBand=safeInt(tab.dataset.mapBand,0,0,9);renderMaps();});
+ const mapLevelTabs=document.getElementById('mapLevelTabs');mapLevelTabs.addEventListener('click',event=>{const tab=event.target.closest('button[data-map-band]');if(!tab)return;activeMapBand=safeInt(tab.dataset.mapBand,0,0,MAP_BANDS.length-1);renderMaps();});
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
