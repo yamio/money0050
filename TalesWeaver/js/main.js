@@ -470,6 +470,7 @@
       let craftingNeedsRender = true;
       let questNeedsRender = true;
       let achievementNeedsRender = true;
+      let activeAchievementTab = 'incomplete';
       let toastTimer;
       let suppressLog = true;
       let lastResourceFallbackMessage = '';
@@ -1218,8 +1219,23 @@
       }
       function renderAchievements() {
         const root = $('achievementList'); root.replaceChildren();
-        achievementDefinitions.forEach((achievement) => {
-          const done = state.achievementsUnlocked.includes(achievement.id);
+        const unlocked = new Set(state.achievementsUnlocked);
+        const completedCount = achievementDefinitions.filter(a => unlocked.has(a.id)).length;
+        const incompleteCount = achievementDefinitions.length - completedCount;
+        $('achievementIncompleteTab').textContent = '未完成 (' + incompleteCount + ')';
+        $('achievementCompleteTab').textContent = '完成 (' + completedCount + ')';
+        $('achievementIncompleteTab').classList.toggle('active', activeAchievementTab === 'incomplete');
+        $('achievementCompleteTab').classList.toggle('active', activeAchievementTab === 'complete');
+        $('achievementIncompleteTab').setAttribute('aria-pressed', String(activeAchievementTab === 'incomplete'));
+        $('achievementCompleteTab').setAttribute('aria-pressed', String(activeAchievementTab === 'complete'));
+        const visible = achievementDefinitions.filter(a => unlocked.has(a.id) === (activeAchievementTab === 'complete'));
+        if (!visible.length) {
+          const empty = document.createElement('div'); empty.className = 'feature-empty';
+          empty.textContent = activeAchievementTab === 'complete' ? '尚未完成任何成就。' : '所有成就均已完成。';
+          root.append(empty); return;
+        }
+        visible.forEach(achievement => {
+          const done = unlocked.has(achievement.id);
           const card = document.createElement('div'); card.className = 'feature-card';
           const title = document.createElement('div'); title.className = 'feature-title' + (done ? ' achievement-done' : '');
           title.textContent = (done ? '✓ ' : '◇ ') + achievement.name;
@@ -1481,6 +1497,12 @@
       });
       $('toggleBattle').addEventListener('click', () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); });
       $('manualAttack').addEventListener('click', attackNow);
+      $('achievementTabs').addEventListener('click', event => {
+        const button = event.target.closest('button[data-achievement-tab]');
+        if (!button) return;
+        activeAchievementTab = button.dataset.achievementTab;
+        renderAchievements();
+      });
       $('characterSelect').addEventListener('change', (event) => { applyBuild(event.target.value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); });
       $('skillSelect').addEventListener('change', (event) => { state.skill = event.target.value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); });
       document.querySelectorAll('[data-stat]').forEach((button) => button.addEventListener('click', () => {
