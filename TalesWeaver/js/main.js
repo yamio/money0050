@@ -962,75 +962,7 @@
         enemyHp = foeMaxHp(currentFoe);
         return expAward;
       }
-      function strike(multiplier, isMagic, intScaling = 4) {
-        const foe = currentFoe;
-        const foeStats = effectiveFoeStats(foe);
-        let accuracy = Math.min(.99, CombatRules.playerAccuracy(effectiveStat('dex'), state.level,
-          Number(foeStats.agi) || 0, Number(foeStats.evasionPct) || 0) * (1 + equipmentBonuses().accuracyPct));
-        const mirrorState = monsterRuntimeFlag('mirror_triggered');
-        if (mirrorState && mirrorState.active && mirrorState.shield > 0) accuracy *= .6;
-        if (!CombatRules.hit(accuracy)) {
-          if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
-          return { defeated: false, target: foe, missed: true, damage: 0 };
-        }
-        const basePower = isMagic ? magicAttackPower(intScaling) : attackPower();
-        const targetDefense = isMagic ? (Number(foeStats.mdef) || 0) : (Number(foeStats.def) || 0);
-        const critChance = Math.min(.75, CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi')) + equipmentBonuses().critPct);
-        const critical = CombatRules.hit(critChance);
-        let damage = CombatRules.damage(basePower, multiplier, .9 + Math.random() * .2, critical ? 1.5 : 1, targetDefense);
-        const shield = foe.specialAbilities && foe.specialAbilities.shield;
-        if (foe.isBoss && shield && state.bossTurn > 0 && state.bossTurn % 4 === 3) {
-          damage = Math.max(1, Math.floor(damage * (1 - Math.max(0, Math.min(.8, shield[0])))));
-          if (!suppressLog) $('battleStatus').textContent = '首領護盾減免傷害，你造成 ' + damage + ' 點傷害。';
-        }
-        if (foe.isBoss && foe.specialAbilities && foe.specialAbilities.counter && Math.random() < foe.specialAbilities.counter[0]) {
-          const reflected = Math.max(1, Math.floor(damage * (foe.specialAbilities.counter[1] || .15)));
-          currentHp -= reflected;
-          if (!suppressLog) pushLog('首領反擊，造成 ' + reflected + ' 點反射傷害。');
-        }
-        damage = Math.max(1, Math.floor(damage * (1 - Math.max(0, Math.min(.8, Number(foeStats.damageReductionPct) || 0)))));
-        const guard = monsterAffixEffect(foe, 'proc_guard_low_hp');
-        if (guard && enemyHp <= foeMaxHp(foe) * .3) {
-          damage = Math.max(1, Math.floor(damage * (1 - Math.min(.8, Math.max(0, Number(guard.effect_value) || 0)))));
-        }
-        triggerMonsterThresholdEffects(foe);
-        damage = applyMonsterDefenses(foe, damage);
-        enemyHp -= damage;
-        if (currentHp <= 0) handlePlayerDefeat();
-        triggerMonsterThresholdEffects(foe);
-        const unyielding = monsterAffixEffect(foe, 'proc_survive_lethal');
-        if (enemyHp <= 0 && unyielding && !monsterRuntimeFlag('unyielding_used')) {
-          enemyHp = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.5, Math.max(.01, Number(unyielding.effect_value) || .15))));
-          setMonsterRuntimeFlag('unyielding_used', { used: true });
-          pushLog('魔物「' + foe.name + '」觸發不屈效果，保留 ' + enemyHp + ' HP！');
-        }
-        if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foeMaxHp(foe) * ((foe.specialAbilities.enrage && foe.specialAbilities.enrage[0]) || .5)) {
-          state.bossPhase = 2;
-          pushLog('首領「' + foe.name + '」進入狂暴階段！攻擊力提升。');
-          if (!suppressLog) toast('首領進入第二階段！');
-        }
-        if (!suppressLog) $('battleStatus').textContent = (critical ? '暴擊！' : '') + '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
-        if (enemyHp <= 0 && tryMonsterSplit(foe)) {
-          return { defeated: false, target: foe, damage, split: true };
-        }
-        if (enemyHp <= 0) {
-          const rewardGold = currentMonsterRewardGold(foe);
-          const expAward = defeatEnemy(foe);
-          pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + rewardGold + ' G。');
-          if (!suppressLog) $('battleStatus').textContent = (foe.isBoss ? '首領 ' : '') + foe.name + ' 已被擊敗！';
-          return { defeated: true, target: foe, expAward };
-        }
-        const reflect = monsterAffixEffect(foe, 'proc_reflect');
-        if (reflect && damage > 0) {
-          const reflected = Math.max(0, Math.floor(damage * Math.min(.5, Math.max(0, Number(reflect.effect_value) || 0))));
-          if (reflected > 0) {
-            currentHp -= reflected;
-            if (!suppressLog) pushLog('魔物「' + foe.name + '」的荊棘甲反射 ' + reflected + ' 點傷害。');
-            handlePlayerDefeat();
-          }
-        }
-        return { defeated: false, target: foe, damage };
-      }
+      function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
       function enemyRetaliates(target) {
         // 一般魔物使用普通攻擊；首領另有階段、重擊與持續流血機制。
         let incoming;
@@ -1206,6 +1138,11 @@
         performAction: () => performSelectedSkill(false),
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
         state, skillsById, getCurrentFoe: () => currentFoe,
+        CombatRules, effectiveFoeStats, effectiveStat, equipmentBonuses, magicAttackPower, attackPower,
+        getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; },
+        getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; },
+        monsterAffixEffect, triggerMonsterThresholdEffects, applyMonsterDefenses, foeMaxHp,
+        tryMonsterSplit, currentMonsterRewardGold, defeatEnemy, handlePlayerDefeat,
         getPlayerDefeatedThisAction: () => playerDefeatedThisAction,
         setPlayerDefeatedThisAction: value => { playerDefeatedThisAction = value; },
         getCurrentHp: () => currentHp, getEnemyHp: () => enemyHp,
