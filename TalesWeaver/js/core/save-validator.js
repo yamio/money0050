@@ -31,6 +31,15 @@
         return key + ' 必須是物件。';
       }
     }
+    if (value.playerStatusEffects !== undefined &&
+        (!Array.isArray(value.playerStatusEffects) || value.playerStatusEffects.length > 5 ||
+         value.playerStatusEffects.some(effect => !isPlainRecord(effect) ||
+           !['poison','slow','freeze','weaken_atk','weaken_def'].includes(effect.type) ||
+           !Number.isFinite(effect.remainingMs) || effect.remainingMs <= 0 || effect.remainingMs > 60000 ||
+           !Number.isFinite(effect.magnitude) || effect.magnitude < 0 || effect.magnitude > .8 ||
+           !Number.isFinite(effect.carryMs) || effect.carryMs < 0 || effect.carryMs >= 1000))) {
+      return 'playerStatusEffects 狀態資料格式無效。';
+    }
     if (value.monsterInstance !== undefined && value.monsterInstance !== null) {
       const instance = value.monsterInstance;
       if (!isPlainRecord(instance) || instance.schemaVersion !== 1 ||
