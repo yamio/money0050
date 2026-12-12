@@ -25,6 +25,7 @@ const chainBuild=p.classProgress.swordsman.builds[0];chainBuild.activeSkillsConf
 assert.equal(system.selectChain(p,parentNode.skillId,{},0),null,'custom Build can exclude a chain skill');
 chainBuild.activeSkills.push(chainNode.skillId);
 assert.equal(system.selectChain(p,parentNode.skillId,{},0).nodeId,chainNode.id,'custom Build can enable its chain skill');
+p=tree.createProgress('boris','swordsman');
 for(let i=0;i<9;i++)p=tree.grantMasteryLevel(p,'swordsman').progress;
 p=tree.investNode(p,'swordsman','sw_core_01').progress;
 p=tree.investNode(p,'swordsman','sw_core_02').progress;
