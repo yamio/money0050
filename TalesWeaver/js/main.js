@@ -581,8 +581,15 @@
       const shopController = window.TalesWeaverShopController.create({
         state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
         getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
-        onSale: () => { inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true; }
+        shopNpcRoot: $('shopNpcList'), shopCatalogRoot: $('shopCatalog'),
+        getSelectedNpcId: () => selectedNpcId, setSelectedNpcId: value => { selectedNpcId = value; },
+        upgradeEquipment, repairEquipment, addInventoryItem,
+        onSale: () => { inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true; },
+        onNpcChange: () => { shopNeedsRender = true; render(); },
+        onGearChange: () => { shopNeedsRender = inventoryNeedsRender = equipmentNeedsRender = true; save(); render(); },
+        onPurchase: () => { inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true; }
       });
+      shopController.bindEvents();
       const questSystem = window.TalesWeaverQuestSystem.create({
         state, definitions: questDefinitions, safeInt, toast, pushLog, save, render,
         addInventoryItem, itemDefinitions, gainExp, checkAchievements,
@@ -1260,90 +1267,7 @@
       function refreshDailyQuestDay() { questSystem.refreshDailyQuestDay(); }
       function dailyQuestCount(id) { return questSystem.dailyQuestCount(id); }
       function acceptQuest(id) { questSystem.acceptQuest(id); }
-      function renderShop() {
-        const npcRoot = $('shopNpcList'), catalog = $('shopCatalog');
-        npcRoot.replaceChildren(); catalog.replaceChildren();
-        shopSystem.listNpcs().forEach(npc => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'shop-npc-button' + (selectedNpcId === npc.id ? ' active' : '');
-          button.dataset.shopNpc = npc.id;
-          button.textContent = npc.name;
-          button.setAttribute('aria-pressed', String(selectedNpcId === npc.id));
-          npcRoot.append(button);
-        });
-        const npc = shopSystem.getNpc(selectedNpcId) || shopSystem.listNpcs()[0];
-        if (!npc) return;
-        selectedNpcId = npc.id;
-        const intro = document.createElement('div');
-        intro.className = 'feature-meta shop-intro';
-        intro.textContent = npc.description;
-        catalog.append(intro);
-        if (state.level < npc.requiredLevel) {
-          const locked = document.createElement('div');
-          locked.className = 'feature-empty';
-          locked.textContent = '需要 Lv.' + npc.requiredLevel + ' 才能使用此 NPC 服務。';
-          catalog.append(locked);
-          return;
-        }
-        if (npc.role === 'merchant') {
-          const stock = shopSystem.listStock(npc.id, state.level);
-          stock.forEach(entry => {
-            const item = entry.item, card = document.createElement('div');
-            card.className = 'feature-card';
-            const title = document.createElement('div'); title.className = 'feature-title';
-            const name = document.createElement('span'); name.textContent = item.name;
-            const price = document.createElement('span'); price.textContent = entry.buyPrice.toLocaleString() + ' G';
-            title.append(name, price);
-            const meta = document.createElement('div'); meta.className = 'feature-meta';
-            meta.textContent = item.category + '｜' + item.description + (item.equipSlot ? '｜需求 Lv.' + item.requiredLevel : '');
-            const actions = document.createElement('div'); actions.className = 'feature-actions';
-            [1,5].forEach(quantity => {
-              const button = document.createElement('button'); button.type = 'button';
-              button.dataset.shopBuy = entry.itemId; button.dataset.quantity = String(quantity);
-              button.textContent = '購買 ×' + quantity;
-              const owned = item.equipSlot ? state.equipmentInstances.length : (entry.itemId === 'health_potion' ? state.potions : safeInt(state.inventory[entry.itemId],0,0,1000000));
-              const cap = item.equipSlot ? 5000 : (entry.itemId === 'health_potion' ? 99 : item.maxStack);
-              button.disabled = state.gold < entry.buyPrice * quantity || owned + quantity > cap;
-              actions.append(button);
-            });
-            card.append(title, meta, actions); catalog.append(card);
-          });
-          if (!stock.length) {
-            const empty = document.createElement('div'); empty.className = 'feature-empty';
-            empty.textContent = '目前等級沒有可購買的商品。'; catalog.append(empty);
-          }
-        } else if (npc.role === 'buyer') {
-          shopController.renderBuyer(npc, catalog);
-        } else if (npc.role === 'service') {
-          const instances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances : [];
-          instances.forEach(inst => {
-            const item = getEquipmentDefinition(inst);
-            if (!item) return;
-            const equipped = Object.values(state.equipment).includes(inst.instanceId);
-            const card = document.createElement('div'); card.className = 'feature-card';
-            const title = document.createElement('div'); title.className = 'feature-title';
-            const name = document.createElement('span'); name.textContent = item.name + ' +' + inst.upgradeLevel + (equipped ? '｜已裝備' : '');
-            const quality = document.createElement('span'); quality.textContent = equipmentQualityName(inst.quality);
-            title.append(name,quality);
-            const meta = document.createElement('div'); meta.className = 'feature-meta';
-            meta.textContent = '耐久 ' + inst.durability + '/' + inst.maxDurability + '｜' + (inst.affixes.map(id => equipmentAffixDefinitions[id]?.name || id).join('、') || '無詞綴');
-            const actions = document.createElement('div'); actions.className = 'feature-actions';
-            [['upgrade','強化',inst.durability<=0||inst.upgradeLevel>=30],
-             ['upgrade-protected','保護強化',inst.durability<=0||inst.upgradeLevel>=30||safeInt(state.inventory.basic_protection_seal,0,0,999)<1],
-             ['repair','修理',inst.durability>=inst.maxDurability]].forEach(([action,label,disabled]) => {
-              const button = document.createElement('button'); button.type = 'button';
-              button.dataset.shopGearAction = action; button.dataset.instanceId = inst.instanceId;
-              button.textContent = label; button.disabled = disabled; actions.append(button);
-            });
-            card.append(title,meta,actions); catalog.append(card);
-          });
-          if (!instances.length) {
-            const empty = document.createElement('div'); empty.className = 'feature-empty';
-            empty.textContent = '目前沒有需要處理的裝備。'; catalog.append(empty);
-          }
-        }
-      }
+      function renderShop() { shopController.renderShop(); }
       function renderCrafting() {
         const root = $('craftingList'); root.replaceChildren();
         craftingRecipes.forEach((recipe) => {
@@ -1692,50 +1616,6 @@
         if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
         pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
       }));
-      $('shopNpcList').addEventListener('click', event => {
-        const button = event.target.closest('button[data-shop-npc]');
-        if (!button) return;
-        selectedNpcId = button.dataset.shopNpc;
-        shopNeedsRender = true; render();
-      });
-      $('shopCatalog').addEventListener('click', event => {
-        const gearButton = event.target.closest('button[data-shop-gear-action]');
-        if (gearButton && !gearButton.disabled) {
-          const id = gearButton.dataset.instanceId, action = gearButton.dataset.shopGearAction;
-          if (action === 'upgrade') upgradeEquipment(id);
-          else if (action === 'upgrade-protected') upgradeEquipment(id,true);
-          else if (action === 'repair') repairEquipment(id);
-          shopNeedsRender = inventoryNeedsRender = equipmentNeedsRender = true;
-          save(); render(); return;
-        }
-        const buyButton = event.target.closest('button[data-shop-buy]');
-        if (buyButton && !buyButton.disabled) {
-          const itemId = buyButton.dataset.shopBuy, quantity = safeInt(buyButton.dataset.quantity,1,1,5);
-          const entry = shopSystem.listStock(selectedNpcId,state.level).find(row => row.itemId === itemId);
-          if (!entry) return;
-          const total = entry.buyPrice * quantity, item = itemDefinitions[itemId];
-          if (!item || state.gold < total) { toast('銀幣不足。'); return; }
-          let added = false;
-          if (itemId === 'health_potion') {
-            if (state.potions + quantity <= 99) { state.potions += quantity; added = true; }
-          } else added = addInventoryItem(itemId,quantity);
-          if (!added) { toast('背包容量或物品持有上限不足。'); return; }
-          state.gold -= total;
-          inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true;
-          toast('購買 ' + item.name + ' ×' + quantity + '，花費 ' + total.toLocaleString() + ' G。');
-          pushLog('向「' + shopSystem.getNpc(selectedNpcId).name + '」購買 ' + item.name + ' ×' + quantity + '。');
-          save(); render(); return;
-        }
-        const gearSellButton = event.target.closest('button[data-shop-sell-gear]');
-        if (gearSellButton && !gearSellButton.disabled) {
-          shopController.sellEquipment(selectedNpcId, gearSellButton.dataset.shopSellGear);
-          return;
-        }
-        const sellButton = event.target.closest('button[data-shop-sell]');
-        if (sellButton && !sellButton.disabled) {
-          shopController.sell(selectedNpcId, sellButton.dataset.shopSell, sellButton.dataset.action);
-        }
-      });
       $('inventoryList').addEventListener('click', (event) => {
         const gear = event.target.closest('button[data-gear-action]');
         if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}
