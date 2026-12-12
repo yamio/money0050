@@ -345,9 +345,6 @@
       const restoredBoss = state.currentEnemyKind === 'boss' && currentMap().boss && currentMap().boss.id === state.bossId ? currentMap().boss : null;
       let currentFoe = restoredBoss || restoredFoe || pickFoe(currentMap());
       if (currentFoe.isBoss !== Boolean(restoredBoss)) currentFoe = { ...currentFoe, isBoss: Boolean(restoredBoss) };
-      let enemyHp = (restoredBoss || restoredFoe) && Number.isFinite(state.enemyHp)
-        ? Math.max(1, Math.min(currentFoe.hp, state.enemyHp))
-        : currentFoe.hp;
       let monsterInstanceSequence = 0;
       function createMonsterInstance(foe, savedInstance = null) {
         if (!foe || foe.isBoss || String(foe.monsterType || '').toUpperCase() === 'BOSS') return null;
@@ -366,11 +363,27 @@
         return window.TalesWeaverMonsterInstance.create(definition, generated, {
           instanceId: 'mi-' + seed.toString(36) + '-' + monsterInstanceSequence.toString(36),
           seed,
-          currentHp: foe.hp,
+          currentHp: generated.stats.hp,
           rewardGold: foe.gold
         });
       }
       let currentMonsterInstance = createMonsterInstance(currentFoe, state.monsterInstance);
+      function effectiveFoeStats(foe = currentFoe) {
+        if (!foe || foe.isBoss || String(foe.monsterType || '').toUpperCase() === 'BOSS') return foe || {};
+        return currentMonsterInstance && currentMonsterInstance.monsterId === foe.id
+          ? currentMonsterInstance.stats
+          : foe;
+      }
+      function foeMaxHp(foe = currentFoe) {
+        return Math.max(1, Number(effectiveFoeStats(foe).hp) || Number(foe && foe.hp) || 1);
+      }
+      const restoredInstanceHp = currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id
+        ? currentMonsterInstance.currentHp : null;
+      let enemyHp = Number.isFinite(restoredInstanceHp)
+        ? restoredInstanceHp
+        : ((restoredBoss || restoredFoe) && Number.isFinite(state.enemyHp)
+          ? Math.max(1, Math.min(foeMaxHp(currentFoe), state.enemyHp))
+          : foeMaxHp(currentFoe));
       if (currentMonsterInstance && Number.isFinite(currentMonsterInstance.rewardGold)) {
         currentFoe = { ...currentFoe, gold: currentMonsterInstance.rewardGold };
       }
@@ -487,7 +500,7 @@
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
         const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
         state.foeIndex = currentFoeIndex >= 0 ? currentFoeIndex : null;
-        state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(currentFoe.hp, enemyHp)) : currentFoe.hp;
+        state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(foeMaxHp(), enemyHp)) : foeMaxHp();
         if (!currentFoe.isBoss && currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id) {
           window.TalesWeaverMonsterInstance.setCurrentHp(currentMonsterInstance, enemyHp);
           state.monsterInstance = JSON.parse(JSON.stringify(currentMonsterInstance));
@@ -740,10 +753,13 @@
         const expRate = expMultiplierFor(foe.level);
         const focusSkill = skillsById.focus;
         const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
-        const expAward = Math.floor(foe.exp * expRate * expBonus);
+        const foeStats = effectiveFoeStats(foe);
+        const rewardExp = Number(foeStats.exp) || 0;
+        const rewardGold = Number.isFinite(foe.gold) ? foe.gold : Math.max(0, Number(foeStats.goldMin) || 0);
+        const expAward = Math.floor(rewardExp * expRate * expBonus);
         if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
-        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
-        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
+        state.gold = Math.min(1_000_000_000_000, state.gold + rewardGold);
+        const battleFee = Math.min(state.gold, Math.ceil(rewardGold * economyConfig.battle_fee_rate));
         state.gold -= battleFee;
         craftingNeedsRender = true;
         if (expAward > 0) gainExp(expAward);
@@ -756,23 +772,26 @@
         toast('首領討伐成功！');
         trackQuestKill(foe);
         checkAchievements();
-        currentFoe = pickFoe(map); enemyHp = currentFoe.hp;
+        currentFoe = pickFoe(map);
         currentMonsterInstance = createMonsterInstance(currentFoe);
+        enemyHp = foeMaxHp(currentFoe);
         return expAward;
       }
       function defeatEnemy(foe) {
         if (foe.isBoss) return defeatBoss(foe);
         const map = currentMap();
         state.kills += 1;
-        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
-        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
+        const rewardGold = Number.isFinite(foe.gold) ? foe.gold : Math.max(0, Number(effectiveFoeStats(foe).goldMin) || 0);
+        state.gold = Math.min(1_000_000_000_000, state.gold + rewardGold);
+        const battleFee = Math.min(state.gold, Math.ceil(rewardGold * economyConfig.battle_fee_rate));
         state.gold -= battleFee;
         craftingNeedsRender = true;
         const expRate = expMultiplierFor(foe.level);
         const focusSkill = skillsById.focus;
         const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
         if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
-        const expAward = Math.floor(foe.exp * expRate * expBonus);
+        const foeStats = effectiveFoeStats(foe);
+        const expAward = Math.floor((Number(foeStats.exp) || 0) * expRate * expBonus);
         if (expAward > 0) gainExp(expAward);
         else if (!suppressLog) toast('等級差距過大，沒有獲得經驗值。');
         awardMonsterDrops(foe);
@@ -780,8 +799,8 @@
         trackQuestKill(foe);
         checkAchievements();
         currentFoe = pickFoe(map);
-        enemyHp = currentFoe.hp;
         currentMonsterInstance = createMonsterInstance(currentFoe);
+        enemyHp = foeMaxHp(currentFoe);
         return expAward;
       }
       function strike(multiplier, isMagic, intScaling = 4) {
@@ -792,7 +811,8 @@
           return { defeated: false, target: foe, missed: true, damage: 0 };
         }
         const basePower = isMagic ? magicAttackPower(intScaling) : attackPower();
-        const targetDefense = isMagic ? (Number(foe.mdef) || 0) : (Number(foe.def) || 0);
+        const foeStats = effectiveFoeStats(foe);
+        const targetDefense = isMagic ? (Number(foeStats.mdef) || 0) : (Number(foeStats.def) || 0);
         const critChance = CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi'));
         const critical = CombatRules.hit(critChance);
         let damage = CombatRules.damage(basePower, multiplier, .9 + Math.random() * .2, critical ? 1.5 : 1, targetDefense);
@@ -807,7 +827,7 @@
           if (!suppressLog) pushLog('首領反擊，造成 ' + reflected + ' 點反射傷害。');
         }
         enemyHp -= damage;
-        if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foe.hp * ((foe.specialAbilities.enrage && foe.specialAbilities.enrage[0]) || .5)) {
+        if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foeMaxHp(foe) * ((foe.specialAbilities.enrage && foe.specialAbilities.enrage[0]) || .5)) {
           state.bossPhase = 2;
           pushLog('首領「' + foe.name + '」進入狂暴階段！攻擊力提升。');
           if (!suppressLog) toast('首領進入第二階段！');
@@ -832,7 +852,7 @@
           const heavyInterval = Math.max(1, Math.floor(heavy[1] || 3));
           const useHeavy = state.bossTurn % heavyInterval === 0;
           const heavyMultiplier = useHeavy ? (heavy[0] || 1.65) : 1;
-          incoming = Math.max(1, Math.floor(target.atk * enrageMultiplier * heavyMultiplier - defense()));
+          incoming = Math.max(1, Math.floor((Number(effectiveFoeStats(target).atk) || 0) * enrageMultiplier * heavyMultiplier - defense()));
           if (useHeavy) {
             const bleed = abilities.bleed || [3, .025];
             state.bossBleedTurns = Math.max(state.bossBleedTurns, Math.floor(bleed[0] || 3));
@@ -852,9 +872,10 @@
             if (!suppressLog) $('battleStatus').textContent = target.name + ' 的攻擊被你閃避。';
             return;
           }
-          incoming = Number.isFinite(target.matk) && target.matk > 0
-            ? CombatRules.incomingDamage(target.matk, magicDefense())
-            : CombatRules.incomingDamage(target.atk, defense());
+          const targetStats = effectiveFoeStats(target);
+          incoming = Number.isFinite(targetStats.matk) && targetStats.matk > 0
+            ? CombatRules.incomingDamage(targetStats.matk, magicDefense())
+            : CombatRules.incomingDamage(targetStats.atk, defense());
         }
         currentHp -= incoming;
         if (target.isBoss && target.specialAbilities && target.specialAbilities.drain) {
@@ -875,9 +896,9 @@
           }
           if (currentFoe.isBoss) {
             // 首領戰保留已造成的傷害，避免死亡後首領完全重置而形成無法通關的循環。
-            state.bossPhase = enemyHp <= currentFoe.hp * .5 ? 2 : 1;
+            state.bossPhase = enemyHp <= foeMaxHp(currentFoe) * .5 ? 2 : 1;
           } else {
-            enemyHp = currentFoe.hp;
+            enemyHp = foeMaxHp(currentFoe);
             state.bossPhase = 1;
           }
           state.bossTurn = 0; state.bossBleedTurns = 0;
@@ -977,7 +998,7 @@
         currentFoe = { ...map.boss, isBoss: true };
         currentMonsterInstance = null;
         state.monsterInstance = null;
-        enemyHp = currentFoe.hp;
+        enemyHp = foeMaxHp(currentFoe);
         state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
         attackRemainder = 0;
         pushLog('你開始挑戰區域首領「' + currentFoe.name + '」！');
@@ -1212,12 +1233,13 @@
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
-        $('enemyLevel').textContent = (currentFoe.isBoss ? '區域首領 · 階段 ' + state.bossPhase + ' · ' : '魔物 ') + 'Lv. ' + currentFoe.level + ' · HP ' + currentFoe.hp + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
+        const displayedFoeStats = effectiveFoeStats();
+        $('enemyLevel').textContent = (currentFoe.isBoss ? '區域首領 · 階段 ' + state.bossPhase + ' · ' : '魔物 ') + 'Lv. ' + currentFoe.level + ' · HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
         $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
         $('enemyImage').src = 'assets/' + currentFoe.image;
         $('enemyImage').alt = currentFoe.name;
-        $('enemyHpText').textContent = Math.max(0, Math.ceil(enemyHp)) + ' / ' + currentFoe.hp;
-        $('enemyFill').style.width = Math.max(0, Math.min(100, enemyHp / currentFoe.hp * 100)) + '%';
+        $('enemyHpText').textContent = Math.max(0, Math.ceil(enemyHp)) + ' / ' + foeMaxHp();
+        $('enemyFill').style.width = Math.max(0, Math.min(100, enemyHp / foeMaxHp() * 100)) + '%';
         $('mapImage').src = 'assets/' + map.image;
         $('mapImage').alt = map.name + '地圖';
         $('mapCaption').textContent = '地圖導覽｜' + map.name;
@@ -1248,9 +1270,10 @@
       function changeMap(id) {
         const map = maps.find((m) => m.id === id);
         if (!map || state.level < map.requirement) return;
-        state.map = id; currentFoe = pickFoe(map); enemyHp = currentFoe.hp; attackRemainder = 0;
+        state.map = id; currentFoe = pickFoe(map); attackRemainder = 0;
         currentFoe.isBoss = false;
         currentMonsterInstance = createMonsterInstance(currentFoe);
+        enemyHp = foeMaxHp(currentFoe);
         state.monsterInstance = null; state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
         if (!state.mapsVisited.includes(id)) state.mapsVisited.push(id);
         checkAchievements();
