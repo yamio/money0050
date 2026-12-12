@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-function load(file){const context={window:{},Math:Object.create(Math),Number,Object,String,Date};vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/../js/systems/'+file,'utf8'),context);return context.window;}
+function load(file){const math=Object.create(Math);math.random=()=>0;const context={window:{},Math:math,Number,Object,String,Date};vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/../js/systems/'+file,'utf8'),context);return context.window;}
 const craftingApi=load('crafting-system.js');
 const state={level:10,gold:100,inventory:{ore:3},craftedCount:0,equipmentInstances:[]};
 const items={ore:{name:'礦石',maxStack:99},potion:{name:'治療藥水',maxStack:10}};
@@ -20,8 +20,8 @@ state.inventory.ore=0;assert.equal(crafting.craftItem('potion_recipe'),false);as
 const worldApi=load('world-system.js');
 const worldState={map:'a',level:10,mapsVisited:['a'],bossCooldowns:{},bossTurn:4,bossPhase:2,bossBleedTurns:2,monsterInstance:{old:true}};
 const maps=[
- {id:'a',requirement:1,minLevel:1,maxLevel:5,foes:[{id:'rat',level:2,goldMin:3,goldMax:5,hp:20}],boss:null},
- {id:'b',requirement:5,minLevel:5,maxLevel:8,foes:[{id:'wolf',level:6,goldMin:5,goldMax:8,hp:40}],boss:{id:'boss_b',name:'區域首領',level:8,hp:300}}
+ {id:'a',name:'起始村',requirement:1,minLevel:1,maxLevel:5,foes:[{id:'rat',level:2,goldMin:3,goldMax:5,hp:20}],boss:null},
+ {id:'b',name:'地圖',requirement:5,minLevel:5,maxLevel:8,foes:[{id:'wolf',level:6,goldMin:5,goldMax:8,hp:40}],boss:{id:'boss_b',name:'區域首領',level:8,hp:300}}
 ];
 let foe={id:'rat',level:2,isBoss:false},instance={old:true},enemyHp=20,remainder=88,checks=0,saved=0,rendered=0,logs=[],toasts=[],dropLine='';
 const world=worldApi.TalesWeaverWorldSystem.create({
