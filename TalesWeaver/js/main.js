@@ -882,7 +882,8 @@
       function updateMapListState() { uiController.updateMapListState(); }
       function updateBossButton() { uiController.updateBossButton(); }
       const uiController = window.TalesWeaverUIController.create({
-        document, equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
+        document, $: id => $(id), skillSelect, skillsById, characters,
+        equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
         craftingRoot: $('craftingList'), questRoot: $('questList'), questTabs: $('questTabs'),
         achievementRoot: $('achievementList'), achievementTabs: $('achievementTabs'),
         mapRoot: $('mapList'), bossButton: $('bossButton'),
@@ -894,6 +895,10 @@
         craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
         currentFoe: () => currentFoe, changeMap, craftItem, acceptQuest,
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
+        currentMap, startFor, maxHp, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
+        getCurrentHp: () => currentHp, getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
+        getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag,
+        expPenaltyLabel, updateMapListState: () => uiController.updateMapListState(), updateBossButton: () => uiController.updateBossButton(),
         updateBossButtonText: (boss, inBossFight) => {
           const cooldownUntil = boss ? safeInt(state.bossCooldowns && state.bossCooldowns[boss.id], 0, 0, Number.MAX_SAFE_INTEGER) : 0;
           const cooling = cooldownUntil > Date.now();
@@ -905,114 +910,13 @@
       function renderEquipment() { uiController.renderEquipment(); }
       function renderInventory() { uiController.renderInventory(); }
       function render() {
-        Array.from(skillSelect.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
-        const character = characters[state.character] || characters.boris;
-        const map = currentMap();
-        const hp = maxHp();
-        $('levelValue').textContent = 'Lv. ' + state.level;
-        $('xpValue').textContent = state.level >= 99 ? 'MAX' : state.exp.toLocaleString() + ' / ' + expNeeded().toLocaleString();
-        $('xpFill').style.width = (state.level >= 99 ? 100 : Math.min(100, state.exp / expNeeded() * 100)) + '%';
-        $('goldValue').textContent = state.gold.toLocaleString() + ' G';
-        $('killsValue').textContent = state.kills.toLocaleString();
-        $('heroName').textContent = character.name;
-        const startingBuild = startFor(state.character, state.startingType);
-        $('heroClass').textContent = startingBuild.weapon + '｜' + startingBuild.type + ' · Lv. ' + state.level;
-        $('characterImage').src = 'assets/' + character.portrait;
-        $('characterImage').alt = character.name;
-        $('avatar').classList.toggle('avatar--portrait', !character.fullBody);
-        $('playerBattleImage').src = 'assets/' + (character.fullBody || character.portrait);
-        $('playerBattleImage').alt = character.name;
-        const gearBonuses = equipmentBonuses();
-        ['stab','hack','dex','agi','int','mr','def'].forEach((key) => {
-          $(key + 'Value').textContent = effectiveStat(key) + (gearBonuses[key] ? '（裝備 +' + gearBonuses[key] + '）' : '');
-        });
-        $('mpValue').textContent = Math.floor(maxMp()); $('spValue').textContent = Math.floor(maxSp());
-        $('mdefValue').textContent = magicDefense();
-        $('atkValue').textContent = attackPower(); $('pdefValue').textContent = defense();
-        $('statPointsSummary').textContent = '自由點數：' + state.statPoints;
-        ['stab','hack','dex','agi','int','mr','def'].forEach((key) => {
-          document.querySelector('[data-stat="' + key + '"]').disabled = state.statPoints < 1;
-        });
-        $('hpText').textContent = Math.ceil(currentHp) + ' / ' + hp;
-        $('hpFill').style.width = Math.max(0, Math.min(100, currentHp / hp * 100)) + '%';
-        $('spText').textContent = Math.floor(currentSp) + ' / ' + Math.floor(maxSp());
-        $('spFill').style.width = Math.max(0, Math.min(100, currentSp / maxSp() * 100)) + '%';
-        $('mpText').textContent = Math.floor(currentMp) + ' / ' + Math.floor(maxMp());
-        $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
-        $('locationName').textContent = map.name;
-        $('enemyName').textContent = currentFoe.name;
-        $('enemyLevel').textContent = (currentFoe.isBoss ? '階段 ' + state.bossPhase + ' · ' : 'Lv. ') + (currentFoe.isBoss ? '' : currentFoe.level + ' · ') + 'HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
-        const affixDisplay = monsterAffixDisplayData();
-        $('enemyAffixes').className = 'enemy-affixes rank-' + affixDisplay.rankId;
-        $('enemyAffixes').replaceChildren();
-        const rankBadge = document.createElement('span');
-        rankBadge.className = 'rank-badge';
-        rankBadge.textContent = affixDisplay.rankName;
-        $('enemyAffixes').append(rankBadge);
-        if (affixDisplay.affixNames.length) {
-          affixDisplay.affixNames.forEach(name => {
-            const badge = document.createElement('span');
-            badge.className = 'affix-badge';
-            badge.textContent = name;
-            $('enemyAffixes').append(badge);
-          });
-        } else if (!currentFoe.isBoss) {
-          const empty = document.createElement('span');
-          empty.className = 'affix-empty';
-          empty.textContent = '無特殊詞綴';
-          $('enemyAffixes').append(empty);
-        }
-        if (!currentFoe.isBoss) {
-          const activeStates = [];
-          const periodicShield = monsterRuntimeFlag('periodic_shield');
-          const lowShield = monsterRuntimeFlag('low_hp_shield');
-          const mirror = monsterRuntimeFlag('mirror_triggered');
-          const summons = monsterRuntimeFlag('summons_triggered');
-          const split = monsterRuntimeFlag('split_phase');
-          const haste = monsterRuntimeFlag('haste_window');
-          if (periodicShield && periodicShield.shield > 0) activeStates.push('週期護盾');
-          if (lowShield && lowShield.shield > 0) activeStates.push('低血量護盾');
-          if (mirror && mirror.active && mirror.shield > 0) activeStates.push('鏡像分身');
-          if (summons && summons.count > 0) activeStates.push('召喚支援 ×' + summons.count);
-          if (split && split.count > 0) activeStates.push('分裂階段 ' + split.count + '/2');
-          if (monsterRuntimeFlag('phase_cataclysm')) activeStates.push('災厄階段');
-          if (monsterRuntimeFlag('phase_eternal')) activeStates.push('永恆階段');
-          if (haste && haste.remaining > 0) activeStates.push('時序扭曲');
-          if (monsterRuntimeFlag('unyielding_used')) activeStates.push('不屈已觸發');
-          activeStates.forEach(label => {
-            const badge = document.createElement('span');
-            badge.className = 'affix-badge active-effect-badge';
-            badge.textContent = label;
-            $('enemyAffixes').append(badge);
-          });
-        }
-        $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
-        $('enemyImage').src = 'assets/' + currentFoe.image;
-        $('enemyImage').alt = currentFoe.name;
-        $('enemyHpText').textContent = Math.max(0, Math.ceil(enemyHp)) + ' / ' + foeMaxHp();
-        $('enemyFill').style.width = Math.max(0, Math.min(100, enemyHp / foeMaxHp() * 100)) + '%';
-        $('mapImage').src = 'assets/' + map.image;
-        $('mapImage').alt = map.name + '地圖';
-        $('mapCaption').textContent = '地圖導覽｜' + map.name;
-        $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
-        $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
-        $('characterSelect').value = state.character;
-        $('skillSelect').value = state.skill;
-        updateMapListState();
-        $('expPenalty').textContent = expPenaltyLabel(currentFoe);
-        updateBossButton();
+        uiController.renderGame();
         if (craftingNeedsRender) { renderCrafting(); craftingNeedsRender = false; }
         if (shopNeedsRender) { renderShop(); shopNeedsRender = false; }
         if (questNeedsRender) { renderQuests(); questNeedsRender = false; }
         if (achievementNeedsRender) { renderAchievements(); achievementNeedsRender = false; }
-        if (inventoryNeedsRender) {
-          renderInventory();
-          inventoryNeedsRender = false;
-        }
-        if (equipmentNeedsRender) {
-          renderEquipment();
-          equipmentNeedsRender = false;
-        }
+        if (inventoryNeedsRender) { renderInventory(); inventoryNeedsRender = false; }
+        if (equipmentNeedsRender) { renderEquipment(); equipmentNeedsRender = false; }
       }
       function changeMap(id) {
         const map = maps.find((m) => m.id === id);
