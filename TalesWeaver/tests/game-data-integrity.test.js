@@ -53,6 +53,12 @@ const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv
 const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
 const compatibility = csv('monster_affix_compatibility.csv'), progression = csv('level_progression.csv');
 const npcs = csv('npcs.csv'), stock = csv('shop_inventory.csv');
+const unique = (rows, key) => {
+  const values = rows.map(r => r[key]);
+  assert.ok(values.every(Boolean), key + ' contains blank IDs');
+  assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
+  return new Set(values);
+};
 const classMastery = csv('class_mastery.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
 const talentIds = unique(characterTalents, 'talent_id');
@@ -95,13 +101,6 @@ for (const row of characterTalents) {
     assert.equal(parent.branch_id, row.branch_id, 'cross-branch talent prerequisite ' + row.talent_id);
   }
 }
-
-const unique = (rows, key) => {
-  const values = rows.map(r => r[key]);
-  assert.ok(values.every(Boolean), key + ' contains blank IDs');
-  assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
-  return new Set(values);
-};
 const monsterIds = unique(monsters, 'monster_id'), itemIds = unique(items, 'item_id');
 const affixIds = unique(affixes, 'affix_id'), npcIds = unique(npcs, 'npc_id');
 unique(maps, 'map_id'); unique(equipment, 'item_id'); unique(recipes, 'recipe_id');
