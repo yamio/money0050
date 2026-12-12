@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const mainSource = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
+const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
+const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 function read(name) { return fs.readFileSync(path.join(root, 'database', name), 'utf8').replace(/^\uFEFF/, ''); }
 function csv(name) {
   const source = read(name).trim(), rows = [];
@@ -61,12 +63,12 @@ for (const row of compatibility) assert.ok(affixIds.has(row.affix_a_id) && affix
 for (const row of stock) assert.ok(npcIds.has(row.npc_id) && itemIds.has(row.item_id), 'invalid shop stock ' + row.npc_id + ':' + row.item_id);
 const metrics = new Set(['kills','level','maps_visited','crafted_count','boss_kills','boss_clears','completed_quests']);
 const bossIds = [...new Set(maps.map(row => row.boss_id).filter(Boolean))];
-assert.match(mainSource, /if \(quest\.rewardItemId\)/, 'quest item rewards must be granted');
+assert.match(questSource, /if\s*\(q\.rewardItemId\)/, 'quest item rewards must be granted');
 assert.match(mainSource, /state\.bossCooldowns\[foe\.id\] = Date\.now\(\) \+ 24 \* 60 \* 60 \* 1000/, 'boss win starts 24h cooldown');
-assert.match(mainSource, /quest\.target === 'any_boss'/, 'repeatable bounty supports any boss');
-assert.match(mainSource, /timeZone: 'Asia\/Taipei'/, 'daily quests reset in Taiwan timezone');
-assert.match(mainSource, /state\.dailyQuestCompletions\[quest\.id\]/, 'daily completion counts persist');
-assert.match(mainSource, /if \(achievement\.rewardItemId\)/, 'achievement item rewards must be granted');
+assert.match(questSource, /q\.target==='any_boss'/, 'repeatable bounty supports any boss');
+assert.match(questSource, /timeZone:'Asia\/Taipei'/, 'daily quests reset in Taiwan timezone');
+assert.match(questSource, /state\.dailyQuestCompletions\[q\.id\]/, 'daily completion counts persist');
+assert.match(achievementSource, /if\(a\.rewardItemId\)/, 'achievement item rewards must be granted');
 for (const row of quests) {
   assert.equal(Object.keys(row).length, 12, 'quest row must contain 12 columns: ' + row.quest_id);
   if (row.quest_type === 'repeatable') {
