@@ -16,3 +16,18 @@ const drop=system.trigger('on_drop',{log:false});assert.equal(drop.dropMultiplie
 const revive=system.trigger('on_lethal',{log:false});assert.equal(revive.revive,true);assert.equal(revive.healing,20);
 assert.equal(system.getActiveCount(),4);
 console.log('Equipment affix effect system tests passed.');
+
+const targetStatus=TalesWeaverEquipmentAffixTargetStatusSystem.create();
+const foe={id:'status_test',name:'狀態測試魔物',isBoss:false};
+targetStatus.apply(foe,[{type:'bleed_dot',magnitude:.12,duration:3},{type:'stun',magnitude:.1,duration:1},{type:'fear',magnitude:.1,duration:2}]);
+const tick1=targetStatus.tick(foe,1000);
+assert.equal(tick1.damage,40,'DoT damage is capped at 4% max HP per tick');
+assert.equal(tick1.skipTurn,true,'stun cancels one enemy action');
+assert.ok(tick1.active.includes('fear'));
+const tick2=targetStatus.tick(foe,1000);
+assert.equal(tick2.damage,40);
+assert.equal(tick2.skipTurn,false,'stun expires after one enemy action');
+assert.ok(targetStatus.getActive(foe).some(x=>x.type==='fear'));
+const tick3=targetStatus.tick(foe,1000);
+assert.equal(tick3.damage,40);
+assert.equal(targetStatus.getActive(foe).length,0,'statuses expire after their duration');
