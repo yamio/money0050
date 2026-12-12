@@ -74,7 +74,7 @@ function createSkillDetail(node,rank){
    else if(skill.effectType==='heal_strike')addLine('特殊效果','施放時立即恢復最大 HP 的 '+skillValue(skill.effectValue*100)+'%（至少恢復 1 HP）。');
    else if(skill.effectType==='guard_strike')addLine('特殊效果','施放後，下一次承受的敵方攻擊傷害降低 '+skillValue(effectValue*100)+'%；減傷上限 80%。');
    else addLine('特殊效果','效果類型：'+skill.effectType+'；目前沒有可辨識的效果說明。');
-   if(node.type==='chain'){const note=document.createElement('p');note.className='skill-detail-note';note.textContent='連鎖技能：前置技能成功命中後自動觸發；自訂 Build 必須將此技能加入配置，預設輪替則會自動啟用已解鎖的連鎖技能。';panel.append(note);}
+   if(node.type==='chain'){const note=document.createElement('p');note.className='skill-detail-note';note.textContent='連鎖技能：前置路徑中的主動技能成功命中後自動觸發；自訂 Build 必須將此技能加入配置，預設輪替則會自動啟用已解鎖的連鎖技能。';panel.append(note);}
    addLine('自動施放優先序',String(skill.priority)+'（未自訂 Build 輪替時，數值較高者優先）');
   }else addLine('效果狀態','找不到對應的職業技能資料，請檢查 class_skills.csv。');
  }
