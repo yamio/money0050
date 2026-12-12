@@ -398,6 +398,7 @@
       function handlePlayerDefeat() {
         if (currentHp > 0) return false;
         playerDefeatedThisAction = true;
+        state.playerStatusEffects = [];
         const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * economyConfig.recovery_fee_rate)));
         state.gold -= recoveryFee;
         currentHp = maxHp();
