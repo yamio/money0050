@@ -478,7 +478,6 @@
           if (reflected > 0) {
             currentHp -= reflected;
             pushLog('魔物「' + foe.name + '」展開世界守護，減免傷害並反擊 ' + reflected + ' 點。');
-            handlePlayerDefeat();
           }
         }
         const shields = ['low_hp_shield', 'periodic_shield', 'mirror_triggered'];
@@ -976,7 +975,7 @@
           if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
           return { defeated: false, target: foe, missed: true, damage: 0 };
         }
-        const basePower = isMagic ? magicAttackPower(intScaling) * (1 - playerStatusMagnitude('weaken_atk')) : attackPower();
+        const basePower = isMagic ? magicAttackPower(intScaling) : attackPower();
         const targetDefense = isMagic ? (Number(foeStats.mdef) || 0) : (Number(foeStats.def) || 0);
         const critChance = Math.min(.75, CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi')) + equipmentBonuses().critPct);
         const critical = CombatRules.hit(critChance);
@@ -999,6 +998,7 @@
         triggerMonsterThresholdEffects(foe);
         damage = applyMonsterDefenses(foe, damage);
         enemyHp -= damage;
+        if (currentHp <= 0) handlePlayerDefeat();
         triggerMonsterThresholdEffects(foe);
         const unyielding = monsterAffixEffect(foe, 'proc_survive_lethal');
         if (enemyHp <= 0 && unyielding && !monsterRuntimeFlag('unyielding_used')) {
