@@ -50,7 +50,7 @@ assert.match(uiControllerSource,/\{label:'Lv\.1–17'[\s\S]*?mapIds:\['crandia1'
 assert.match(uiControllerSource,/\{label:'Lv\.171–200'[\s\S]*?mapIds:\['primordial_cradle','eternal_spire','shattered_rift'\]\}/,'final map page must contain three endgame maps');
 const mapBandBlock=uiControllerSource.match(/const MAP_BANDS=\[([\s\S]*?)\n\];/);
 assert.ok(mapBandBlock,'map page configuration must be readable');
-const mapPageIds=[...mapBandBlock[1].matchAll(/mapIds:\[([^\]]*)\]/g)].map(match=>match[1].split(',').map(id=>id.replace(/['\\s]/g,'')));
+const mapPageIds=[...mapBandBlock[1].matchAll(/mapIds:\[([^\]]*)\]/g)].map(match=>match[1].split(',').map(id=>id.replace(/'/g,'')));
 assert.equal(mapPageIds.length,6,'map explorer must contain six level pages');
 mapPageIds.forEach((ids,index)=>assert.equal(ids.length,3,'each map page must contain exactly three maps: page '+(index+1)));
 const flattenedMapIds=mapPageIds.flat();
