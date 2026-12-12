@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),document={getElementById:()=>null},context={document,window:{document}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'js/data-loader.js'),'utf8'),context);
+vm.runInNewContext(fs.readFileSync(path.join(root,'js/systems/skill-tree-system.js'),'utf8'),context);
+vm.runInNewContext(fs.readFileSync(path.join(root,'js/systems/skill-effect-system.js'),'utf8'),context);
+const parse=context.window.TalesWeaverData.parseCSV,read=n=>fs.readFileSync(path.join(root,'database',n),'utf8');
+const chars=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
+const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),characterIds:chars});
+const effects=context.window.TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
+let p=tree.createProgress('boris');assert.equal(Object.keys(effects.getBonuses(p)).length,0);
+p=tree.setActiveClass(p,'swordsman').progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
+assert.ok(effects.getBonuses(p).atk>0||effects.getBonuses(p).stab>0);
+p=tree.setActiveClass(p,'guardian').progress;assert.equal(Object.keys(effects.getBonuses(p)).length,0);
+let t=tree.createProgress('boris');t.characterTalentProgress.points=1;t=tree.investTalent(t,1,'boris_talent_a_01').progress;
+assert.ok(Object.keys(effects.getBonuses(t)).length>0);
+assert.throws(()=>context.window.TalesWeaverSkillEffectSystem.create({effects:[{effect_id:'x',effect_type:'unknown',target:'atk',base_value:0,per_rank_value:1,max_value:1}],skillTreeSystem:tree}),/無效或重複/);
+console.log('Skill effect checks passed.');
