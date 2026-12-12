@@ -149,7 +149,7 @@
             playerStatusEffects: Array.isArray(saved.playerStatusEffects)
               ? saved.playerStatusEffects.filter(effect => effect && ['poison','slow','freeze','weaken_atk','weaken_def','silence'].includes(effect.type) &&
                   Number.isFinite(effect.remainingMs) && effect.remainingMs > 0 && effect.remainingMs <= 60000)
-                .slice(0, 5).map(effect => ({
+                .slice(0, 6).map(effect => ({
                   type: effect.type,
                   remainingMs: safeInt(effect.remainingMs, 0, 1, 60000),
                   magnitude: Math.max(0, Math.min(.8, Number(effect.magnitude) || 0)),
