@@ -10,7 +10,7 @@ const {
  craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,changeMapHandler,craftItem,acceptQuest,
  refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level,
  startFor,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
- getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel
+ getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,getEnemyStatusEffects=()=>[],expPenaltyLabel
 }=d;
 let activeQuestTab='inProgress';
 let activeInventoryTab='all';
@@ -215,6 +215,19 @@ function renderSkillTree(){
  });
  talentSummary.append(talentNodes);
 }
+function renderStatusBadges(root,effects,kind){
+ root.replaceChildren();
+ const labels={poison:'中毒',slow:'緩速',freeze:'凍結',weaken_atk:'攻擊弱化',weaken_def:'防禦弱化',silence:'沉默',bleed_dot:'流血',burn_dot:'灼傷',poison_dot:'中毒',stun:'暈眩',bind:'束縛',fear:'恐懼'};
+ const icons={poison:'☠',slow:'⌛',freeze:'❄',weaken_atk:'↓ATK',weaken_def:'↓DEF',silence:'🔇',bleed_dot:'🩸',burn_dot:'🔥',poison_dot:'☠',stun:'✦',bind:'⛓',fear:'！'};
+ (Array.isArray(effects)?effects:[]).filter(effect=>effect&&effect.type&&(Number(effect.remainingMs)>0||Number(effect.remaining)>0)).forEach(effect=>{
+  const badge=document.createElement('span');badge.className='status-badge status-'+effect.type;
+  const duration=kind==='player'?Math.ceil(Number(effect.remainingMs)/1000)+'秒':Number(effect.remaining)+'回合';
+  badge.textContent=(icons[effect.type]||'•')+' '+(labels[effect.type]||effect.type)+' '+duration;
+  badge.title=(labels[effect.type]||effect.type)+'，剩餘 '+duration;
+  root.append(badge);
+ });
+ if(!root.children.length){const empty=document.createElement('span');empty.className='status-empty';empty.textContent='無異常狀態';root.append(empty);}
+}
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
         Array.from(skillSelectElement.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
@@ -253,6 +266,8 @@ function renderGame(){
         $('spFill').style.width = Math.max(0, Math.min(100, currentSp / maxSp() * 100)) + '%';
         $('mpText').textContent = Math.floor(currentMp) + ' / ' + Math.floor(maxMp());
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
+        renderStatusBadges($('playerStatusBadges'),state.playerStatusEffects||[],'player');
+        renderStatusBadges($('enemyStatusBadges'),getEnemyStatusEffects()||[],'enemy');
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
         $('enemyLevel').textContent = (currentFoe.isBoss ? '階段 ' + state.bossPhase + ' · ' : 'Lv. ') + (currentFoe.isBoss ? '' : currentFoe.level + ' · ') + 'HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
