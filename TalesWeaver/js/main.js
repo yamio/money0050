@@ -67,16 +67,43 @@
         }
         return result;
       }
-      const [characters, monsterRows, mapRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
+      const [characters, monsterRows, mapRows, skillRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
+        loadCSV('skills.csv'),
         loadCSV('quests.csv'),
         loadCSV('recipes.csv'),
         loadCSV('achievements.csv'),
         loadCSV('items.csv'),
         loadCSV('equipment.csv')
       ]);
+      const skillsById = Object.fromEntries(skillRows.map(row => {
+        const id = String(row.skill_id || '').trim();
+        const number = key => Number(row[key]);
+        if (!id || !Number.isFinite(number('resource_cost')) || number('resource_cost') < 0 ||
+            !Number.isFinite(number('power_multiplier')) || number('power_multiplier') < 0 ||
+            !['SP', 'MP'].includes(String(row.resource_type || '').toUpperCase())) {
+          throw new Error('skills.csv 技能設定無效：' + (id || '空白 ID'));
+        }
+        return [id, { id, name: String(row.name || id), type: String(row.skill_type || '物理'),
+          resourceType: String(row.resource_type || 'SP').toUpperCase(), resourceCost: number('resource_cost'),
+          powerMultiplier: number('power_multiplier'), intScaling: Number(row.int_scaling) || 0,
+          duration: Math.max(0, Number(row.duration) || 0), cooldown: Math.max(0, Number(row.cooldown) || 0),
+          targetType: String(row.target_type || '單體'), description: String(row.description || ''),
+          requiredLevel: Math.max(1, Number(row.required_level) || 1) }];
+      }));
+      if (!Object.keys(skillsById).length || new Set(skillRows.map(row => row.skill_id)).size !== skillRows.length) throw new Error('skills.csv 沒有技能或存在重複 skill_id');
+      function parseBossAbilities(source) {
+        const abilities = Object.create(null);
+        String(source || '').split(';').map(token => token.trim()).filter(Boolean).forEach(token => {
+          const [key, ...raw] = token.split(':');
+          const values = raw.map(Number);
+          if (!key || values.some(value => !Number.isFinite(value))) throw new Error('Boss special_abilities 格式錯誤：' + token);
+          abilities[key] = values;
+        });
+        return abilities;
+      }
       const monsterIdSet = new Set(monsterRows.map(row => String(row.monster_id || '').trim()).filter(Boolean));
       if (monsterIdSet.size !== monsterRows.length) throw new Error('monsters.csv 存在空白或重複 monster_id');
       const monstersById = Object.fromEntries(monsterRows.map(row => {
@@ -103,7 +130,7 @@
           dropItemIds: dropIds, dropRates,
           dropItemId: dropIds[0] || null, dropRate: dropRates[0] || 0,
           bossPhase: Math.max(1, number('boss_phase', 1)),
-          specialAbilities: String(row.special_abilities || ''),
+          specialAbilities: parseBossAbilities(row.special_abilities),
           image: String(row.image || '')
         }];
       }));
@@ -407,7 +434,7 @@
             weapon: safeInt(saved.weapon, defaults.weapon, 0, 10),
             potions: savedPotionCount,
             map: map.id,
-            skill: ['slash', 'quick', 'focus', 'magic'].includes(saved.skill) ? saved.skill : defaults.skill,
+            skill: Object.prototype.hasOwnProperty.call(skillsById, saved.skill) ? saved.skill : defaults.skill,
             autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
             inventory,
             equipment,
@@ -515,7 +542,7 @@
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
       function attackPower() { return 6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk; }
-      function magicAttackPower() { return 8 + state.level * 2 + effectiveStat('int') * 4 + equipmentBonuses().matk; }
+      function magicAttackPower(intScaling = 4) { return 8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk; }
       function defense() { return 1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def; }
       function magicDefense() { return 1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef; }
       function advanceResources(ms) {
@@ -832,22 +859,35 @@
         enemyHp = currentFoe.hp;
         return expAward;
       }
-      function strike(multiplier, isMagic) {
+      function strike(multiplier, isMagic, intScaling = 4) {
         const foe = currentFoe;
-        const basePower = isMagic ? magicAttackPower() : attackPower();
+        const accuracy = Math.max(.75, Math.min(.98, .91 + effectiveStat('dex') * .003 + state.level * .0005 - (Number(foe.agi) || 0) * .0015));
+        if (Math.random() > accuracy) {
+          if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
+          return { defeated: false, target: foe, missed: true, damage: 0 };
+        }
+        const basePower = isMagic ? magicAttackPower(intScaling) : attackPower();
         const targetDefense = isMagic ? (Number(foe.mdef) || 0) : (Number(foe.def) || 0);
-        let damage = Math.max(1, Math.floor(basePower * multiplier * (.9 + Math.random() * .2) - targetDefense));
-        if (foe.isBoss && state.bossTurn > 0 && state.bossTurn % 4 === 3) {
-          damage = Math.max(1, Math.floor(damage * .7));
-          if (!suppressLog) $('battleStatus').textContent = '首領架起護盾，你造成 ' + damage + ' 點傷害。';
+        const critChance = Math.max(.03, Math.min(.3, .04 + effectiveStat('dex') * .002 + effectiveStat('agi') * .001));
+        const critical = Math.random() < critChance;
+        let damage = Math.max(1, Math.floor(basePower * multiplier * (.9 + Math.random() * .2) * (critical ? 1.5 : 1) - targetDefense));
+        const shield = foe.specialAbilities && foe.specialAbilities.shield;
+        if (foe.isBoss && shield && state.bossTurn > 0 && state.bossTurn % 4 === 3) {
+          damage = Math.max(1, Math.floor(damage * (1 - Math.max(0, Math.min(.8, shield[0])))));
+          if (!suppressLog) $('battleStatus').textContent = '首領護盾減免傷害，你造成 ' + damage + ' 點傷害。';
+        }
+        if (foe.isBoss && foe.specialAbilities && foe.specialAbilities.counter && Math.random() < foe.specialAbilities.counter[0]) {
+          const reflected = Math.max(1, Math.floor(damage * (foe.specialAbilities.counter[1] || .15)));
+          currentHp -= reflected;
+          if (!suppressLog) pushLog('首領反擊，造成 ' + reflected + ' 點反射傷害。');
         }
         enemyHp -= damage;
-        if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foe.hp * .5) {
+        if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foe.hp * ((foe.specialAbilities.enrage && foe.specialAbilities.enrage[0]) || .5)) {
           state.bossPhase = 2;
           pushLog('首領「' + foe.name + '」進入狂暴階段！攻擊力提升。');
           if (!suppressLog) toast('首領進入第二階段！');
         }
-        if (!suppressLog && !(foe.isBoss && state.bossTurn > 0 && state.bossTurn % 4 === 3)) $('battleStatus').textContent = '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
+        if (!suppressLog) $('battleStatus').textContent = (critical ? '暴擊！' : '') + '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
         if (enemyHp <= 0) {
           const expAward = defeatEnemy(foe);
           pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + foe.gold + ' G。');
@@ -861,22 +901,32 @@
         let incoming;
         if (target.isBoss) {
           state.bossTurn = safeInt(state.bossTurn, 0, 0, 1000000) + 1;
-          const isHeavy = state.bossTurn % 3 === 0;
-          const phaseMultiplier = state.bossPhase >= 2 ? 1.3 : 1;
-          const heavyMultiplier = isHeavy ? 1.65 : 1;
-          incoming = Math.max(1, Math.floor(target.atk * phaseMultiplier * heavyMultiplier - defense()));
-          if (isHeavy) {
-            state.bossBleedTurns = 3;
+          const abilities = target.specialAbilities || {};
+          const enrageMultiplier = state.bossPhase >= 2 && abilities.enrage ? (abilities.enrage[1] || 1.3) : 1;
+          const heavy = abilities.heavy || [1.65, 3];
+          const heavyInterval = Math.max(1, Math.floor(heavy[1] || 3));
+          const useHeavy = state.bossTurn % heavyInterval === 0;
+          const heavyMultiplier = useHeavy ? (heavy[0] || 1.65) : 1;
+          incoming = Math.max(1, Math.floor(target.atk * enrageMultiplier * heavyMultiplier - defense()));
+          if (useHeavy) {
+            const bleed = abilities.bleed || [3, .025];
+            state.bossBleedTurns = Math.max(state.bossBleedTurns, Math.floor(bleed[0] || 3));
             if (!suppressLog) toast('首領施放重擊！');
             pushLog('首領「' + target.name + '」施放重擊。');
           }
           if (state.bossBleedTurns > 0) {
-            const bleed = Math.max(1, Math.floor(maxHp() * .025));
+            const bleedConfig = (target.specialAbilities && target.specialAbilities.bleed) || [3, .025];
+            const bleed = Math.max(1, Math.floor(maxHp() * (bleedConfig[1] || .025)));
             currentHp -= bleed;
             state.bossBleedTurns -= 1;
             if (!suppressLog) $('battleStatus').textContent = '受到首領流血效果，額外損失 ' + bleed + ' HP。';
           }
         } else {
+          const enemyHit = Math.max(.65, Math.min(.97, .9 + (Number(target.dex) || 0) * .0015 - effectiveStat('agi') * .0015));
+          if (Math.random() > enemyHit) {
+            if (!suppressLog) $('battleStatus').textContent = target.name + ' 的攻擊被你閃避。';
+            return;
+          }
           incoming = Number.isFinite(target.matk) && target.matk > 0
             ? Math.max(1, target.matk - magicDefense())
             : Math.max(1, target.atk - defense());
@@ -906,36 +956,38 @@
           lastResourceFallbackMessage = message;
           basic();
         };
-        if (state.skill === 'slash') {
-          if (currentSp >= 60) { currentSp -= 60; lastResourceFallbackMessage = ''; retaliationTarget = currentFoe; strike(1.65, false); }
-          else { fallback('SP'); }
-        } else if (state.skill === 'quick') {
-          if (currentSp >= 50) {
-            currentSp -= 50;
+        const skill = skillsById[state.skill] || skillsById.slash;
+        const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
+        const hasResource = resource >= skill.resourceCost;
+        if (skill.id === 'focus') {
+          if (state.focusKillsRemaining <= 0 && hasResource) {
+            if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
+            lastResourceFallbackMessage = '';
+            state.focusKillsRemaining = Math.max(1, skill.duration || 3);
+            if (!suppressLog) { pushLog('施展專注：接下來 ' + state.focusKillsRemaining + ' 次擊殺獲得額外經驗。'); if (showFeedback) toast('專注已啟動！'); }
+          } else if (state.focusKillsRemaining <= 0 && !hasResource) {
+            fallback(skill.resourceType);
+            return;
+          }
+          basic();
+        } else if (skill.id === 'quick') {
+          if (hasResource) {
+            if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
             lastResourceFallbackMessage = '';
             const lockedTarget = currentFoe;
             for (let i = 0; i < 2; i++) {
               if (currentFoe !== lockedTarget) break;
               retaliationTarget = lockedTarget;
-              strike(.75, false);
+              strike(skill.powerMultiplier / 2, skill.type === '魔法', skill.intScaling);
             }
-          } else { fallback('SP'); }
-        } else if (state.skill === 'focus') {
-          if (state.focusKillsRemaining <= 0 && currentSp >= 80) {
-            currentSp -= 80;
-            lastResourceFallbackMessage = '';
-            state.focusKillsRemaining = 3;
-            if (!suppressLog) { pushLog('施展專注：接下來 3 次擊殺獲得 20% 額外經驗。'); if (showFeedback) toast('專注已啟動！'); }
-          } else if (state.focusKillsRemaining <= 0 && currentSp < 80) {
-            if (showFeedback) toast('SP 不足，改以普通攻擊。');
-            else $('battleStatus').textContent = 'SP 不足，專注未啟動，改以普通攻擊。';
-          }
-          basic();
-        } else if (state.skill === 'magic') {
-          if (currentMp >= 40) { currentMp -= 40; lastResourceFallbackMessage = ''; retaliationTarget = currentFoe; strike(1.6, true); }
-          else { fallback('MP'); }
+          } else fallback(skill.resourceType);
+        } else if (hasResource) {
+          if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
+          lastResourceFallbackMessage = '';
+          retaliationTarget = currentFoe;
+          strike(skill.powerMultiplier, skill.type === '魔法', skill.intScaling);
         } else {
-          basic();
+          fallback(skill.resourceType);
         }
         // 只有最後受擊且仍存活的同一隻魔物會反擊；被擊倒的魔物不會在死後反擊。
         if (currentFoe === retaliationTarget && enemyHp > 0) enemyRetaliates(retaliationTarget);
@@ -1264,6 +1316,14 @@
 
       const select = $('characterSelect');
       Object.entries(characters).forEach(([id, c]) => { const option = document.createElement('option'); option.value = id; option.textContent = c.name; select.append(option); });
+      const skillSelect = $('skillSelect');
+      skillSelect.replaceChildren();
+      Object.values(skillsById).forEach(skill => {
+        const option = document.createElement('option');
+        option.value = skill.id;
+        option.textContent = skill.name + '｜' + skill.description;
+        skillSelect.append(option);
+      });
       $('enterCharacterSelection').addEventListener('click', () => {
         pendingCharacter = state.character;
         renderCharacterChoices();
