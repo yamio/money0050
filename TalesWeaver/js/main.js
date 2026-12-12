@@ -104,8 +104,10 @@
           resourceType: String(row.resource_type || 'SP').toUpperCase(), resourceCost: number('resource_cost'),
           powerMultiplier: number('power_multiplier'), intScaling: Number(row.int_scaling) || 0,
           duration: Math.max(0, Number(row.duration) || 0), cooldown: Math.max(0, Number(row.cooldown) || 0),
+          effectType: String(row.effect_type || 'damage'), effectValue: Number(row.effect_value) || 0,
+          hitCount: Math.max(1, Math.floor(Number(row.hit_count) || 1)),
           targetType: String(row.target_type || '單體'), description: String(row.description || ''),
-          requiredLevel: Math.max(1, Number(row.required_level) || 1) }];
+          requiredLevel: Math.max(1, number('required_level') || 1) }];
       }));
       if (!Object.keys(skillsById).length || new Set(skillRows.map(row => row.skill_id)).size !== skillRows.length) throw new Error('skills.csv 沒有技能或存在重複 skill_id');
       function parseBossAbilities(source) {
@@ -844,7 +846,8 @@
       function defeatBoss(foe) {
         const map = currentMap();
         const expRate = expMultiplierFor(foe.level);
-        const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1.2 : 1;
+        const focusSkill = skillsById.focus;
+        const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
         const expAward = Math.floor(foe.exp * expRate * expBonus);
         if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
         state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
@@ -1020,7 +1023,7 @@
             if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
             lastResourceFallbackMessage = '';
             const lockedTarget = currentFoe;
-            for (let i = 0; i < 2; i++) {
+            for (let i = 0; i < skill.hitCount; i++) {
               if (currentFoe !== lockedTarget) break;
               retaliationTarget = lockedTarget;
               strike(skill.powerMultiplier / 2, skill.type === '魔法', skill.intScaling);
