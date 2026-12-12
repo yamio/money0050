@@ -690,6 +690,7 @@
         getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
          getClassSkillChain: sourceSkill => classSkillSystem.selectChain(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], sourceSkill && sourceSkill.id, state.classSkillCooldowns, state.classSkillTurn),
         recordClassSkillUse: skill => { state.classSkillCooldowns = classSkillSystem.commit(skill, state.classSkillCooldowns, state.classSkillTurn); state.classSkillTurn += 1; },
+         recordClassSkillChainUse: skill => { state.classSkillCooldowns = classSkillSystem.commit(skill, state.classSkillCooldowns, Math.max(0, state.classSkillTurn - 1)); },
         advanceClassSkillTurn: () => { state.classSkillTurn += 1; },
         getCurrentFoe: () => currentFoe,
         CombatRules, effectiveFoeStats, effectiveStat, equipmentBonuses, magicAttackPower, attackPower,
