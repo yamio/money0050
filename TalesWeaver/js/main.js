@@ -1215,76 +1215,47 @@
         option.disabled = state.level < skill.requiredLevel;
         skillSelect.append(option);
       });
-      $('enterCharacterSelection').addEventListener('click', () => {
-        pendingCharacter = state.character;
-        renderCharacterChoices();
-        showScreen('characters');
+      uiController.bindGameEvents({
+        enterCharacterSelection: () => { pendingCharacter = state.character; renderCharacterChoices(); showScreen('characters'); },
+        backToStart: () => showScreen('start'),
+        startingTypeChange: value => { pendingType = value; renderStartingPreview(); },
+        confirmCharacter: () => {
+          applyBuild(pendingCharacter, pendingType); attackRemainder = 0; gameStarted = true; lastTick = Date.now();
+          pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
+          render(); save(); showScreen('game');
+        },
+        exportSave: () => {
+          save(); const payload = saveManager.readPrimary();
+          if (!payload) { toast('目前沒有可匯出的存檔。'); return; }
+          const blob = new Blob([payload], { type: 'application/json' }),url = URL.createObjectURL(blob),link = document.createElement('a');
+          link.href = url; link.download = 'talesweaver-save-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url); toast('存檔已匯出。');
+        },
+        importSave: event => {
+          const file = event.target.files && event.target.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(String(reader.result || '')),validation = validateImport(imported, { maxVersion: SAVE_VERSION });
+              if (validation !== true || !characters[imported.character]) throw new Error(validation === true ? '存檔角色 ID 不存在。' : validation);
+              const normalized = saveNormalizer.normalize(imported); normalized.saveVersion = SAVE_VERSION;
+              saveManager.write(JSON.stringify(normalized)); toast('存檔匯入成功，正在重新載入。'); location.reload();
+            } catch (error) { toast('匯入失敗：' + (error && error.message ? error.message : '存檔格式錯誤')); }
+            finally { event.target.value = ''; }
+          };
+          reader.onerror = () => toast('無法讀取存檔檔案。'); reader.readAsText(file);
+        },
+        toggleBattle: () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
+        manualAttack: attackNow,
+        characterChange: value => { applyBuild(value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); },
+        skillChange: value => { state.skill = value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); },
+        allocateStat: stat => {
+          if (!state.statPoints) return;
+          state.stats[stat] += 1; state.statPoints -= 1;
+          if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
+          pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
+        }
       });
-      $('backToStart').addEventListener('click', () => showScreen('start'));
-      $('startingTypeChoice').addEventListener('change', (event) => {
-        pendingType = Number(event.target.value);
-        renderStartingPreview();
-      });
-      $('confirmCharacter').addEventListener('click', () => {
-        applyBuild(pendingCharacter, pendingType);
-        attackRemainder = 0;
-        gameStarted = true;
-        lastTick = Date.now();
-        pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
-        render(); save(); showScreen('game');
-      });
-      $('exportSaveButton').addEventListener('click', () => {
-        save();
-        const payload = saveManager.readPrimary();
-        if (!payload) { toast('目前沒有可匯出的存檔。'); return; }
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'talesweaver-save-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        toast('存檔已匯出。');
-      });
-      $('importSaveButton').addEventListener('click', () => $('importSaveInput').click());
-      $('importSaveInput').addEventListener('change', event => {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const imported = JSON.parse(String(reader.result || ''));
-            const validation = validateImport(imported, { maxVersion: SAVE_VERSION });
-            if (validation !== true || !characters[imported.character]) {
-              throw new Error(validation === true ? '存檔角色 ID 不存在。' : validation);
-            }
-            const normalized = saveNormalizer.normalize(imported);
-            normalized.saveVersion = SAVE_VERSION;
-            saveManager.write(JSON.stringify(normalized));
-            toast('存檔匯入成功，正在重新載入。');
-            location.reload();
-          } catch (error) {
-            toast('匯入失敗：' + (error && error.message ? error.message : '存檔格式錯誤'));
-          } finally {
-            event.target.value = '';
-          }
-        };
-        reader.onerror = () => toast('無法讀取存檔檔案。');
-        reader.readAsText(file);
-      });
-      $('toggleBattle').addEventListener('click', () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); });
-      $('manualAttack').addEventListener('click', attackNow);
-      $('characterSelect').addEventListener('change', (event) => { applyBuild(event.target.value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); });
-      $('skillSelect').addEventListener('change', (event) => { state.skill = event.target.value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); });
-      document.querySelectorAll('[data-stat]').forEach((button) => button.addEventListener('click', () => {
-        const stat = button.dataset.stat;
-        if (!state.statPoints) return;
-        state.stats[stat] += 1; state.statPoints -= 1;
-        if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
-        pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
-      }));
       // 離線期間以同一套戰鬥規則結算，最多累積八小時。
       const now = Date.now();
       const lastSeen = Number.isFinite(state.lastSeen) ? state.lastSeen : now;
