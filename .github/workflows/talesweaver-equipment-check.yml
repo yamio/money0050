@@ -29,6 +29,8 @@ jobs:
         run: node TalesWeaver/tests/progression-system.test.js
       - name: Test class skill trees and character talents
         run: node TalesWeaver/tests/skill-tree-system.test.js
+      - name: Skill effect system
+        run: node TalesWeaver/tests/skill-effect-system.test.js
       - name: Test CSV parser
         run: node TalesWeaver/tests/data-loader.test.js
       - name: Test combat and shop controllers
