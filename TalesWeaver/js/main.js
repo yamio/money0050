@@ -821,6 +821,7 @@
         state.bossKills += 1;
         if (!state.bossClears.includes(foe.id)) state.bossClears.push(foe.id);
         state.equipmentInstances.forEach(instance=>{if(Object.values(state.equipment).includes(instance.instanceId))instance.durability=Math.max(0,instance.durability-5);});
+        state.equipmentInstances.forEach(instance => { if (Object.values(state.equipment).includes(instance.instanceId)) instance.durability = Math.max(0, instance.durability - 5); });
         const bossDrops = awardMonsterDrops(foe);
         state.gold = Math.min(1_000_000_000_000, state.gold + economyConfig.boss_clear_bonus);
         state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
