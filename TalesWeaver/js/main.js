@@ -64,7 +64,9 @@
         const number = key => Number(row[key]);
         if (!id || !Number.isFinite(number('resource_cost')) || number('resource_cost') < 0 ||
             !Number.isFinite(number('power_multiplier')) || number('power_multiplier') < 0 ||
-            !['SP', 'MP'].includes(String(row.resource_type || '').toUpperCase())) {
+            !['SP', 'MP'].includes(String(row.resource_type || '').toUpperCase()) ||
+            !['damage', 'exp_bonus'].includes(String(row.effect_type || 'damage')) ||
+            (Number(row.hit_count) || 1) < 1 || (Number(row.hit_count) || 1) > 10) {
           throw new Error('skills.csv 技能設定無效：' + (id || '空白 ID'));
         }
         return [id, { id, name: String(row.name || id), type: String(row.skill_type || '物理'),
@@ -82,7 +84,14 @@
         String(source || '').split(';').map(token => token.trim()).filter(Boolean).forEach(token => {
           const [key, ...raw] = token.split(':');
           const values = raw.map(Number);
-          if (!key || values.some(value => !Number.isFinite(value))) throw new Error('Boss special_abilities 格式錯誤：' + token);
+          const allowed = ['shield', 'heavy', 'bleed', 'enrage', 'counter', 'drain'];
+          if (!allowed.includes(key) || !values.length || values.some(value => !Number.isFinite(value))) throw new Error('Boss special_abilities 格式錯誤：' + token);
+          if ((key === 'shield' && (values[0] < 0 || values[0] > .8)) ||
+              (key === 'heavy' && (values[0] < 1 || values[0] > 5 || (values[1] !== undefined && values[1] < 1))) ||
+              (key === 'bleed' && (values[0] < 1 || values[0] > 10 || (values[1] !== undefined && (values[1] < 0 || values[1] > .2)))) ||
+              (key === 'enrage' && (values[0] <= 0 || values[0] >= 1 || (values[1] !== undefined && (values[1] < 1 || values[1] > 3)))) ||
+              (key === 'counter' && (values[0] < 0 || values[0] > .75 || (values[1] !== undefined && (values[1] < 0 || values[1] > 1)))) ||
+              (key === 'drain' && (values[0] < 0 || values[0] > .2))) throw new Error('Boss special_abilities 數值超出範圍：' + token);
           abilities[key] = values;
         });
         return abilities;
@@ -445,7 +454,7 @@
             autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
             inventory,
             equipment,
-            focusKillsRemaining: safeInt(saved.focusKillsRemaining, 0, 0, 3),
+            focusKillsRemaining: safeInt(saved.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3)),
             lastSeen,
             currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
             currentSp: typeof saved.currentSp === 'number' && Number.isFinite(saved.currentSp) ? saved.currentSp : null,
@@ -570,7 +579,7 @@
         state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
-        state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, 3);
+        state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
         state.foeIndex = currentFoe.isBoss ? null : Math.max(0, currentMap().foes.indexOf(currentFoe));
         state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(currentFoe.hp, enemyHp)) : currentFoe.hp;
         state.attackRemainder = Math.max(0, Math.min(attackInterval() - 1, attackRemainder));
