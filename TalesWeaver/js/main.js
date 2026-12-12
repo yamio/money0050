@@ -848,7 +848,9 @@
             try {
               const imported = JSON.parse(String(reader.result || '')),validation = validateImport(imported, { maxVersion: SAVE_VERSION });
               if (validation !== true || !characters[imported.character]) throw new Error(validation === true ? '存檔角色 ID 不存在。' : validation);
-              const normalized = saveNormalizer.normalize(imported); normalized.saveVersion = SAVE_VERSION;
+              const normalized = saveNormalizer.normalize(imported);
+              if (typeof imported.characterSelectionLocked !== 'boolean') normalized.characterSelectionLocked = true;
+              normalized.saveVersion = SAVE_VERSION;
               saveManager.write(JSON.stringify(normalized)); toast('存檔匯入成功，正在重新載入。'); location.reload();
             } catch (error) { toast('匯入失敗：' + (error && error.message ? error.message : '存檔格式錯誤')); }
             finally { event.target.value = ''; }
