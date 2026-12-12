@@ -246,7 +246,8 @@ for(let ci=0;ci<classes.length;ci++){
  }
 }
 const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.estimatedTtkMs<90000||r.estimatedTtkMs>180000):(r.gearQuality==='rare'?(r.estimatedTtkMs<8000||r.estimatedTtkMs>15000):(r.estimatedTtkMs<5000||r.estimatedTtkMs>10000)));
-console.log('Combat balance simulator: '+results.length+' scenarios; '+completed.length+' offense TTK results; '+deaths.length+' survival failures; '+outliers.length+' offense TTK outliers.');
+const exactKills=results.filter(r=>r.ttkMs!==null).length;
+console.log('Combat balance simulator: '+results.length+' scenarios; '+exactKills+' exact offense kills; '+completed.length+' TTK estimates; '+deaths.length+' survival failures; '+outliers.length+' TTK outliers.');
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
 console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
