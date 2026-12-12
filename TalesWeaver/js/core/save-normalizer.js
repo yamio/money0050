@@ -149,6 +149,14 @@
             equipment,
             equipmentInstances: Array.isArray(saved.equipmentInstances) ? saved.equipmentInstances.slice(0, 5000).filter(instance => isRecord(instance)).map(instance => ({ ...instance })) : null,
             focusKillsRemaining: safeInt(saved.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3)),
+            classSkillCooldowns: isRecord(saved.classSkillCooldowns)
+              ? Object.fromEntries(Object.entries(saved.classSkillCooldowns).filter(([id, turn]) =>
+                  typeof id === 'string' && id.length <= 100 && Number.isSafeInteger(turn) && turn >= 0
+                ).slice(0, 100))
+              : {},
+            classSkillTurn: safeInt(saved.classSkillTurn, 0, 0, Number.MAX_SAFE_INTEGER),
+            classGuardTurns: safeInt(saved.classGuardTurns, 0, 0, 1),
+            classGuardRate: Math.max(0, Math.min(.8, Number.isFinite(saved.classGuardRate) ? saved.classGuardRate : 0)),
             lastSeen,
             currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
             currentSp: typeof saved.currentSp === 'number' && Number.isFinite(saved.currentSp) ? saved.currentSp : null,
