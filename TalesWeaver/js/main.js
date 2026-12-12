@@ -920,13 +920,14 @@
       }
       function strike(multiplier, isMagic, intScaling = 4) {
         const foe = currentFoe;
-        const accuracy = CombatRules.playerAccuracy(effectiveStat('dex'), state.level, Number(foe.agi) || 0);
+        const foeStats = effectiveFoeStats(foe);
+        const accuracy = CombatRules.playerAccuracy(effectiveStat('dex'), state.level,
+          Number(foeStats.agi) || 0, Number(foeStats.evasionPct) || 0);
         if (!CombatRules.hit(accuracy)) {
           if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
           return { defeated: false, target: foe, missed: true, damage: 0 };
         }
         const basePower = isMagic ? magicAttackPower(intScaling) * (1 - playerStatusMagnitude('weaken_atk')) : attackPower();
-        const foeStats = effectiveFoeStats(foe);
         const targetDefense = isMagic ? (Number(foeStats.mdef) || 0) : (Number(foeStats.def) || 0);
         const critChance = CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi'));
         const critical = CombatRules.hit(critChance);
@@ -941,6 +942,7 @@
           currentHp -= reflected;
           if (!suppressLog) pushLog('首領反擊，造成 ' + reflected + ' 點反射傷害。');
         }
+        damage = Math.max(1, Math.floor(damage * (1 - Math.max(0, Math.min(.8, Number(foeStats.damageReductionPct) || 0)))));
         const guard = monsterAffixEffect(foe, 'proc_guard_low_hp');
         if (guard && enemyHp <= foeMaxHp(foe) * .3) {
           damage = Math.max(1, Math.floor(damage * (1 - Math.min(.8, Math.max(0, Number(guard.effect_value) || 0)))));
@@ -1002,15 +1004,21 @@
             if (!suppressLog) $('battleStatus').textContent = '受到首領流血效果，額外損失 ' + bleed + ' HP。';
           }
         } else {
-          const enemyHit = CombatRules.enemyAccuracy(Number(target.dex) || 0, effectiveStat('agi'));
+          const targetStats = effectiveFoeStats(target);
+          const enemyHit = CombatRules.enemyAccuracy(Number(targetStats.dex) || 0, effectiveStat('agi'),
+            Number(targetStats.accuracyPct) || 0);
           if (!CombatRules.hit(enemyHit)) {
             if (!suppressLog) $('battleStatus').textContent = target.name + ' 的攻擊被你閃避。';
             return;
           }
-          const targetStats = effectiveFoeStats(target);
+          const armorPen = Number(targetStats.armorPenPct) || 0;
+          const damageMultiplier = 1 + Math.max(0, Number(targetStats.damagePct) || 0);
+          const critical = CombatRules.hit(CombatRules.enemyCriticalChance(Number(targetStats.critPct) || 0));
+          const criticalMultiplier = critical ? 1.5 : 1;
           incoming = Number.isFinite(targetStats.matk) && targetStats.matk > 0
-            ? CombatRules.incomingDamage(targetStats.matk, magicDefense())
-            : CombatRules.incomingDamage(targetStats.atk, defense());
+            ? CombatRules.incomingDamage(targetStats.matk, magicDefense(), armorPen, damageMultiplier, criticalMultiplier)
+            : CombatRules.incomingDamage(targetStats.atk, defense(), armorPen, damageMultiplier, criticalMultiplier);
+          if (critical && !suppressLog) pushLog('魔物「' + target.name + '」發動暴擊！');
           const firstStrike = monsterAffixEffect(target, 'proc_first_strike');
           if (firstStrike && !monsterRuntimeFlag('first_strike_used')) {
             incoming = Math.max(1, Math.floor(incoming * (1 + Math.min(2, Math.max(0, Number(firstStrike.effect_value) || 0)))));
@@ -1059,6 +1067,20 @@
         }
         handlePlayerDefeat();
       }
+      function enemyBonusAttacks(target) {
+        if (!target || target.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== target.id) return;
+        const speedBonus = Math.max(0, Math.min(2, Number(effectiveFoeStats(target).attackSpeedPct) || 0));
+        if (speedBonus <= 0 || currentHp <= 0 || enemyHp <= 0) return;
+        const savedCarry = monsterRuntimeFlag('attack_speed_carry');
+        let carry = Math.max(0, Math.min(2.99, Number(savedCarry && savedCarry.value) || 0)) + speedBonus;
+        let extraAttacks = 0;
+        while (carry >= 1 && extraAttacks < 2 && currentHp > 0 && enemyHp > 0 && currentFoe === target) {
+          carry -= 1;
+          enemyRetaliates(target);
+          extraAttacks += 1;
+        }
+        setMonsterRuntimeFlag('attack_speed_carry', { value: carry });
+      }
       function performSelectedSkill(showFeedback) {
         playerDefeatedThisAction = false;
         let retaliationTarget = currentFoe;
@@ -1074,6 +1096,7 @@
         if (playerStatusMagnitude('freeze') > 0) {
           if (!suppressLog) pushLog('你受到凍結影響，無法完成本次行動。');
           enemyRetaliates(currentFoe);
+          enemyBonusAttacks(currentFoe);
           return;
         }
         const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
@@ -1113,7 +1136,10 @@
           fallback(skill.resourceType);
         }
         // 只有最後受擊且仍存活的同一隻魔物會反擊；被擊倒的魔物不會在死後反擊。
-        if (!playerDefeatedThisAction && currentFoe === retaliationTarget && enemyHp > 0) enemyRetaliates(retaliationTarget);
+        if (!playerDefeatedThisAction && currentFoe === retaliationTarget && enemyHp > 0) {
+          enemyRetaliates(retaliationTarget);
+          enemyBonusAttacks(retaliationTarget);
+        }
       }
       function simulate(ms) {
         if (!Number.isFinite(ms) || ms <= 0) return 0;
