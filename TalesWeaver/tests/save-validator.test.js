@@ -10,6 +10,8 @@ const instance = {
 };
 assert.equal(TalesWeaverSaveValidator.validateImport({ ...base, equipmentInstances: [instance] }), true);
 assert.equal(TalesWeaverSaveValidator.validateImport({ ...base, level: 200 }), true);
+assert.equal(TalesWeaverSaveValidator.validateImport({ ...base, skillProgressByCharacter: { boris: { schemaVersion: 1 } } }), true);
+assert.match(TalesWeaverSaveValidator.validateImport({ ...base, skillProgressByCharacter: [] }), /格式無效/);
 assert.match(TalesWeaverSaveValidator.validateImport({ ...base, level: 201 }), /等級或金幣/);
 assert.match(TalesWeaverSaveValidator.validateImport({ ...base, level: 1.5 }), /等級或金幣/);
 assert.match(
