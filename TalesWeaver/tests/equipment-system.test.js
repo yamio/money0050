@@ -1,0 +1,57 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+global.window = global;
+require('../js/systems/equipment-system.js');
+const base = path.resolve(__dirname, '../database');
+function csv(name) {
+  const lines = fs.readFileSync(path.join(base, name), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  const headers = lines.shift().split(',');
+  return lines.map(line => {
+    const cells = line.split(',');
+    return Object.fromEntries(headers.map((key, i) => [key, cells[i] || '']));
+  });
+}
+const system = TalesWeaverEquipmentSystem.create({
+  qualities: csv('equipment_quality.csv'),
+  affixes: csv('equipment_affixes.csv'),
+  upgrades: csv('upgrade_rates.csv'),
+  protection: csv('upgrade_protection.csv'),
+  durability: csv('durability.csv')
+});
+const definitions = Object.fromEntries(csv('items.csv').map(row => [row.item_id, {
+  item_id: row.item_id, equipSlot: row.category === '武器' ? 'weapon' : null
+}]));
+const definition = { item_id: 'test_blade', atk: 10 };
+const common = system.createInstance(definition, {
+  instanceId: 'test-common', quality: 'common', affixes: [], upgradeLevel: 0
+});
+assert.equal(system.validateInstance(common, { test_blade: definition }), true);
+assert.equal(system.calculateStats(definition, common).atk, 10);
+const upgraded = { ...common, upgradeLevel: 10 };
+assert.equal(system.calculateStats(definition, upgraded).atk, 15);
+const damaged = { ...common, durability: 0 };
+assert.deepEqual(system.calculateStats(definition, damaged), {});
+const repaired = system.repair(damaged);
+assert.equal(repaired.durability, 100);
+const generated = system.generateInstance(definition, {
+  instanceId: 'test-generated', level: 40, random: () => .9
+});
+assert.equal(system.validateInstance(generated, { test_blade: definition }), true);
+assert.ok(generated.affixes.length >= 1);
+const success = system.attemptUpgrade({ ...common, upgradeLevel: 0 }, { random: () => 0 });
+assert.equal(success.success, true);
+assert.equal(success.instance.upgradeLevel, 1);
+const destroyInput = { ...common, upgradeLevel: 5 };
+const destroyed = system.attemptUpgrade(destroyInput, { random: () => .999 });
+assert.equal(destroyed.destroyed, false);
+const protectedInput = { ...common, upgradeLevel: 5 };
+let rolls = [.999, 0];
+const protectedResult = system.attemptUpgrade(protectedInput, {
+  protectionId: 'basic_seal', random: () => rolls.shift() ?? 0
+});
+assert.equal(protectedResult.destroyed, false);
+assert.equal(protectedResult.instance.upgradeLevel, 4);
+assert.equal(system.maxUpgrade, 30);
+console.log('Equipment system tests passed.');
