@@ -34,10 +34,13 @@
         const headers = rows.shift().map(value => value.trim());
         return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
       }
+      async function loadCSV(fileName) {
+        const response = await fetch('./database/' + fileName, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(fileName + ' 載入失敗：HTTP ' + response.status);
+        return parseCSV(await response.text());
+      }
       async function loadCharacters() {
-        const response = await fetch('./database/characters.csv', { cache: 'no-cache' });
-        if (!response.ok) throw new Error('characters.csv 載入失敗：HTTP ' + response.status);
-        const rows = parseCSV(await response.text());
+        const rows = await loadCSV('characters.csv');
         const result = {};
         rows.forEach(row => {
           const id = String(row.character_id || '').trim();
@@ -62,7 +65,12 @@
         }
         return result;
       }
-      const characters = await loadCharacters();
+      const [characters, monsterRows, questRows] = await Promise.all([
+        loadCharacters(),
+        loadCSV('monsters.csv'),
+        loadCSV('quests.csv')
+      ]);
+      const monstersById = Object.fromEntries(monsterRows.map(row => [row.monster_id, row]));
       const maps = [
         { id: 'crandia1', name: '克蘭迪平原1', image: 'crandia-plain-1.gif', requirement: 1, foes: [
           { name: '果凍雞', level: 1, hp: 110, dex: 1, agi: 1, atk: 2, exp: 10, gold: 4, drop: '果凍', image: 'jelly-chicken.gif' },
@@ -132,6 +140,14 @@
           { name: '黑曜守衛', level: 95, hp: 455000, dex: 70, agi: 52, atk: 680, exp: 4550, gold: 620, drop: '黑曜核心', image: 'poison-scorpion.gif' }
         ], boss: { id: 'world_ender', name: '終焉巨龍', level: 99, hp: 1850000, atk: 760, exp: 50000, gold: 7500, drop: '首領核心', image: 'rockbeak.gif' } }
       ];
+      // 以 monsters.csv 對應地圖魔物，讓魔物 ID、掉落物與掉落率由資料庫控制。
+      maps.forEach(map => map.foes.forEach(foe => {
+        const monster = monsterRows.find(row => row.name === foe.name);
+        if (!monster) throw new Error('maps.csv／monsters.csv 魔物資料不一致：' + foe.name);
+        foe.id = monster.monster_id;
+        foe.dropItemId = String(monster.drop_item_ids || '').split(';').map(value => value.trim()).filter(Boolean)[0] || null;
+        foe.dropRate = Math.max(0, Math.min(1, Number(monster.drop_rates) || 0));
+      }));
       // 物品資料庫：素材售價為本原型的初版經濟設定，可在後續平衡調整。
       const itemDefinitions = {
         health_potion: { name: '生命藥水', category: '消耗品', description: '使用後恢復最大 HP 的 35%。', sellPrice: 0, sellable: false, maxStack: 99 },
@@ -226,15 +242,25 @@
         { id: 'rift_gauntlets', output: 'gear_rift_gauntlets', level: 75, gold: 1300, ingredients: { rift_essence: 8, chaos_crystal: 6, void_core: 3 } },
         { id: 'dragon_circlet', output: 'gear_dragon_circlet', level: 88, gold: 2400, ingredients: { dragon_scale: 10, end_rune: 6, boss_core: 3 } }
       ];
-      const questDefinitions = [
-        { id: 'jelly_hunt', name: '平原清掃', description: '擊退 10 隻果凍雞。', type: 'kill_name', target: '果凍雞', amount: 10, exp: 180, gold: 90 },
-        { id: 'field_hunter', name: '熟練獵人', description: '擊退 30 隻一般魔物。', type: 'kill_any', amount: 30, exp: 650, gold: 320 },
-        { id: 'venom_hunter', name: '毒蠍討伐', description: '擊退 8 隻毒蠍。', type: 'kill_name', target: '毒蠍', amount: 8, exp: 900, gold: 450 },
-        { id: 'forest_guardian', name: '森林試煉', description: '擊敗千年古樹守衛。', type: 'boss', target: 'mistwood_guardian', amount: 1, exp: 1200, gold: 500 },
-        { id: 'crystal_guardian', name: '水晶核心', description: '擊敗深層晶窟魔像。', type: 'boss', target: 'crystal_colossus', amount: 1, exp: 2200, gold: 750 },
-        { id: 'rift_guardian', name: '裂隙封印', description: '擊敗裂隙監視者。', type: 'boss', target: 'rift_watcher', amount: 1, exp: 9000, gold: 1800 },
-        { id: 'end_dragon', name: '終焉之戰', description: '擊敗終焉巨龍。', type: 'boss', target: 'world_ender', amount: 1, exp: 25000, gold: 5000 }
-      ];
+      const questDefinitions = questRows.map(row => ({
+        id: row.quest_id,
+        name: row.name,
+        description: row.description,
+        type: row.target_type === 'kill_any' ? 'kill_any' : (row.target_type === 'boss' ? 'boss' : 'kill_name'),
+        target: row.target_type === 'kill_name'
+          ? ((monstersById[row.target_id] && monstersById[row.target_id].name) || row.target_id)
+          : row.target_id,
+        amount: Number(row.target_count),
+        exp: Number(row.reward_exp),
+        gold: Number(row.reward_gold),
+        rewardItemId: row.reward_item_id || null,
+        requiredLevel: Number(row.required_level) || 1
+      }));
+      if (!questDefinitions.length || questDefinitions.some(quest =>
+        !quest.id || !Number.isFinite(quest.amount) || quest.amount < 1 ||
+        !Number.isFinite(quest.exp) || !Number.isFinite(quest.gold) ||
+        !Number.isFinite(quest.requiredLevel)
+      )) throw new Error('quests.csv 資料驗證失敗');
       const achievementDefinitions = [
         { id: 'first_kill', name: '初次狩獵', description: '擊退第一隻魔物。', reward: 30, test: (st) => st.kills >= 1 },
         { id: 'slayer_100', name: '百戰獵人', description: '累計擊退 100 隻魔物。', reward: 180, test: (st) => st.kills >= 100 },
@@ -750,14 +776,14 @@
         const expAward = Math.floor(foe.exp * expRate * expBonus);
         if (expAward > 0) gainExp(expAward);
         else if (!suppressLog) toast('等級差距過大，沒有獲得經驗值。');
-        if (state.kills % 4 === 0) {
-          const itemId = itemIdForDrop(foe.drop);
+        if (foe.dropItemId && Math.random() < foe.dropRate) {
+          const itemId = foe.dropItemId;
           const itemMeta = Object.prototype.hasOwnProperty.call(itemDefinitions, itemId) ? itemDefinitions[itemId] : null;
           if (itemMeta && addInventoryItem(itemId, 1)) {
-            $('dropLine').textContent = '拾獲了「' + foe.drop + '」';
-            pushLog('拾獲道具：' + foe.drop + '。');
-          } else {
-            pushLog('「' + foe.drop + '」已達堆疊上限，未能拾取。');
+            $('dropLine').textContent = '拾獲了「' + itemMeta.name + '」';
+            pushLog('拾獲道具：' + itemMeta.name + '。');
+          } else if (itemMeta) {
+            pushLog('「' + itemMeta.name + '」已達堆疊上限，未能拾取。');
           }
         }
         if (state.kills % 5 === 0) {
