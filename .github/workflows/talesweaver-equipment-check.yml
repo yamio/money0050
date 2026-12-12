@@ -25,6 +25,8 @@ jobs:
         run: node TalesWeaver/tests/save-validator.test.js
       - name: Test combat and shop controllers
         run: node TalesWeaver/tests/combat-shop-controller.test.js
+      - name: Test equipment controller
+        run: node TalesWeaver/tests/equipment-controller.test.js
       - name: Test character system
         run: node TalesWeaver/tests/character-system.test.js
       - name: Test reward system
