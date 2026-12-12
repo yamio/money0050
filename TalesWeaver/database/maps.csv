@@ -1,4 +1,4 @@
-﻿map_id,name,description,min_level,max_level,required_level,monster_ids,boss_id,background,unlock_condition
+map_id,name,description,min_level,max_level,required_level,monster_ids,boss_id,background,unlock_condition
 crandia1,克蘭迪平原1,那維克郊外微風吹拂的草原，適合新手冒險者起步探索。,1,7,1,mon_jelly_chicken;mon_green_leaf_jelly;mon_bubu;mon_gulugubu;mon_black_cat;mon_scorpion,,assets/crandia-plain-1.gif,角色等級達到 Lv.1
 crandia12,克蘭迪平原1-2,克蘭迪平原深處，出現果子樹與身手敏捷的鴨戰士、紅貓。,1,12,5,mon_fruit_tree;mon_dudu;mon_black_cat;mon_red_cat;mon_duck_warrior;mon_scorpion,,assets/crandia-plain-1-2.gif,角色等級達到 Lv.5
 crandia13,克蘭迪平原1-3,平原邊境的危險地帶，棲息著千年樹精與劇毒蠍群。,6,17,10,mon_poison_jelly;mon_black_cat;mon_kuromino;mon_mingkus;mon_tree_spirit;mon_rockbeak;mon_poison_scorpion,,assets/crandia-plain-1-3.gif,角色等級達到 Lv.10
@@ -9,3 +9,10 @@ frostvalley,冰封山谷,寒風刺骨的永凍山谷，永霜女王統治著這�
 ancientruins,失落古代遺跡,刻滿神秘符文的古代王陵遺跡，失落王陵守墓者守護著封印。,60,66,60,mon_ruin_statue;mon_rune_guard;mon_seal_mage;mon_ancient_automaton,ancient_sentinel,assets/crandia-plain-1-3.gif,角色等級達到 Lv.60
 magicrift,魔力裂谷,空間與魔力高度扭曲的裂隙地帶，裂隙監視者凝視著入侵者。,75,82,75,mon_rift_stalker;mon_chaos_beast;mon_mana_devourer;mon_void_ranger,rift_watcher,assets/crandia-plain-1-2.gif,角色等級達到 Lv.75
 finalaltar,終焉祭壇,旅途終點的古代祭壇，終焉巨龍在此等待最強的冒險者。,88,95,88,mon_final_acolyte;mon_abyss_wyvern;mon_end_warlock;mon_obsidian_guard,world_ender,assets/crandia-plain-1-3.gif,角色等級達到 Lv.88
+astral_frontier,星界邊境,星塵風暴環繞的高空邊境，星界守望者守護通往深層世界的門戶。,96,110,96,mon_astral_hound;mon_meteor_beetle;mon_stardust_wisp;mon_orbit_mage,astral_warden,assets/crandia-plain-1-2.gif,角色等級達到 Lv.96
+abyssal_forge,深淵熔爐,地底深處的古代熔爐重新燃燒，熔鑄魔物與失控的火焰盤據其間。,111,125,111,mon_forge_thrall;mon_magma_colossus;mon_rune_salamander;mon_furnace_priest,abyssal_forgemaster,assets/crandia-plain-1-3.gif,角色等級達到 Lv.111
+celestial_garden,天穹聖庭,漂浮於雲海之上的失落聖庭，受光翼守衛與墮落聖靈共同支配。,126,140,126,mon_skyward_patrol;mon_cloud_griffin;mon_celestial_judge;mon_fallen_starseer,celestial_archon,assets/crandia-plain-1-2.gif,角色等級達到 Lv.126
+timeworn_sanctum,時序神殿,時間流速錯亂的遠古神殿，失序的守護者在不同時代間徘徊。,141,155,141,mon_time_sandcrawler;mon_echo_knight;mon_temporal_phantom;mon_chronicle_sage,temporal_regulator,assets/crandia-plain-1-3.gif,角色等級達到 Lv.141
+void_sea,虛空之海,沒有星辰的黑暗海域，虛空生物吞噬航道上的一切魔力。,156,170,156,mon_void_devourer;mon_riftfin_beast;mon_blacktide_caster;mon_lightless_guard,void_abyssal_lord,assets/crandia-plain-1-2.gif,角色等級達到 Lv.156
+primordial_cradle,原初之境,世界誕生前的原初能量凝聚之地，元素生命與古老巨獸在此甦醒。,171,185,171,mon_primordial_elemental;mon_ancient_crystal_drake;mon_chaos_sprout;mon_genesis_guard,primordial_titan,assets/crandia-plain-1-3.gif,角色等級達到 Lv.171
+eternal_spire,永劫天塔,直通世界盡頭的永劫高塔，所有力量的源頭都在塔頂等待最後的挑戰。,186,200,186,mon_eternal_sentinel;mon_endwyrm_descendant;mon_primordial_archmage;mon_spire_arbiter,eternal_core,assets/crandia-plain-1-2.gif,角色等級達到 Lv.186
