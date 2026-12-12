@@ -59,7 +59,7 @@
   }
 
   // One EXP award can trigger at most one level-up. Excess EXP is retained.
-  function applyExperience(level, currentExp, amount, maxLevel = LEGACY_MAX_LEVEL) {
+  function applyExperience(level, currentExp, amount, maxLevel = TABLE_MAX_LEVEL) {
     if (!Number.isInteger(level) || level < 1 || level > maxLevel ||
         !Number.isFinite(currentExp) || currentExp < 0 ||
         !Number.isFinite(amount) || amount <= 0 ||
