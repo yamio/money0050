@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 global.window=global;
 require('../js/systems/equipment-affix-effect-system.js');
+require('../js/systems/equipment-affix-target-status-system.js');
 let hp=40,mp=10;
 const affixes=[
  {name:'吸血 I',effect_type:'proc',trigger:'on_hit',effect_code:'lifesteal',proc_chance:1,effect_value:.1},
