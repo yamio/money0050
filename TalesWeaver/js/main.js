@@ -365,10 +365,14 @@
         return window.TalesWeaverMonsterInstance.create(definition, generated, {
           instanceId: 'mi-' + seed.toString(36) + '-' + monsterInstanceSequence.toString(36),
           seed,
-          currentHp: foe.hp
+          currentHp: foe.hp,
+          rewardGold: foe.gold
         });
       }
       let currentMonsterInstance = createMonsterInstance(currentFoe, state.monsterInstance);
+      if (currentMonsterInstance && Number.isFinite(currentMonsterInstance.rewardGold)) {
+        currentFoe = { ...currentFoe, gold: currentMonsterInstance.rewardGold };
+      }
       let attackRemainder = Number.isFinite(state.attackRemainder)
         ? Math.max(0, Math.min(attackInterval() - 1, state.attackRemainder))
         : 0;
