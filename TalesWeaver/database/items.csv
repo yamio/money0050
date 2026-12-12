@@ -1,4 +1,4 @@
-﻿item_id,name,category,description,sell_price,buy_price,max_stack,usable,sellable,material_type,icon
+﻿item_id,name,category,description,sell_price,buy_price,max_stack,usable,sellable,material_type,icon
 health_potion,生命藥水,消耗品,使用後恢復最大 HP 的 35%。,0,25,99,True,False,,assets/item-health-potion.png
 jelly,果凍,素材,果凍雞身上取得的黏稠素材。,1,0,999999,False,True,魔物素材,assets/item-jelly.png
 jelly_leaf,果凍葉,素材,帶有葉片紋理的果凍素材。,1,0,999999,False,True,植物素材,assets/item-jelly-leaf.png
