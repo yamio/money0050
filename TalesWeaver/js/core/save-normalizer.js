@@ -137,7 +137,7 @@
             autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
             inventory,
             equipment,
-            equipmentInstances: Array.isArray(saved.equipmentInstances) ? saved.equipmentInstances.slice(0, 500).filter(instance => isRecord(instance)).map(instance => ({ ...instance })) : null,
+            equipmentInstances: Array.isArray(saved.equipmentInstances) ? saved.equipmentInstances.slice(0, 5000).filter(instance => isRecord(instance)).map(instance => ({ ...instance })) : null,
             focusKillsRemaining: safeInt(saved.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3)),
             lastSeen,
             currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
