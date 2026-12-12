@@ -49,6 +49,10 @@ assert.equal(system.normalizeProgress({ ...progress, characterId: 'lucian' }, 'b
 const selected = system.setActiveClass(progress, 'swordsman');
 assert.equal(selected.ok, true);
 assert.equal(selected.progress.activeClassId, 'swordsman');
+const attemptedClassChange = system.setActiveClass(selected.progress, 'guardian');
+assert.equal(attemptedClassChange.ok, false, 'a selected class cannot be changed');
+assert.match(attemptedClassChange.reason, /無法更改/);
+assert.equal(system.setActiveClass(selected.progress, 'swordsman').ok, true, 'reselecting the locked class is harmless');
 
 for (let i = 0; i < 79; i++) {
   const result = system.grantMasteryLevel(progress, 'swordsman');
