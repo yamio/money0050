@@ -139,7 +139,7 @@ assert.match(uiControllerSource, /restoreClassProgress,discardClassRecovery/, 'U
 assert.match(uiControllerSource, /saveRecoveryNotice/, 'skill UI must display preserved save recovery information');
 assert.match(uiControllerSource, /target\.dataset\.saveRecovery==='restore'/, 'recovery restore control must invoke the validated restore callback');
 assert.match(uiControllerSource, /target\.dataset\.saveRecovery==='discard'/, 'recovery discard control must invoke the discard callback');
-assert.match(mainSource, /skillTreeSystem\.restoreRecovery\(current, state\.character\)/, 'main must validate original progress before restoring it');
+assert.match(mainSource, /skillTreeSystem\.restoreRecovery\(current, state\.character, state\.level\)/, 'main must validate original progress before restoring it');
 assert.match(mainSource, /skillTreeSystem\.discardRecovery\(current\)/, 'main must use the recovery discard API');
 
 assert.doesNotMatch(uiControllerSource, /target\.dataset\.nodeInvest/, 'investment must not depend on the removed delegated click handler');
