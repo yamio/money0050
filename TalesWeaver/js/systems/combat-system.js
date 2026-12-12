@@ -1,6 +1,6 @@
 (function(g){'use strict';function create(d){
 const {isOfflineBoss,offlineBossTick,isAutoBattle,advanceResources,attackInterval,getAttackRemainder,setAttackRemainder,performAction,getSuppressLog,setSuppressLog,log,
-state,skillsById,getClassSkill,recordClassSkillUse,advanceClassSkillTurn,getCurrentFoe,effectiveFoeStats,effectiveStat,equipmentBonuses,CombatRules,magicAttackPower,attackPower,monsterAffixEffect,triggerMonsterThresholdEffects,applyMonsterDefenses,foeMaxHp,tryMonsterSplit,currentMonsterRewardGold,defeatEnemy,handlePlayerDefeat,getEnemyHp,setEnemyHp,getCurrentHp,setCurrentHp,getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getCurrentMonsterInstance,monsterRuntimeFlag,monsterEffectValue,setMonsterRuntimeFlag,runEnemyRetaliate,strike,playerStatusMagnitude,pushLog,toast,getLastResourceFallbackMessage,setLastResourceFallbackMessage,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,runEnemyBonusAttacks,setBattleStatus,defense,magicDefense,maxHp,monsterFlagValue,applyPlayerStatus,safeInt}=d;
+state,skillsById,getClassSkill,getClassSkillChain,recordClassSkillUse,advanceClassSkillTurn,getCurrentFoe,effectiveFoeStats,effectiveStat,equipmentBonuses,CombatRules,magicAttackPower,attackPower,monsterAffixEffect,triggerMonsterThresholdEffects,applyMonsterDefenses,foeMaxHp,tryMonsterSplit,currentMonsterRewardGold,defeatEnemy,handlePlayerDefeat,getEnemyHp,setEnemyHp,getCurrentHp,setCurrentHp,getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getCurrentMonsterInstance,monsterRuntimeFlag,monsterEffectValue,setMonsterRuntimeFlag,runEnemyRetaliate,strike,playerStatusMagnitude,pushLog,toast,getLastResourceFallbackMessage,setLastResourceFallbackMessage,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,runEnemyBonusAttacks,setBattleStatus,defense,magicDefense,maxHp,monsterFlagValue,applyPlayerStatus,safeInt}=d;
 function enemyRetaliatesAction(target) {
         // 一般魔物使用普通攻擊；首領另有階段、重擊與持續流血機制。
         let incoming;
@@ -183,6 +183,29 @@ function performSelectedSkill(showFeedback){
    totalDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
   }
   if(skill.effectType==='drain_strike'&&totalDamage>0){const healed=Math.max(1,Math.floor(totalDamage*skill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));if(!getSuppressLog())pushLog('吸取生命，恢復 '+healed+' HP。');}
+  if(totalDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
+   const chainSkill=getClassSkillChain(skill);
+   if(chainSkill){
+    const chainResource=chainSkill.resourceType==='MP'?getCurrentMp():getCurrentSp();
+    if(chainResource>=chainSkill.resourceCost){
+     if(chainSkill.resourceType==='MP')setCurrentMp(chainResource-chainSkill.resourceCost);else setCurrentSp(chainResource-chainSkill.resourceCost);
+     if(typeof recordClassSkillUse==='function')recordClassSkillUse(chainSkill);else advanceClassSkillTurn();
+     if(chainSkill.effectType==='guard_strike'){state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,1);state.classGuardRate=Math.max(Number(state.classGuardRate)||0,chainSkill.effectValue);}
+     if(chainSkill.effectType==='heal_strike'){const healed=Math.max(1,Math.floor(maxHp()*chainSkill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));}
+     let chainMultiplier=Number(chainSkill.effectivePower)||Number(chainSkill.powerMultiplier)||1;
+     if(chainSkill.effectType==='execute'&&getEnemyHp()<=foeMaxHp(getCurrentFoe())*.3)chainMultiplier*=1+Math.min(.75,chainSkill.effectValue);
+     const chainMagic=chainSkill.resourceType==='MP',chainHits=Math.max(1,Math.min(10,Number(chainSkill.hitCount)||1));
+     let chainDamage=0;
+     for(let i=0;i<chainHits;i++){
+      if(getCurrentFoe()!==lockedTarget||getEnemyHp()<=0)break;
+      const before=getEnemyHp(),result=strike(chainMultiplier/chainHits,chainMagic,chainSkill.intScaling);
+      chainDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
+     }
+     if(chainSkill.effectType==='drain_strike'&&chainDamage>0){const healed=Math.max(1,Math.floor(chainDamage*chainSkill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));}
+     if(!getSuppressLog())pushLog('連鎖觸發「'+chainSkill.name+'」'+(chainHits>1?'，追加 '+chainHits+' 段攻擊':'')+'。');
+    }
+   }
+  }
   if(!getSuppressLog())pushLog('施放「'+skill.name+'」'+(hitCount>1?'，連續攻擊 '+hitCount+' 段':'')+'。');
   if(showFeedback)toast('施放職業技能：'+skill.name);
  }
