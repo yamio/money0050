@@ -1650,11 +1650,16 @@
       }
       function renderEquipment(){
         const root=$('equipmentList');root.replaceChildren();
-        equipmentSlots.forEach(([slot,label])=>{const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');row.className='equipment-slot';
-          const info=document.createElement('div');info.className='equipment-slot-info';const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;
-          const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+equipmentQualityName(inst.quality)+']':'尚未裝備';info.append(sl,nm);
-          if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');info.append(meta);}
-          row.append(info);if(item){[['upgrade','強化'],['upgrade-protected','保護強化'],['repair','修理'],['unequip','卸下']].forEach(([action,label])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction=action;btn.dataset.slot=slot;btn.textContent=label;btn.disabled=((action==='upgrade'||action==='upgrade-protected')&&inst.durability<=0)||(action==='upgrade-protected'&&safeInt(state.inventory.basic_protection_seal,0,0,999)<1)||(action==='repair'&&inst.durability>=inst.maxDurability);row.append(btn);});}root.append(row);
+        equipmentSlots.forEach(([slot,label])=>{
+          const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');
+          row.className='equipment-slot';
+          const header=document.createElement('div');header.className='equipment-slot-header';
+          const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;header.append(sl);
+          if(item){const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction='unequip';btn.dataset.slot=slot;btn.textContent='卸下';header.append(btn);}
+          const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+equipmentQualityName(inst.quality)+']':'尚未裝備';
+          row.append(header,nm);
+          if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');row.append(meta);}
+          root.append(row);
         });
       }
       function renderInventory(){
@@ -1663,14 +1668,21 @@
         entries.forEach(([itemId,count])=>{const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};const row=document.createElement('div');row.className='inventory-item';
           const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;
           const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
-          const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':(item.equipSlot?'convert-equipment':'sell-one');btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':(item.equipSlot?'轉換為裝備個體':'出售 1 個');btn.disabled=itemId==='health_potion'?(count<1||currentHp>=maxHp()):(item.equipSlot?state.equipmentInstances.length>=5000:(!item.sellable||count<1));actions.append(btn);row.append(info,actions);root.append(row);
+          const actions=document.createElement('div');actions.className='item-actions';
+          if(itemId==='health_potion'||item.equipSlot){
+            const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;
+            btn.textContent=itemId==='health_potion'?'使用':'轉換為裝備個體';
+            btn.disabled=itemId==='health_potion'?(count<1||currentHp>=maxHp()):state.equipmentInstances.length>=5000;
+            actions.append(btn);
+          }
+          row.append(info);if(actions.children.length)row.append(actions);root.append(row);
         });
         const equipped=new Set(Object.values(state.equipment).filter(Boolean));
         state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{const item=getEquipmentDefinition(inst);if(!item)return;const row=document.createElement('div');row.className='inventory-item';
           const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);
           const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
           const actions=document.createElement('div');actions.className='item-actions';
-          [['equip','裝備',inst.durability<=0],['upgrade','強化',inst.durability<=0||inst.upgradeLevel>=30],['upgrade-protected','保護強化',inst.durability<=0||inst.upgradeLevel>=30||safeInt(state.inventory.basic_protection_seal,0,0,999)<1],['repair','修理',inst.durability>=inst.maxDurability]].forEach(([act,label,disabled])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction=act;btn.dataset.instanceId=inst.instanceId;btn.textContent=label;btn.disabled=disabled;actions.append(btn);});
+          [['equip','裝備',inst.durability<=0]].forEach(([act,label,disabled])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction=act;btn.dataset.instanceId=inst.instanceId;btn.textContent=label;btn.disabled=disabled;actions.append(btn);});
           row.append(info,actions);root.append(row);
         });
         if(!root.children.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='尚無物品。';root.append(empty);}
@@ -1944,7 +1956,7 @@
       });
       $('inventoryList').addEventListener('click', (event) => {
         const gear = event.target.closest('button[data-gear-action]');
-        if(gear&&!gear.disabled){const id=gear.dataset.instanceId,act=gear.dataset.gearAction;if(act==='equip')equipItem(id);else if(act==='upgrade')upgradeEquipment(id);else if(act==='upgrade-protected')upgradeEquipment(id,true);else if(act==='repair')repairEquipment(id);save();render();return;}
+        if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}
         const button = event.target.closest('button[data-action]');
         if (!button || button.disabled) return;
         const action = button.dataset.action;
@@ -1967,20 +1979,6 @@
           inventoryNeedsRender = true;
           toast('生命藥水生效，恢復 ' + Math.floor(actual) + ' HP。');
           pushLog('使用生命藥水，恢復 ' + Math.floor(actual) + ' HP。');
-        } else if (action === 'sell-one' || action === 'sell-all') {
-          const item = itemDefinitions[itemId];
-          const owned = safeInt(state.inventory[itemId], 0, 0, 1_000_000);
-          if (!item || !item.sellable || owned < 1 || item.sellPrice < 0) return;
-          const quantity = action === 'sell-all' ? owned : 1;
-          const income = quantity * item.sellPrice;
-          if (income <= 0) { toast('此物品目前沒有收購價格。'); return; }
-          if (state.gold + income > 1_000_000_000_000) { toast('銀幣已達持有上限，無法出售。'); return; }
-          state.inventory[itemId] = owned - quantity;
-          if (state.inventory[itemId] <= 0) delete state.inventory[itemId];
-          state.gold += income;
-          inventoryNeedsRender = true; craftingNeedsRender = true;
-          toast('出售 ' + item.name + ' ×' + quantity + '，獲得 ' + income + ' G。');
-          pushLog('出售 ' + item.name + ' ×' + quantity + '，獲得 ' + income + ' G。');
         }
         save(); render();
       });
@@ -1996,8 +1994,7 @@
       });
       $('equipmentList').addEventListener('click', (event) => {
         const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;
-        const slot=button.dataset.slot,id=state.equipment[slot],action=button.dataset.equipAction;
-        if(action==='unequip')unequipItem(slot);else if(action==='upgrade')upgradeEquipment(id);else if(action==='upgrade-protected')upgradeEquipment(id,true);else if(action==='repair')repairEquipment(id);
+        if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);
         save();render();
       });
 
