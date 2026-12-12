@@ -340,124 +340,18 @@
       let suppressLog = true;
       let lastResourceFallbackMessage = '';
 
-      function cloneDefaults() {
-        return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment() };
-      }
+      const saveNormalizer = window.TalesWeaverSaveNormalizer.createSaveNormalizer({
+        SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
+        maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
+        economyConfig, skillsById, questDefinitions, achievementDefinitions
+      });
       let attemptedBackupRestore = false;
       function loadState() {
         try {
           const raw = saveManager.readPrimary();
-          if (!raw) return cloneDefaults();
+          if (!raw) return saveNormalizer.cloneDefaults();
           const saved = JSON.parse(raw);
-          if (!isRecord(saved)) return cloneDefaults();
-
-          const character = characters[saved.character] ? saved.character : defaults.character;
-          const characterData = characters[character];
-          const validStartingType = Number.isInteger(saved.startingType) && Boolean(characterData.starts[saved.startingType]);
-          const startingType = validStartingType ? saved.startingType : 0;
-          const level = safeInt(saved.level, defaults.level, 1, 99);
-          const rawStats = isRecord(saved.stats) ? saved.stats : {};
-          const legacyStats = !Object.prototype.hasOwnProperty.call(rawStats, 'stab');
-          const migratedStats = legacyStats ? {
-            stab: Number(rawStats.str) || 0,
-            hack: 0,
-            dex: Number(rawStats.agi) || 0,
-            agi: 0,
-            int: Number(rawStats.int) || 0,
-            mr: 0,
-            def: Number(rawStats.vit) || 0
-          } : rawStats;
-          const baseStats = statsFromStart(characterData.starts[startingType]);
-          const stats = {};
-          Object.keys(defaults.stats).forEach((key) => {
-            stats[key] = safeInt(migratedStats[key], baseStats[key], 0, 9999);
-          });
-          if (!validStartingType || !Object.keys(rawStats).length) {
-            Object.assign(stats, baseStats);
-          }
-
-          let exp = safeInt(saved.exp, 0, 0, 1_000_000_000);
-          let normalizedLevel = level;
-          let statPoints = safeInt(saved.statPoints, 0, 0, 1_000_000);
-          while (normalizedLevel < 99 && exp >= 30 + normalizedLevel * normalizedLevel * 18) {
-            exp -= 30 + normalizedLevel * normalizedLevel * 18;
-            normalizedLevel += 1;
-            statPoints = Math.min(1_000_000, statPoints + 3);
-          }
-          if (normalizedLevel >= 99) exp = 0;
-
-          const mapCandidate = maps.find((item) => item.id === saved.map && item.requirement <= normalizedLevel);
-          const map = mapCandidate || maps[0];
-          const inventory = Object.create(null);
-          if (isRecord(saved.inventory)) {
-            Object.entries(saved.inventory).slice(0, 100).forEach(([rawId, count]) => {
-              const safeName = String(rawId).slice(0, 60);
-              const safeCount = safeInt(count, 0, 0, 1_000_000);
-              if (!safeName || safeCount < 1 || safeName === '__proto__') return;
-              const itemId = Object.prototype.hasOwnProperty.call(itemDefinitions, safeName) ? safeName : (itemIdByName[safeName] || 'legacy:' + safeName);
-              if (itemId !== 'health_potion') inventory[itemId] = Math.min(1_000_000, (inventory[itemId] || 0) + safeCount);
-            });
-          }
-          const equipment = emptyEquipment();
-          if (isRecord(saved.equipment)) {
-            equipmentSlots.forEach(([slot]) => {
-              const itemId = saved.equipment[slot];
-              const item = typeof itemId === 'string' ? itemDefinitions[itemId] : null;
-              if (item && item.equipSlot === slot) equipment[slot] = itemId;
-            });
-          }
-          // 舊版未限制藥水持有量；讀取時保留既有數量，新購買才套用 99 瓶上限。
-          const savedPotionCount = safeInt(saved.potions, defaults.potions, 0, 1_000_000);
-          const now = Date.now();
-          const lastSeenValue = Number(saved.lastSeen);
-          const lastSeen = Number.isFinite(lastSeenValue) && lastSeenValue > 0
-            ? Math.min(now, lastSeenValue) : now;
-          const foeIndex = Number.isInteger(saved.foeIndex)
-            ? safeInt(saved.foeIndex, -1, -1, map.foes.length - 1) : -1;
-          const validFoeIndex = foeIndex >= 0 ? foeIndex : null;
-          const enemyHpValue = typeof saved.enemyHp === 'number' ? saved.enemyHp : NaN;
-
-          return {
-            saveVersion: SAVE_VERSION,
-            character,
-            startingType,
-            level: normalizedLevel,
-            exp,
-            gold: safeInt(saved.gold, defaults.gold, 0, 1_000_000_000_000),
-            kills: safeInt(saved.kills, 0, 0, 1_000_000_000_000),
-            statPoints,
-            stats,
-            weapon: safeInt(saved.weapon, defaults.weapon, 0, economyConfig.weapon_upgrade_cap),
-            potions: savedPotionCount,
-            map: map.id,
-            skill: Object.prototype.hasOwnProperty.call(skillsById, saved.skill) ? saved.skill : defaults.skill,
-            autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
-            inventory,
-            equipment,
-            focusKillsRemaining: safeInt(saved.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3)),
-            lastSeen,
-            currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
-            currentSp: typeof saved.currentSp === 'number' && Number.isFinite(saved.currentSp) ? saved.currentSp : null,
-            currentMp: typeof saved.currentMp === 'number' && Number.isFinite(saved.currentMp) ? saved.currentMp : null,
-            foeIndex: validFoeIndex,
-            enemyHp: Number.isFinite(enemyHpValue) && enemyHpValue > 0 ? enemyHpValue : null,
-            attackRemainder: typeof saved.attackRemainder === 'number' && Number.isFinite(saved.attackRemainder)
-              ? Math.max(0, Math.min(2500, saved.attackRemainder)) : 0,
-            currentEnemyKind: saved.currentEnemyKind === 'boss' && map.boss ? 'boss' : 'normal',
-            bossId: typeof saved.bossId === 'string' && map.boss && saved.bossId === map.boss.id ? saved.bossId : null,
-            bossTurn: safeInt(saved.bossTurn, 0, 0, 1000000),
-            bossPhase: safeInt(saved.bossPhase, 1, 1, 2),
-            bossBleedTurns: safeInt(saved.bossBleedTurns, 0, 0, 3),
-            bossClears: Array.isArray(saved.bossClears) ? [...new Set(saved.bossClears.filter((id) => maps.some((m) => m.boss && m.boss.id === id)))].slice(0, 20) : [],
-            mapsVisited: Array.isArray(saved.mapsVisited) ? [...new Set(saved.mapsVisited.filter((id) => maps.some((m) => m.id === id)))].slice(0, maps.length) : [map.id],
-            activeQuestId: questDefinitions.some((q) => q.id === saved.activeQuestId) && !(Array.isArray(saved.completedQuestIds) && saved.completedQuestIds.includes(saved.activeQuestId)) ? saved.activeQuestId : null,
-            questProgress: safeInt(saved.questProgress, 0, 0, Math.max(0, (questDefinitions.find((q) => q.id === saved.activeQuestId) || { amount: 0 }).amount)),
-            completedQuests: safeInt(saved.completedQuests, 0, 0, 1000000),
-            completedQuestIds: Array.isArray(saved.completedQuestIds) ? [...new Set(saved.completedQuestIds.filter((id) => questDefinitions.some((q) => q.id === id)))].slice(0, questDefinitions.length) : [],
-            craftedCount: safeInt(saved.craftedCount, 0, 0, 1000000),
-            bossKills: safeInt(saved.bossKills, 0, 0, 1000000),
-            achievementsUnlocked: Array.isArray(saved.achievementsUnlocked) ? [...new Set(saved.achievementsUnlocked.filter((id) => achievementDefinitions.some((a) => a.id === id)))] : []
-          };
+          return saveNormalizer.normalize(saved);
         } catch (_) {
           if (!attemptedBackupRestore) {
             attemptedBackupRestore = true;
@@ -466,7 +360,7 @@
               if (backup) return loadState();
             } catch (_) { /* 備份也無法讀取時保留預設狀態，不覆寫備份。 */ }
           }
-          return cloneDefaults();
+          return saveNormalizer.cloneDefaults();
         }
       }
       function startFor(characterId, typeIndex) {
