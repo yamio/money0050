@@ -70,6 +70,9 @@ assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','skill_tree.csv','character_talents.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
+assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must initialize skill effect system');
+assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
+assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-9'), 'HTML must load skill effect system before main');
 assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-9'), 'HTML must load skill tree system before main');
 for (const row of skillTree) {
   if (row.node_type === 'passive') assert.ok(effectIds.has(row.effect_id), 'passive node missing effect ' + row.node_id);
