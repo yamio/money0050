@@ -1,0 +1,304 @@
+// Data-driven class mastery, class skill trees and character talent progression.
+(function (root) {
+  'use strict';
+
+  const NODE_TYPES = new Set(['active', 'passive', 'chain', 'support', 'ultimate']);
+  const BRANCHES = new Set(['core', 'a', 'b']);
+
+  function integer(value, fallback = 0) {
+    const n = Number(value);
+    return Number.isSafeInteger(n) ? n : fallback;
+  }
+
+  function create(config = {}) {
+    const classRows = Array.isArray(config.classes) ? config.classes : [];
+    const nodeRows = Array.isArray(config.nodes) ? config.nodes : [];
+    const talentRows = Array.isArray(config.talents) ? config.talents : [];
+    const characterIds = new Set(Array.isArray(config.characterIds) ? config.characterIds : []);
+    const classes = Object.create(null), nodes = Object.create(null), talents = Object.create(null);
+    const nodesByClass = Object.create(null), talentsByCharacter = Object.create(null);
+
+    for (const row of classRows) {
+      const id = String(row.class_id || '').trim();
+      const cap = integer(row.mastery_cap);
+      const pointsPerLevel = integer(row.skill_points_per_level);
+      if (!id || classes[id] || !row.class_name || cap !== 100 || pointsPerLevel !== 1) {
+        throw new Error('class_mastery.csv 職業定義無效或重複：' + (id || 'empty'));
+      }
+      classes[id] = Object.freeze({
+        id, name: String(row.class_name), role: String(row.role || ''),
+        masteryCap: cap, skillPointsPerLevel: pointsPerLevel,
+        branchAName: String(row.branch_a_name || ''), branchBName: String(row.branch_b_name || '')
+      });
+      nodesByClass[id] = [];
+    }
+    if (Object.keys(classes).length !== 8) throw new Error('class_mastery.csv 必須定義 8 個職業');
+
+    for (const row of nodeRows) {
+      const id = String(row.node_id || '').trim();
+      const classId = String(row.class_id || '').trim();
+      const branchId = String(row.branch_id || '').trim();
+      const maxRank = integer(row.max_rank), cost = integer(row.skill_point_cost);
+      const mastery = integer(row.required_mastery_level);
+      const prereqId = String(row.prerequisite_node_id || '').trim();
+      const prereqRank = integer(row.prerequisite_rank);
+      const nodeType = String(row.node_type || '').trim();
+      if (!id || nodes[id] || !classes[classId] || !BRANCHES.has(branchId) ||
+          !NODE_TYPES.has(nodeType) || maxRank < 1 || maxRank > 5 ||
+          cost < 1 || cost > 10 || mastery < 1 || mastery > 100 ||
+          (nodeType === 'ultimate' && maxRank !== 1) ||
+          (prereqId && prereqRank < 1)) {
+        throw new Error('skill_tree.csv 節點定義無效或重複：' + (id || 'empty'));
+      }
+      const node = Object.freeze({
+        id, classId, branchId, name: String(row.node_name || id), type: nodeType,
+        maxRank, pointCost: cost, requiredMasteryLevel: mastery,
+        prerequisiteNodeId: prereqId || null, prerequisiteRank: prereqId ? prereqRank : 0,
+        skillId: String(row.skill_id || '').trim() || null,
+        effectId: String(row.effect_id || '').trim() || null,
+        exclusiveGroup: String(row.exclusive_group || '').trim() || null,
+        sortOrder: integer(row.sort_order), description: String(row.description || '')
+      });
+      nodes[id] = node;
+      nodesByClass[classId].push(node);
+    }
+    if (Object.keys(nodes).length !== 208) throw new Error('skill_tree.csv 必須定義 208 個節點');
+
+    for (const node of Object.values(nodes)) {
+      if (node.prerequisiteNodeId) {
+        const parent = nodes[node.prerequisiteNodeId];
+        if (!parent || parent.classId !== node.classId || node.prerequisiteRank > parent.maxRank) {
+          throw new Error('技能節點前置條件無效：' + node.id);
+        }
+      }
+    }
+    // Detect dependency cycles independently for every node.
+    const visiting = new Set(), visited = new Set();
+    function visit(id) {
+      if (visiting.has(id)) throw new Error('技能樹前置關係存在循環：' + id);
+      if (visited.has(id)) return;
+      visiting.add(id);
+      const parent = nodes[id].prerequisiteNodeId;
+      if (parent) visit(parent);
+      visiting.delete(id);
+      visited.add(id);
+    }
+    Object.keys(nodes).forEach(visit);
+
+    for (const classId of Object.keys(classes)) {
+      const classNodes = nodesByClass[classId];
+      const ids = new Set(classNodes.map(node => node.id));
+      if (classNodes.length !== 26) throw new Error('每個職業必須有 26 個技能節點：' + classId);
+      for (const branch of ['a', 'b']) {
+        const branchNodes = classNodes.filter(node => node.branchId === branch).sort((a, b) => a.sortOrder - b.sortOrder);
+        const coreRoot = classNodes.find(node => node.branchId === 'core' && node.sortOrder === 8);
+        if (branchNodes.length !== 9 || !coreRoot || branchNodes[0].prerequisiteNodeId !== coreRoot.id ||
+            branchNodes[8].type !== 'ultimate') {
+          throw new Error('職業分支結構無效：' + classId + '/' + branch);
+        }
+      }
+      const coreNodes = classNodes.filter(node => node.branchId === 'core');
+      if (coreNodes.length !== 8 || coreNodes.some(node => node.type === 'ultimate')) {
+        throw new Error('職業核心節點數量無效：' + classId);
+      }
+      const ultimates = classNodes.filter(node => node.type === 'ultimate');
+      if (ultimates.length !== 2 || !ultimates[0].exclusiveGroup ||
+          ultimates[0].exclusiveGroup !== ultimates[1].exclusiveGroup) {
+        throw new Error('職業終極技能互斥設定無效：' + classId);
+      }
+      if (classNodes.some(node => node.prerequisiteNodeId && !ids.has(node.prerequisiteNodeId))) {
+        throw new Error('職業技能樹存在跨職業前置節點：' + classId);
+      }
+    }
+
+    for (const row of talentRows) {
+      const id = String(row.talent_id || '').trim();
+      const characterId = String(row.character_id || '').trim();
+      const branchId = String(row.branch_id || '').trim();
+      const maxRank = integer(row.max_rank), cost = integer(row.point_cost);
+      const requiredLevel = integer(row.required_character_level);
+      const prereqId = String(row.prerequisite_talent_id || '').trim();
+      const prereqRank = integer(row.prerequisite_rank);
+      if (!id || talents[id] || !characterIds.has(characterId) ||
+          !['a', 'b'].includes(branchId) || row.talent_type !== 'passive' ||
+          maxRank < 1 || maxRank > 5 || cost < 1 || cost > 10 ||
+          requiredLevel < 1 || requiredLevel > 200 || (prereqId && prereqRank < 1)) {
+        throw new Error('character_talents.csv 天賦定義無效或重複：' + (id || 'empty'));
+      }
+      const talent = Object.freeze({
+        id, characterId, branchId, name: String(row.talent_name || id),
+        maxRank, pointCost: cost, requiredCharacterLevel: requiredLevel,
+        prerequisiteTalentId: prereqId || null, prerequisiteRank: prereqId ? prereqRank : 0,
+        effectId: String(row.effect_id || '').trim() || null,
+        description: String(row.description || ''), sortOrder: integer(row.sort_order)
+      });
+      talents[id] = talent;
+      (talentsByCharacter[characterId] ||= []).push(talent);
+    }
+    if (Object.keys(talents).length !== 64) throw new Error('character_talents.csv 必須定義 64 個角色天賦節點');
+    for (const talent of Object.values(talents)) {
+      if (talent.prerequisiteTalentId) {
+        const parent = talents[talent.prerequisiteTalentId];
+        if (!parent || parent.characterId !== talent.characterId || parent.branchId !== talent.branchId ||
+            talent.prerequisiteRank > parent.maxRank) {
+          throw new Error('角色天賦前置條件無效：' + talent.id);
+        }
+      }
+    }
+
+    function createProgress(characterId, activeClassId) {
+      const selectedCharacter = characterIds.has(characterId) ? characterId : [...characterIds][0];
+      const selectedClass = classes[activeClassId] ? activeClassId : Object.keys(classes)[0];
+      const classProgress = Object.create(null);
+      Object.keys(classes).forEach(id => {
+        classProgress[id] = {
+          masteryLevel: 1, masteryExp: 0, skillPoints: 0, nodeRanks: {},
+          builds: [
+            { buildId: 'build_1', name: '配置一', activeSkills: [], passiveSkills: [] },
+            { buildId: 'build_2', name: '配置二', activeSkills: [], passiveSkills: [] }
+          ],
+          activeBuildId: 'build_1'
+        };
+      });
+      return {
+        schemaVersion: 1, activeClassId: selectedClass, classProgress,
+        characterTalentProgress: { characterId: selectedCharacter, points: 0, nodeRanks: {} }
+      };
+    }
+
+    function cloneProgress(progress) {
+      return JSON.parse(JSON.stringify(progress));
+    }
+
+    function investedCost(classId, nodeRanks = {}) {
+      return Object.entries(nodeRanks).reduce((sum, [id, rank]) => {
+        const node = nodes[id];
+        if (!node || node.classId !== classId) return sum;
+        return sum + integer(rank) * node.pointCost;
+      }, 0);
+    }
+
+    function validateClassProgress(classId, data) {
+      if (!classes[classId] || !data || typeof data !== 'object' || Array.isArray(data)) return '職業進度格式無效：' + classId;
+      const level = integer(data.masteryLevel, -1), exp = integer(data.masteryExp, -1), points = integer(data.skillPoints, -1);
+      if (level < 1 || level > classes[classId].masteryCap || exp < 0 || points < 0 ||
+          points + investedCost(classId, data.nodeRanks || {}) !== (level - 1) * classes[classId].skillPointsPerLevel) {
+        return '職業熟練度或技能點總量不一致：' + classId;
+      }
+      const ranks = data.nodeRanks || {};
+      if (!ranks || typeof ranks !== 'object' || Array.isArray(ranks)) return '技能節點投資格式無效：' + classId;
+      for (const [nodeId, rankValue] of Object.entries(ranks)) {
+        const node = nodes[nodeId], rank = integer(rankValue, -1);
+        if (!node || node.classId !== classId || rank < 1 || rank > node.maxRank ||
+            level < node.requiredMasteryLevel) return '技能節點投資無效：' + nodeId;
+        if (node.prerequisiteNodeId && integer(ranks[node.prerequisiteNodeId]) < node.prerequisiteRank) {
+          return '技能節點缺少前置條件：' + nodeId;
+        }
+      }
+      const groups = new Set();
+      for (const [nodeId, rank] of Object.entries(ranks)) {
+        const node = nodes[nodeId];
+        if (rank > 0 && node.exclusiveGroup) {
+          if (groups.has(node.exclusiveGroup)) return '互斥技能節點不可同時投資：' + node.exclusiveGroup;
+          groups.add(node.exclusiveGroup);
+        }
+      }
+      return true;
+    }
+
+    function validateProgress(progress) {
+      if (!progress || typeof progress !== 'object' || progress.schemaVersion !== 1 ||
+          !classes[progress.activeClassId] || !progress.classProgress ||
+          typeof progress.classProgress !== 'object') return '職業技能進度根結構無效。';
+      for (const classId of Object.keys(classes)) {
+        const result = validateClassProgress(classId, progress.classProgress[classId]);
+        if (result !== true) return result;
+      }
+      const talentProgress = progress.characterTalentProgress;
+      if (!talentProgress || !characterIds.has(talentProgress.characterId) ||
+          !Number.isSafeInteger(talentProgress.points) || talentProgress.points < 0 ||
+          !talentProgress.nodeRanks || typeof talentProgress.nodeRanks !== 'object' ||
+          Array.isArray(talentProgress.nodeRanks)) return '角色天賦進度格式無效。';
+      for (const [talentId, rankValue] of Object.entries(talentProgress.nodeRanks)) {
+        const talent = talents[talentId], rank = integer(rankValue, -1);
+        if (!talent || talent.characterId !== talentProgress.characterId ||
+            rank < 1 || rank > talent.maxRank) return '角色天賦節點投資無效：' + talentId;
+        if (talent.prerequisiteTalentId &&
+            integer(talentProgress.nodeRanks[talent.prerequisiteTalentId]) < talent.prerequisiteRank) {
+          return '角色天賦缺少前置條件：' + talentId;
+        }
+      }
+      return true;
+    }
+
+    function grantMasteryLevel(progress, classId) {
+      if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
+      const next = cloneProgress(progress), data = next.classProgress[classId];
+      if (data.masteryLevel >= classes[classId].masteryCap) return { ok: false, reason: '職業熟練度已達上限。' };
+      data.masteryLevel += 1;
+      data.skillPoints += classes[classId].skillPointsPerLevel;
+      return { ok: true, progress: next, masteryLevel: data.masteryLevel, skillPoints: data.skillPoints };
+    }
+
+    function canInvest(progress, classId, nodeId) {
+      const node = nodes[nodeId], data = progress && progress.classProgress && progress.classProgress[classId];
+      if (!node || node.classId !== classId || !data) return { ok: false, reason: '技能節點或職業進度不存在。' };
+      const currentRank = integer(data.nodeRanks[nodeId]);
+      if (currentRank >= node.maxRank) return { ok: false, reason: '技能節點已達最高階。' };
+      if (data.masteryLevel < node.requiredMasteryLevel) return { ok: false, reason: '職業熟練度不足。' };
+      if (data.skillPoints < node.pointCost) return { ok: false, reason: '職業技能點不足。' };
+      if (node.prerequisiteNodeId && integer(data.nodeRanks[node.prerequisiteNodeId]) < node.prerequisiteRank) {
+        return { ok: false, reason: '尚未滿足前置技能節點。' };
+      }
+      if (node.exclusiveGroup && Object.entries(data.nodeRanks).some(([id, rank]) =>
+        rank > 0 && nodes[id] && nodes[id].exclusiveGroup === node.exclusiveGroup && id !== nodeId)) {
+        return { ok: false, reason: '已選擇互斥的終極技能。' };
+      }
+      return { ok: true, node, currentRank };
+    }
+
+    function investNode(progress, classId, nodeId) {
+      const check = canInvest(progress, classId, nodeId);
+      if (!check.ok) return check;
+      const next = cloneProgress(progress), data = next.classProgress[classId];
+      data.skillPoints -= check.node.pointCost;
+      data.nodeRanks[nodeId] = check.currentRank + 1;
+      return { ok: true, progress: next, rank: data.nodeRanks[nodeId], skillPoints: data.skillPoints };
+    }
+
+    function resetClassTree(progress, classId) {
+      if (!classes[classId] || !progress.classProgress[classId]) return { ok: false, reason: '職業不存在。' };
+      const next = cloneProgress(progress), data = next.classProgress[classId];
+      const refunded = investedCost(classId, data.nodeRanks);
+      data.skillPoints += refunded;
+      data.nodeRanks = {};
+      data.builds.forEach(build => { build.activeSkills = []; build.passiveSkills = []; });
+      return { ok: true, progress: next, refunded, skillPoints: data.skillPoints };
+    }
+
+    function investTalent(progress, characterLevel, talentId) {
+      const talent = talents[talentId], current = progress && progress.characterTalentProgress;
+      if (!talent || !current || talent.characterId !== current.characterId) return { ok: false, reason: '角色天賦不存在或角色不符。' };
+      const rank = integer(current.nodeRanks[talentId]);
+      if (rank >= talent.maxRank) return { ok: false, reason: '角色天賦已達最高階。' };
+      if (integer(characterLevel) < talent.requiredCharacterLevel) return { ok: false, reason: '角色等級不足。' };
+      if (current.points < talent.pointCost) return { ok: false, reason: '角色天賦點不足。' };
+      if (talent.prerequisiteTalentId && integer(current.nodeRanks[talent.prerequisiteTalentId]) < talent.prerequisiteRank) {
+        return { ok: false, reason: '尚未滿足前置天賦。' };
+      }
+      const next = cloneProgress(progress), data = next.characterTalentProgress;
+      data.points -= talent.pointCost;
+      data.nodeRanks[talentId] = rank + 1;
+      return { ok: true, progress: next, rank: rank + 1, points: data.points };
+    }
+
+    return Object.freeze({
+      classes: Object.freeze(classes), nodes: Object.freeze(nodes), talents: Object.freeze(talents),
+      nodesByClass: Object.freeze(nodesByClass), talentsByCharacter: Object.freeze(talentsByCharacter),
+      createProgress, validateProgress, validateClassProgress, grantMasteryLevel,
+      canInvest, investNode, resetClassTree, investTalent, investedCost
+    });
+  }
+
+  root.TalesWeaverSkillTreeSystem = Object.freeze({ create });
+})(window);
