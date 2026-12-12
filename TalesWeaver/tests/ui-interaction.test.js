@@ -103,6 +103,10 @@ const buildButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.buildSkill
 assert.ok(buildButton,'learned active skill should expose Build rotation control');
 classSkillPanel.handlers.click.at(-1)({target:buildButton});
 assert.deepEqual(calls.shift(),['build','slash_1'],'Build rotation click must invoke its callback');
+const buildTwo=roots.skillBuildSummary.find(el=>el.dataset&&el.dataset.buildSelect==='build_2');
+assert.ok(buildTwo,'second Build switch control should render');
+classSkillPanel.handlers.click.at(-1)({target:buildTwo});
+assert.deepEqual(calls.shift(),['switchBuild','build_2'],'Build switch must invoke its callback');
 const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
 assert.ok(resetButton,'reset control should render when invested ranks exist');
 classSkillPanel.handlers.click.at(-1)({target:resetButton});
