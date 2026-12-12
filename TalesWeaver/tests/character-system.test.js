@@ -20,7 +20,7 @@ assert.equal(character.attackPower(),45);assert.equal(character.magicAttackPower
 assert.equal(character.expNeeded(),110);
 character.applyPlayerStatus('slow',4000,.25);assert.equal(character.playerStatusMagnitude('slow'),.25);
 character.applyPlayerStatus('poison',1000,.1);
-assert.ok(Math.abs(character.attackInterval()-2734.375<.001);
+assert.ok(Math.abs(character.attackInterval()-2734.375)<.001);
 character.advanceResources(1000);
 assert.equal(hp,98);assert.ok(sp>13.3&&sp<13.5);assert.ok(mp>21.1&&mp<21.3);
 assert.equal(enemyHp,21);assert.equal(regenFlag.type,'regen');assert.equal(defeats,0);
