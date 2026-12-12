@@ -23,3 +23,5 @@ jobs:
         run: node TalesWeaver/tests/equipment-system.test.js
       - name: Test NPC shop system
         run: node TalesWeaver/tests/shop-system.test.js
+      - name: Test monster affix combat integration
+        run: node TalesWeaver/tests/monster-affix-integration.test.js
