@@ -26,7 +26,7 @@ const targetStatus=TalesWeaverEquipmentAffixTargetStatusSystem.create();
 const foe={id:'status_test',name:'狀態測試魔物',isBoss:false};
 targetStatus.apply(foe,[{type:'bleed_dot',magnitude:.12,duration:3},{type:'stun',magnitude:.1,duration:1},{type:'fear',magnitude:.1,duration:2}]);
 const tick1=targetStatus.tick(foe,1000);
-assert.equal(tick1.damage,40,'DoT damage scales at 3% max HP for this magnitude');
+assert.equal(tick1.damage,30,'DoT damage scales at 3% max HP for this magnitude');
 assert.equal(tick1.skipTurn,true,'stun cancels one enemy action');
 assert.ok(tick1.active.includes('fear'));
 assert.equal(tick1.damageMultiplier,.8,'fear reduces the target attack power for its full duration');
