@@ -13,6 +13,20 @@ const {
 }=d;
 let activeQuestTab='inProgress';
 let activeAchievementTab='incomplete';
+function showScreen(name){$('startScreen').hidden=name!=='start';$('characterScreen').hidden=name!=='characters';$('gameScreen').hidden=name!=='game';}
+function renderStartingPreview(characterId,typeIndex){
+ const character=characters[characterId]||characters.boris,select=$('startingTypeChoice');select.replaceChildren();
+ character.starts.forEach((start,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=start.weapon+'｜'+start.type;select.append(option);});
+ const selected=Math.max(0,Math.min(character.starts.length-1,typeIndex));select.value=String(selected);
+ const start=character.starts[selected],stats=$('startingStats');stats.replaceChildren();
+ [['HP','hp'],['MP','mp'],['SP','sp'],['STAB','stab'],['HACK','hack'],['INT','int'],['DEF','def'],['MR','mr'],['DEX','dex'],['AGI','agi']].forEach(([label,key])=>{const item=document.createElement('div');item.className='starting-stat';const name=document.createElement('span');name.textContent=label;const displayedValue=key==='sp'?start.sp+start.int*20:(key==='mp'?start.mp+start.int*10:start[key]);const value=document.createElement('b');value.textContent=displayedValue;item.append(name,value);stats.append(item);});
+ return selected;
+}
+function renderCharacterChoices(selectedCharacter,selectedType,onSelect){
+ const root=$('characterChoices');root.replaceChildren();
+ Object.entries(characters).forEach(([id,character])=>{const selected=selectedCharacter===id,button=document.createElement('button');button.type='button';button.className='character-card'+(selected?' selected':'');button.setAttribute('aria-pressed',String(selected));const image=document.createElement('img');image.src='assets/'+(character.fullBody||character.portrait);image.alt='';if(!character.fullBody)image.className='portrait';const label=document.createElement('span');label.textContent=character.name;button.append(image,label);button.addEventListener('click',()=>onSelect(id));root.append(button);});
+ return renderStartingPreview(selectedCharacter,selectedType);
+}
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
         Array.from(skillSelect.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
@@ -247,7 +261,7 @@ function bindGameEvents(h){
  document.getElementById('skillSelect').addEventListener('change',event=>h.skillChange(event.target.value));
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
 }
-return Object.freeze({renderGame,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
+return Object.freeze({showScreen,renderCharacterChoices,renderStartingPreview,renderGame,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
 }
 g.TalesWeaverUIController=Object.freeze({create});
 })(window);
