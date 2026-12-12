@@ -297,9 +297,9 @@
       if (!talentProgress || talentProgress.characterId !== progress.characterId || !characterIds.has(talentProgress.characterId) ||
           !Number.isSafeInteger(talentProgress.points) || talentProgress.points < 0 ||
           !Number.isSafeInteger(talentProgress.earnedPoints) || talentProgress.earnedPoints < 0 ||
-          talentProgress.points + investedTalentCost(talentProgress.nodeRanks) !== talentProgress.earnedPoints ||
           !talentProgress.nodeRanks || typeof talentProgress.nodeRanks !== 'object' ||
-          Array.isArray(talentProgress.nodeRanks)) return '角色天賦進度格式無效。';
+          Array.isArray(talentProgress.nodeRanks) ||
+          talentProgress.points + investedTalentCost(talentProgress.nodeRanks) !== talentProgress.earnedPoints) return '角色天賦進度格式無效。';
       for (const [talentId, rankValue] of Object.entries(talentProgress.nodeRanks)) {
         const talent = talents[talentId], rank = integer(rankValue, -1);
         if (!talent || talent.characterId !== talentProgress.characterId ||
