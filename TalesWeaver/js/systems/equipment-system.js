@@ -135,7 +135,7 @@
       }
       const destroyChance = (1 - clamp(num(rate.success_rate), 0, 1)) * clamp(num(rate.failure_destroy_rate), 0, 1);
       const destroyRoll = clamp(num(random()), 0, 0.999999999);
-      if (destroyRoll < destroyChance && !(protectedBy && String(protectedBy.prevents_destroy).toLowerCase() === 'true')) {
+      if (destroyRoll < clamp(num(rate.failure_destroy_rate), 0, 1) && !(protectedBy && String(protectedBy.prevents_destroy).toLowerCase() === 'true')) {
         return { success: false, destroyed: true, instance: null, reason: 'destroyed' };
       }
       return {
