@@ -55,7 +55,9 @@ function create(config={}){
   const configured=Boolean(build&&build.activeSkillsConfigured),order=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
   const candidates=Object.values(byNode).filter(skill=>{
    const node=tree.nodes[skill.nodeId];
-   return skill.classId===classId&&skill.type==='chain'&&node&&node.prerequisiteNodeId===source.nodeId&&
+   let triggerNode=node&&node.prerequisiteNodeId?tree.nodes[node.prerequisiteNodeId]:null;
+   while(triggerNode&&!triggerNode.skillId&&triggerNode.prerequisiteNodeId)triggerNode=tree.nodes[triggerNode.prerequisiteNodeId];
+   return skill.classId===classId&&skill.type==='chain'&&triggerNode&&triggerNode.id===source.nodeId&&
     (Number(data.nodeRanks[skill.nodeId])||0)>0&&(Number(cooldowns[skill.id])||0)<=turn&&(!configured||order.includes(skill.id));
   });
   candidates.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
