@@ -16,6 +16,10 @@ const defense=system.trigger('on_damage_taken',{damage:100,log:false});assert.eq
 const drop=system.trigger('on_drop',{log:false});assert.equal(drop.dropMultiplier,.1);
 const revive=system.trigger('on_lethal',{log:false});assert.equal(revive.revive,true);assert.equal(revive.healing,20);
 assert.equal(system.getActiveCount(),4);
+affixes.push({name:'暈擊 I',effect_type:'proc',trigger:'on_hit',effect_code:'stun',proc_chance:1,effect_value:.1});
+const control=system.trigger('on_hit',{damage:10,log:false});
+assert.equal(control.statusEffects.length,1);
+assert.equal(control.statusEffects[0].type,'stun');
 console.log('Equipment affix effect system tests passed.');
 
 const targetStatus=TalesWeaverEquipmentAffixTargetStatusSystem.create();
@@ -25,6 +29,7 @@ const tick1=targetStatus.tick(foe,1000);
 assert.equal(tick1.damage,40,'DoT damage is capped at 4% max HP per tick');
 assert.equal(tick1.skipTurn,true,'stun cancels one enemy action');
 assert.ok(tick1.active.includes('fear'));
+assert.equal(tick1.damageMultiplier,.8,'fear reduces the target attack power for its full duration');
 const tick2=targetStatus.tick(foe,1000);
 assert.equal(tick2.damage,40);
 assert.equal(tick2.skipTurn,false,'stun expires after one enemy action');
