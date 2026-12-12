@@ -41,7 +41,7 @@
         }
         return result;
       }
-      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, equipmentAffixPoolRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('class_mastery_progression.csv'),
         loadCSV('skill_tree.csv'),
@@ -64,7 +64,7 @@
         loadCSV('monster_affixes.csv'),
         loadCSV('monster_affix_effects.csv'),
         loadCSV('monster_affix_rules.csv'),
-        loadCSV('monster_affix_compatibility.csv'), loadCSV('equipment_quality.csv'), loadCSV('equipment_affixes.csv'), loadCSV('upgrade_rates.csv'), loadCSV('upgrade_protection.csv'), loadCSV('durability.csv'), loadCSV('equipment_upgrade_costs.csv'), loadCSV('equipment_repair.csv'), loadCSV('npcs.csv'), loadCSV('shop_inventory.csv')
+        loadCSV('monster_affix_compatibility.csv'), loadCSV('equipment_quality.csv'), loadCSV('equipment_affixes.csv'), loadCSV('equipment_affix_pools.csv'), loadCSV('upgrade_rates.csv'), loadCSV('upgrade_protection.csv'), loadCSV('durability.csv'), loadCSV('equipment_upgrade_costs.csv'), loadCSV('equipment_repair.csv'), loadCSV('npcs.csv'), loadCSV('shop_inventory.csv')
       ]);
       Progression.loadTable(levelProgressionRows);
       const skillTreeSystem = window.TalesWeaverSkillTreeSystem.create({
@@ -343,7 +343,7 @@
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
-      const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
+      const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,pools:equipmentAffixPoolRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
       const equipmentRepairConfig=equipmentRepairRows.find(row=>row.repair_id==='standard')||equipmentRepairRows[0];
       const equipmentAffixDefinitions=Object.fromEntries(equipmentAffixRows.map(row=>[row.affix_id,row]));
@@ -366,7 +366,7 @@
       state.classGuardTurns = safeInt(state.classGuardTurns, 0, 0, 100);
       state.classGuardRate = Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0));
       function newEquipmentInstanceId(){return 'gear-'+Date.now().toString(36)+'-'+(++equipmentInstanceSequence).toString(36)+'-'+Math.floor(Math.random()*0x7fffffff).toString(36);}
-      function makeEquipmentInstance(itemId,legacy=false,dropLevel=state.level){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:Math.max(item.requiredLevel,Math.min(200,Number(dropLevel)||state.level))});}
+      function makeEquipmentInstance(itemId,legacy=false,dropLevel=state.level){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,equipSlot:item.equipSlot,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:Math.max(item.requiredLevel,Math.min(200,Number(dropLevel)||state.level))});}
       if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;const quantity=safeInt(count,0,0,100000),reserved=Object.values(oldSlots).filter(Boolean).length,room=Math.max(0,5000-state.equipmentInstances.length-reserved),converted=Math.min(quantity,room);for(let i=0;i<converted;i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}if(converted>=quantity)delete state.inventory[id];else state.inventory[id]=quantity-converted;});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
       else{state.equipmentInstances=state.equipmentInstances.filter(inst=>equipmentSystem.validateInstance(inst,itemDefinitions));equipmentSlots.forEach(([slot])=>{const id=state.equipment[slot];if(id&&!state.equipmentInstances.some(inst=>inst.instanceId===id))state.equipment[slot]=null;});}
       const characterSystem = window.TalesWeaverCharacterSystem.create({
