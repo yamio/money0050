@@ -41,10 +41,11 @@ const progress={
 const talentNode={id:'boris_talent_a_01',characterId:'boris',branchId:'a',name:'劍士之魂基礎',maxRank:3,pointCost:1,requiredCharacterLevel:1,prerequisiteTalentId:null,effectId:null,description:'測試角色天賦'};
 progress.characterTalentProgress={points:1,earnedPoints:1,nodeRanks:{}};
 const node={id:'sw_core_01',name:'基本斬擊',classId:'swordsman',branchId:'core',type:'active',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
+const passiveNode={id:'sw_passive_01',name:'被動測試',classId:'swordsman',branchId:'core',type:'passive',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
 const calls=[];
 const classes={swordsman:{id:'swordsman',name:'劍士',role:'近戰輸出',masteryCap:100,branchAName:'猛攻',branchBName:'防禦'}};
 const skillTreeSystem={
- classes,nodes:{[node.id]:node},nodesByClass:{swordsman:[node]},talents:{[talentNode.id]:talentNode},talentsByCharacter:{boris:[talentNode]},
+ classes,nodes:{[node.id]:node,[passiveNode.id]:passiveNode},nodesByClass:{swordsman:[node,passiveNode]},talents:{[talentNode.id]:talentNode},talentsByCharacter:{boris:[talentNode]},
  masteryExpRequired:()=>100,
  canInvest:(p,c,n)=>({ok:true,reason:''}),canInvestTalent:(p,l,id)=>({ok:true,reason:''})
 };
@@ -63,7 +64,7 @@ const ui=ctx.window.TalesWeaverUIController.create({
 });
 
 ui.renderSkillTree();
-ui.bindGameEvents({toggleBuildSkill:id=>calls.push(['build',id]),moveBuildSkill:(id,direction)=>calls.push(['move',id,direction])});
+ui.bindGameEvents({toggleBuildSkill:id=>calls.push(['build',id]),switchBuild:id=>calls.push(['switchBuild',id]),toggleBuildPassive:id=>calls.push(['toggleBuildPassive',id]),moveBuildSkill:(id,direction)=>calls.push(['move',id,direction])});
 assert.equal(roots.classChoiceList.children.length,1,'unselected character should see class choices');
 const classButton=roots.classChoiceList.children[0];
 assert.equal(classButton.disabled,false,'class choice must be enabled before selection');
@@ -107,6 +108,12 @@ const buildTwo=roots.skillBuildSummary.find(el=>el.dataset&&el.dataset.buildSele
 assert.ok(buildTwo,'second Build switch control should render');
 classSkillPanel.handlers.click.at(-1)({target:buildTwo});
 assert.deepEqual(calls.shift(),['switchBuild','build_2'],'Build switch must invoke its callback');
+progress.classProgress.swordsman.nodeRanks[passiveNode.id]=1;
+ui.renderSkillTree();
+const passiveToggle=roots.skillNodeList.find(el=>el.dataset&&el.dataset.buildPassive===passiveNode.id);
+assert.ok(passiveToggle,'invested passive should expose active Build toggle');
+classSkillPanel.handlers.click.at(-1)({target:passiveToggle});
+assert.deepEqual(calls.shift(),['toggleBuildPassive',passiveNode.id],'passive assignment must invoke its callback');
 const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
 assert.ok(resetButton,'reset control should render when invested ranks exist');
 classSkillPanel.handlers.click.at(-1)({target:resetButton});
