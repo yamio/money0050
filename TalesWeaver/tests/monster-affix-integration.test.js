@@ -7,6 +7,7 @@ const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const combatSource = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 const monsterRuntime = fs.readFileSync(path.join(root, 'js/systems/monster-runtime-system.js'), 'utf8');
 const uiSource = fs.readFileSync(path.join(root, 'js/systems/ui-controller.js'), 'utf8');
+const characterSource = fs.readFileSync(path.join(root, 'js/systems/character-system.js'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
 const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
 const affixes = fs.readFileSync(path.join(root, 'database/monster_affixes.csv'), 'utf8').replace(/^\uFEFF/, '');
@@ -16,7 +17,7 @@ const codes = new Set(rows.map(row => row[1]));
 const required = ["proc_guard_low_hp","proc_regen_per_second","proc_lifesteal","proc_element_fire","proc_slow","proc_weaken_atk","proc_stagger","proc_first_strike","proc_reflect","proc_poison","proc_silence","proc_split_on_death","proc_execute_player","proc_shield_periodic","proc_survive_lethal","proc_element_lightning","proc_weaken_def","proc_freeze","proc_summon_minion","proc_shield_low_hp","proc_haste_window","proc_element_surge","proc_dread_aura","proc_mirror_clone","proc_phase_cataclysm","proc_world_guard","proc_phase_eternal","proc_primal_elements","proc_apocalypse_summon"];
 for (const code of required) {
   assert.ok(codes.has(code), 'missing CSV effect ' + code);
-  assert.ok(main.includes("'" + code + "'") || combatSource.includes("'" + code + "'") || monsterRuntime.includes("'" + code + "'"), 'missing combat integration ' + code);
+  assert.ok(main.includes("'" + code + "'") || combatSource.includes("'" + code + "'") || monsterRuntime.includes("'" + code + "'") || characterSource.includes("'" + code + "'"), 'missing combat integration ' + code);
 }
 assert.match(combatSource, /tryMonsterSplit\(foe\)/, 'split must intercept lethal damage');
 assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
@@ -24,7 +25,7 @@ assert.match(validator, /'silence'/, 'silence must be accepted by save import va
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
 assert.match(combatSource, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
 assert.match(monsterRuntime, /setEnemyHp\(Math\.min\(foeMaxHp\(foe\),getEnemyHp\(\)\+healed\)\)/, 'eternal phase must heal');
-assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
+assert.match(characterSource, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
 assert.ok(main.includes('haste_window') || combatSource.includes('haste_window'), 'timewarp must activate and persist a haste window');
 assert.match(uiSource, /active-effect-badge/, 'active monster shields and phases must be visible in battle UI');
 assert.match(combatSource, /options\.offline===true&&isOfflineBoss\(\)/, 'offline boss fights must be paused by combat controller');
