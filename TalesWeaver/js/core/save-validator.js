@@ -31,6 +31,24 @@
         return key + ' 必須是物件。';
       }
     }
+    if (value.monsterInstance !== undefined && value.monsterInstance !== null) {
+      const instance = value.monsterInstance;
+      if (!isPlainRecord(instance) || instance.schemaVersion !== 1 ||
+          typeof instance.instanceId !== 'string' || !instance.instanceId.trim() || instance.instanceId.length > 100 ||
+          typeof instance.monsterId !== 'string' || !instance.monsterId.trim() ||
+          typeof instance.rankId !== 'string' || !Number.isSafeInteger(instance.seed) || instance.seed < 0 ||
+          !Array.isArray(instance.affixIds) || instance.affixIds.length > 5 ||
+          !isPlainRecord(instance.stats) || !Number.isFinite(instance.stats.hp) || instance.stats.hp < 1 ||
+          !Number.isFinite(instance.currentHp) || instance.currentHp < 0 || instance.currentHp > instance.stats.hp ||
+          (instance.runtimeEffects !== undefined && (!Array.isArray(instance.runtimeEffects) || instance.runtimeEffects.length > 20))) {
+        return 'monsterInstance 個體資料格式無效。';
+      }
+      if (instance.affixIds.some(id => typeof id !== 'string' || !id.trim()) ||
+          new Set(instance.affixIds).size !== instance.affixIds.length) {
+        return 'monsterInstance 詞綴 ID 無效或重複。';
+      }
+    }
+
     for (const key of ['bossClears', 'mapsVisited', 'completedQuestIds', 'achievementsUnlocked']) {
       if (value[key] !== undefined && !Array.isArray(value[key])) {
         return key + ' 必須是陣列。';
