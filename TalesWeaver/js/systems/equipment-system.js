@@ -51,10 +51,9 @@
 
     function generateInstance(definition, options = {}) {
       const random = typeof options.random === 'function' ? options.random : Math.random;
-      const qualityWeights = [
-        ['common', 62], ['uncommon', 22], ['rare', 10],
-        ['epic', 4.5], ['legendary', 1.3], ['mythic', .2]
-      ].filter(([qualityId]) => qualities[qualityId]);
+      const qualityWeights = Object.values(qualities)
+        .map(row => [id(row.quality_id), Math.max(0, num(row.drop_weight))])
+        .filter(([qualityId, weight]) => qualities[qualityId] && weight > 0);
       const total = qualityWeights.reduce((sum, row) => sum + row[1], 0);
       let roll = clamp(num(random()), 0, .999999999) * total;
       let qualityId = 'common';
