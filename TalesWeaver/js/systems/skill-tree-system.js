@@ -147,8 +147,9 @@
     }
 
     function createProgress(characterId, activeClassId) {
-      const selectedCharacter = characterIds.has(characterId) ? characterId : [...characterIds][0];
-      const selectedClass = classes[activeClassId] ? activeClassId : Object.keys(classes)[0];
+      const selectedCharacter = characterIds.has(characterId) ? characterId : null;
+      if (!selectedCharacter) throw new Error('建立技能進度時必須提供有效角色 ID。');
+      const selectedClass = classes[activeClassId] ? activeClassId : null;
       const classProgress = Object.create(null);
       Object.keys(classes).forEach(id => {
         classProgress[id] = {
@@ -161,7 +162,7 @@
         };
       });
       return {
-        schemaVersion: 1, activeClassId: selectedClass, classProgress,
+        schemaVersion: 1, characterId: selectedCharacter, activeClassId: selectedClass, classProgress,
         characterTalentProgress: { characterId: selectedCharacter, points: 0, nodeRanks: {} }
       };
     }
@@ -208,14 +209,15 @@
 
     function validateProgress(progress) {
       if (!progress || typeof progress !== 'object' || progress.schemaVersion !== 1 ||
-          !classes[progress.activeClassId] || !progress.classProgress ||
+          !characterIds.has(progress.characterId) ||
+          (progress.activeClassId !== null && !classes[progress.activeClassId]) || !progress.classProgress ||
           typeof progress.classProgress !== 'object') return '職業技能進度根結構無效。';
       for (const classId of Object.keys(classes)) {
         const result = validateClassProgress(classId, progress.classProgress[classId]);
         if (result !== true) return result;
       }
       const talentProgress = progress.characterTalentProgress;
-      if (!talentProgress || !characterIds.has(talentProgress.characterId) ||
+      if (!talentProgress || talentProgress.characterId !== progress.characterId || !characterIds.has(talentProgress.characterId) ||
           !Number.isSafeInteger(talentProgress.points) || talentProgress.points < 0 ||
           !talentProgress.nodeRanks || typeof talentProgress.nodeRanks !== 'object' ||
           Array.isArray(talentProgress.nodeRanks)) return '角色天賦進度格式無效。';
@@ -229,6 +231,20 @@
         }
       }
       return true;
+    }
+
+    function normalizeProgress(saved, characterId) {
+      if (saved && saved.characterId === characterId && validateProgress(saved) === true) {
+        return cloneProgress(saved);
+      }
+      return createProgress(characterId);
+    }
+
+    function setActiveClass(progress, classId) {
+      if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
+      const next = cloneProgress(progress);
+      next.activeClassId = classId;
+      return { ok: true, progress: next };
     }
 
     function grantMasteryLevel(progress, classId) {
@@ -295,7 +311,7 @@
     return Object.freeze({
       classes: Object.freeze(classes), nodes: Object.freeze(nodes), talents: Object.freeze(talents),
       nodesByClass: Object.freeze(nodesByClass), talentsByCharacter: Object.freeze(talentsByCharacter),
-      createProgress, validateProgress, validateClassProgress, grantMasteryLevel,
+      createProgress, normalizeProgress, validateProgress, validateClassProgress, setActiveClass, grantMasteryLevel,
       canInvest, investNode, resetClassTree, investTalent, investedCost
     });
   }
