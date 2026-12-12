@@ -41,8 +41,9 @@
         }
         return result;
       }
-      const [classRows, skillTreeRows, characterTalentRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
+        loadCSV('class_mastery_progression.csv'),
         loadCSV('skill_tree.csv'),
         loadCSV('character_talents.csv'),
         loadCSV('skill_effects.csv'),
@@ -66,7 +67,7 @@
       Progression.loadTable(levelProgressionRows);
       const skillTreeSystem = window.TalesWeaverSkillTreeSystem.create({
         classes: classRows, nodes: skillTreeRows, talents: characterTalentRows,
-        characterIds: Object.keys(characters)
+        masteryProgression: masteryProgressionRows, characterIds: Object.keys(characters)
       });
       const skillEffectSystem = window.TalesWeaverSkillEffectSystem.create({
         effects: skillEffectRows, skillTreeSystem
@@ -473,6 +474,20 @@
         addInventoryStack: (itemId, quantity) => { const item = itemDefinitions[itemId],owned = safeInt(state.inventory[itemId],0,0,1000000),max = Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;return true; },
         onInventoryChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; equipmentNeedsRender = true; },
         onProgressChange: () => { craftingNeedsRender = true; },
+        grantClassMasteryExp: amount => {
+          const current = state.skillProgressByCharacter && state.skillProgressByCharacter[state.character];
+          const classId = current && current.activeClassId;
+          if (!classId) return 0;
+          const result = skillTreeSystem.applyMasteryExperience(current, classId, amount);
+          if (!result.ok) return 0;
+          state.skillProgressByCharacter[state.character] = result.progress;
+          if (result.levelsGained > 0) {
+            pushLog('職業「' + skillTreeSystem.classes[classId].name + '」熟練度提升至 Lv.' +
+              result.masteryLevel + '，取得 ' + result.levelsGained + ' 點技能點。');
+          }
+          if (typeof uiController !== 'undefined') uiController.renderSkillTree();
+          return result.levelsGained;
+        },
         pushLog, toast, getSuppressLog: () => suppressLog, setDropLine: value => { $('dropLine').textContent = value; },
         trackQuestKill: foe => questSystem.trackKill(foe), checkAchievements: () => achievementSystem.check()
       });
