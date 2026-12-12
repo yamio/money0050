@@ -530,7 +530,7 @@
       const repairEquipment = (...args) => equipmentController.repairEquipment(...args);
       const shopController = window.TalesWeaverShopController.create({
         state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
-        getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
+        getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions, formatEquipmentStats, equipmentInstanceStats,
         shopNpcRoot: $('shopNpcList'), shopCatalogRoot: $('shopCatalog'),
         getSelectedNpcId: () => selectedNpcId, setSelectedNpcId: value => { selectedNpcId = value; },
         upgradeEquipment, repairEquipment, addInventoryItem,
