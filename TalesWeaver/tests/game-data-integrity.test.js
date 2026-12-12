@@ -149,7 +149,7 @@ assert.match(uiControllerSource, /data-skill-detail-panel/, 'skill details must 
 assert.match(uiControllerSource, /skillEffectSystem\.effects\[node\.effectId\]/, 'passive skill details must read the real effect data');
 assert.match(uiControllerSource, /skill\.powerMultiplier\+skill\.perRankMultiplier/, 'active skill details must calculate rank-specific power');
 for (const effect of ['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike']) assert.ok(uiControllerSource.includes("skill.effectType==='"+effect+"'"), 'skill details must explain effect type '+effect);
-assert.match(uiControllerSource, /真正由前置技能觸發的連鎖事件尚未實裝/, 'chain skill details must disclose that event-triggered chaining is not implemented');
+assert.match(uiControllerSource, /前置路徑中的主動技能成功命中後自動觸發/, 'chain skill details must explain its prerequisite hit trigger');
 assert.match(uiControllerSource, /skill\.resourceCost\+' '\+skill\.resourceType/, 'skill details must show resource cost and type');
 assert.match(uiControllerSource, /skill\.resourceType==='MP'\?'魔法攻擊/, 'skill details must distinguish physical and magical attack scaling');
 assert.match(uiControllerSource, /skill\.cooldownTurns\+' 回合'/, 'skill details must show cooldown');
