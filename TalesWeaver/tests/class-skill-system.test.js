@@ -5,7 +5,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'js/data-loader.js'),'utf8'),c
 vm.runInNewContext(fs.readFileSync(path.join(root,'js/systems/skill-tree-system.js'),'utf8'),context);
 vm.runInNewContext(fs.readFileSync(path.join(root,'js/systems/class-skill-system.js'),'utf8'),context);
 const parse=context.window.TalesWeaverData.parseCSV,read=n=>fs.readFileSync(path.join(root,'database',n),'utf8');
-const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),characterIds:['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']});
+const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds:['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']});
 const system=context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),skillTreeSystem:tree});
 assert.equal(Object.keys(system.skills).length,96);
 let p=tree.createProgress('boris','swordsman');
