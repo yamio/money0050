@@ -168,6 +168,11 @@
     .inventory-tabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px; }
     .inventory-tabs button { flex:1 1 68px; min-width:0; padding:7px 5px; font-size:10px; color:var(--muted); background:#f8faf6; border-color:#d4dfd7; }
     .inventory-tabs button.active { color:#fff; background:#548d86; border-color:#548d86; font-weight:800; }
+    .status-badges { display:flex; flex-wrap:wrap; gap:5px; min-height:18px; margin:5px 0 8px; }
+    .status-badge { display:inline-flex; align-items:center; padding:3px 6px; border:1px solid #c9a6a0; border-radius:4px; background:#fff1ed; color:#8f4942; font-size:10px; line-height:1.35; }
+    .enemy-status-badges .status-badge { background:#f4eee3; border-color:#cdbb98; color:#75572d; }
+    .status-empty { color:var(--muted); font-size:9px; }
+    .shop-equipment-comparison { padding:5px 7px; border-left:2px solid var(--cyan); background:var(--panel-2); }
     .inventory-sort { display:flex; justify-content:flex-end; align-items:center; gap:6px; margin:7px 0; color:var(--muted); font-size:11px; }
     .inventory-sort select { min-height:32px; max-width:160px; padding:4px 7px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text); }
     .equipment-comparison { color:var(--green); font-weight:600; }
@@ -338,6 +343,7 @@
             <div><div class="bar-head"><span>技能 SP</span><span id="spText">970 / 970</span></div><div class="bar"><i id="spFill" style="width:100%"></i></div></div>
             <div><div class="bar-head"><span>魔法 MP</span><span id="mpText">60 / 60</span></div><div class="bar"><i id="mpFill" style="width:100%"></i></div></div>
           </div>
+          <div class="status-badges" id="playerStatusBadges" aria-label="角色異常狀態"></div>
           <div class="stats">
             <div class="stat"><span>STAB</span><b id="stabValue">3</b></div>
             <div class="stat"><span>HACK</span><b id="hackValue">4</b></div>
@@ -401,6 +407,7 @@
         <section class="panel">
           <div class="battle-top"><div><div class="location" id="locationName">克蘭迪平原1</div><div class="enemy-name" id="enemyName">果凍雞</div><div class="enemy-affixes rank-normal" id="enemyAffixes" aria-label="魔物階級與詞綴"><span class="rank-badge">普通怪物</span><span class="affix-empty">無特殊詞綴</span></div><div class="enemy-sub" id="enemyLevel">Lv. 1 · HP 110</div></div><div class="enemy-sub" id="enemyCount">本區 0 隻</div></div>
           <div class="bars"><div><div class="bar-head"><span>魔物 HP</span><span id="enemyHpText">110 / 110</span></div><div class="bar"><i id="enemyFill" style="width:100%"></i></div></div></div>
+          <div class="status-badges enemy-status-badges" id="enemyStatusBadges" aria-label="魔物異常狀態"></div>
           <div class="battle-scene" aria-label="戰鬥場景"><div class="moon">☾</div><div class="combatants"><div class="sprite player" id="playerSprite"><img id="playerBattleImage" src="assets/fullbody-boris.gif" alt="波里斯"></div><div class="vs">VS</div><div class="sprite foe" id="enemySprite"><img id="enemyImage" src="assets/jelly-chicken.gif" alt="果凍雞"></div></div></div>
           <div class="battle-status" id="battleStatus">旅程開始了。冒險會在你離線時繼續。</div>
           <div class="battle-actions"><button class="primary" id="toggleBattle">暫停冒險</button><button id="manualAttack">施展技能</button></div>
@@ -499,10 +506,10 @@
    <script src="./js/systems/quest-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/achievement-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/combat-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261213-46" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261213-47" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261213-48" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261213-48" defer></script>
    <script src="./js/data/boss-abilities.js?v=20261213-46" defer></script>
-   <script src="./js/main.js?v=20261213-47" defer></script>
+   <script src="./js/main.js?v=20261213-48" defer></script>
 
 </body>
 </html>
