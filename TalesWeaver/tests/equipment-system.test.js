@@ -14,7 +14,8 @@ function csv(name) {
   });
 }
 assert.equal(csv('equipment_quality.csv').length, 6);
-assert.equal(csv('equipment_affixes.csv').length, 23);
+assert.ok(csv('equipment_affixes.csv').length >= 75, 'equipment affixes must include level tiers through T5');
+assert.equal(csv('equipment_quality.csv').filter(row => Number(row.min_level) >= 150).length, 1);
 assert.equal(csv('upgrade_rates.csv').length, 30);
 const system = TalesWeaverEquipmentSystem.create({
   qualities: csv('equipment_quality.csv'),
@@ -43,6 +44,11 @@ const generated = system.generateInstance(definition, {
 });
 assert.equal(system.validateInstance(generated, { test_blade: definition }), true);
 assert.ok(generated.affixes.length >= 1);
+assert.equal(new Set(generated.affixes.map(id => system.getAffix(id).stat)).size, generated.affixes.length, 'generated affixes must not repeat the same stat');
+const lowLevel = system.generateInstance(definition, { instanceId: 'low-level', level: 1, random: () => .999 });
+assert.ok(['common','uncommon'].includes(lowLevel.quality), 'level 1 cannot roll rare or higher quality');
+const endgame = system.generateInstance(definition, { instanceId: 'endgame', level: 180, random: () => .999 });
+assert.equal(endgame.quality, 'mythic', 'level 180 can roll mythic quality');
 const success = system.attemptUpgrade({ ...common, upgradeLevel: 0 }, { random: () => 0 });
 assert.equal(success.success, true);
 assert.equal(success.instance.upgradeLevel, 1);
