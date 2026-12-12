@@ -729,3 +729,12 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 Build 的 `activeSkills` 保存技能 ID 順序；新增 `activeSkillsConfigured` 布林欄位區分「未自訂，依資料表優先序輪替」與「玩家自訂清單」。自訂清單為空時不施放職業主動技能。舊存檔缺少此欄位時視為未自訂，不影響舊 Build。
 
 暫行限制：職業熟練度 EXP 來源／曲線、轉職金幣費用、技能重置費用、角色天賦點來源及第二組 Build 切換尚未定案或完成；目前職業切換與技能重置不收費，僅屬過渡 UI 行為。
+
+
+## 22. 職業熟練度經驗與技能點取得
+
+新增唯讀資料表 `database/class_mastery_progression.csv`，提供 Lv.1～100 的職業熟練度 EXP 門檻；累積升級需求 26,235 EXP。Skill Tree System 新增 `masteryExpRequired(level)` 與 `applyMasteryExperience(progress,classId,amount)`，會保留未達門檻 EXP、按升級數發放技能點，並在 Lv.100 封頂時清除溢出 EXP。存檔欄位仍使用既有 `masteryLevel`、`masteryExp`、`skillPoints`，SAVE_VERSION 不變。
+
+戰鬥獎勵流程在一般魔物擊殺後，將實際角色 EXP 的 5%（至少 1）轉為目前職業熟練 EXP；Boss 使用 2.5%（至少 1）。只有角色 EXP 大於 0 才計算熟練 EXP，等級差距倍率已先反映在角色 EXP 中。只有目前啟用職業取得；離線一般魔物沿用相同流程，離線 Boss 不產生獎勵。這些係數為第一版暫行平衡值，待實際遊玩數據校準。
+
+HTML 新增標題列快速跳轉至職業技能樹，面板移至左側欄首位；角色狀態同步顯示目前職業，技能樹面板顯示熟練度 EXP 進度條。角色等級 UI 上限同步修正為 Lv.200。
