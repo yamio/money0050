@@ -753,13 +753,10 @@
         const expRate = expMultiplierFor(foe.level);
         const focusSkill = skillsById.focus;
         const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
-        const foeStats = effectiveFoeStats(foe);
-        const rewardExp = Number(foeStats.exp) || 0;
-        const rewardGold = Number.isFinite(foe.gold) ? foe.gold : Math.max(0, Number(foeStats.goldMin) || 0);
-        const expAward = Math.floor(rewardExp * expRate * expBonus);
+        const expAward = Math.floor(foe.exp * expRate * expBonus);
         if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
-        state.gold = Math.min(1_000_000_000_000, state.gold + rewardGold);
-        const battleFee = Math.min(state.gold, Math.ceil(rewardGold * economyConfig.battle_fee_rate));
+        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
+        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
         state.gold -= battleFee;
         craftingNeedsRender = true;
         if (expAward > 0) gainExp(expAward);
@@ -781,9 +778,8 @@
         if (foe.isBoss) return defeatBoss(foe);
         const map = currentMap();
         state.kills += 1;
-        const rewardGold = Number.isFinite(foe.gold) ? foe.gold : Math.max(0, Number(effectiveFoeStats(foe).goldMin) || 0);
-        state.gold = Math.min(1_000_000_000_000, state.gold + rewardGold);
-        const battleFee = Math.min(state.gold, Math.ceil(rewardGold * economyConfig.battle_fee_rate));
+        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
+        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
         state.gold -= battleFee;
         craftingNeedsRender = true;
         const expRate = expMultiplierFor(foe.level);
