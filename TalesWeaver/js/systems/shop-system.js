@@ -11,7 +11,7 @@
       const rate = Number(row.buyback_rate);
       const level = Number(row.required_level);
       if (!id || npcs[id] || !String(row.name || '').trim() ||
-          !['merchant','buyer','service'].includes(role) ||
+          !['merchant','buyer','service','stat_reset'].includes(role) ||
           !Number.isFinite(rate) || rate < 0 || rate > 5 ||
           !Number.isInteger(level) || level < 1 || level > 200) {
         throw new Error('npcs.csv NPC 設定無效：' + (id || '空白 ID'));
