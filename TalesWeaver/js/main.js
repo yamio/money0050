@@ -1692,6 +1692,30 @@
           empty.textContent = '無特殊詞綴';
           $('enemyAffixes').append(empty);
         }
+        if (!currentFoe.isBoss) {
+          const activeStates = [];
+          const periodicShield = monsterRuntimeFlag('periodic_shield');
+          const lowShield = monsterRuntimeFlag('low_hp_shield');
+          const mirror = monsterRuntimeFlag('mirror_triggered');
+          const summons = monsterRuntimeFlag('summons_triggered');
+          const split = monsterRuntimeFlag('split_phase');
+          const haste = monsterRuntimeFlag('haste_window');
+          if (periodicShield && periodicShield.shield > 0) activeStates.push('週期護盾');
+          if (lowShield && lowShield.shield > 0) activeStates.push('低血量護盾');
+          if (mirror && mirror.active && mirror.shield > 0) activeStates.push('鏡像分身');
+          if (summons && summons.count > 0) activeStates.push('召喚支援 ×' + summons.count);
+          if (split && split.count > 0) activeStates.push('分裂階段 ' + split.count + '/2');
+          if (monsterRuntimeFlag('phase_cataclysm')) activeStates.push('災厄階段');
+          if (monsterRuntimeFlag('phase_eternal')) activeStates.push('永恆階段');
+          if (haste && haste.remaining > 0) activeStates.push('時序扭曲');
+          if (monsterRuntimeFlag('unyielding_used')) activeStates.push('不屈已觸發');
+          activeStates.forEach(label => {
+            const badge = document.createElement('span');
+            badge.className = 'affix-badge active-effect-badge';
+            badge.textContent = label;
+            $('enemyAffixes').append(badge);
+          });
+        }
         $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
         $('enemyImage').src = 'assets/' + currentFoe.image;
         $('enemyImage').alt = currentFoe.name;
