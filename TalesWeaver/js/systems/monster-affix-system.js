@@ -118,7 +118,7 @@
       stats.goldMax = Math.floor(stats.goldMax * (1 + goldBonus));
       stats.dropMultiplier = 1 + dropBonus;
       stats.hp = Math.max(1, Math.floor(stats.hp));
-      Object.keys(stats).forEach(key => { if (key !== 'hp' && key !== 'exp' && key !== 'goldMin' && key !== 'goldMax') stats[key] = Math.floor(stats[key]); });
+      Object.keys(stats).forEach(key => { if (!['hp', 'exp', 'goldMin', 'goldMax', 'dropMultiplier'].includes(key)) stats[key] = Math.floor(stats[key]); });
       return stats;
     }
 
