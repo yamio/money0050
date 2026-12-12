@@ -123,7 +123,7 @@ assert.match(normalizerSource, /safeInt\(saved\.level, defaults\.level, 1, 200\)
 assert.match(normalizerSource, /normalizedLevel >= 200 \? 0 :/, 'only level 200 should clear remaining EXP');
 assert.equal((combatSource.match(/monsterAffixEffect\(target, 'proc_poison'\)/g) || []).length, 1, 'poison proc must be evaluated once per enemy attack');
 for (const code of ['proc_slow','proc_weaken_atk','proc_weaken_def','proc_stagger','proc_freeze']) {
-  assert.equal((combatSource.match(new RegExp("monsterAffixEffect\\\\(target, '" + code + "'\\\\)", 'g')) || []).length, 1, code + ' must be evaluated once per enemy attack');
+  assert.equal(combatSource.split("monsterAffixEffect(target, '" + code + "')").length - 1, 1, code + ' must be evaluated once per enemy attack');
 }
 assert.equal(progression.length, 200);
 assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200}, (_,i)=>i+1));
