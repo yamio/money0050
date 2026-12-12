@@ -111,18 +111,6 @@ function renderGame(){
         updateMapListState();
         $('expPenalty').textContent = expPenaltyLabel(currentFoe);
         updateBossButton();
-        if (craftingNeedsRender) { renderCrafting(); craftingNeedsRender = false; }
-        if (shopNeedsRender) { renderShop(); shopNeedsRender = false; }
-        if (questNeedsRender) { renderQuests(); questNeedsRender = false; }
-        if (achievementNeedsRender) { renderAchievements(); achievementNeedsRender = false; }
-        if (inventoryNeedsRender) {
-          renderInventory();
-          inventoryNeedsRender = false;
-        }
-        if (equipmentNeedsRender) {
-          renderEquipment();
-          equipmentNeedsRender = false;
-        }
       
 }
 function renderEquipment(){
