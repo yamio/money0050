@@ -65,10 +65,11 @@
         }
         return result;
       }
-      const [characters, monsterRows, questRows] = await Promise.all([
+      const [characters, monsterRows, questRows, recipeRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
-        loadCSV('quests.csv')
+        loadCSV('quests.csv'),
+        loadCSV('recipes.csv')
       ]);
       const monstersById = Object.fromEntries(monsterRows.map(row => [row.monster_id, row]));
       const maps = [
@@ -233,15 +234,26 @@
         { maxFoeLevel: 12, ids: ['gear_iron_sword','gear_leather_cap','gear_chain_armor','gear_hunter_gloves','gear_wind_boots','gear_mana_pendant'] },
         { maxFoeLevel: 99, ids: ['gear_mage_staff','gear_scout_hood','gear_scale_armor','gear_precision_gauntlets','gear_swift_boots','gear_guard_amulet'] }
       ];
-      const craftingRecipes = [
-        { id: 'forest_blade', output: 'gear_forest_blade', level: 18, gold: 120, ingredients: { vine_core: 3, forest_essence: 5, moss_spore: 4 } },
-        { id: 'crystal_hood', output: 'gear_crystal_hood', level: 25, gold: 220, ingredients: { crystal_shard: 8, pure_crystal: 3, moon_dust: 4 } },
-        { id: 'ember_armor', output: 'gear_ember_armor', level: 35, gold: 360, ingredients: { ember_ore: 8, molten_shell: 5, volcano_core: 2 } },
-        { id: 'frost_boots', output: 'gear_frost_boots', level: 48, gold: 520, ingredients: { frost_pelt: 6, ice_dust: 8, ice_core: 2 } },
-        { id: 'ancient_staff', output: 'gear_ancient_staff', level: 60, gold: 850, ingredients: { ancient_fragment: 8, rune_stone: 6, ancient_gear: 4 } },
-        { id: 'rift_gauntlets', output: 'gear_rift_gauntlets', level: 75, gold: 1300, ingredients: { rift_essence: 8, chaos_crystal: 6, void_core: 3 } },
-        { id: 'dragon_circlet', output: 'gear_dragon_circlet', level: 88, gold: 2400, ingredients: { dragon_scale: 10, end_rune: 6, boss_core: 3 } }
-      ];
+      const craftingRecipes = recipeRows.map(row => {
+        const ingredients = {};
+        [1, 2, 3].forEach(index => {
+          const id = String(row['material_' + index + '_id'] || '').trim();
+          const count = Number(row['material_' + index + '_count']) || 0;
+          if (id && count > 0) ingredients[id] = count;
+        });
+        return {
+          id: row.recipe_id,
+          output: row.result_item_id,
+          level: Number(row.required_level),
+          gold: Number(row.gold_cost),
+          ingredients
+        };
+      });
+      if (!craftingRecipes.length || craftingRecipes.some(recipe =>
+        !recipe.id || !recipe.output || !Number.isFinite(recipe.level) ||
+        !Number.isFinite(recipe.gold) || recipe.gold < 0 ||
+        !Object.keys(recipe.ingredients).length
+      )) throw new Error('recipes.csv 資料驗證失敗');
       const questDefinitions = questRows.map(row => ({
         id: row.quest_id,
         name: row.name,
