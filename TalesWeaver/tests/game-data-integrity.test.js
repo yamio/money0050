@@ -21,6 +21,9 @@ const htmlIds = new Set([...htmlSource.matchAll(/id="([^"]+)"/g)].map(match => m
 for (const match of uiControllerSource.matchAll(/\$\('([^']+)'\)/g)) {
   assert.ok(htmlIds.has(match[1]), `UI controller references missing HTML element #${match[1]}`);
 }
+for (const match of uiControllerSource.matchAll(/getElementById\('([^']+)'\)/g)) {
+  assert.ok(htmlIds.has(match[1]), `UI controller directly references missing HTML element #${match[1]}`);
+}
 assert.doesNotMatch(mainSource, /\bconst\s+changeMap\b/, 'main must not retain a lexical changeMap binding');
 assert.match(mainSource, /changeMapHandler:\s*id\s*=>\s*worldSystem\.changeMap\(id\)/, 'map change handler is passed without a TDZ-prone binding');
 assert.doesNotMatch(uiControllerSource, /\bchangeMap\b/, 'UI controller must use the uniquely named map handler');
@@ -119,6 +122,9 @@ const normalizerSource = fs.readFileSync(path.join(root, 'js/core/save-normalize
 assert.match(normalizerSource, /safeInt\(saved\.level, defaults\.level, 1, 200\)/, 'save normalization must preserve levels through 200');
 assert.match(normalizerSource, /normalizedLevel >= 200 \? 0 :/, 'only level 200 should clear remaining EXP');
 assert.equal((combatSource.match(/monsterAffixEffect\(target, 'proc_poison'\)/g) || []).length, 1, 'poison proc must be evaluated once per enemy attack');
+for (const code of ['proc_slow','proc_weaken_atk','proc_weaken_def','proc_stagger','proc_freeze']) {
+  assert.equal((combatSource.match(new RegExp("monsterAffixEffect\\\\(target, '" + code + "'\\\\)", 'g')) || []).length, 1, code + ' must be evaluated once per enemy attack');
+}
 assert.equal(progression.length, 200);
 assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200}, (_,i)=>i+1));
 console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
