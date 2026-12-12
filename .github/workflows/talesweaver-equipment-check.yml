@@ -25,6 +25,8 @@ jobs:
         run: node TalesWeaver/tests/save-validator.test.js
       - name: Test save normalizer
         run: node TalesWeaver/tests/save-normalizer.test.js
+      - name: Test save round-trip
+        run: node TalesWeaver/tests/save-roundtrip.test.js
       - name: Test level 200 progression
         run: node TalesWeaver/tests/progression-system.test.js
       - name: Test class skill trees and character talents
