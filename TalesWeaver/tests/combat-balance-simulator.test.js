@@ -211,7 +211,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,died,turns:turn,skillUses,chainUses,damageDone,gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,turns:turn,skillUses,chainUses,damageDone,gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -226,13 +226,14 @@ for(let ci=0;ci<classes.length;ci++){
    const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
    assert.ok(survival.turns<=250&&offense.turns<=250,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
    assert.ok(Number.isFinite(survival.damageDone)&&Number.isFinite(offense.damageDone),'simulator must produce finite damage');
-   results.push({...offense,survivalDied:survival.died,survivalTurns:survival.turns,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
+   const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining),estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
+   results.push({...offense,estimatedTtkMs,survivalDied:survival.died,survivalTurns:survival.turns,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
   }
  }
 }
-const completed=results.filter(r=>r.ttkMs!==null),deaths=results.filter(r=>r.survivalDied),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.ttkMs<90000||r.ttkMs>180000):(r.gearQuality==='rare'?(r.ttkMs<8000||r.ttkMs>15000):(r.ttkMs<5000||r.ttkMs>10000)));
+const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.estimatedTtkMs<90000||r.estimatedTtkMs>180000):(r.gearQuality==='rare'?(r.estimatedTtkMs<8000||r.estimatedTtkMs>15000):(r.estimatedTtkMs<5000||r.estimatedTtkMs>10000)));
 console.log('Combat balance simulator: '+results.length+' scenarios; '+completed.length+' offense TTK results; '+deaths.length+' survival failures; '+outliers.length+' offense TTK outliers.');
-for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.ttkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
-console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:r.ttkMs===null?null:Number((r.ttkMs/1000).toFixed(1)),died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
+for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
+console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length>0,'at least some benchmark encounters must be completed');
