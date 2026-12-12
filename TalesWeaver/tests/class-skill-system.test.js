@@ -9,6 +9,8 @@ const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read(
 const system=context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),skillTreeSystem:tree});
 assert.equal(Object.keys(system.skills).length,96);
 let p=tree.createProgress('boris','swordsman');
+assert.equal(tree.setActiveBuild(p,'swordsman','build_2').progress.classProgress.swordsman.activeBuildId,'build_2','second Build can be selected');
+assert.equal(tree.setActiveBuild(p,'swordsman','invalid').ok,false,'invalid Build IDs are rejected');
 assert.equal(system.select(p,{},0),null,'uninvested skills are not available');
 for(let i=0;i<9;i++)p=tree.grantMasteryLevel(p,'swordsman').progress;
 p=tree.investNode(p,'swordsman','sw_core_01').progress;
