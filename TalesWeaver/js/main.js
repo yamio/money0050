@@ -319,6 +319,7 @@
       };
       const $ = (id) => document.getElementById(id);
       const saveManager = window.TalesWeaverSaveManager.createSaveManager(localStorage, SAVE_KEY, SAVE_BACKUP_KEY);
+      let attemptedBackupRestore = false;
       const saveNormalizer = window.TalesWeaverSaveNormalizer.createSaveNormalizer({
         SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
         maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
@@ -387,7 +388,6 @@
       let suppressLog = true;
       let lastResourceFallbackMessage = '';
 
-      let attemptedBackupRestore = false;
       function loadState() {
         try {
           const raw = saveManager.readPrimary();
