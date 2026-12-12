@@ -11,7 +11,7 @@ function csv(name) {
   return lines.map(line => Object.fromEntries(headers.map((key, i) => [key, line.split(',')[i] || ''])));
 }
 const items = Object.fromEntries(csv('items.csv').map(row => [row.item_id, {
-  name: row.name, sellable: row.sellable.toLowerCase() === 'true',
+  name: row.name, materialType: row.material_type || '', sellable: row.sellable.toLowerCase() === 'true',
   sellPrice: Number(row.sell_price), equipSlot: row.category === '武器' || ['頭部','身體','手部','腳部','飾品'].includes(row.category) ? 'equipment' : null
 }]));
 const system = TalesWeaverShopSystem.create({ npcs: csv('npcs.csv'), inventory: csv('shop_inventory.csv'), items });
