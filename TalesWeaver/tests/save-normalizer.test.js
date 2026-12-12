@@ -42,7 +42,8 @@ const combatState = normalizer.normalize({
   classSkillCooldowns: { cs_sw_core_03: 7, invalid: -1, bad: 1.5 },
   classSkillTurn: 5, classGuardTurns: 1, classGuardRate: 0.35,
   combatStats: { damageDealt: 12345, damageTaken: 4567, healing: 890 },
-  currentCombatStats: { damageDealt: 1200, damageTaken: 300, healing: 150 }
+  currentCombatStats: { damageDealt: 1200, damageTaken: 300, healing: 150 },
+  combatEncounterSerial: 12, currentCombatTargetKey: '12|test_map|slime'
 });
 assert.deepEqual(combatState.classSkillCooldowns, { cs_sw_core_03: 7 }, 'class skill cooldowns must survive save normalization while invalid entries are discarded');
 assert.equal(combatState.classSkillTurn, 5, 'class skill turn must survive save normalization');
@@ -50,6 +51,8 @@ assert.equal(combatState.classGuardTurns, 1, 'pending class guard state must sur
 assert.equal(combatState.classGuardRate, 0.35, 'class guard strength must survive save normalization');
 assert.deepEqual(combatState.combatStats, { damageDealt: 12345, damageTaken: 4567, healing: 890 }, 'lifetime combat statistics must survive save normalization');
 assert.deepEqual(combatState.currentCombatStats, { damageDealt: 1200, damageTaken: 300, healing: 150 }, 'current encounter statistics must survive save normalization');
+assert.equal(combatState.combatEncounterSerial, 12, 'encounter serial must survive save normalization');
+assert.equal(combatState.currentCombatTargetKey, '12|test_map|slime', 'current encounter identity must survive save normalization');
 const locked = normalizer.normalize({ character: 'boris', startingType: 0, characterSelectionLocked: true, level: 10, gold: 10 });
 assert.equal(locked.characterSelectionLocked, true, 'the character and starting type lock must survive save normalization');
 const retained = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'boris', marker: 'retained' } } });
