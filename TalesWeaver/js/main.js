@@ -183,7 +183,8 @@
       const equipmentByItemId = Object.fromEntries(equipmentRows.map(row => [row.item_id, row]));
       const equipmentStatFields = {
         atk: 'atk', matk: 'matk', def: 'def', mdef: 'mdef',
-        hp: 'hp', sp: 'sp', mp: 'mp'
+        hp: 'hp', sp: 'sp', mp: 'mp',
+        stab: 'stab', hack: 'hack', int: 'int', dex: 'dex', agi: 'agi', mr: 'mr'
       };
       const itemDefinitions = Object.fromEntries(itemRows.map(row => {
         const id = String(row.item_id || '').trim();
@@ -237,20 +238,14 @@
         ['weapon', '武器'], ['head', '頭部'], ['body', '身體'],
         ['hands', '手部'], ['feet', '腳部'], ['accessory', '飾品']
       ];
-      const equipmentDropPools = [
-        { maxFoeLevel: 7, ids: ['gear_training_blade','gear_cloth_band','gear_leather_armor','gear_cloth_gloves','gear_traveler_boots','gear_copper_ring'] },
-        { maxFoeLevel: 12, ids: ['gear_iron_sword','gear_leather_cap','gear_chain_armor','gear_hunter_gloves','gear_wind_boots','gear_mana_pendant'] },
-        { maxFoeLevel: 17, ids: ['gear_mage_staff','gear_scout_hood','gear_scale_armor','gear_precision_gauntlets','gear_swift_boots','gear_guard_amulet'] },
-        { maxFoeLevel: 24, ids: ['gear_forest_blade'] },
-        { maxFoeLevel: 30, ids: ['gear_crystal_hood'] },
-        { maxFoeLevel: 40, ids: ['gear_ember_armor'] },
-        { maxFoeLevel: 54, ids: ['gear_frost_boots'] },
-        { maxFoeLevel: 66, ids: ['gear_ancient_staff'] },
-        { maxFoeLevel: 82, ids: ['gear_rift_gauntlets'] },
-        { maxFoeLevel: 99, ids: ['gear_dragon_circlet'] }
-      ];
-      if (equipmentDropPools.some(pool => !pool.ids.length || pool.ids.some(id => !itemDefinitions[id] || !itemDefinitions[id].equipSlot))) {
-        throw new Error('裝備掉落池引用不存在或非裝備物品');
+      const equipmentDropPools = equipmentRows.map(row => ({
+        itemId: String(row.item_id || '').trim(),
+        requiredLevel: Math.max(1, Number(row.required_level) || 1)
+      }));
+      if (equipmentDropPools.length !== 270 || equipmentDropPools.some(pool =>
+        !pool.itemId || !itemDefinitions[pool.itemId] || !itemDefinitions[pool.itemId].equipSlot ||
+        pool.requiredLevel < 1 || pool.requiredLevel > 200)) {
+        throw new Error('equipment.csv 裝備資料必須包含 270 件 Lv.1～200 有效裝備');
       }
       const craftingRecipes = recipeRows.map(row => {
         const ingredients = {};
@@ -363,7 +358,7 @@
       state.classGuardTurns = safeInt(state.classGuardTurns, 0, 0, 100);
       state.classGuardRate = Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0));
       function newEquipmentInstanceId(){return 'gear-'+Date.now().toString(36)+'-'+(++equipmentInstanceSequence).toString(36)+'-'+Math.floor(Math.random()*0x7fffffff).toString(36);}
-      function makeEquipmentInstance(itemId,legacy=false){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:state.level});}
+      function makeEquipmentInstance(itemId,legacy=false,dropLevel=state.level){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:Math.max(item.requiredLevel,Math.min(200,Number(dropLevel)||state.level))});}
       if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;const quantity=safeInt(count,0,0,100000),reserved=Object.values(oldSlots).filter(Boolean).length,room=Math.max(0,5000-state.equipmentInstances.length-reserved),converted=Math.min(quantity,room);for(let i=0;i<converted;i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}if(converted>=quantity)delete state.inventory[id];else state.inventory[id]=quantity-converted;});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
       else{state.equipmentInstances=state.equipmentInstances.filter(inst=>equipmentSystem.validateInstance(inst,itemDefinitions));equipmentSlots.forEach(([slot])=>{const id=state.equipment[slot];if(id&&!state.equipmentInstances.some(inst=>inst.instanceId===id))state.equipment[slot]=null;});}
       const characterSystem = window.TalesWeaverCharacterSystem.create({
@@ -474,7 +469,7 @@
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
         effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
-        addEquipmentInstance: itemId => { const inst = makeEquipmentInstance(itemId); if (!inst) return false; state.equipmentInstances.push(inst); return true; },
+        addEquipmentInstance: (itemId, dropLevel) => { const inst = makeEquipmentInstance(itemId, false, dropLevel); if (!inst) return false; state.equipmentInstances.push(inst); return true; },
         addInventoryStack: (itemId, quantity) => { const item = itemDefinitions[itemId],owned = safeInt(state.inventory[itemId],0,0,1000000),max = Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;return true; },
         onInventoryChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; equipmentNeedsRender = true; },
         onProgressChange: () => { craftingNeedsRender = true; },
