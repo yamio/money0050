@@ -87,7 +87,7 @@ endgameMaps.forEach((row,index)=> {
   assert.ok(monsters.some(monster => monster.monster_id === row.boss_id && String(monster.monster_type).toUpperCase() === 'BOSS'), 'endgame map must reference its regional boss');
   if(index) assert.equal(Number(row.min_level), Number(endgameMaps[index-1].max_level)+1, 'endgame map level ranges must be continuous');
 });
-assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 35, 'endgame must contain 28 normal monsters and seven bosses');
+assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 36, 'endgame must contain 28 normal monsters, seven new bosses and the existing level 99 final boss');
 assert.equal(equipmentDropPools.length, equipment.length, 'every equipment item must have one map-specific drop pool entry');
 const equipmentById = new Map(equipment.map(row => [row.item_id,row]));
 for(const pool of equipmentDropPools) {
