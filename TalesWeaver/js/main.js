@@ -69,17 +69,29 @@
         }
         return result;
       }
-      const [characters, monsterRows, mapRows, skillRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
+      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
         loadCSV('skills.csv'),
+        loadCSV('economy.csv'),
         loadCSV('quests.csv'),
         loadCSV('recipes.csv'),
         loadCSV('achievements.csv'),
         loadCSV('items.csv'),
         loadCSV('equipment.csv')
       ]);
+      const economyConfig = Object.fromEntries(economyRows.map(row => [String(row.parameter || '').trim(), Number(row.value)]));
+      const economyDefaults = { battle_fee_rate: .08, recovery_fee_rate: .015, boss_clear_bonus: 0, weapon_upgrade_cap: 30, weapon_upgrade_base_cost: 45, weapon_upgrade_cost_exponent: 1.45 };
+      Object.entries(economyDefaults).forEach(([key, fallback]) => {
+        if (!Number.isFinite(economyConfig[key])) economyConfig[key] = fallback;
+      });
+      if (economyConfig.battle_fee_rate < 0 || economyConfig.battle_fee_rate > .5 ||
+          economyConfig.recovery_fee_rate < 0 || economyConfig.recovery_fee_rate > .5 ||
+          economyConfig.weapon_upgrade_cap < 1 || economyConfig.weapon_upgrade_cap > 100 ||
+          economyConfig.weapon_upgrade_base_cost < 1 || economyConfig.weapon_upgrade_cost_exponent < 1) {
+        throw new Error('economy.csv 經濟參數超出安全範圍');
+      }
       const skillsById = Object.fromEntries(skillRows.map(row => {
         const id = String(row.skill_id || '').trim();
         const number = key => Number(row[key]);
@@ -447,7 +459,7 @@
             kills: safeInt(saved.kills, 0, 0, 1_000_000_000_000),
             statPoints,
             stats,
-            weapon: safeInt(saved.weapon, defaults.weapon, 0, 30),
+            weapon: safeInt(saved.weapon, defaults.weapon, 0, economyConfig.weapon_upgrade_cap),
             potions: savedPotionCount,
             map: map.id,
             skill: Object.prototype.hasOwnProperty.call(skillsById, saved.skill) ? saved.skill : defaults.skill,
@@ -557,7 +569,7 @@
       function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + effectiveStat('def') * 4 + equipmentBonuses().hp; }
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
-      function weaponUpgradeCost() { return Math.floor(45 * Math.pow(state.weapon + 1, 1.45)); }
+      function weaponUpgradeCost() { return Math.floor(economyConfig.weapon_upgrade_base_cost * Math.pow(state.weapon + 1, economyConfig.weapon_upgrade_cost_exponent)); }
       function attackPower() { return 6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk; }
       function magicAttackPower(intScaling = 4) { return 8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk; }
       function defense() { return 1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def; }
@@ -836,14 +848,16 @@
         const expAward = Math.floor(foe.exp * expRate * expBonus);
         if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
         state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
+        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
+        state.gold -= battleFee;
         craftingNeedsRender = true;
         if (expAward > 0) gainExp(expAward);
         state.bossKills += 1;
         if (!state.bossClears.includes(foe.id)) state.bossClears.push(foe.id);
         const bossDrops = awardMonsterDrops(foe);
-        state.gold = Math.min(1_000_000_000_000, state.gold + 350);
+        state.gold = Math.min(1_000_000_000_000, state.gold + economyConfig.boss_clear_bonus);
         state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
-        pushLog('首領「' + foe.name + '」已被擊敗，' + (bossDrops.length ? '取得 ' + bossDrops.join('、') : '未取得掉落物') + '，並獲得額外 350 G。');
+        pushLog('首領「' + foe.name + '」已被擊敗，' + (bossDrops.length ? '取得 ' + bossDrops.join('、') : '未取得掉落物') + '，獲得首領獎勵 ' + economyConfig.boss_clear_bonus + ' G（戰鬥維護費 ' + battleFee + ' G）。');
         toast('首領討伐成功！');
         trackQuestKill(foe);
         checkAchievements();
@@ -855,6 +869,8 @@
         const map = currentMap();
         state.kills += 1;
         state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
+        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
+        state.gold -= battleFee;
         craftingNeedsRender = true;
         const expRate = expMultiplierFor(foe.level);
         const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1.2 : 1;
@@ -863,12 +879,6 @@
         if (expAward > 0) gainExp(expAward);
         else if (!suppressLog) toast('等級差距過大，沒有獲得經驗值。');
         awardMonsterDrops(foe);
-        if (state.kills % 5 === 0) {
-          const coin = 10 + Math.floor(Math.random() * 16);
-          state.gold = Math.min(1_000_000_000_000, state.gold + coin);
-          craftingNeedsRender = true;
-          pushLog('發現銀幣袋，額外獲得 ' + coin + ' G。');
-        }
         rollEquipmentDrop(foe);
         trackQuestKill(foe);
         checkAchievements();
@@ -958,7 +968,7 @@
           }
         }
         if (currentHp <= 0) {
-          const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * .015)));
+          const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * economyConfig.recovery_fee_rate)));
           state.gold -= recoveryFee;
           currentHp = maxHp();
           if (recoveryFee > 0) {
@@ -1311,8 +1321,8 @@
         $('mapImage').src = 'assets/' + map.image;
         $('mapImage').alt = map.name + '地圖';
         $('mapCaption').textContent = '地圖導覽｜' + map.name;
-        $('upgradeButton').textContent = state.weapon >= 30 ? '武器強化已達上限' : '強化武器 +' + state.weapon + ' · ' + weaponUpgradeCost() + ' G';
-        $('upgradeButton').disabled = state.gold < weaponUpgradeCost() || state.weapon >= 30;
+        $('upgradeButton').textContent = state.weapon >= economyConfig.weapon_upgrade_cap ? '武器強化已達上限' : '強化武器 +' + state.weapon + ' · ' + weaponUpgradeCost() + ' G';
+        $('upgradeButton').disabled = state.gold < weaponUpgradeCost() || state.weapon >= economyConfig.weapon_upgrade_cap;
         const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
         $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · ' + potionPrice + ' G';
         $('potionButton').disabled = state.gold < potionPrice || state.potions >= 99;
@@ -1393,7 +1403,7 @@
       }));
       $('upgradeButton').addEventListener('click', () => {
         const cost = weaponUpgradeCost();
-        if (state.gold < cost || state.weapon >= 30) return;
+        if (state.gold < cost || state.weapon >= economyConfig.weapon_upgrade_cap) return;
         state.gold -= cost; state.weapon += 1; craftingNeedsRender = true;
         toast('武器強化成功！攻擊力提升。'); pushLog('武器強化至 +' + state.weapon + '。'); save(); render();
       });
