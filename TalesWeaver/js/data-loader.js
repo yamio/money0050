@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const folderFiles = new Map();
-  const requiredFiles = ['class_mastery.csv','skill_tree.csv','character_talents.csv','skill_effects.csv','class_skills.csv','characters.csv','items.csv','equipment.csv','monsters.csv','maps.csv','recipes.csv','skills.csv','quests.csv','achievements.csv','economy.csv','level_progression.csv','monster_affixes.csv','monster_affix_effects.csv','monster_affix_rules.csv','monster_affix_compatibility.csv','equipment_quality.csv','equipment_affixes.csv','upgrade_rates.csv','upgrade_protection.csv','durability.csv','equipment_upgrade_costs.csv','equipment_repair.csv','npcs.csv','shop_inventory.csv'];
+  const requiredFiles = ['class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','skill_effects.csv','class_skills.csv','characters.csv','items.csv','equipment.csv','monsters.csv','maps.csv','recipes.csv','skills.csv','quests.csv','achievements.csv','economy.csv','level_progression.csv','monster_affixes.csv','monster_affix_effects.csv','monster_affix_rules.csv','monster_affix_compatibility.csv','equipment_quality.csv','equipment_affixes.csv','upgrade_rates.csv','upgrade_protection.csv','durability.csv','equipment_upgrade_costs.csv','equipment_repair.csv','npcs.csv','shop_inventory.csv'];
   let resolveFolderSelection;
   const folderSelection = new Promise(resolve => { resolveFolderSelection = resolve; });
   const folderInput = document.getElementById('csvFolderInput');
