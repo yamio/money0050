@@ -325,7 +325,7 @@
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
-        bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: []
+        bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
       const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
@@ -339,7 +339,7 @@
       const saveNormalizer = window.TalesWeaverSaveNormalizer.createSaveNormalizer({
         SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
         maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
-        economyConfig, skillsById, questDefinitions, achievementDefinitions,
+        economyConfig, skillsById, questDefinitions, achievementDefinitions, skillTreeSystem,
         monsterDefinitions: monstersById, monsterAffixDefinitions,
         monsterAffixRuleDefinitions: Object.fromEntries(monsterAffixRuleRows.map(row => [String(row.rank_id).trim(), row]))
       });
