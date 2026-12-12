@@ -831,6 +831,6 @@
       const message = overlay && overlay.querySelector('div:nth-child(2)');
       if (overlay) overlay.hidden = false;
       if (heading) heading.textContent = '⚠ 遊戲初始化失敗';
-      if (message) { message.style.whiteSpace = 'pre-wrap'; message.textContent = '初始化錯誤：' + (error && error.message ? error.message : String(error)) + (error && error.stack ? '\\n\\n' + error.stack.slice(0, 1400) : ''); }
+      if (message) { message.style.whiteSpace = 'pre-wrap'; message.textContent = '初始化錯誤：' + (error && error.message ? error.message : String(error)) + (error && error.stack ? '\n\n' + error.stack.slice(0, 1400) : ''); }
       console.error('TalesWeaver initialization failed:', error);
     });
