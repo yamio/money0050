@@ -444,7 +444,7 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 玩家持有的裝備改存於 `equipmentInstances[]`，每件個體具有唯一 `instanceId`。
 - 個體欄位：`schemaVersion`、`instanceId`、`equipmentId`、`upgradeLevel`、`durability`、`maxDurability`、`quality`、`affixes[]`、`gems[]`、`createdAt`。
 - `equipment[slot]` 改存 `instanceId`；裝備欄不再存放物品定義 ID。
-- 背包中的素材仍以物品 ID 與數量堆疊；裝備則逐件保存，不可堆疊。
+- 背包中的素材仍以物品 ID 與數量堆疊；裝備則逐件保存，不可堆疊。裝備個體持有上限為 5000；舊存檔若超過此上限，未轉換的剩餘裝備仍保留為舊式堆疊，玩家可逐件轉換，不直接刪除。
 - 裝備掉落及裝備製作都會建立新個體；裝備替換／卸下只改變槽位參照，不複製或銷毀個體。
 
 ### 11.2 品質、詞綴及數值
