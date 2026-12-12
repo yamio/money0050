@@ -10,7 +10,7 @@
 
   // CSV 共用解析器：支援雙引號、欄位內逗號、換行與 BOM。
   function parseCSV(text) {
-    const input = String(text || '').replace(/^\\uFEFF/, '');
+    const input = String(text || '').replace(/^\uFEFF/, '');
     const rows = [];
     let row = [], field = '', quoted = false;
     for (let i = 0; i < input.length; i++) {
@@ -21,8 +21,8 @@
         else field += ch;
       } else if (ch === '"' && field === '') quoted = true;
       else if (ch === ',') { row.push(field); field = ''; }
-      else if (ch === '\\n') {
-        row.push(field.replace(/\\r$/, ''));
+      else if (ch === '\n') {
+        row.push(field.replace(/\r$/, ''));
         if (row.some(value => value !== '')) rows.push(row);
         row = [];
         field = '';
@@ -30,7 +30,7 @@
     }
     if (quoted) throw new Error('CSV 引號未正確閉合');
     if (field !== '' || row.length) {
-      row.push(field.replace(/\\r$/, ''));
+      row.push(field.replace(/\r$/, ''));
       if (row.some(value => value !== '')) rows.push(row);
     }
     if (rows.length < 2) throw new Error('CSV 沒有資料列');
