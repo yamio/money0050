@@ -17,6 +17,7 @@ assert.equal(csv('equipment_quality.csv').length, 6);
 assert.ok(csv('equipment_affixes.csv').length >= 1200, 'equipment affixes must include tier variants');
 const affixRows=csv('equipment_affixes.csv');
 assert.equal(new Set(affixRows.map(row=>row.family_id)).size,250,'equipment affix database must contain exactly 250 base families');
+assert.equal(new Set(affixRows.map(row=>row.name.replace(/ (I|II|III|IV|V)$/,''))).size,250,'all 250 affix family names must be unique');
 assert.equal(new Set(affixRows.filter(row=>row.family_id.startsWith('legacy_')).map(row=>row.family_id)).size,23,'all 23 legacy families must remain distinct');
 for(const family of new Set(affixRows.map(row=>row.family_id).filter(id=>!id.startsWith('legacy_'))))assert.equal(affixRows.filter(row=>row.family_id===family).length,5,'new affix family must have five tier variants: '+family);
 assert.ok(csv('equipment_affix_pools.csv').length>10000,'equipment affix pools must cover all slots');
