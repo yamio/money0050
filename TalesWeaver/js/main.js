@@ -303,7 +303,8 @@
         bossClears: [], mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], craftedCount: 0, bossKills: 0, achievementsUnlocked: []
       };
       const $ = (id) => document.getElementById(id);
-      let state = loadState();
+      const stateStore = window.TalesWeaverGameState.createStore(loadState());
+      let state = stateStore.getState();
       let pendingCharacter = state.character;
       let pendingType = state.startingType;
       let gameStarted = false;
@@ -572,7 +573,7 @@
             catch (_) { /* 備份空間不足時仍嘗試寫入最新存檔。 */ }
           }
           state.saveVersion = SAVE_VERSION;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          localStorage.setItem(SAVE_KEY, JSON.stringify(stateStore.snapshot()));
           lastSaveAt = savedAt;
           $('saveState').textContent = '● 本機存檔';
         } catch (_) {
