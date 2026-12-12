@@ -55,7 +55,7 @@ assert.equal(tree.validateProgress(invested.progress),true);
 const original={
  ...defaults,
  skillProgressByCharacter:{boris:invested.progress},
- classSkillCooldowns:{cs_sw_core_01:4},classSkillTurn:12,
+ classSkillCooldowns:{cs_sw_core_03:4},classSkillTurn:12,
  level:25,exp:321,inventory:{health_potion:7}
 };
 const payload=JSON.stringify(original);
@@ -71,7 +71,7 @@ assert.deepEqual(restored.classProgress.swordsman.builds[0].activeSkills,['cs_sw
 assert.equal(restored.classProgress.swordsman.builds[0].activeSkillsConfigured,true);
 assert.equal(restored.characterTalentProgress.points,3);
 assert.equal(restored.characterTalentProgress.nodeRanks.boris_talent_a_01,1);
-assert.deepEqual(reloaded.classSkillCooldowns,{cs_sw_core_01:4});
+assert.deepEqual(reloaded.classSkillCooldowns,{cs_sw_core_03:4});
 assert.equal(reloaded.classSkillTurn,12);
 assert.equal(reloaded.level,25);
 assert.equal(reloaded.exp,321);
@@ -81,6 +81,6 @@ manager.write(JSON.stringify(second));
 assert.equal(JSON.parse(manager.readBackup()).gold,50,'second save must preserve previous valid snapshot as backup');
 const store=TalesWeaverGameState.createStore(reloaded);
 const snapshot=store.snapshot();
-assert.deepEqual(snapshot.skillProgressByCharacter.boris.classProgress.swordsman.nodeRanks,{sw_core_01:1});
+assert.deepEqual(snapshot.skillProgressByCharacter.boris.classProgress.swordsman.nodeRanks,{sw_core_01:1,sw_core_02:1,sw_core_03:1});
 assert.equal(snapshot.skillProgressByCharacter.boris.characterTalentProgress.points,3);
 console.log('Save round-trip tests passed: class lock, mastery, invested ranks, Build rotation, talent points/ranks, combat cooldowns, level EXP and backup snapshot.');
