@@ -1,7 +1,7 @@
 // TalesWeaver - extracted game logic from TalesWeaver_第二階段_擴充版.html
 // Equipment instances are persisted by instanceId; legacy item stacks migrate without deletion.
 // Application entry point: load and validate game data, assemble systems, coordinate state and runtime loop.
-// Combat, quests, achievements, shops and feature UI are delegated to dedicated modules.
+// Character, equipment, combat, monster runtime, rewards, quests, achievements, crafting, world, shops and UI are delegated to modules.
 
 (async function () {
       'use strict';
