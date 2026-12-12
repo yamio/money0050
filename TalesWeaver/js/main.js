@@ -673,6 +673,7 @@
       function renderMaps() { uiController.renderMaps(); }
       function updateMapListState() { uiController.updateMapListState(); }
       function updateBossButton() { uiController.updateBossButton(); }
+      const skillSelect = $('skillSelect');
       const uiController = window.TalesWeaverUIController.create({
         document, $: id => $(id), skillSelect, skillsById, characters,
         equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
@@ -718,7 +719,6 @@
 
       const select = $('characterSelect');
       Object.entries(characters).forEach(([id, c]) => { const option = document.createElement('option'); option.value = id; option.textContent = c.name; select.append(option); });
-      const skillSelect = $('skillSelect');
       skillSelect.replaceChildren();
       Object.values(skillsById).forEach(skill => {
         const option = document.createElement('option');
@@ -829,8 +829,10 @@
       window.addEventListener('pagehide', save);
     })().catch(error => {
       const overlay = document.getElementById('csvLoaderOverlay');
+      const heading = overlay && overlay.querySelector('div:first-child');
       const message = overlay && overlay.querySelector('div:nth-child(2)');
       if (overlay) overlay.hidden = false;
-      if (message) message.textContent = '遊戲初始化失敗：' + (error && error.message ? error.message : String(error));
+      if (heading) heading.textContent = '⚠ 遊戲初始化失敗';
+      if (message) message.textContent = '初始化錯誤：' + (error && error.message ? error.message : String(error));
       console.error('TalesWeaver initialization failed:', error);
     });
