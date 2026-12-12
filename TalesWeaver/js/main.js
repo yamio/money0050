@@ -6,7 +6,7 @@
       'use strict';
       const SAVE_KEY = 'talesweaver_idle_prototype_v1';
       const SAVE_BACKUP_KEY = SAVE_KEY + '_backup';
-      const SAVE_VERSION = 2;
+      const SAVE_VERSION = 3;
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
       // CSV 共用解析器：支援雙引號欄位、欄位內逗號與 BOM。
       function parseCSV(text) {
@@ -32,8 +32,10 @@
           row.push(field.replace(/\r$/, ''));
           if (row.some(value => value !== '')) rows.push(row);
         }
+        if (quoted) throw new Error('CSV 引號未正確閉合');
         if (rows.length < 2) throw new Error('CSV 沒有資料列');
         const headers = rows.shift().map(value => value.trim());
+        if (headers.some(header => !header) || new Set(headers).size !== headers.length) throw new Error('CSV 標題欄位空白或重複');
         return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
       }
       async function loadCSV(fileName) {
@@ -431,7 +433,7 @@
             kills: safeInt(saved.kills, 0, 0, 1_000_000_000_000),
             statPoints,
             stats,
-            weapon: safeInt(saved.weapon, defaults.weapon, 0, 10),
+            weapon: safeInt(saved.weapon, defaults.weapon, 0, 30),
             potions: savedPotionCount,
             map: map.id,
             skill: Object.prototype.hasOwnProperty.call(skillsById, saved.skill) ? saved.skill : defaults.skill,
@@ -541,6 +543,7 @@
       function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + effectiveStat('def') * 4 + equipmentBonuses().hp; }
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
+      function weaponUpgradeCost() { return Math.floor(45 * Math.pow(state.weapon + 1, 1.45)); }
       function attackPower() { return 6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk; }
       function magicAttackPower(intScaling = 4) { return 8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk; }
       function defense() { return 1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def; }
@@ -932,8 +935,22 @@
             : Math.max(1, target.atk - defense());
         }
         currentHp -= incoming;
+        if (target.isBoss && target.specialAbilities && target.specialAbilities.drain) {
+          const drainRate = Math.max(0, Math.min(.2, target.specialAbilities.drain[0]));
+          const healed = Math.floor(target.hp * drainRate);
+          if (healed > 0 && enemyHp > 0) {
+            enemyHp = Math.min(target.hp, enemyHp + healed);
+            if (!suppressLog) pushLog('首領吸收能量，恢復 ' + healed + ' HP。');
+          }
+        }
         if (currentHp <= 0) {
+          const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * .015)));
+          state.gold -= recoveryFee;
           currentHp = maxHp();
+          if (recoveryFee > 0) {
+            craftingNeedsRender = true;
+            pushLog('戰敗後支付 ' + recoveryFee + ' G 作為恢復費用。');
+          }
           if (currentFoe.isBoss) {
             // 首領戰保留已造成的傷害，避免死亡後首領完全重置而形成無法通關的循環。
             state.bossPhase = enemyHp <= currentFoe.hp * .5 ? 2 : 1;
@@ -957,6 +974,7 @@
           basic();
         };
         const skill = skillsById[state.skill] || skillsById.slash;
+        if (state.level < skill.requiredLevel) { if (showFeedback) toast('需要 Lv.' + skill.requiredLevel + ' 才能使用此技能。'); basic(); return; }
         const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
         const hasResource = resource >= skill.resourceCost;
         if (skill.id === 'focus') {
@@ -1231,6 +1249,7 @@
         });
       }
       function render() {
+        Array.from(skillSelect.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
         const character = characters[state.character] || characters.boris;
         const map = currentMap();
         const hp = maxHp();
@@ -1275,10 +1294,11 @@
         $('mapImage').src = 'assets/' + map.image;
         $('mapImage').alt = map.name + '地圖';
         $('mapCaption').textContent = '地圖導覽｜' + map.name;
-        $('upgradeButton').textContent = '強化武器 +' + state.weapon + ' · ' + (45 * (state.weapon + 1)) + ' G';
-        $('upgradeButton').disabled = state.gold < 45 * (state.weapon + 1) || state.weapon >= 10;
-        $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · 25 G';
-        $('potionButton').disabled = state.gold < 25 || state.potions >= 99;
+        $('upgradeButton').textContent = state.weapon >= 30 ? '武器強化已達上限' : '強化武器 +' + state.weapon + ' · ' + weaponUpgradeCost() + ' G';
+        $('upgradeButton').disabled = state.gold < weaponUpgradeCost() || state.weapon >= 30;
+        const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
+        $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · ' + potionPrice + ' G';
+        $('potionButton').disabled = state.gold < potionPrice || state.potions >= 99;
         $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
         $('characterSelect').value = state.character;
@@ -1322,6 +1342,7 @@
         const option = document.createElement('option');
         option.value = skill.id;
         option.textContent = skill.name + '｜' + skill.description;
+        option.disabled = state.level < skill.requiredLevel;
         skillSelect.append(option);
       });
       $('enterCharacterSelection').addEventListener('click', () => {
@@ -1354,15 +1375,16 @@
         pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
       }));
       $('upgradeButton').addEventListener('click', () => {
-        const cost = 45 * (state.weapon + 1);
-        if (state.gold < cost || state.weapon >= 10) return;
+        const cost = weaponUpgradeCost();
+        if (state.gold < cost || state.weapon >= 30) return;
         state.gold -= cost; state.weapon += 1; craftingNeedsRender = true;
         toast('武器強化成功！攻擊力提升。'); pushLog('武器強化至 +' + state.weapon + '。'); save(); render();
       });
       $('potionButton').addEventListener('click', () => {
-        if (state.gold < 25) { toast('銀幣不足，無法補給。'); return; }
+        const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
+        if (state.gold < potionPrice) { toast('銀幣不足，無法補給。'); return; }
         if (state.potions >= 99) { toast('生命藥水已達持有上限（99 瓶）。'); return; }
-        state.gold -= 25; state.potions += 1; inventoryNeedsRender = true; craftingNeedsRender = true; toast('補給生命藥水 ×1'); pushLog('在旅店補充了一瓶生命藥水。'); save(); render();
+        state.gold -= potionPrice; state.potions += 1; inventoryNeedsRender = true; craftingNeedsRender = true; toast('補給生命藥水 ×1'); pushLog('在旅店補充了一瓶生命藥水。'); save(); render();
       });
       $('inventoryList').addEventListener('click', (event) => {
         const button = event.target.closest('button[data-action]');
