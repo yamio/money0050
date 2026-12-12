@@ -29,6 +29,12 @@ let progress = system.createProgress('boris', 'swordsman');
 assert.equal(system.validateProgress(progress), true);
 assert.equal(progress.classProgress.swordsman.masteryLevel, 1);
 assert.equal(progress.classProgress.swordsman.skillPoints, 0);
+assert.equal(progress.activeClassId, null, 'a new character must not be assigned a class without player choice');
+assert.equal(system.validateProgress(system.normalizeProgress(progress, 'boris')), true);
+assert.equal(system.normalizeProgress({ ...progress, characterId: 'lucian' }, 'boris').characterId, 'boris');
+const selected = system.setActiveClass(progress, 'swordsman');
+assert.equal(selected.ok, true);
+assert.equal(selected.progress.activeClassId, 'swordsman');
 
 for (let i = 0; i < 79; i++) {
   const result = system.grantMasteryLevel(progress, 'swordsman');
