@@ -20,6 +20,9 @@ assert.match(uiControllerSource,/equipment-comparison/,'inventory gear entries m
 assert.match(uiControllerSource,/achievement-progress-bar/,'achievements must display progress bars');
 assert.match(uiControllerSource,/questLocationLabel/,'targeted quests must display their destination map');
 assert.match(uiControllerSource,/目前 Build 生效加成/,'Build summary must show active passive and talent bonuses');
+assert.match(uiControllerSource,/renderStatusBadges/,'battle UI must render player and enemy status badges');
+assert.match(uiControllerSource,/getEnemyStatusEffects/,'battle UI must receive active enemy status effects');
+assert.match(shopControllerSource,/shop-equipment-comparison/,'merchant equipment cards must preview base stat differences');
 assert.match(mainSource,/targetMonsterId:/,'quest definitions must preserve target monster identifiers');
 assert.match(mainSource,/currentValue: metric/,'achievement definitions must expose current progress values');
 
@@ -240,7 +243,7 @@ assert.match(uiControllerSource, /node\.requiredMasteryLevel/, 'skill details mu
 assert.match(uiControllerSource, /node\.prerequisiteNodeId/, 'skill details must show prerequisite nodes');
 assert.match(mainSource, /classSkillPanel: \$\('classSkillPanel'\), skillTreeSystem, skillEffectSystem, classSkillSystem/, 'UI must receive actual passive effect data');
 assert.ok(htmlSource.includes('.skill-detail-panel[hidden]'), 'skill detail panels must support collapsed state');
-assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261213-47'), 'HTML must load the detailed skill UI version');
+assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261213-48'), 'HTML must load the detailed skill UI version');
 assert.match(uiControllerSource, /dataset\.buildSkill/, 'skill tree UI must expose Build rotation actions');
 assert.match(mainSource, /investClassNode:/, 'main must connect skill node investment');
 assert.match(mainSource, /selectClass:/, 'main must connect class selection');
