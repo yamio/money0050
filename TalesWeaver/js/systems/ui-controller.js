@@ -35,20 +35,23 @@ function renderSkillTree(){
  if(!progress||!classSkillPanel)return;
  classList.replaceChildren();
  Object.values(skillTreeSystem.classes).forEach(cls=>{
-  const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;button.addEventListener('click',()=>selectClass(cls.id));
+  const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
+  button.disabled=Boolean(progress.activeClassId);
+  button.title=progress.activeClassId?'職業已選定，無法更改。':'選定後即永久鎖定。';
   const name=document.createElement('strong');name.textContent=cls.name;
   const role=document.createElement('span');role.textContent=cls.role;
   button.append(name,role);classList.append(button);
  });
  const classId=progress.activeClassId;
  if(!classId){
-  summary.textContent='尚未選擇職業。選擇職業後即可查看專屬技能樹；角色起始型態不會自動指定職業。';
+  summary.textContent='尚未選擇職業。請選擇一個職業；選定後將永久鎖定，無法轉職。角色起始型態不會自動指定職業。';
   tabs.replaceChildren();nodesRoot.replaceChildren();
   buildSummary.textContent='請先選擇職業。';
  }else{
   const cls=skillTreeSystem.classes[classId],data=progress.classProgress[classId];
   summary.replaceChildren();
   const info=document.createElement('div');info.className='skill-mastery-line';info.textContent=cls.name+'｜熟練度 Lv.'+data.masteryLevel+'/'+cls.masteryCap+'｜技能點 '+data.skillPoints;summary.append(info);
+  const lockedNote=document.createElement('div');lockedNote.className='skill-note';lockedNote.textContent='職業已永久鎖定，無法更改。';summary.append(lockedNote);
   const required=skillTreeSystem.masteryExpRequired(data.masteryLevel),currentExp=Number(data.masteryExp)||0;
   const expLine=document.createElement('div');expLine.className='skill-mastery-exp';expLine.textContent=data.masteryLevel>=cls.masteryCap?'熟練度 EXP：MAX':('熟練度 EXP：'+currentExp.toLocaleString()+' / '+required.toLocaleString());summary.append(expLine);
   const expBar=document.createElement('div');expBar.className='mastery-exp-bar';expBar.setAttribute('role','progressbar');expBar.setAttribute('aria-label','職業熟練度經驗');expBar.setAttribute('aria-valuemin','0');expBar.setAttribute('aria-valuemax',String(Math.max(1,required)));expBar.setAttribute('aria-valuenow',String(currentExp));
@@ -331,7 +334,8 @@ function bindGameEvents(h){
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
  classSkillPanel.addEventListener('click',event=>{
   const target=event.target.closest('button');if(!target)return;
-  if(target.dataset.skillReset)h.resetClassTree();
+  if(target.dataset.classId)h.selectClass(target.dataset.classId);
+  else if(target.dataset.skillReset)h.resetClassTree();
   else if(target.dataset.nodeInvest)h.investClassNode(target.dataset.nodeInvest);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
