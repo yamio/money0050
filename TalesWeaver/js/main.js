@@ -344,7 +344,7 @@
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
-        bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
+        combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
       const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,pools:equipmentAffixPoolRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
@@ -368,6 +368,20 @@
       state.classSkillTurn = safeInt(state.classSkillTurn, 0, 0, Number.MAX_SAFE_INTEGER);
       state.classGuardTurns = safeInt(state.classGuardTurns, 0, 0, 100);
       state.classGuardRate = Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0));
+      const combatMetricKeys=['damageDealt','damageTaken','healing'];
+      for(const bucket of ['combatStats','currentCombatStats']){
+        if(!state[bucket]||typeof state[bucket]!=='object'||Array.isArray(state[bucket]))state[bucket]={};
+        combatMetricKeys.forEach(key=>{state[bucket][key]=safeInt(state[bucket][key],0,0,Number.MAX_SAFE_INTEGER);});
+      }
+      function recordCombatMetric(key,amount){
+        if(!combatMetricKeys.includes(key))return;
+        const value=safeInt(Math.floor(Number(amount)||0),0,0,Number.MAX_SAFE_INTEGER);
+        if(!value)return;
+        state.combatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.combatStats[key]+value);
+        state.currentCombatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.currentCombatStats[key]+value);
+      }
+      function resetCurrentCombatStats(){state.currentCombatStats={damageDealt:0,damageTaken:0,healing:0};}
+      function getCombatStats(){return {current:{...state.currentCombatStats},total:{...state.combatStats}};}
       function newEquipmentInstanceId(){return 'gear-'+Date.now().toString(36)+'-'+(++equipmentInstanceSequence).toString(36)+'-'+Math.floor(Math.random()*0x7fffffff).toString(36);}
       function makeEquipmentInstance(itemId,legacy=false,dropLevel=state.level){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,equipSlot:item.equipSlot,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:Math.max(item.requiredLevel,Math.min(200,Number(dropLevel)||state.level))});}
       if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;const quantity=safeInt(count,0,0,100000),reserved=Object.values(oldSlots).filter(Boolean).length,room=Math.max(0,5000-state.equipmentInstances.length-reserved),converted=Math.min(quantity,room);for(let i=0;i<converted;i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}if(converted>=quantity)delete state.inventory[id];else state.inventory[id]=quantity-converted;});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
@@ -411,7 +425,7 @@
         ? Math.max(0, Math.min(maxMp(), state.currentMp))
         : maxMp();
       const worldSystem = window.TalesWeaverWorldSystem.create({
-        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { currentFoe = value; },
+        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(currentFoe&&value&&currentFoe.id!==value.id)resetCurrentCombatStats(); currentFoe = value; },
         setCurrentMonsterInstance: value => { currentMonsterInstance = value; }, setEnemyHp: value => { enemyHp = value; },
         foeMaxHp: (...args) => monsterRuntimeSystem.foeMaxHp(...args),
         createMonsterInstance: (...args) => monsterRuntimeSystem.createInstance(...args),
@@ -707,7 +721,7 @@
         getCurrentFoe: () => currentFoe,
         CombatRules, effectiveFoeStats, effectiveStat, equipmentBonuses, magicAttackPower, attackPower,
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; },
-        getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; },
+        getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, recordCombatMetric,
         monsterAffixEffect, triggerMonsterThresholdEffects, applyMonsterDefenses, foeMaxHp,
         tryMonsterSplit, currentMonsterRewardGold, defeatEnemy, handlePlayerDefeat,
         defense, magicDefense, maxHp, monsterFlagValue, applyPlayerStatus, safeInt,
@@ -762,7 +776,7 @@
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
         startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
         getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
-        getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag, getEnemyStatusEffects: () => equipmentAffixTargetStatusSystem.getActive(currentFoe),
+        getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag, getEnemyStatusEffects: () => equipmentAffixTargetStatusSystem.getActive(currentFoe), getCombatStats, recordCombatMetric,
         expPenaltyLabel,
         selectClass: classId => {
           const current = state.skillProgressByCharacter[state.character];
