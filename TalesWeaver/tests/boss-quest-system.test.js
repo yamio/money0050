@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, '..');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const combatSystem = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 const questSystem = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
+const rewardSystem = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
+const worldSystem = fs.readFileSync(path.join(root, 'js/systems/world-system.js'), 'utf8');
 const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
 const raw = fs.readFileSync(path.join(root, 'database/quests.csv'), 'utf8').replace(String.fromCharCode(0xfeff), '').trim().split('\n');
@@ -18,8 +20,8 @@ for (const q of repeatables) {
   assert.ok(Number(q.reward_exp) > 0 && Number(q.reward_gold) > 0, 'repeatable quests must award EXP and gold');
 }
 assert.ok(repeatables.some(q => q.target_type === 'boss' && q.target_id === 'any_boss'), 'repeatable boss bounty must target any boss');
-assert.ok(main.includes('state.bossCooldowns[foe.id] = Date.now() + 24 * 60 * 60 * 1000'), 'successful boss clear starts 24h cooldown');
-assert.ok(main.includes('cooldownUntil > Date.now()'), 'boss challenge must enforce cooldown');
+assert.ok(rewardSystem.includes('state.bossCooldowns[foe.id]=Date.now()+24*60*60*1000'), 'successful boss clear starts 24h cooldown');
+assert.ok(worldSystem.includes('cooldownUntil>Date.now()'), 'boss challenge must enforce cooldown');
 assert.ok(questSystem.includes("timeZone:'Asia/Taipei'"), 'daily reset must use Taiwan time');
 assert.ok(questSystem.includes('state.dailyQuestCompletions[q.id]'), 'daily completion counts are tracked');
 assert.ok(questSystem.includes("q.target==='any_boss'"), 'any-boss task condition must match all bosses');
