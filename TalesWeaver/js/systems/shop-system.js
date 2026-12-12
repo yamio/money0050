@@ -47,7 +47,7 @@
       },
       sellPrice(npcId, itemId) {
         const npc = npcs[String(npcId)], item = items[String(itemId)];
-        if (!npc || npc.role !== 'buyer' || !item || !item.sellable || item.equipSlot) return 0;
+        if (!npc || npc.role !== 'buyer' || !item || !item.sellable) return 0;
         return Math.max(0, Math.floor(item.sellPrice * npc.buybackRate));
       }
     });
