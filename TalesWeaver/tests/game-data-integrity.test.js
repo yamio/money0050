@@ -176,7 +176,7 @@ for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].inclu
 assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
-assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261213-43'), 'HTML must load class skill runtime');
+assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261213-44'), 'HTML must load class skill runtime');
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','character_talent_progression.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.equal(talentProgression.length,200,'character talent progression must cover levels 1–200');
