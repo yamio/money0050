@@ -776,9 +776,27 @@
           pushLog('已重置職業技能樹，返還 ' + result.refunded + ' 點技能點。');
           save(); render(); uiController.renderSkillTree();
         },
+        investCharacterTalent: talentId => {
+          const current = state.skillProgressByCharacter[state.character];
+          const result = skillTreeSystem.investTalent(current, state.level, talentId);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          pushLog('角色天賦「' + skillTreeSystem.talents[talentId].name + '」提升至 Rank ' + result.rank + '。');
+          save(); render(); uiController.renderSkillTree();
+        },
+        resetCharacterTalentTree: () => {
+          const current = state.skillProgressByCharacter[state.character];
+          if (!current || !current.characterTalentProgress || !Object.keys(current.characterTalentProgress.nodeRanks||{}).length) return;
+          if (!window.confirm('確定重置「' + characters[state.character].name + '」的角色專屬天賦？已投入天賦點會全數返還。')) return;
+          const result = skillTreeSystem.resetTalentTree(current);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          pushLog('已重置角色專屬天賦，返還 ' + result.refunded + ' 點天賦點。');
+          save(); render(); uiController.renderSkillTree();
+        },
         restoreClassProgress: () => {
           const current = state.skillProgressByCharacter[state.character];
-          const result = skillTreeSystem.restoreRecovery(current, state.character);
+          const result = skillTreeSystem.restoreRecovery(current, state.character, state.level);
           if (!result.ok) { toast(result.reason); return; }
           const classId = result.progress.activeClassId;
           const className = classId && skillTreeSystem.classes[classId] ? skillTreeSystem.classes[classId].name : '未選擇職業';
