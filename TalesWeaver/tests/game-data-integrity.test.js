@@ -115,6 +115,7 @@ assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-17'), '
 assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-17'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
+assert.match(uiControllerSource, /Object\.values\(skillTreeSystem\.classes\)\.filter\(cls=>!progress\.activeClassId\|\|cls\.id===progress\.activeClassId\)/, 'after class selection, only the permanently selected class should remain visible');
 assert.match(uiControllerSource, /button\.dataset\.classId=cls\.id/, 'class choices must expose their class ID for delegated click handling');
 assert.match(uiControllerSource, /skillNavLink\.addEventListener\('click'/, 'Skill navigation link must explicitly open and scroll to the class panel');
 assert.match(uiControllerSource, /dataset\.nodeInvest/, 'skill tree UI must expose node investment actions');
