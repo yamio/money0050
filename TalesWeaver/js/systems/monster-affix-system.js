@@ -103,18 +103,20 @@
         const statKey = ({ stat_hp_pct: 'hp', stat_atk_pct: 'atk', stat_def_pct: 'def',
           stat_matk_pct: 'matk', stat_mdef_pct: 'mdef' })[code];
         const rewardKey = ({ reward_exp_pct: 'exp', reward_gold_pct: 'gold',
-          reward_drop_pct: 'drop', reward_all_pct: 'all' })[code];
+          reward_drop_pct: 'drop', reward_exp_drop_pct: 'expDrop', reward_all_pct: 'all' })[code];
         if (statKey) statEffects[statKey] = (statEffects[statKey] || 0) + value;
         if (rewardKey) rewardEffects[rewardKey] = (rewardEffects[rewardKey] || 0) + value;
       });
       Object.entries(statEffects).forEach(([key, value]) => {
         stats[key] = Math.max(key === 'hp' ? 1 : 0, stats[key] * (1 + Math.min(statCaps, value)));
       });
-      const expBonus = Math.min(rewardCap, (rewardEffects.exp || 0) + (rewardEffects.all || 0));
+      const expBonus = Math.min(rewardCap, (rewardEffects.exp || 0) + (rewardEffects.expDrop || 0) + (rewardEffects.all || 0));
       const goldBonus = Math.min(rewardCap, (rewardEffects.gold || 0) + (rewardEffects.all || 0));
+      const dropBonus = Math.min(rewardCap, (rewardEffects.drop || 0) + (rewardEffects.expDrop || 0) + (rewardEffects.all || 0));
       stats.exp = Math.floor(stats.exp * (1 + expBonus));
       stats.goldMin = Math.floor(stats.goldMin * (1 + goldBonus));
       stats.goldMax = Math.floor(stats.goldMax * (1 + goldBonus));
+      stats.dropMultiplier = 1 + dropBonus;
       stats.hp = Math.max(1, Math.floor(stats.hp));
       Object.keys(stats).forEach(key => { if (key !== 'hp' && key !== 'exp' && key !== 'goldMin' && key !== 'goldMax') stats[key] = Math.floor(stats[key]); });
       return stats;
