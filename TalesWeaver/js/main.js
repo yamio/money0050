@@ -53,7 +53,7 @@
         if (!Number.isFinite(economyConfig[key])) economyConfig[key] = fallback;
       });
       if (economyConfig.battle_fee_rate < 0 || economyConfig.battle_fee_rate > .5 ||
-          economyConfig.recovery_fee_rate < 0 || economyConfig.recovery_fee_rate > .5 ||
+          economyConfig.recovery_fee_rate < 0 || economyConfig.recovery_fee_rate > .5 || economyConfig.boss_clear_bonus < 0 ||
           economyConfig.weapon_upgrade_cap < 1 || economyConfig.weapon_upgrade_cap > 100 ||
           economyConfig.weapon_upgrade_base_cost < 1 || economyConfig.weapon_upgrade_cost_exponent < 1) {
         throw new Error('economy.csv 經濟參數超出安全範圍');
@@ -842,7 +842,8 @@
         state.gold -= battleFee;
         craftingNeedsRender = true;
         const expRate = expMultiplierFor(foe.level);
-        const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1.2 : 1;
+        const focusSkill = skillsById.focus;
+        const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
         if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
         const expAward = Math.floor(foe.exp * expRate * expBonus);
         if (expAward > 0) gainExp(expAward);
