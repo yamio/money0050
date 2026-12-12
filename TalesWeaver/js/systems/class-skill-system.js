@@ -58,7 +58,7 @@ function create(config={}){
    let triggerNode=node&&node.prerequisiteNodeId?tree.nodes[node.prerequisiteNodeId]:null;
    while(triggerNode&&!triggerNode.skillId&&triggerNode.prerequisiteNodeId)triggerNode=tree.nodes[triggerNode.prerequisiteNodeId];
    return skill.classId===classId&&skill.type==='chain'&&triggerNode&&triggerNode.id===source.nodeId&&
-    (Number(data.nodeRanks[skill.nodeId])||0)>0&&(Number(cooldowns[skill.id])||0)<=turn&&(!configured||order.includes(skill.id));
+    (Number(data.nodeRanks[skill.nodeId])||0)>0&&(Number(data.nodeRanks[triggerNode.id])||0)>0&&(Number(cooldowns[skill.id])||0)<=turn&&(!configured||order.includes(skill.id));
   });
   candidates.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
   if(!candidates.length)return null;
