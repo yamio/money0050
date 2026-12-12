@@ -14,7 +14,7 @@ const required = [
   'proc_silence','proc_split_on_death','proc_execute_player','proc_shield_periodic',
   'proc_shield_low_hp','proc_element_lightning','proc_element_surge','proc_primal_elements',
   'proc_summon_minion','proc_apocalypse_summon','proc_dread_aura','proc_mirror_clone',
-  'proc_phase_cataclysm','proc_phase_eternal','proc_world_guard'
+  'proc_phase_cataclysm','proc_phase_eternal','proc_world_guard','proc_haste_window'
 ];
 for (const code of required) {
   assert.ok(codes.has(code), 'missing CSV effect ' + code);
@@ -26,4 +26,6 @@ assert.match(validator, /'silence'/, 'silence must be accepted by save import va
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
 assert.match(main, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
 assert.match(main, /enemyHp = Math\.min\(foeMaxHp\(foe\), enemyHp \+ healed\)/, 'eternal phase must heal');
+assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
+assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
 console.log('Monster affix combat integration checks passed (' + required.length + ' effects).');
