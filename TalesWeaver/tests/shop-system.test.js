@@ -15,7 +15,8 @@ const items = Object.fromEntries(csv('items.csv').map(row => [row.item_id, {
   sellPrice: Number(row.sell_price), equipSlot: row.category === '武器' || ['頭部','身體','手部','腳部','飾品'].includes(row.category) ? 'equipment' : null
 }]));
 const system = TalesWeaverShopSystem.create({ npcs: csv('npcs.csv'), inventory: csv('shop_inventory.csv'), items });
-assert.equal(system.listNpcs().length, 4);
+assert.equal(system.listNpcs().length, 5);
+assert.equal(system.getNpc('attribute_master').role, 'stat_reset');
 assert.equal(system.getNpc('blacksmith').role, 'service');
 assert.ok(system.listStock('weapon_merchant', 1).some(row => row.itemId === 'gear_training_blade'));
 assert.ok(!system.listStock('weapon_merchant', 1).some(row => row.itemId === 'gear_iron_sword'));
