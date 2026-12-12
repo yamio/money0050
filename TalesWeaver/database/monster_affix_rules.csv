@@ -1,6 +1,6 @@
-﻿rank_id,name,rank_order,affix_min,affix_max,max_tier,spawn_chance,min_monster_level,min_map_level,max_map_level,max_total_difficulty,max_stat_multiplier_pct,max_reward_multiplier_pct,notes
-normal,普通怪物,0,0,1,1,0,0,0,0,0,0,無詞綴；基礎怪物定義直接使用
-empowered,強化怪物,1,1,1,1,0.15,1,1,0,1,20,20,初始生成率提案 15%；尚未接入生成器
-rare,稀有怪物,2,2,3,2,0.05,10,10,0,2,25,35,初始生成率提案 5%；尚未接入生成器
-elite,菁英怪物,3,2,4,4,0.01,25,25,0,3,50,50,初始生成率提案 1%；尚未接入生成器
-legendary_elite,傳說菁英,4,3,5,5,0.001,75,75,0,5,75,100,初始生成率提案 0.1%；尚未接入生成器
+﻿rank_id,name,rank_order,affix_min,affix_max,max_tier,spawn_chance,min_monster_level,min_map_level,max_total_difficulty,max_stat_multiplier_pct,max_reward_multiplier_pct,notes
+normal,普通怪物,0,0,0,0,0,1,1,0,0,0,不套用詞綴；使用原始怪物定義
+empowered,強化怪物,1,1,1,1,0.15,1,1,20,20,20,生成率 15% 為初始提案；尚未接入生成器
+rare,稀有怪物,2,2,3,3,0.05,10,10,45,50,35,生成率 5% 為初始提案；尚未接入生成器
+elite,菁英怪物,3,2,4,4,0.01,25,25,80,80,50,生成率 1% 為初始提案；尚未接入生成器
+legendary_elite,傳說菁英,4,3,5,5,0.001,50,50,120,120,75,生成率 0.1% 為初始提案；尚未接入生成器
