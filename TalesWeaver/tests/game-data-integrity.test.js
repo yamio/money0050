@@ -73,6 +73,31 @@ const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv
 const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
 const compatibility = csv('monster_affix_compatibility.csv'), progression = csv('level_progression.csv');
 const npcs = csv('npcs.csv'), stock = csv('shop_inventory.csv');
+const equipmentDropPools = csv('equipment_drop_pools.csv');
+assert.ok(loaderSource.includes("'equipment_drop_pools.csv'"), 'data loader must require map-specific equipment drop pools');
+assert.ok(mainSource.includes("loadCSV('equipment_drop_pools.csv')"), 'main must load map-specific equipment drop pools');
+assert.match(rewardSource, /row\.mapId===map\.id/, 'equipment drops must be scoped to the active map');
+assert.equal(maps.length, 17, 'world map must contain 10 original and 7 endgame maps');
+const endgameMaps = maps.filter(row => Number(row.min_level) >= 96).sort((a,b)=>Number(a.min_level)-Number(b.min_level));
+assert.equal(endgameMaps.length, 7, 'endgame must contain seven maps from level 96 to 200');
+assert.equal(Number(endgameMaps[0].min_level), 96);
+assert.equal(Number(endgameMaps[endgameMaps.length-1].max_level), 200);
+endgameMaps.forEach((row,index)=> {
+  assert.equal(row.monster_ids.split(';').filter(Boolean).length, 4, 'each endgame map must contain four normal monsters');
+  assert.ok(monsters.some(monster => monster.monster_id === row.boss_id && String(monster.monster_type).toUpperCase() === 'BOSS'), 'endgame map must reference its regional boss');
+  if(index) assert.equal(Number(row.min_level), Number(endgameMaps[index-1].max_level)+1, 'endgame map level ranges must be continuous');
+});
+assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 35, 'endgame must contain 28 normal monsters and seven bosses');
+assert.equal(equipmentDropPools.length, equipment.length, 'every equipment item must have one map-specific drop pool entry');
+unique(equipmentDropPools, 'item_id');
+const equipmentById = new Map(equipment.map(row => [row.item_id,row]));
+for(const pool of equipmentDropPools) {
+  const map = maps.find(row => row.map_id === pool.map_id), item = equipmentById.get(pool.item_id);
+  assert.ok(map && item, 'equipment drop pool must reference a valid map and equipment item');
+  assert.equal(Number(pool.required_level), Number(item.required_level), 'equipment drop level must match its equipment definition');
+  assert.ok(Number(pool.drop_weight)>0, 'equipment drop weight must be positive');
+  assert.ok(Number(pool.required_level)>=Number(map.min_level)-9 && Number(pool.required_level)<=Number(map.max_level), 'equipment must be assigned to a map whose monsters can drop it');
+}
 const unique = (rows, key) => {
   const values = rows.map(r => r[key]);
   assert.ok(values.every(Boolean), key + ' contains blank IDs');
