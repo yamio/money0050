@@ -159,12 +159,12 @@
     .feature-empty { color: var(--muted); font-size: 10px; }
     .inventory-list { display: grid; gap: 7px; min-height: 25px; }
     .equipment-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .equipment-slot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; min-width: 0; padding: 7px 8px; border: 1px solid #d4dfd7; background: #fbfcf8; }
-    .equipment-slot-info { min-width: 0; flex: 1 1 100%; }
-    .equipment-slot-label { color: var(--muted); font-size: 9px; }
-    .equipment-slot-name { color: #76572a; font-size: 10px; font-weight: 800; overflow-wrap: anywhere; }
-    .equipment-slot-bonus { color: var(--muted); font-size: 9px; }
-    .equipment-slot button { flex: 0 0 auto; padding: 4px 6px; font-size: 9px; }
+    .equipment-slot { display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0; min-height: 86px; padding: 9px; border: 1px solid #d4dfd7; border-radius: 5px; background: #fbfcf8; }
+    .equipment-slot-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .equipment-slot-label { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .equipment-slot-name { color: #76572a; font-size: 11px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+    .equipment-slot-bonus { color: var(--muted); font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+    .equipment-slot button { flex: 0 0 auto; padding: 3px 7px; font-size: 9px; }
     .equipment-note { margin-top: 8px; color: var(--muted); font-size: 9px; }
     .inventory-item { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; align-items: start; padding: 7px 8px; border: 1px solid #d4dfd7; background: #fbfcf8; }
     .item-name { color: #76572a; font-size: 10px; font-weight: 800; }
@@ -310,7 +310,7 @@
           <summary>裝備欄</summary>
           <div class="fold-content">
             <div class="equipment-list" id="equipmentList" aria-label="角色裝備欄"></div>
-            <div class="equipment-note">裝備提供額外素質加成；角色起始武器型態及原有強化等級會保留。</div>
+            <div class="equipment-note">裝備欄用於查看穿戴狀態與卸下裝備；購買、出售、強化、保護強化及修理請至 NPC 商店辦理。</div>
           </div>
         </details>
         <details class="panel fold-list">
