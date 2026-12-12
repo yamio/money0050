@@ -543,10 +543,9 @@
       function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + effectiveStat('def') * 4 + equipmentBonuses().hp; }
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
-      function weaponUpgradeCost() { return Math.floor(economyConfig.weapon_upgrade_base_cost * Math.pow(state.weapon + 1, economyConfig.weapon_upgrade_cost_exponent)); }
-      function attackPower() { return Math.max(1, (6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk) * (1 - playerStatusMagnitude('weaken_atk'))); }
+      function attackPower() { return Math.max(1, (6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + characters[state.character].bonus + equipmentBonuses().atk) * (1 - playerStatusMagnitude('weaken_atk'))); }
       function magicAttackPower(intScaling = 4) { return 8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk; }
-      function defense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def) * (1 - playerStatusMagnitude('weaken_def')))); }
+      function defense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('def') / 3) + equipmentBonuses().def) * (1 - playerStatusMagnitude('weaken_def')))); }
       function magicDefense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef) * (1 - playerStatusMagnitude('weaken_def')))); }
       function applyPlayerStatus(type, durationMs, magnitude = 0) {
         const allowed = ['poison', 'slow', 'freeze', 'weaken_atk', 'weaken_def'];
@@ -1382,8 +1381,6 @@
         $('mapImage').src = 'assets/' + map.image;
         $('mapImage').alt = map.name + '地圖';
         $('mapCaption').textContent = '地圖導覽｜' + map.name;
-        $('upgradeButton').textContent = state.weapon >= economyConfig.weapon_upgrade_cap ? '武器強化已達上限' : '強化武器 +' + state.weapon + ' · ' + weaponUpgradeCost() + ' G';
-        $('upgradeButton').disabled = state.gold < weaponUpgradeCost() || state.weapon >= economyConfig.weapon_upgrade_cap;
         const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
         $('potionButton').textContent = '補給藥水 ×' + state.potions + ' · ' + potionPrice + ' G';
         $('potionButton').disabled = state.gold < potionPrice || state.potions >= 99;
@@ -1512,12 +1509,6 @@
         if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
         pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
       }));
-      $('upgradeButton').addEventListener('click', () => {
-        const cost = weaponUpgradeCost();
-        if (state.gold < cost || state.weapon >= economyConfig.weapon_upgrade_cap) return;
-        state.gold -= cost; state.weapon += 1; craftingNeedsRender = true;
-        toast('武器強化成功！攻擊力提升。'); pushLog('武器強化至 +' + state.weapon + '。'); save(); render();
-      });
       $('potionButton').addEventListener('click', () => {
         const potionPrice = itemDefinitions.health_potion ? itemDefinitions.health_potion.buyPrice : 25;
         if (state.gold < potionPrice) { toast('銀幣不足，無法補給。'); return; }
