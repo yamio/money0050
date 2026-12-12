@@ -371,6 +371,7 @@
         pushLog, onRecoveryFee: () => { craftingNeedsRender = true; }
       });
       currentMonsterInstance = monsterRuntimeSystem.createInstance(currentFoe, state.monsterInstance);
+      const createMonsterInstance = (...args) => monsterRuntimeSystem.createInstance(...args);
       const effectiveFoeStats = (...args) => monsterRuntimeSystem.effectiveFoeStats(...args);
       const monsterAffixEffect = (...args) => monsterRuntimeSystem.monsterAffixEffect(...args);
       const monsterRuntimeFlag = (...args) => monsterRuntimeSystem.monsterRuntimeFlag(...args);
