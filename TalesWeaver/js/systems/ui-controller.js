@@ -3,7 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
- classSkillPanel,skillTreeSystem,classSkillSystem,selectClass,
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -28,6 +28,55 @@ function renderCharacterChoices(selectedCharacter,selectedType,onSelect){
  const root=$('characterChoices');root.replaceChildren();
  Object.entries(characters).forEach(([id,character])=>{const selected=selectedCharacter===id,button=document.createElement('button');button.type='button';button.className='character-card'+(selected?' selected':'');button.setAttribute('aria-pressed',String(selected));const image=document.createElement('img');image.src='assets/'+(character.fullBody||character.portrait);image.alt='';if(!character.fullBody)image.className='portrait';const label=document.createElement('span');label.textContent=character.name;button.append(image,label);button.addEventListener('click',()=>onSelect(id));root.append(button);});
  return renderStartingPreview(selectedCharacter,selectedType);
+}
+const STAT_LABELS={hp:'HP',sp:'SP',mp:'MP',atk:'物理攻擊 ATK',matk:'魔法攻擊 MATK',def:'物理防禦 DEF',mdef:'魔法防禦 MDEF',stab:'STAB',hack:'HACK',int:'INT',dex:'DEX',agi:'AGI',mr:'MR',critPct:'暴擊率',evasionPct:'迴避率',accuracyPct:'命中率',attackSpeedPct:'攻擊速度',damageReductionPct:'傷害減免'};
+const PERCENT_STATS=new Set(['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct']);
+function skillValue(value){return Number(Number(value).toFixed(2)).toString();}
+function formatEffectValue(target,value){return (PERCENT_STATS.has(target)?skillValue(value*100)+'%':skillValue(value))+(PERCENT_STATS.has(target)?'':' 點');}
+function createSkillDetail(node,rank){
+ const panel=document.createElement('div');panel.className='skill-detail-panel';panel.hidden=true;panel.dataset.skillDetailPanel=node.id;
+ const addLine=(label,value)=>{const line=document.createElement('div');line.className='skill-detail-line';const key=document.createElement('strong');key.textContent=label;const val=document.createElement('span');val.textContent=value;line.append(key,val);panel.append(line);};
+ const currentRank=Math.max(0,Math.min(node.maxRank,rank)),previewRank=currentRank||1;
+ addLine('技能類型',({active:'主動技能',passive:'被動技能',chain:'連鎖型技能',support:'輔助技能',ultimate:'終極技能'}[node.type]||node.type));
+ addLine('學習狀態',currentRank?'已學習 Rank '+currentRank+'/'+node.maxRank:'尚未學習｜以下顯示 Rank 1 效果預覽');
+ addLine('解鎖條件','職業熟練度 Lv.'+node.requiredMasteryLevel+'｜每階消耗 '+node.pointCost+' 技能點');
+ if(node.prerequisiteNodeId){const parent=skillTreeSystem.nodes[node.prerequisiteNodeId];addLine('前置技能',(parent?parent.name:node.prerequisiteNodeId)+' Rank '+node.prerequisiteRank);}
+ if(node.exclusiveGroup)addLine('分支限制','此終極技能與另一分支的終極技能互斥，只能選擇其一。');
+ if(node.type==='passive'){
+  const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
+  if(effect){
+   const valueAt=r=>Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*r);
+   const current=currentRank?valueAt(currentRank):0,next=currentRank<node.maxRank?valueAt(Math.max(1,currentRank+1)):null;
+   addLine('被動效果',STAT_LABELS[effect.target]+'增加 '+formatEffectValue(effect.target,valueAt(previewRank))+'（每階成長 '+formatEffectValue(effect.target,effect.perRankValue)+'，上限 '+formatEffectValue(effect.target,effect.maxValue)+'）');
+   if(currentRank)addLine('目前實際加成','+'+formatEffectValue(effect.target,current));
+   if(next!==null)addLine(currentRank?'升級後加成':'學習後加成','+'+formatEffectValue(effect.target,next));
+   const note=document.createElement('p');note.className='skill-detail-note';note.textContent='被動效果會依已投資階級自動套用，不需要放入主動技能輪替。';panel.append(note);
+  }else addLine('效果狀態','找不到對應的被動效果資料，請檢查 skill_effects.csv。');
+ }else{
+  const skill=classSkillSystem&&classSkillSystem.byNode[node.id];
+  if(skill){
+   const power=skill.powerMultiplier+skill.perRankMultiplier*(previewRank-1),currentPower=currentRank?skill.powerMultiplier+skill.perRankMultiplier*(currentRank-1):null,nextPower=currentRank<node.maxRank?skill.powerMultiplier+skill.perRankMultiplier*currentRank:null;
+   addLine('資源消耗',skill.resourceCost+' '+skill.resourceType);
+   addLine('冷卻時間',skill.cooldownTurns+' 回合');
+   addLine('攻擊段數',skill.hitCount+' 段');
+   addLine('技能總倍率',skillValue(power)+' 倍'+(skill.hitCount>1?'（每段約 '+skillValue(power/skill.hitCount)+' 倍）':''));
+   if(currentRank)addLine('目前 Rank '+currentRank+' 倍率',skillValue(currentPower)+' 倍');
+   if(nextPower!==null)addLine(currentRank?'下一階倍率':'學習後倍率',skillValue(nextPower)+' 倍');
+   if(skill.perRankMultiplier>0)addLine('每階倍率成長','+'+skillValue(skill.perRankMultiplier)+' 倍');
+   if(skill.intScaling>0)addLine('INT 係數',skillValue(skill.intScaling));
+   const effectValue=Math.max(0,Math.min(.8,skill.effectValue));
+   if(skill.effectType==='damage')addLine('特殊效果','直接造成物理或魔法傷害；傷害仍受攻擊、防禦、命中與暴擊計算影響。');
+   else if(skill.effectType==='multi_hit')addLine('特殊效果','將技能總倍率分配至 '+skill.hitCount+' 次連續攻擊；各段分別判定命中與傷害。');
+   else if(skill.effectType==='execute')addLine('特殊效果','目標 HP 不高於 30% 時，技能總倍率額外提高 '+skillValue(Math.min(.75,skill.effectValue)*100)+'%；未達門檻時不觸發。');
+   else if(skill.effectType==='drain_strike')addLine('特殊效果','造成傷害後，依總傷害恢復 '+skillValue(skill.effectValue*100)+'% HP。');
+   else if(skill.effectType==='heal_strike')addLine('特殊效果','施放時立即恢復最大 HP 的 '+skillValue(skill.effectValue*100)+'%（至少恢復 1 HP）。');
+   else if(skill.effectType==='guard_strike')addLine('特殊效果','施放後，下一次承受的敵方攻擊傷害降低 '+skillValue(effectValue*100)+'%；減傷上限 80%。');
+   else addLine('特殊效果','效果類型：'+skill.effectType+'；目前沒有可辨識的效果說明。');
+   if(node.type==='chain'){const note=document.createElement('p');note.className='skill-detail-note';note.textContent='目前版本會將此技能納入職業技能自動選取；真正由前置技能觸發的連鎖事件尚未實裝。';panel.append(note);}
+   addLine('自動施放優先序',String(skill.priority)+'（未自訂 Build 輪替時，數值較高者優先）');
+  }else addLine('效果狀態','找不到對應的職業技能資料，請檢查 class_skills.csv。');
+ }
+ return panel;
 }
 function renderSkillTree(){
  const progress=state.skillProgressByCharacter&&state.skillProgressByCharacter[state.character];
@@ -74,8 +123,12 @@ function renderSkillTree(){
    const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
    heading.append(name,rankText);
    const meta=document.createElement('div');meta.className='skill-node-meta';meta.textContent='熟練 Lv.'+node.requiredMasteryLevel+'｜消耗 '+node.pointCost+' 點｜'+({active:'主動',passive:'被動',chain:'連鎖',support:'輔助',ultimate:'終極'}[node.type]||node.type);
-   const description=document.createElement('div');description.className='skill-node-description';description.textContent=node.description;
+   const description=document.createElement('div');description.className='skill-node-description';
+   description.textContent=node.type==='passive'?'被動能力｜點選「技能詳情」查看實際屬性加成與階級成長。':'職業技能｜點選「技能詳情」查看倍率、消耗、冷卻與實際效果。';
    card.append(heading,meta,description);
+   const detailButton=document.createElement('button');detailButton.type='button';detailButton.dataset.skillDetail=node.id;detailButton.setAttribute('aria-expanded','false');detailButton.textContent='技能詳情';detailButton.setAttribute('aria-controls','skillDetail_'+node.id);
+   const detail=createSkillDetail(node,rank);detail.id='skillDetail_'+node.id;
+   card.append(detailButton,detail);
    const actions=document.createElement('div');actions.className='skill-node-actions';
    const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資技能點';invest.disabled=!check.ok;invest.title=check.ok?'投資此節點':check.reason;actions.append(invest);
    const skill=classSkillSystem.byNode[node.id];
@@ -335,6 +388,7 @@ function bindGameEvents(h){
   if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)h.resetClassTree();
   else if(target.dataset.nodeInvest)h.investClassNode(target.dataset.nodeInvest);
+  else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
   else if(target.dataset.skillBranch){activeSkillBranch=target.dataset.skillBranch;renderSkillTree();}
