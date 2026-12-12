@@ -199,6 +199,7 @@
         const item = {
           name: row.name,
           category: row.category,
+          materialType: row.material_type || '',
           description: row.description,
           sellPrice: Math.max(0, Number(row.sell_price) || 0),
           buyPrice: Math.max(0, Number(row.buy_price) || 0),
