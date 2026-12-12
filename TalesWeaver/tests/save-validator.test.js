@@ -9,6 +9,9 @@ const instance = {
   quality: 'common', affixes: [], gems: []
 };
 assert.equal(TalesWeaverSaveValidator.validateImport({ ...base, equipmentInstances: [instance] }), true);
+assert.equal(TalesWeaverSaveValidator.validateImport({ ...base, level: 200 }), true);
+assert.match(TalesWeaverSaveValidator.validateImport({ ...base, level: 201 }), /等級或金幣/);
+assert.match(TalesWeaverSaveValidator.validateImport({ ...base, level: 1.5 }), /等級或金幣/);
 assert.match(
   TalesWeaverSaveValidator.validateImport({ ...base, equipmentInstances: [instance, { ...instance }] }),
   /ID 不可重複/
