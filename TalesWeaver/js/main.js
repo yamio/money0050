@@ -915,8 +915,9 @@
         }
         if (!suppressLog) $('battleStatus').textContent = (critical ? '暴擊！' : '') + '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
         if (enemyHp <= 0) {
+          const rewardGold = currentMonsterRewardGold(foe);
           const expAward = defeatEnemy(foe);
-          pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + currentMonsterRewardGold(foe) + ' G。');
+          pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + rewardGold + ' G。');
           if (!suppressLog) $('battleStatus').textContent = (foe.isBoss ? '首領 ' : '') + foe.name + ' 已被擊敗！';
           return { defeated: true, target: foe, expAward };
         }
