@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
+const combatSystem = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
 const combatSystem = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
@@ -17,7 +18,7 @@ for (const code of required) {
   assert.ok(main.includes("'" + code + "'"), 'missing combat integration ' + code);
 }
 assert.match(main, /tryMonsterSplit\(foe\)/, 'split must intercept lethal damage');
-assert.match(main, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
+assert.match(combatSystem, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
 assert.match(validator, /'silence'/, 'silence must be accepted by save import validation');
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
 assert.match(main, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
