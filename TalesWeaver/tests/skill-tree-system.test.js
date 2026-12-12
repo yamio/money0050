@@ -182,7 +182,10 @@ for (let i = 0; i < 5; i++) {
 assert.equal(system.investNode(progress, 'swordsman', 'sw_core_01').ok, false);
 assert.equal(system.validateProgress(progress), true);
 
-const legacyTalentProgress=system.normalizeProgress(system.createProgress('boris'),'boris',25);
+const legacyTalentSave=system.createProgress('boris');delete legacyTalentSave.characterTalentProgress.earnedPoints;
+const legacyTalentProgress=system.normalizeProgress(legacyTalentSave,'boris',25);
+const missingTalentProgress=system.normalizeProgress(null,'boris',25);
+assert.equal(missingTalentProgress.characterTalentProgress.points,2,'legacy save without per-character skill progress must still receive milestone talent points');
 assert.equal(legacyTalentProgress.characterTalentProgress.earnedPoints,2,'legacy character save at Lv.25 must receive two milestone talent points');
 assert.equal(legacyTalentProgress.characterTalentProgress.points,2,'legacy unspent talent points must be migrated without loss');
 let milestone=system.createProgress('boris');
