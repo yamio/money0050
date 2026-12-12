@@ -39,6 +39,8 @@ jobs:
         run: node TalesWeaver/tests/data-loader.test.js
       - name: Test combat and shop controllers
         run: node TalesWeaver/tests/combat-shop-controller.test.js
+      - name: Test combat integration
+        run: node TalesWeaver/tests/combat-integration.test.js
       - name: Test equipment controller
         run: node TalesWeaver/tests/equipment-controller.test.js
       - name: Test character system
