@@ -673,8 +673,9 @@
       function renderMaps() { uiController.renderMaps(); }
       function updateMapListState() { uiController.updateMapListState(); }
       function updateBossButton() { uiController.updateBossButton(); }
+      const changeMap = id => worldSystem.changeMap(id);
       const uiController = window.TalesWeaverUIController.create({
-        document, $: id => $(id), skillSelect: $('skillSelect'), skillsById, characters,
+        document, $: id => $(id), skillSelectElement: $('skillSelect'), skillsById, characters,
         equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
         craftingRoot: $('craftingList'), questRoot: $('questList'), questTabs: $('questTabs'),
         achievementRoot: $('achievementList'), achievementTabs: $('achievementTabs'),
@@ -710,7 +711,6 @@
         if (inventoryNeedsRender) { renderInventory(); inventoryNeedsRender = false; }
         if (equipmentNeedsRender) { renderEquipment(); equipmentNeedsRender = false; }
       }
-      const changeMap = id => worldSystem.changeMap(id);
       function attackNow() {
         performSelectedSkill(true);
         save(); render();
