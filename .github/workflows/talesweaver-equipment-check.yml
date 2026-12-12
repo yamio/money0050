@@ -21,6 +21,8 @@ jobs:
         run: find TalesWeaver/js -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Test equipment system
         run: node TalesWeaver/tests/equipment-system.test.js
+      - name: Test save validator
+        run: node TalesWeaver/tests/save-validator.test.js
       - name: Test NPC shop system
         run: node TalesWeaver/tests/shop-system.test.js
       - name: Test monster affix combat integration
