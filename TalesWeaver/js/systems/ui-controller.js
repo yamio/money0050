@@ -84,7 +84,7 @@ function renderSkillTree(){
  const classList=$('classChoiceList'),summary=$('classMasterySummary'),tabs=$('skillBranchTabs'),nodesRoot=$('skillNodeList'),buildSummary=$('skillBuildSummary'),talentSummary=$('characterTalentSummary');
  if(!progress||!classSkillPanel)return;
  classList.replaceChildren();
- Object.values(skillTreeSystem.classes).forEach(cls=>{
+ Object.values(skillTreeSystem.classes).filter(cls=>!progress.activeClassId||cls.id===progress.activeClassId).forEach(cls=>{
   const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
   button.disabled=Boolean(progress.activeClassId);
   button.title=progress.activeClassId?'職業已選定，無法更改。':'選定後即永久鎖定。';
