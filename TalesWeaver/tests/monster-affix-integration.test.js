@@ -14,7 +14,7 @@ const codes = new Set(rows.map(row => row[1]));
 const required = ["proc_guard_low_hp","proc_regen_per_second","proc_lifesteal","proc_element_fire","proc_slow","proc_weaken_atk","proc_stagger","proc_first_strike","proc_reflect","proc_poison","proc_silence","proc_split_on_death","proc_execute_player","proc_shield_periodic","proc_survive_lethal","proc_element_lightning","proc_weaken_def","proc_freeze","proc_summon_minion","proc_shield_low_hp","proc_haste_window","proc_element_surge","proc_dread_aura","proc_mirror_clone","proc_phase_cataclysm","proc_world_guard","proc_phase_eternal","proc_primal_elements","proc_apocalypse_summon"];
 for (const code of required) {
   assert.ok(codes.has(code), 'missing CSV effect ' + code);
-  assert.ok(main.includes("'" + code + "'"), 'missing combat integration ' + code);
+  assert.ok(main.includes("'" + code + "'") || combatSource.includes("'" + code + "'"), 'missing combat integration ' + code);
 }
 assert.match(combatSource, /tryMonsterSplit\(foe\)/, 'split must intercept lethal damage');
 assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
