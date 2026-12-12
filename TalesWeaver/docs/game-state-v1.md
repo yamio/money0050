@@ -677,3 +677,11 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 新增 tests/domain-systems.test.js，覆蓋製作交易、地圖切換、首領挑戰及冷卻；monster-affix-integration.test.js 與 boss-quest-system.test.js 已改為檢查抽離後的模組。
 - main.js 目前約 885 行，已移除怪物詞綴執行、主要獎勵／掉落、製作、世界切換與大部分 UI 渲染／事件實作。仍保留 CSV 載入與資料驗證、存檔組裝、玩家素質與資源公式、裝備操作、遊戲初始化、離線結算及主迴圈；因此目前是大幅收斂的應用入口，尚非僅有數十行的純 bootstrap。
 - 不變更 SAVE_VERSION、玩家存檔 schema、任務資料格式或既有戰鬥倍率。
+
+
+### 18.2 角色與裝備操作模組化
+
+- 新增 character-system.js：集中角色 HP／SP／MP 上限、物理／魔法攻擊、防禦、狀態效果、持續傷害、資源恢復及攻擊間隔計算；公式沿用原 main.js。
+- 新增 equipment-controller.js：集中裝備穿戴／卸下、裝備需求檢查、強化材料／金幣消耗、保護符消耗、裝備破壞處理、修理費用及資源比例保留。
+- main.js 改以依賴注入組裝角色與裝備控制器，保留狀態、存檔與主迴圈協調。
+- 新增 tests/character-system.test.js 與 tests/equipment-controller.test.js，分別驗證角色素質／狀態／恢復公式及裝備操作交易。
