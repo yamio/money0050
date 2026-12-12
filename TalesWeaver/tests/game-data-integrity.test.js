@@ -103,6 +103,8 @@ assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-12'), '
 assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-12'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
+assert.match(uiControllerSource, /button\.addEventListener\('click',\(\)=>selectClass\(cls\.id\)\)/, 'Each class choice must have a direct click handler');
+assert.match(uiControllerSource, /skillNavLink\.addEventListener\('click'/, 'Skill navigation link must explicitly open and scroll to the class panel');
 assert.match(uiControllerSource, /dataset\.nodeInvest/, 'skill tree UI must expose node investment actions');
 assert.match(uiControllerSource, /dataset\.buildSkill/, 'skill tree UI must expose Build rotation actions');
 assert.match(mainSource, /investClassNode:/, 'main must connect skill node investment');
