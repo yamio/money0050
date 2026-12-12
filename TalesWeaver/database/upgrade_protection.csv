@@ -1,0 +1,2 @@
+protection_id,name,prevents_destroy,preserves_level,notes
+basic_seal,普通保護符,true,false,防止裝備破壞但不保證強化等級保留
