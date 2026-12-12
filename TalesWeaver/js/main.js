@@ -1955,16 +1955,31 @@
       showScreen('start');
       setInterval(() => {
         if (!gameStarted) return;
+        if (document.visibilityState === 'hidden') return;
         const current = Date.now();
-        // 以實際經過時間結算；單次最多八小時，與離線收益上限一致。
+        // 背景頁面不直接執行即時戰鬥；恢復前景時改走 offline 模式結算。
         const delta = Math.min(MAX_OFFLINE_MS, Math.max(0, current - lastTick));
         lastTick = current;
         simulate(delta);
         render();
         if (current - lastSaveAt >= 5000) save();
       }, 1000);
+      let pageWasHidden = false;
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') save();
+        if (document.visibilityState === 'hidden') {
+          pageWasHidden = true;
+          save();
+        } else if (pageWasHidden) {
+          const resumedAt = Date.now();
+          const hiddenDuration = Math.max(0, Math.min(MAX_OFFLINE_MS, resumedAt - lastTick));
+          lastTick = resumedAt;
+          pageWasHidden = false;
+          if (gameStarted && hiddenDuration > 0) {
+            simulate(hiddenDuration, { offline: true });
+            render();
+            save();
+          }
+        }
       });
       window.addEventListener('pagehide', save);
     })().catch(error => {
