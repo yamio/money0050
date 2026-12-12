@@ -41,7 +41,7 @@
         }
         return result;
       }
-      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('class_mastery_progression.csv'),
         loadCSV('skill_tree.csv'),
@@ -59,6 +59,7 @@
         loadCSV('achievements.csv'),
         loadCSV('items.csv'),
         loadCSV('equipment.csv'),
+        loadCSV('equipment_drop_pools.csv'),
         loadCSV('level_progression.csv'),
         loadCSV('monster_affixes.csv'),
         loadCSV('monster_affix_effects.csv'),
@@ -238,14 +239,21 @@
         ['weapon', '武器'], ['head', '頭部'], ['body', '身體'],
         ['hands', '手部'], ['feet', '腳部'], ['accessory', '飾品']
       ];
-      const equipmentDropPools = equipmentRows.map(row => ({
+      const equipmentDropPools = equipmentDropPoolRows.map(row => ({
+        mapId: String(row.map_id || '').trim(),
         itemId: String(row.item_id || '').trim(),
-        requiredLevel: Math.max(1, Number(row.required_level) || 1)
+        requiredLevel: Math.max(1, Number(row.required_level) || 1),
+        dropWeight: Math.max(0, Number(row.drop_weight) || 0)
       }));
-      if (equipmentDropPools.length !== 270 || equipmentDropPools.some(pool =>
-        !pool.itemId || !itemDefinitions[pool.itemId] || !itemDefinitions[pool.itemId].equipSlot ||
-        pool.requiredLevel < 1 || pool.requiredLevel > 200)) {
-        throw new Error('equipment.csv 裝備資料必須包含 270 件 Lv.1～200 有效裝備');
+      const equipmentPoolItemIds = new Set(equipmentDropPools.map(pool => pool.itemId));
+      if (equipmentDropPools.length !== equipmentRows.length || equipmentPoolItemIds.size !== equipmentRows.length ||
+          equipmentDropPools.some(pool => {
+            const item = itemDefinitions[pool.itemId], map = maps.find(entry => entry.id === pool.mapId);
+            return !pool.itemId || !item || !item.equipSlot || !map || pool.requiredLevel !== item.requiredLevel ||
+              pool.requiredLevel < 1 || pool.requiredLevel > 200 || pool.dropWeight <= 0 ||
+              pool.requiredLevel < map.minLevel - 9 || pool.requiredLevel > map.maxLevel;
+          })) {
+        throw new Error('equipment_drop_pools.csv 必須為全部裝備提供唯一且有效的地圖掉落配置');
       }
       const craftingRecipes = recipeRows.map(row => {
         const ingredients = {};
