@@ -25,7 +25,7 @@ assert.equal(Object.keys(system.talents).length, 64);
 assert.equal(system.nodesByClass.swordsman.length, 26);
 assert.equal(system.talentsByCharacter.boris.length, 8);
 
-let progress = system.createProgress('boris', 'swordsman');
+let progress = system.createProgress('boris');
 assert.equal(system.validateProgress(progress), true);
 assert.equal(progress.classProgress.swordsman.masteryLevel, 1);
 assert.equal(progress.classProgress.swordsman.skillPoints, 0);
