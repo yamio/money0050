@@ -619,60 +619,15 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2100);
       }
-      function showScreen(name) {
-        $('startScreen').hidden = name !== 'start';
-        $('characterScreen').hidden = name !== 'characters';
-        $('gameScreen').hidden = name !== 'game';
-      }
+      function showScreen(name) { uiController.showScreen(name); }
       function renderCharacterChoices() {
-        const root = $('characterChoices');
-        root.replaceChildren();
-        Object.entries(characters).forEach(([id, character]) => {
-          const selected = pendingCharacter === id;
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'character-card' + (selected ? ' selected' : '');
-          button.setAttribute('aria-pressed', String(selected));
-          const image = document.createElement('img');
-          image.src = 'assets/' + (character.fullBody || character.portrait);
-          image.alt = '';
-          if (!character.fullBody) image.className = 'portrait';
-          const label = document.createElement('span');
-          label.textContent = character.name;
-          button.append(image, label);
-          button.addEventListener('click', () => {
-            pendingCharacter = id;
-            pendingType = id === state.character ? state.startingType : 0;
-            renderCharacterChoices();
-          });
-          root.append(button);
-        });
-        renderStartingPreview();
-      }
-      function renderStartingPreview() {
-        const character = characters[pendingCharacter] || characters.boris;
-        const select = $('startingTypeChoice');
-        select.replaceChildren();
-        character.starts.forEach((start, index) => {
-          const option = document.createElement('option');
-          option.value = String(index);
-          option.textContent = start.weapon + '｜' + start.type;
-          select.append(option);
-        });
-        pendingType = Math.max(0, Math.min(character.starts.length - 1, pendingType));
-        select.value = String(pendingType);
-        const start = character.starts[pendingType];
-        const stats = $('startingStats');
-        stats.replaceChildren();
-        [['HP', 'hp'], ['MP', 'mp'], ['SP', 'sp'], ['STAB', 'stab'], ['HACK', 'hack'], ['INT', 'int'], ['DEF', 'def'], ['MR', 'mr'], ['DEX', 'dex'], ['AGI', 'agi']].forEach(([label, key]) => {
-          const item = document.createElement('div');
-          item.className = 'starting-stat';
-          const name = document.createElement('span'); name.textContent = label;
-          const displayedValue = key === 'sp' ? start.sp + start.int * 20 : (key === 'mp' ? start.mp + start.int * 10 : start[key]);
-          const value = document.createElement('b'); value.textContent = displayedValue;
-          item.append(name, value); stats.append(item);
+        pendingType = uiController.renderCharacterChoices(pendingCharacter, pendingType, id => {
+          pendingCharacter = id;
+          pendingType = id === state.character ? state.startingType : 0;
+          renderCharacterChoices();
         });
       }
+      function renderStartingPreview() { pendingType = uiController.renderStartingPreview(pendingCharacter, pendingType); }
       function gainExp(amount) {
         const result = Progression.applyExperience(state.level, state.exp, amount, Progression.LEGACY_MAX_LEVEL);
         state.exp = result.exp;
