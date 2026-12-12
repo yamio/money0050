@@ -89,7 +89,6 @@ endgameMaps.forEach((row,index)=> {
 });
 assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 35, 'endgame must contain 28 normal monsters and seven bosses');
 assert.equal(equipmentDropPools.length, equipment.length, 'every equipment item must have one map-specific drop pool entry');
-unique(equipmentDropPools, 'item_id');
 const equipmentById = new Map(equipment.map(row => [row.item_id,row]));
 for(const pool of equipmentDropPools) {
   const map = maps.find(row => row.map_id === pool.map_id), item = equipmentById.get(pool.item_id);
@@ -104,6 +103,7 @@ const unique = (rows, key) => {
   assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
   return new Set(values);
 };
+unique(equipmentDropPools, 'item_id');
 const classMastery = csv('class_mastery.csv'), masteryProgression = csv('class_mastery_progression.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), talentProgression = csv('character_talent_progression.csv'), skillEffects = csv('skill_effects.csv');
 const classSkills = csv('class_skills.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
