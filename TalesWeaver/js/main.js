@@ -727,7 +727,7 @@
       }
       function addInventoryItem(itemId,quantity){const item=itemDefinitions[itemId];if(!item||!Number.isInteger(quantity)||quantity<1)return false;if(item.equipSlot){if(state.equipmentInstances.length+quantity>500)return false;for(let i=0;i<quantity;i++){const inst=makeEquipmentInstance(itemId);if(!inst)return false;state.equipmentInstances.push(inst);}}else{const owned=safeInt(state.inventory[itemId],0,0,1000000),max=Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;}inventoryNeedsRender=true;craftingNeedsRender=true;equipmentNeedsRender=true;return true;}
       function formatEquipmentStats(stats) {
-        const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF' };
+        const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF', critPct: '暴擊', evasionPct: '閃避', accuracyPct: '命中', attackSpeedPct: '攻速', damageReductionPct: '減傷' };
         return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
           .map(([key, value]) => labels[key] + ' +' + value).join('／');
       }
@@ -820,6 +820,7 @@
         if (expAward > 0) gainExp(expAward);
         state.bossKills += 1;
         if (!state.bossClears.includes(foe.id)) state.bossClears.push(foe.id);
+        state.equipmentInstances.forEach(instance=>{if(Object.values(state.equipment).includes(instance.instanceId))instance.durability=Math.max(0,instance.durability-5);});
         const bossDrops = awardMonsterDrops(foe);
         state.gold = Math.min(1_000_000_000_000, state.gold + economyConfig.boss_clear_bonus);
         state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
@@ -1274,7 +1275,7 @@
           const info=document.createElement('div');info.className='equipment-slot-info';const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;
           const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+inst.quality+']':'尚未裝備';info.append(sl,nm);
           if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');info.append(meta);}
-          row.append(info);if(item){const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction='unequip';btn.dataset.slot=slot;btn.textContent='卸下';row.append(btn);}root.append(row);
+          row.append(info);if(item){[['upgrade','強化'],['repair','修理'],['unequip','卸下']].forEach(([action,label])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction=action;btn.dataset.slot=slot;btn.textContent=label;btn.disabled=(action==='upgrade'&&inst.durability<=0)||(action==='repair'&&inst.durability>=inst.maxDurability);row.append(btn);});}root.append(row);
         });
       }
       function renderInventory(){
@@ -1546,9 +1547,10 @@
         if (button && !button.disabled) acceptQuest(button.dataset.questId);
       });
       $('equipmentList').addEventListener('click', (event) => {
-        const button = event.target.closest('button[data-equip-action="unequip"]');
-        if (!button || button.disabled) return;
-        if (unequipItem(button.dataset.slot)) { save(); render(); }
+        const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;
+        const slot=button.dataset.slot,id=state.equipment[slot],action=button.dataset.equipAction;
+        if(action==='unequip')unequipItem(slot);else if(action==='upgrade')upgradeEquipment(id);else if(action==='repair')repairEquipment(id);
+        save();render();
       });
 
       // 離線期間以同一套戰鬥規則結算，最多累積八小時。
