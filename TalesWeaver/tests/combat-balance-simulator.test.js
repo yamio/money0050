@@ -157,12 +157,14 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
     for(const [code,type,duration,magnitude] of [['proc_poison','poison',5000,.01],['proc_slow','slow',4000,.25],['proc_freeze','freeze',2000,.5],['proc_weaken_atk','weaken_atk',6000,.2],['proc_weaken_def','weaken_def',6000,.2],['proc_silence','silence',3500,.5],['proc_stagger','slow',2000,.35]]){
      const chance=effectValue(code);if(chance>0&&random()<Math.min(.75,chance))applyPlayerStatus(type,duration,magnitude);
     }
+    const fire=effectValue('proc_element_fire');if(fire>0&&random()<Math.min(.75,fire))incoming+=Math.max(1,Math.floor(enemyStats.atk*.15));
+    const lightning=effectValue('proc_element_lightning');if(lightning>0&&random()<Math.min(.75,lightning))incoming+=Math.max(1,Math.floor(enemyStats.atk*.25));
+    const surge=effectValue('proc_element_surge');if(surge>0&&random()<Math.min(.75,surge)){const element=Math.floor(random()*3);if(element===0)incoming+=Math.max(1,Math.floor(enemyStats.atk*.2));else if(element===1)applyPlayerStatus('slow',3500,.2);else incoming+=Math.max(1,Math.floor(enemyStats.atk*.25));}
+    const primal=effectValue('proc_primal_elements');if(primal>0&&random()<Math.min(.75,primal)){incoming+=Math.max(1,Math.floor(incoming*Math.min(.75,primal)));const cycle=runtime.dreadTurn++%3;if(cycle===0)applyPlayerStatus('weaken_def',4000,.15);else if(cycle===1)applyPlayerStatus('slow',3500,.2);}
     const damageProc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(damageProc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
     playerHp=Math.max(0,playerHp-incoming);
     const steal=effectValue('proc_lifesteal');if(steal>0&&incoming>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.min(.5,steal)));
    }
-   const fire=effectValue('proc_element_fire');if(fire>0&&random()<Math.min(.75,fire))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(enemyStats.atk*.15)));
-   const lightning=effectValue('proc_element_lightning');if(lightning>0&&random()<Math.min(.75,lightning))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(enemyStats.atk*.25)));
   }
   const lethal=playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:runtimeTarget,damage:0,log:false}):null;
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
