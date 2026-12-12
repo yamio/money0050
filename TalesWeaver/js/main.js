@@ -77,7 +77,6 @@
         loadCSV('items.csv'),
         loadCSV('equipment.csv')
       ]);
-      const monstersById = Object.fromEntries(monsterRows.map(row => [row.monster_id, row]));
       const monsterIdSet = new Set(monsterRows.map(row => String(row.monster_id || '').trim()).filter(Boolean));
       if (monsterIdSet.size !== monsterRows.length) throw new Error('monsters.csv 存在空白或重複 monster_id');
       const monstersById = Object.fromEntries(monsterRows.map(row => {
@@ -129,7 +128,7 @@
           minLevel: Math.max(1, Number(row.min_level) || Math.min(...levels)),
           maxLevel: Math.max(1, Number(row.max_level) || Math.max(...levels)),
           requirement: Math.max(1, Number(row.required_level) || 1),
-          image: String(row.background || '').replace(/^assets\\//, ''),
+          image: String(row.background || '').replace('assets/', ''),
           unlockCondition: String(row.unlock_condition || ''),
           foes,
           boss: bossData ? {
