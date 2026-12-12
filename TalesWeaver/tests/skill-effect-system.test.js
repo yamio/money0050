@@ -10,7 +10,14 @@ const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read(
 const effects=context.window.TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
 let p=tree.createProgress('boris');assert.equal(Object.keys(effects.getBonuses(p)).length,0);
 p=tree.setActiveClass(p,'swordsman').progress;p=tree.grantMasteryLevel(p,'swordsman').progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
-assert.ok(effects.getBonuses(p).atk>0||effects.getBonuses(p).stab>0);
+const passive=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.type==='passive');
+assert.ok(passive,'class must define passive nodes');
+p.classProgress.swordsman.nodeRanks[passive.id]=1;
+assert.equal(Object.keys(effects.getBonuses(p)).length,0,'invested passive is inactive until assigned to the active Build');
+p.classProgress.swordsman.builds[0].passiveSkills.push(passive.id);
+assert.ok(Object.keys(effects.getBonuses(p)).length>0,'active Build passive contributes its stat bonus');
+const switched=tree.setActiveBuild(p,'swordsman','build_2');
+assert.equal(Object.keys(effects.getBonuses(switched.progress)).length,0,'switching Build removes passives not assigned to the new Build');
 p=tree.setActiveClass(p,'guardian').progress;assert.equal(Object.keys(effects.getBonuses(p)).length,0);
 let t=tree.createProgress('boris');t.characterTalentProgress.points=1;t.characterTalentProgress.earnedPoints=1;t=tree.investTalent(t,1,'boris_talent_a_01').progress;
 assert.ok(Object.keys(effects.getBonuses(t)).length>0);
