@@ -130,6 +130,10 @@
     .fold-list > summary { user-select: none; }
     .fold-list > summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .map-list { display: grid; gap: 7px; }
+    .map-level-tabs { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+    .map-level-tab { flex:1 1 calc(20% - 5px); min-width:58px; padding:6px 3px; font-size:10px; background:#f8faf6; border-color:#d4dfd7; color:var(--muted); }
+    .map-level-tab.active { color:#fff; background:#548d86; border-color:#548d86; font-weight:800; }
+    .map-distribution { color:var(--ink); font-size:10px; line-height:1.55; margin-top:5px; white-space:normal; overflow-wrap:anywhere; }
     .map-option { text-align: left; padding: 8px 9px; background: #fbfaf5; }
     .map-option.selected { border-color: var(--cyan); box-shadow: inset 3px 0 var(--cyan); background: #eef5f0; }
     .map-title { display: flex; justify-content: space-between; gap: 5px; font-size: 11px; }
@@ -405,6 +409,7 @@
         <section class="panel">
           <details class="fold-list">
             <summary>探索地圖｜選擇目的地</summary>
+            <div class="map-level-tabs" id="mapLevelTabs" role="group" aria-label="依等級區間篩選地圖"></div>
             <div class="map-list" id="mapList"></div>
           </details>
           <div class="map-preview"><img id="mapImage" src="assets/crandia-plain-1.gif" alt="克蘭迪平原1地圖"></div>
@@ -461,36 +466,36 @@
   <div class="toast" id="toast" role="status"></div>
 
  
-   <script src="./js/data-loader.js?v=20261213-45" defer></script>
-   <script src="./js/combat-rules.js?v=20261213-45" defer></script>
-   <script src="./js/core/utils.js?v=20261213-45" defer></script>
-   <script src="./js/core/game-state.js?v=20261213-45" defer></script>
-   <script src="./js/core/save-manager.js?v=20261213-45" defer></script>
-   <script src="./js/core/save-validator.js?v=20261213-45" defer></script>
-   <script src="./js/core/save-normalizer.js?v=20261213-45" defer></script>
-   <script src="./js/systems/progression-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/skill-tree-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/skill-effect-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/class-skill-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/monster-affix-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/monster-instance.js?v=20261213-45" defer></script>
-   <script src="./js/systems/monster-runtime-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/reward-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/crafting-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/world-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/character-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/equipment-controller.js?v=20261213-45" defer></script>
-   <script src="./js/systems/equipment-affix-effect-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/equipment-affix-target-status-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/equipment-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/shop-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/quest-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/achievement-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/combat-system.js?v=20261213-45" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261213-45" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261213-45" defer></script>
-   <script src="./js/data/boss-abilities.js?v=20261213-45" defer></script>
-   <script src="./js/main.js?v=20261213-45" defer></script>
+   <script src="./js/data-loader.js?v=20261213-46" defer></script>
+   <script src="./js/combat-rules.js?v=20261213-46" defer></script>
+   <script src="./js/core/utils.js?v=20261213-46" defer></script>
+   <script src="./js/core/game-state.js?v=20261213-46" defer></script>
+   <script src="./js/core/save-manager.js?v=20261213-46" defer></script>
+   <script src="./js/core/save-validator.js?v=20261213-46" defer></script>
+   <script src="./js/core/save-normalizer.js?v=20261213-46" defer></script>
+   <script src="./js/systems/progression-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/skill-tree-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/skill-effect-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/class-skill-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/monster-affix-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/monster-instance.js?v=20261213-46" defer></script>
+   <script src="./js/systems/monster-runtime-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/reward-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/crafting-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/world-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/character-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/equipment-controller.js?v=20261213-46" defer></script>
+   <script src="./js/systems/equipment-affix-effect-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/equipment-affix-target-status-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/equipment-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/shop-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/quest-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/achievement-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/combat-system.js?v=20261213-46" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261213-46" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261213-46" defer></script>
+   <script src="./js/data/boss-abilities.js?v=20261213-46" defer></script>
+   <script src="./js/main.js?v=20261213-46" defer></script>
 
 </body>
 </html>
