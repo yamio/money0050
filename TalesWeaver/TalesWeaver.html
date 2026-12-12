@@ -78,6 +78,9 @@
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .stat { display: flex; justify-content: space-between; border-bottom: 1px dashed #d3ded9; padding: 3px 0; color: var(--muted); font-size: 11px; }
     .stat b { color: var(--text); }
+    .stat-value { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+    .stat-allocate { min-width: 22px; min-height: 21px; padding: 0 5px; border-radius: 4px; font-size: 12px; line-height: 1; }
+    .stat-allocate:disabled { opacity: .35; cursor: not-allowed; }
     .stat-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
     .stat-actions button { padding: 5px 6px; font-size: 10px; }
     .stat-points-summary { margin-top: 8px; padding: 6px 8px; color: var(--gold); background: #f7f3e8; border: 1px solid #e2d8bf; font-size: 11px; font-weight: 700; text-align: right; }
@@ -353,29 +356,19 @@
           </div>
           <div class="status-badges" id="playerStatusBadges" aria-label="角色異常狀態"></div>
           <div class="stats">
-            <div class="stat"><span>STAB</span><b id="stabValue">3</b></div>
-            <div class="stat"><span>HACK</span><b id="hackValue">4</b></div>
-            <div class="stat"><span>DEX</span><b id="dexValue">1</b></div>
-            <div class="stat"><span>AGI</span><b id="agiValue">1</b></div>
-            <div class="stat"><span>INT</span><b id="intValue">1</b></div>
-            <div class="stat"><span>MR</span><b id="mrValue">2</b></div>
-            <div class="stat"><span>DEF</span><b id="defValue">3</b></div>
+            <div class="stat"><span>STAB</span><span class="stat-value"><b id="stabValue">3</b><button type="button" class="stat-allocate" data-stat="stab" aria-label="增加 1 點 STAB" title="投入 1 點 STAB">＋</button></span></div>
+            <div class="stat"><span>HACK</span><span class="stat-value"><b id="hackValue">4</b><button type="button" class="stat-allocate" data-stat="hack" aria-label="增加 1 點 HACK" title="投入 1 點 HACK">＋</button></span></div>
+            <div class="stat"><span>DEX</span><span class="stat-value"><b id="dexValue">1</b><button type="button" class="stat-allocate" data-stat="dex" aria-label="增加 1 點 DEX" title="投入 1 點 DEX">＋</button></span></div>
+            <div class="stat"><span>AGI</span><span class="stat-value"><b id="agiValue">1</b><button type="button" class="stat-allocate" data-stat="agi" aria-label="增加 1 點 AGI" title="投入 1 點 AGI">＋</button></span></div>
+            <div class="stat"><span>INT</span><span class="stat-value"><b id="intValue">1</b><button type="button" class="stat-allocate" data-stat="int" aria-label="增加 1 點 INT" title="投入 1 點 INT">＋</button></span></div>
+            <div class="stat"><span>MR</span><span class="stat-value"><b id="mrValue">2</b><button type="button" class="stat-allocate" data-stat="mr" aria-label="增加 1 點 MR" title="投入 1 點 MR">＋</button></span></div>
+            <div class="stat"><span>DEF</span><span class="stat-value"><b id="defValue">3</b><button type="button" class="stat-allocate" data-stat="def" aria-label="增加 1 點 DEF" title="投入 1 點 DEF">＋</button></span></div>
             <div class="stat"><span>PDEF</span><b id="pdefValue">2</b></div>
             <div class="stat"><span>MP MAX</span><b id="mpValue">60</b></div>
             <div class="stat"><span>SP MAX</span><b id="spValue">970</b></div>
             <div class="stat"><span>MDEF</span><b id="mdefValue">1</b></div>
             <div class="stat"><span>ATK</span><b id="atkValue">18</b></div>
-          </div>
-          <div class="stat-actions">
-            <button data-stat="stab">STAB</button>
-            <button data-stat="hack">HACK</button>
-            <button data-stat="dex">DEX</button>
-            <button data-stat="agi">AGI</button>
-            <button data-stat="int">INT</button>
-            <button data-stat="mr">MR</button>
-            <button data-stat="def">DEF</button>
-          </div>
-          <div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
+          </div><div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
         </details>
         <details class="panel fold-list" id="classSkillPanel" open>
           <summary>職業&技能樹</summary>
@@ -516,16 +509,16 @@
    <script src="./js/systems/character-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/equipment-controller.js?v=20261213-46" defer></script>
    <script src="./js/systems/equipment-affix-effect-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/equipment-affix-target-status-system.js?v=20261213-52" defer></script>
+   <script src="./js/systems/equipment-affix-target-status-system.js?v=20261213-53" defer></script>
    <script src="./js/systems/equipment-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/shop-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/quest-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/achievement-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/combat-system.js?v=20261213-52" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261213-52" defer></script>
+   <script src="./js/systems/combat-system.js?v=20261213-53" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261213-53" defer></script>
    <script src="./js/systems/ui-controller.js?v=20261213-49" defer></script>
    <script src="./js/data/boss-abilities.js?v=20261213-46" defer></script>
-   <script src="./js/main.js?v=20261213-52" defer></script>
+   <script src="./js/main.js?v=20261213-53" defer></script>
 
 </body>
 </html>
