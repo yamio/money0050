@@ -10,6 +10,7 @@ const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
+const combatSource = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 assert.doesNotMatch(mainSource, /\bconst\s+skillSelect\b/, 'main must not retain a lexical skillSelect binding');
 assert.match(mainSource, /skillSelectElement:\s*\$\('skillSelect'\)/, 'UI controller receives the selector through a uniquely named binding');
 assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must not retain the ambiguous skillSelect binding');
@@ -106,13 +107,18 @@ for (const row of achievements) {
   assert.ok(metrics.has(row.condition_type), 'unsupported achievement metric ' + row.condition_type);
   assert.ok(Number.isFinite(Number(row.condition_value)), 'invalid achievement threshold ' + row.achievement_id);
   const threshold = Number(row.condition_value);
-  if (row.condition_type === 'level') assert.ok(threshold <= 99, 'unreachable level achievement ' + row.achievement_id);
+  if (row.condition_type === 'level') assert.ok(threshold <= 200, 'unreachable level achievement ' + row.achievement_id);
   if (row.condition_type === 'maps_visited') assert.ok(threshold <= maps.length, 'unreachable map achievement ' + row.achievement_id);
   if (row.condition_type === 'boss_kills' || row.condition_type === 'boss_clears') assert.ok(threshold <= bossIds.length, 'unreachable boss achievement ' + row.achievement_id);
   if (row.condition_type === 'completed_quests') assert.ok(threshold <= quests.filter(q => q.quest_type !== 'repeatable').length, 'unreachable unique quest achievement ' + row.achievement_id);
 }
 const allBosses = achievements.find(a => a.achievement_id === 'boss_all');
 assert.ok(Number(allBosses.condition_value) <= bossIds.length, 'unique boss achievement is unreachable');
+assert.match(rewardSource, /Progression\.applyExperience\(state\.level,state\.exp,amount,Progression\.TABLE_MAX_LEVEL\)/, 'gameplay EXP must use the level 200 cap');
+const normalizerSource = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
+assert.match(normalizerSource, /safeInt\(saved\.level, defaults\.level, 1, 200\)/, 'save normalization must preserve levels through 200');
+assert.match(normalizerSource, /normalizedLevel >= 200 \? 0 :/, 'only level 200 should clear remaining EXP');
+assert.equal((combatSource.match(/monsterAffixEffect\(target, 'proc_poison'\)/g) || []).length, 1, 'poison proc must be evaluated once per enemy attack');
 assert.equal(progression.length, 200);
 assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200}, (_,i)=>i+1));
 console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
