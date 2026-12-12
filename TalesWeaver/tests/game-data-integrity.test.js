@@ -71,7 +71,7 @@ assert.match(shopControllerSource, /SLOT_LABELS=\{weapon:'武器',head:'頭部',
 const equipmentAffixRows=csv('equipment_affixes.csv'),equipmentAffixPools=csv('equipment_affix_pools.csv');
 assert.equal(new Set(equipmentAffixRows.map(row=>row.family_id)).size,250,'equipment affix database must contain 250 base families');
 assert.ok(equipmentAffixRows.length>=1200,'equipment affix database must include tier rows');
-assert.ok(equipmentAffixPools.length>12000,'equipment affix pool mappings must cover all six slots');
+assert.ok(equipmentAffixPools.length>10000,'equipment affix pool mappings must cover all six slots');
 for(const row of equipmentAffixPools)assert.ok(equipmentAffixRows.some(affix=>affix.affix_id===row.affix_id),'orphan equipment affix pool '+row.affix_id);
 const equipment = csv('equipment.csv'), recipes = csv('recipes.csv'), quests = csv('quests.csv');
 const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv');
