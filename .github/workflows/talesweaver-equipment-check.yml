@@ -27,5 +27,3 @@ jobs:
         run: node TalesWeaver/tests/monster-affix-integration.test.js
       - name: Test game data integrity
         run: node TalesWeaver/tests/game-data-integrity.test.js
-      - name: Test monster affix combat integration
-        run: node TalesWeaver/tests/monster-affix-integration.test.js
