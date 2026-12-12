@@ -62,9 +62,20 @@ for (const row of stock) assert.ok(npcIds.has(row.npc_id) && itemIds.has(row.ite
 const metrics = new Set(['kills','level','maps_visited','crafted_count','boss_kills','boss_clears','completed_quests']);
 const bossIds = [...new Set(maps.map(row => row.boss_id).filter(Boolean))];
 assert.match(mainSource, /if \(quest\.rewardItemId\)/, 'quest item rewards must be granted');
+assert.match(mainSource, /state\.bossCooldowns\[foe\.id\] = Date\.now\(\) \+ 24 \* 60 \* 60 \* 1000/, 'boss win starts 24h cooldown');
+assert.match(mainSource, /quest\.target === 'any_boss'/, 'repeatable bounty supports any boss');
+assert.match(mainSource, /timeZone: 'Asia\/Taipei'/, 'daily quests reset in Taiwan timezone');
+assert.match(mainSource, /state\.dailyQuestCompletions\[quest\.id\]/, 'daily completion counts persist');
 assert.match(mainSource, /if \(achievement\.rewardItemId\)/, 'achievement item rewards must be granted');
 for (const row of quests) {
-  if (row.target_type === 'boss') {
+  assert.equal(Object.keys(row).length, 12, 'quest row must contain 12 columns: ' + row.quest_id);
+  if (row.quest_type === 'repeatable') {
+    assert.ok(Number(row.daily_limit) >= 1 && Number(row.daily_limit) <= 10, 'invalid repeatable quest daily limit ' + row.quest_id);
+    assert.ok(Number(row.reward_exp) > 0 && Number(row.reward_gold) > 0, 'repeatable quest must reward EXP and gold ' + row.quest_id);
+  }
+  if (row.target_type === 'boss' && row.target_id === 'any_boss') {
+    assert.equal(row.quest_type, 'repeatable', 'any_boss only valid for repeatable quest');
+  } else if (row.target_type === 'boss') {
     assert.ok(monsterIds.has(row.target_id), 'quest missing boss target ' + row.quest_id);
     assert.ok(monsters.some(m => m.monster_id === row.target_id && String(m.monster_type).toUpperCase() === 'BOSS'), 'quest target is not a boss ' + row.quest_id);
   } else if (row.target_type === 'kill_name') {
