@@ -9,6 +9,7 @@
    for(const s of list){if(s.remaining<=0)continue;if(['bleed_dot','burn_dot','poison_dot'].includes(s.type))damage+=Math.max(1,Math.floor(Math.max(1,Number(maxHp)||1)*Math.min(.04,s.magnitude*.25)));else if(s.type==='stun')skipTurn=true;else if(s.type==='bind')damageMultiplier=Math.min(damageMultiplier,.85);else if(s.type==='fear')damageMultiplier=Math.min(damageMultiplier,.8);else if(s.type==='silence'&&target.isBoss)damageMultiplier=Math.min(damageMultiplier,.9);s.remaining--;}
    const active=list.filter(s=>s.remaining>0);if(active.length)targets.set(key,active);else targets.delete(key);return{damage,skipTurn,damageMultiplier,active:active.map(s=>s.type)};}
   function clear(target){if(target&&target.id)targets.delete(String(target.id));}
-  return Object.freeze({apply,tick,clear,getActive:target=>(targets.get(String(target&&target.id))||[]).map(x=>({...x}))});}
+  function clearAll(){targets.clear();}
+  return Object.freeze({apply,tick,clear,clearAll,getActive:target=>(targets.get(String(target&&target.id))||[]).map(x=>({...x}))});}
  root.TalesWeaverEquipmentAffixTargetStatusSystem=Object.freeze({create});
 })(window);
