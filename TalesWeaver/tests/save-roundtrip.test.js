@@ -50,7 +50,7 @@ invested=tree.investNode(invested.progress,'swordsman','sw_core_02');assert.equa
 invested=tree.investNode(invested.progress,'swordsman','sw_core_03');assert.equal(invested.ok,true);
 const classData=invested.progress.classProgress.swordsman;
 classData.builds[0].activeSkills=['cs_sw_core_03'];classData.builds[0].activeSkillsConfigured=true;
-invested.progress.characterTalentProgress.points=3;invested.progress.characterTalentProgress.earnedPoints=3;
+invested.progress.characterTalentProgress.points=3;invested.progress.characterTalentProgress.earnedPoints=4;
 invested.progress.characterTalentProgress.nodeRanks.boris_talent_a_01=1;
 assert.equal(tree.validateProgress(invested.progress),true);
 const original={
@@ -71,6 +71,7 @@ assert.equal(restored.classProgress.swordsman.nodeRanks.sw_core_03,1);
 assert.deepEqual(restored.classProgress.swordsman.builds[0].activeSkills,['cs_sw_core_03']);
 assert.equal(restored.classProgress.swordsman.builds[0].activeSkillsConfigured,true);
 assert.equal(restored.characterTalentProgress.points,3);
+assert.equal(restored.characterTalentProgress.earnedPoints,4);
 assert.equal(restored.characterTalentProgress.nodeRanks.boris_talent_a_01,1);
 assert.deepEqual(reloaded.classSkillCooldowns,{cs_sw_core_03:4});
 assert.equal(reloaded.classSkillTurn,12);
