@@ -639,3 +639,11 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - UI Controller 除背包與裝備欄渲染外，現在也接管背包物品使用、舊裝備堆疊轉換、裝備穿戴／卸下等事件委派。
 - main.js 不再直接綁定背包及裝備欄的 DOM click handler；只透過依賴注入提供角色操作、存檔與畫面刷新服務。
 - 商店 NPC 清單、商品購買／出售與工匠維護事件由 Shop Controller 綁定；main.js 保留系統初始化、遊戲主迴圈及其他尚未拆分的畫面事件。
+
+
+### 17.3 Combat System 核心攻擊結算抽離
+
+- Combat System 現在接管玩家攻擊結算：命中、暴擊、物理／魔法傷害、Boss 護盾／反射、怪物減傷／護盾／不屈、分裂攔截、Boss 狂暴階段、擊殺獎勵及怪物荊棘反射。
+- 戰鬥系統透過 getter／setter 與依賴注入讀寫玩家 HP、怪物 HP、狀態效果、Boss 狀態及獎勵服務；不直接操作 DOM，戰鬥訊息由 main 提供 callback。
+- main.js 仍保留 enemyRetaliates 的 Boss／一般魔物反擊公式與其狀態效果觸發；這部分因涵蓋大量怪物詞綴及玩家狀態，需要下一輪獨立抽離與回歸驗證。
+- 目前 Combat System 已包含時間模擬、玩家技能執行、玩家攻擊結算及怪物攻速額外攻擊；不改變 SAVE_VERSION 或戰鬥資料結構。
