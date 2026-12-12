@@ -1,0 +1,13 @@
+﻿rule_id,affix_a_id,affix_b_id,rule_type,notes
+compat_001,element_flame,element_frost,exclusive_pair,火焰與冰霜主元素互斥
+compat_002,element_ember,element_frost,exclusive_pair,餘燼與冰霜主元素互斥
+compat_003,element_flame,element_chill,exclusive_pair,烈焰與寒息控制效果互斥
+compat_004,element_thunder,element_frost,exclusive_pair,雷鳴與冰霜主元素互斥
+compat_005,life_regen,life_regenerator,same_effect_family,避免再生效果重複疊加
+compat_006,life_drain,life_vampire,same_effect_family,避免吸血效果重複疊加
+compat_007,life_vampire,life_soulleech,same_effect_family,避免吸血效果重複疊加
+compat_008,def_shell,def_aegis,same_effect_family,避免減傷與護盾防禦堆疊過高
+compat_009,special_split,special_mirror,exclusive_pair,分裂與鏡像召喚暫定互斥
+compat_010,special_summoner,special_apocalypse,same_effect_family,避免多重召喚造成單位數膨脹
+compat_011,wealth_purse,wealth_treasure,same_effect_family,獎勵倍率採最高值，不直接相乘
+compat_012,wealth_relic,wealth_hoard,same_effect_family,獎勵倍率採最高值，不直接相乘
