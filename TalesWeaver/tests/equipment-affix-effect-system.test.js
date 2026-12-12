@@ -33,7 +33,7 @@ assert.equal(tick1.damageMultiplier,.8,'fear reduces the target attack power for
 const tick2=targetStatus.tick(foe,1000);
 assert.equal(tick2.damage,30);
 assert.equal(tick2.skipTurn,false,'stun expires after one enemy action');
-assert.ok(targetStatus.getActive(foe).some(x=>x.type==='fear'));
+assert.equal(targetStatus.getActive(foe).some(x=>x.type==='fear'),false,'fear expires after two enemy actions');
 const tick3=targetStatus.tick(foe,1000);
 assert.equal(tick3.damage,30);
 assert.equal(targetStatus.getActive(foe).length,0,'statuses expire after their duration');
