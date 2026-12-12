@@ -25,6 +25,7 @@ assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\(
 assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
 assert.match(main, /options\.offline === true && currentFoe && currentFoe\.isBoss/, 'offline boss fights must be paused');
 assert.match(main, /simulate\(elapsed, \{ offline: true \}\)/, 'offline settlement must use offline mode');
+assert.match(main, /ratio <= \.4 && apocalypse > 0/, 'apocalypse summon must honor its 40% HP trigger');
 assert.match(main, /pageWasHidden[\s\S]*simulate\(hiddenDuration, \{ offline: true \}\)/, 'background tab catch-up must use offline mode');
 const defenseBody = main.slice(main.indexOf('function applyMonsterDefenses'), main.indexOf('function tryMonsterSplit'));
 assert.ok(!defenseBody.includes('handlePlayerDefeat()'), 'defeat resolution must occur after incoming damage is fully applied');
