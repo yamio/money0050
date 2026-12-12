@@ -22,6 +22,14 @@
     if (!isRecord(config)) throw new TypeError('EquipmentSystem 缺少設定。');
     const qualities = index(config.qualities, 'quality_id', 'equipment_quality.csv');
     const affixes = index(config.affixes, 'affix_id', 'equipment_affixes.csv');
+    const percentageStats = new Set(['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct']);
+    Object.values(affixes).forEach(affix => {
+      const operation = id(affix.operation), stat = id(affix.stat);
+      if (!['flat','pct'].includes(operation) || !stat ||
+          (operation === 'pct' && !percentageStats.has(stat))) {
+        throw new Error('equipment_affixes.csv 詞綴運算設定無效：' + id(affix.affix_id));
+      }
+    });
     const upgrades = index(config.upgrades, 'upgrade_level', 'upgrade_rates.csv');
     const protection = index(config.protection, 'protection_id', 'upgrade_protection.csv');
     const durability = index(config.durability, 'durability_id', 'durability.csv');
