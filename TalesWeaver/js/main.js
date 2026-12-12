@@ -820,7 +820,9 @@
       $('skillSelect').value = 'class_auto';
       uiController.bindGameEvents({
         enterCharacterSelection: () => {
-          if (state.characterSelectionLocked) { showScreen('game'); return; }
+          if (state.characterSelectionLocked) {
+            gameStarted = true; lastTick = Date.now(); showScreen('game'); render(); return;
+          }
           pendingCharacter = state.character; pendingType = state.startingType; renderCharacterChoices(); showScreen('characters');
         },
         backToStart: () => { if (state.characterSelectionLocked) showScreen('game'); else showScreen('start'); },
@@ -893,6 +895,7 @@
       equipmentNeedsRender = true;
       render();
       uiController.renderSkillTree();
+      $('enterCharacterSelection').textContent = state.characterSelectionLocked ? '繼續旅程' : '開始旅程';
       save();
       showScreen('start');
       setInterval(() => {
