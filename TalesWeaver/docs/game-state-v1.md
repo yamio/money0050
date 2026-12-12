@@ -593,3 +593,13 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 每次仍只能進行一項任務；重複任務不寫入一次性 `completedQuestIds`，完成後可在當日剩餘次數內再次接受。
 - 每日委託同時提供 EXP 與金幣；重複首領委託可接受任意已配置區域首領。
 - 靜態 GitHub Pages 沒有可信任伺服器；本機時間與本機存檔可被玩家修改，不具反作弊保證。
+
+
+## 15. 主程式模組化階段一（Quest／Achievement）
+
+- 新增 `js/systems/quest-system.js`：台灣時區每日日期、每日次數、接受任務、擊殺進度與任務獎勵結算。
+- 新增 `js/systems/achievement-system.js`：成就條件檢查、解鎖及金幣／物品獎勵。
+- `main.js` 透過 factory 注入 state 與服務，保留相容函式入口；新模組不直接操作 DOM 或 localStorage。
+- 新增 `tests/quest-achievement-system.test.js`，測試台灣日期、每日上限、EXP／金幣與成就防重複發獎。
+- 不變更存檔 schema、CSV 格式與既有 UI 流程。
+- 後續階段：Combat orchestration、Shop controller、UI controller。現有 shop-system.js 仍負責商店資料／規則，商店 DOM 與事件尚待抽離。
