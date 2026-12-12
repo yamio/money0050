@@ -88,6 +88,7 @@ function renderSkillTree(){
   const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
   button.disabled=Boolean(progress.activeClassId);
   button.title=progress.activeClassId?'職業已選定，無法更改。':'選定後即永久鎖定。';
+  button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!progress.activeClassId)selectClass(cls.id);});
   const name=document.createElement('strong');name.textContent=cls.name;
   const role=document.createElement('span');role.textContent=cls.role;
   button.append(name,role);classList.append(button);
