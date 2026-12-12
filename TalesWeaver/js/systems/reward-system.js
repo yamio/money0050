@@ -11,9 +11,9 @@ function gainExp(amount){
   if(typeof grantCharacterTalentPoints==='function')grantCharacterTalentPoints(state.level);
  pushLog('等級提升！現在是 Lv. '+state.level+'，獲得 3 點素質點數。');toast('等級提升！Lv. '+state.level);
 }
-function addInventoryItem(itemId,quantity){
+function addInventoryItem(itemId,quantity,dropLevel=null){
  const item=itemDefinitions[itemId];if(!item||!Number.isInteger(quantity)||quantity<1)return false;
- if(item.equipSlot){if(state.equipmentInstances.length+quantity>5000)return false;for(let i=0;i<quantity;i++)if(!addEquipmentInstance(itemId))return false;}
+ if(item.equipSlot){if(state.equipmentInstances.length+quantity>5000)return false;for(let i=0;i<quantity;i++)if(!addEquipmentInstance(itemId,dropLevel==null?state.level:dropLevel))return false;}
  else if(!addInventoryStack(itemId,quantity))return false;
  onInventoryChange();return true;
 }
@@ -24,8 +24,18 @@ function awardMonsterDrops(foe){
 }
 function rollEquipmentDrop(foe){
  const guaranteed=state.kills%200===0,base=foe.level>=13?.005:(foe.level>=8?.0035:.0025);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;
- const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1],id=pool.ids[Math.floor(Math.random()*pool.ids.length)],item=itemDefinitions[id];
- if(addInventoryItem(id,1)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];setDropLine('取得裝備：「'+item.name+'」');pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}
+ let id='';
+ if(equipmentDropPools.length&&equipmentDropPools[0].itemId){
+  let candidates=equipmentDropPools.filter(row=>row.requiredLevel<=foe.level&&row.requiredLevel>=Math.max(1,foe.level-9));
+  if(!candidates.length)candidates=equipmentDropPools.filter(row=>row.requiredLevel<=foe.level).sort((a,b)=>b.requiredLevel-a.requiredLevel).slice(0,12);
+  if(!candidates.length)return;
+  id=candidates[Math.floor(Math.random()*candidates.length)].itemId;
+ }else{
+  const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1];
+  id=pool.ids[Math.floor(Math.random()*pool.ids.length)];
+ }
+ const item=itemDefinitions[id];
+ if(addInventoryItem(id,1,foe.level)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];setDropLine('取得裝備：「'+item.name+'」');pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}
 }
 function defeatBoss(foe){
  const map=currentMap(),expRate=expMultiplierFor(foe.level),focusSkill=skillsById.focus,expBonus=state.focusKillsRemaining>0&&expRate>0?1+Math.max(0,focusSkill&&focusSkill.effectType==='exp_bonus'?focusSkill.effectValue:.2):1,expAward=Math.floor(foe.exp*expRate*expBonus);
