@@ -10,7 +10,7 @@ const economyConfig={battle_fee_rate:.1,boss_clear_bonus:10};
 let appliedMaxLevel=null,masteryAwards=[],talentAwards=[],grantNextLevel=false;
 const reward=context.window.TalesWeaverRewardSystem.create({
  state,Progression:{LEGACY_MAX_LEVEL:99,TABLE_MAX_LEVEL:200,ATTRIBUTE_POINTS_PER_LEVEL:3,expMultiplier:()=>1,applyExperience:(level,exp,amount,maxLevel)=>{appliedMaxLevel=maxLevel;if(grantNextLevel){grantNextLevel=false;return{exp:0,levelsGained:1,level:20};}return{exp:exp+amount,levelsGained:0,level};}},
- economyConfig,skillsById:{},itemDefinitions:{ore:{name:'礦石',maxStack:99},sword:{name:'測試劍',equipSlot:'weapon'}},equipmentDropPools:[{maxFoeLevel:99,ids:['sword']}],
+ economyConfig,skillsById:{},itemDefinitions:{ore:{name:'礦石',maxStack:99},sword:{name:'測試劍',equipSlot:'weapon'},map_sword:{name:'地圖專屬劍',equipSlot:'weapon'},wrong_sword:{name:'錯誤地圖劍',equipSlot:'weapon'}},equipmentDropPools:[{maxFoeLevel:99,ids:['sword']}],
  isRecord:v=>!!v&&typeof v==='object'&&!Array.isArray(v),safeInt:(v,d)=>Number.isInteger(v)?v:d,
  getCurrentHp:()=>currentHp,setCurrentHp:v=>{currentHp=v;},maxHp:()=>100,getCurrentFoe:()=>currentFoe,setCurrentFoe:v=>{currentFoe=v;},
  getCurrentMonsterInstance:()=>currentInstance,setCurrentMonsterInstance:v=>{currentInstance=v;},getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},
@@ -34,6 +34,15 @@ try{
  state.kills=200;Math.random=()=>0.999;
  reward.rollEquipmentDrop({level:20});
  assert.equal(state.equipmentInstances.length,beforeDrop+2,'equipment pity drop must trigger at 200 kills');
+ equipmentDropPools.splice(0,equipmentDropPools.length,
+  {mapId:'map',itemId:'map_sword',requiredLevel:10,dropWeight:1},
+  {mapId:'other',itemId:'wrong_sword',requiredLevel:10,dropWeight:1}
+ );
+ state.kills=201;Math.random=()=>0;
+ const beforeMapDrop=state.equipmentInstances.length;
+ reward.rollEquipmentDrop({level:10});
+ assert.equal(state.equipmentInstances.length,beforeMapDrop+1,'map-specific equipment pool must grant one item');
+ assert.equal(state.equipmentInstances[state.equipmentInstances.length-1].instanceId,'new-map_sword','equipment drop must use the active map pool only');
 }finally{Math.random=originalRandom;state.kills=originalKills;}
 reward.gainExp(10);assert.equal(state.exp,10);assert.equal(progressChanges,1);assert.equal(appliedMaxLevel,200);
 grantNextLevel=true;reward.gainExp(100);assert.equal(state.level,20);assert.equal(state.statPoints,3);assert.deepEqual(talentAwards,[20],'character level milestone must grant character talent points exactly once');
