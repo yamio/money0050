@@ -303,6 +303,7 @@
         bossClears: [], mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], craftedCount: 0, bossKills: 0, achievementsUnlocked: []
       };
       const $ = (id) => document.getElementById(id);
+      const saveManager = window.TalesWeaverSaveManager.createSaveManager(localStorage, SAVE_KEY, SAVE_BACKUP_KEY);
       const stateStore = window.TalesWeaverGameState.createStore(loadState());
       let state = stateStore.getState();
       let pendingCharacter = state.character;
@@ -344,7 +345,7 @@
       let attemptedBackupRestore = false;
       function loadState() {
         try {
-          const raw = localStorage.getItem(SAVE_KEY);
+          const raw = saveManager.readPrimary();
           if (!raw) return cloneDefaults();
           const saved = JSON.parse(raw);
           if (!isRecord(saved)) return cloneDefaults();
@@ -460,12 +461,8 @@
           if (!attemptedBackupRestore) {
             attemptedBackupRestore = true;
             try {
-              const backup = localStorage.getItem(SAVE_BACKUP_KEY);
-              if (backup) {
-                JSON.parse(backup);
-                localStorage.setItem(SAVE_KEY, backup);
-                return loadState();
-              }
+              const backup = saveManager.restoreBackup();
+              if (backup) return loadState();
             } catch (_) { /* 備份也無法讀取時保留預設狀態，不覆寫備份。 */ }
           }
           return cloneDefaults();
@@ -567,13 +564,8 @@
         state.bossPhase = safeInt(state.bossPhase, 1, 1, 2);
         state.bossBleedTurns = safeInt(state.bossBleedTurns, 0, 0, 3);
         try {
-          const previousSave = localStorage.getItem(SAVE_KEY);
-          if (previousSave) {
-            try { localStorage.setItem(SAVE_BACKUP_KEY, previousSave); }
-            catch (_) { /* 備份空間不足時仍嘗試寫入最新存檔。 */ }
-          }
           state.saveVersion = SAVE_VERSION;
-          localStorage.setItem(SAVE_KEY, JSON.stringify(stateStore.snapshot()));
+          saveManager.write(JSON.stringify(stateStore.snapshot()));
           lastSaveAt = savedAt;
           $('saveState').textContent = '● 本機存檔';
         } catch (_) {
@@ -1360,7 +1352,7 @@
       });
       $('exportSaveButton').addEventListener('click', () => {
         save();
-        const payload = localStorage.getItem(SAVE_KEY);
+        const payload = saveManager.readPrimary();
         if (!payload) { toast('目前沒有可匯出的存檔。'); return; }
         const blob = new Blob([payload], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1385,10 +1377,8 @@
                 !Number.isFinite(Number(imported.level)) || !Number.isFinite(Number(imported.gold))) {
               throw new Error('存檔格式或角色資料不正確。');
             }
-            const current = localStorage.getItem(SAVE_KEY);
-            if (current) localStorage.setItem(SAVE_BACKUP_KEY, current);
             imported.saveVersion = SAVE_VERSION;
-            localStorage.setItem(SAVE_KEY, JSON.stringify(imported));
+            saveManager.write(JSON.stringify(imported));
             toast('存檔匯入成功，正在重新載入。');
             location.reload();
           } catch (error) {
