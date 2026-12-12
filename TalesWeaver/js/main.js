@@ -477,6 +477,7 @@
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
         effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
+        triggerEquipmentAffixes: (event,context) => equipmentAffixEffectSystem.trigger(event,context),
         addEquipmentInstance: (itemId, dropLevel) => { const inst = makeEquipmentInstance(itemId, false, dropLevel); if (!inst) return false; state.equipmentInstances.push(inst); return true; },
         addInventoryStack: (itemId, quantity) => { const item = itemDefinitions[itemId],owned = safeInt(state.inventory[itemId],0,0,1000000),max = Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;return true; },
         onInventoryChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; equipmentNeedsRender = true; },
@@ -604,6 +605,7 @@
       function getEquipmentInstance(id){return state.equipmentInstances.find(x=>x.instanceId===id)||null;}
       function getEquipmentDefinition(inst){return inst?itemDefinitions[inst.equipmentId]||null:null;}
       function equipmentInstanceStats(inst){const item=getEquipmentDefinition(inst);return item?equipmentSystem.calculateStats({...item.stats},inst):{};}
+      const equipmentAffixEffectSystem=window.TalesWeaverEquipmentAffixEffectSystem.create({getEquippedAffixes:()=>equipmentSlots.flatMap(([slot])=>{const inst=getEquipmentInstance(state.equipment[slot]);return inst&&inst.durability>0?inst.affixes.map(id=>equipmentAffixDefinitions[id]).filter(Boolean):[];}),getCurrentHp:()=>currentHp,setCurrentHp:value=>{currentHp=value;},maxHp,getCurrentMp:()=>currentMp,setCurrentMp:value=>{currentMp=value;},maxMp,getCurrentSp:()=>currentSp,setCurrentSp:value=>{currentSp=value;},maxSp,pushLog});
       function equipmentBonuses(){const bonuses={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};equipmentSlots.forEach(([slot])=>{const inst=getEquipmentInstance(state.equipment[slot]);if(!inst||inst.durability<=0)return;Object.entries(equipmentInstanceStats(inst)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});});const progress=state.skillProgressByCharacter&&state.skillProgressByCharacter[state.character];Object.entries(skillEffectSystem.getBonuses(progress)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});return bonuses;}
       function effectiveStat(key) {
         const bonus = equipmentBonuses()[key] || 0;
@@ -716,12 +718,14 @@
         setLastResourceFallbackMessage: value => { lastResourceFallbackMessage = value; },
         getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
         getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; },
-        setBattleStatus: message => { $('battleStatus').textContent = message; }
+        setBattleStatus: message => { $('battleStatus').textContent = message; },
+        triggerEquipmentAffixes: (event,context) => equipmentAffixEffectSystem.trigger(event,context)
       });
       function simulate(ms, options = {}) { return combatSystem.simulate(ms, options); }
       const challengeBoss = mapId => worldSystem.challengeBoss(mapId);
       const craftingSystem = window.TalesWeaverCraftingSystem.create({
         state, recipes: craftingRecipes, itemDefinitions, safeInt, addInventoryItem, checkAchievements, toast, pushLog, save, render,
+        triggerEquipmentAffixes: (event,context) => equipmentAffixEffectSystem.trigger(event,context),
         onChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; }
       });
       const craftItem = recipeId => craftingSystem.craftItem(recipeId);
