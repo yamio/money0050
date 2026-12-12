@@ -1,4 +1,5 @@
 // TalesWeaver - extracted game logic from TalesWeaver_第二階段_擴充版.html
+// Equipment instances are persisted by instanceId; legacy item stacks migrate without deletion.
 // Phase 0: behavior-preserving extraction. Logic is intentionally kept together
 // until each subsystem can be separated and regression-tested safely.
 
