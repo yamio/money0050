@@ -53,6 +53,49 @@ const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv
 const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
 const compatibility = csv('monster_affix_compatibility.csv'), progression = csv('level_progression.csv');
 const npcs = csv('npcs.csv'), stock = csv('shop_inventory.csv');
+const classMastery = csv('class_mastery.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv');
+const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
+const talentIds = unique(characterTalents, 'talent_id');
+const characterIds = new Set(csv('characters.csv').map(row => row.character_id));
+assert.equal(classMastery.length, 8, 'expected eight class definitions');
+assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
+assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
+assert.match(loaderSource, /'class_mastery\\.csv','skill_tree\\.csv','character_talents\\.csv'/, 'data loader must require class and talent tables');
+assert.match(mainSource, /TalesWeaverSkillTreeSystem\\.create/, 'main must validate skill tree tables during initialization');
+assert.match(htmlSource, /systems\\/skill-tree-system\\.js\\?v=20261212-8/, 'HTML must load skill tree system before main');
+for (const row of skillTree) {
+  assert.ok(classIds.has(row.class_id), 'skill node references unknown class ' + row.node_id);
+  assert.ok(['core','a','b'].includes(row.branch_id), 'invalid skill branch ' + row.node_id);
+  assert.ok(['active','passive','chain','support','ultimate'].includes(row.node_type), 'invalid skill node type ' + row.node_id);
+  assert.ok(Number(row.max_rank) >= 1 && Number(row.max_rank) <= 5, 'invalid skill max rank ' + row.node_id);
+  assert.ok(Number(row.required_mastery_level) >= 1 && Number(row.required_mastery_level) <= 100, 'invalid mastery gate ' + row.node_id);
+  if (row.prerequisite_node_id) {
+    const parent = skillTree.find(node => node.node_id === row.prerequisite_node_id);
+    assert.ok(parent, 'missing skill prerequisite ' + row.node_id);
+    assert.equal(parent.class_id, row.class_id, 'cross-class skill prerequisite ' + row.node_id);
+    assert.ok(Number(row.prerequisite_rank) >= 1 && Number(row.prerequisite_rank) <= Number(parent.max_rank), 'invalid prerequisite rank ' + row.node_id);
+  }
+}
+for (const classId of classIds) {
+  const rows = skillTree.filter(row => row.class_id === classId);
+  assert.equal(rows.filter(row => row.branch_id === 'core').length, 8, 'core node count ' + classId);
+  assert.equal(rows.filter(row => row.branch_id === 'a').length, 9, 'branch A node count including ultimate ' + classId);
+  assert.equal(rows.filter(row => row.branch_id === 'b').length, 9, 'branch B node count including ultimate ' + classId);
+  const ultimates = rows.filter(row => row.node_type === 'ultimate');
+  assert.equal(ultimates.length, 2, 'two ultimate nodes per class ' + classId);
+  assert.ok(ultimates[0].exclusive_group && ultimates[0].exclusive_group === ultimates[1].exclusive_group, 'ultimate nodes must share exclusive group ' + classId);
+}
+for (const row of characterTalents) {
+  assert.ok(characterIds.has(row.character_id), 'talent references unknown character ' + row.talent_id);
+  assert.ok(['a','b'].includes(row.branch_id), 'invalid talent branch ' + row.talent_id);
+  if (row.prerequisite_talent_id) {
+    const parent = characterTalents.find(talent => talent.talent_id === row.prerequisite_talent_id);
+    assert.ok(parent, 'missing talent prerequisite ' + row.talent_id);
+    assert.equal(parent.character_id, row.character_id, 'cross-character talent prerequisite ' + row.talent_id);
+    assert.equal(parent.branch_id, row.branch_id, 'cross-branch talent prerequisite ' + row.talent_id);
+  }
+}
+
 const unique = (rows, key) => {
   const values = rows.map(r => r[key]);
   assert.ok(values.every(Boolean), key + ' contains blank IDs');
