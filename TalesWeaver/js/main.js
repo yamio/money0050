@@ -41,7 +41,10 @@
         }
         return result;
       }
-      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, skillTreeRows, characterTalentRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+        loadCSV('class_mastery.csv'),
+        loadCSV('skill_tree.csv'),
+        loadCSV('character_talents.csv'),
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -59,6 +62,10 @@
         loadCSV('monster_affix_compatibility.csv'), loadCSV('equipment_quality.csv'), loadCSV('equipment_affixes.csv'), loadCSV('upgrade_rates.csv'), loadCSV('upgrade_protection.csv'), loadCSV('durability.csv'), loadCSV('equipment_upgrade_costs.csv'), loadCSV('equipment_repair.csv'), loadCSV('npcs.csv'), loadCSV('shop_inventory.csv')
       ]);
       Progression.loadTable(levelProgressionRows);
+      const skillTreeSystem = window.TalesWeaverSkillTreeSystem.create({
+        classes: classRows, nodes: skillTreeRows, talents: characterTalentRows,
+        characterIds: Object.keys(characters)
+      });
       const monsterAffixGenerator = window.TalesWeaverMonsterAffixSystem.create({
         affixes: monsterAffixRows,
         effects: monsterAffixEffectRows,
