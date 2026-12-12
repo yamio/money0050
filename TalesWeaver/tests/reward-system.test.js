@@ -7,10 +7,11 @@ vm.runInContext(fs.readFileSync(__dirname+'/../js/systems/reward-system.js','utf
 const state={level:10,exp:0,statPoints:0,gold:0,kills:0,focusKillsRemaining:0,bossKills:0,bossClears:[],bossCooldowns:{},bossTurn:0,bossPhase:1,bossBleedTurns:0,equipmentInstances:[{instanceId:'g1',durability:90}],equipment:{weapon:'g1'},inventory:{ore:0}};
 let currentFoe={id:'rat',isBoss:false},currentInstance={monsterId:'rat'},enemyHp=20,currentHp=50,inventoryChanges=0,progressChanges=0,quests=0,achievements=0,logs=[],toasts=[];
 const economyConfig={battle_fee_rate:.1,boss_clear_bonus:10};
+const equipmentDropPools=[{maxFoeLevel:99,ids:['sword']}];
 let appliedMaxLevel=null,masteryAwards=[],talentAwards=[],grantNextLevel=false;
 const reward=context.window.TalesWeaverRewardSystem.create({
  state,Progression:{LEGACY_MAX_LEVEL:99,TABLE_MAX_LEVEL:200,ATTRIBUTE_POINTS_PER_LEVEL:3,expMultiplier:()=>1,applyExperience:(level,exp,amount,maxLevel)=>{appliedMaxLevel=maxLevel;if(grantNextLevel){grantNextLevel=false;return{exp:0,levelsGained:1,level:20};}return{exp:exp+amount,levelsGained:0,level};}},
- economyConfig,skillsById:{},itemDefinitions:{ore:{name:'礦石',maxStack:99},sword:{name:'測試劍',equipSlot:'weapon'},map_sword:{name:'地圖專屬劍',equipSlot:'weapon'},wrong_sword:{name:'錯誤地圖劍',equipSlot:'weapon'}},equipmentDropPools:[{maxFoeLevel:99,ids:['sword']}],
+ economyConfig,skillsById:{},itemDefinitions:{ore:{name:'礦石',maxStack:99},sword:{name:'測試劍',equipSlot:'weapon'},map_sword:{name:'地圖專屬劍',equipSlot:'weapon'},wrong_sword:{name:'錯誤地圖劍',equipSlot:'weapon'}},equipmentDropPools,
  isRecord:v=>!!v&&typeof v==='object'&&!Array.isArray(v),safeInt:(v,d)=>Number.isInteger(v)?v:d,
  getCurrentHp:()=>currentHp,setCurrentHp:v=>{currentHp=v;},maxHp:()=>100,getCurrentFoe:()=>currentFoe,setCurrentFoe:v=>{currentFoe=v;},
  getCurrentMonsterInstance:()=>currentInstance,setCurrentMonsterInstance:v=>{currentInstance=v;},getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},
