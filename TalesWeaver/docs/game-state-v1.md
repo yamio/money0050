@@ -211,3 +211,36 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 詞綴效果代碼目前只是資料契約，尚未代表戰鬥效果已實作。
 - 生成率、難度分數、數值倍率及等級門檻均為初始平衡提案，須經實際戰鬥測試調整。
 - 本階段只建立 CSV、載入資料夾檢查及規格；尚未修改怪物生成、戰鬥、掉落、離線模擬或存檔行為。
+
+
+### 9.3 Monster Instance 與詞綴生成模組（第一版；尚未接入戰鬥）
+
+已新增模組：
+
+| 檔案 | 責任 |
+|---|---|
+| `js/systems/monster-affix-system.js` | 驗證詞綴／效果／規則／相容資料；以 seed 決定怪物 rank 與詞綴；檢查互斥及難度上限；計算已支援的基礎素質與 EXP／金幣倍率 |
+| `js/systems/monster-instance.js` | 建立可序列化的怪物個體、驗證並還原存檔個體、更新目前 HP |
+
+**API 與資料契約：**
+
+- `TalesWeaverMonsterAffixSystem.create({ affixes, effects, rules, compatibility })` 建立生成器。
+- `generator.generate(monsterDefinition, { seed, mapLevel })` 回傳 `rankId`、`affixIds`、`seed`、`stats` 與難度分數。
+- 生成使用可重現的 seeded PRNG；相同 CSV、怪物定義及 seed 會產生相同 rank、詞綴及素質。
+- Boss 由生成器回傳 `rankId: "boss"`、空詞綴清單及原始素質，不會抽取一般怪物詞綴。
+- `TalesWeaverMonsterInstance.create(definition, generated, options)` 建立 instance；`restore(saved, definitions, affixDefinitions)` 驗證引用並還原；`setCurrentHp(instance, hp)` 將 HP 限制在 0～最大 HP。
+- Instance 保存 `schemaVersion`、`instanceId`、`monsterId`、`rankId`、`affixIds`、`seed`、生成後 `stats`、`currentHp` 及 `runtimeEffects`。
+
+**第一版計算範圍：**
+
+- 已計算：HP、ATK、DEF、MATK、MDEF，以及 CSV 有提供對應 effect code 時的 EXP／金幣倍率。
+- 同一素質的百分比效果採加總後套用，並受該怪物 rank 的 `max_stat_multiplier_pct` 上限限制；獎勵倍率受 `max_reward_multiplier_pct` 限制。
+- 控制、元素、召喚、護盾、閃避、反傷等需戰鬥事件或持續狀態的效果，目前只保留 effect 定義，不執行實際戰鬥行為。
+- 詞綴不足規則數量時，生成器會在候選不足或難度上限阻擋時回傳可合法生成的較少詞綴，不會突破組合上限。
+
+**目前界線：**
+
+- HTML 已載入兩個模組，但 `main.js` 尚未呼叫生成器；現有遭遇生成、戰鬥、掉落與離線結算不受影響。
+- 尚未將 Monster Instance 寫入現有 v3 存檔；正式接入前需設計向下相容的戰鬥狀態保存／還原，以及唯一 instance ID 的生成來源。
+- 本版 `createdAt` 僅供記錄，不參與生成結果；若要確保重載後一致，應保存完整 instance snapshot，而不是只保存 seed 後依賴可能已更新的 CSV 重算。
+- 目前僅提供模組 API，尚未完成真實瀏覽器與手機測試。
