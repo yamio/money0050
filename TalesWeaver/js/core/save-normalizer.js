@@ -41,15 +41,9 @@
             Object.assign(stats, baseStats);
           }
 
-          let exp = safeInt(saved.exp, 0, 0, 1_000_000_000);
-          let normalizedLevel = level;
-          let statPoints = safeInt(saved.statPoints, 0, 0, 1_000_000);
-          while (normalizedLevel < 99 && exp >= 30 + normalizedLevel * normalizedLevel * 18) {
-            exp -= 30 + normalizedLevel * normalizedLevel * 18;
-            normalizedLevel += 1;
-            statPoints = Math.min(1_000_000, statPoints + 3);
-          }
-          if (normalizedLevel >= 99) exp = 0;
+          const normalizedLevel = level;
+          const exp = normalizedLevel >= 99 ? 0 : safeInt(saved.exp, 0, 0, 1_000_000_000);
+          const statPoints = safeInt(saved.statPoints, 0, 0, 1_000_000);
 
           const mapCandidate = maps.find((item) => item.id === saved.map && item.requirement <= normalizedLevel);
           const map = mapCandidate || maps[0];
