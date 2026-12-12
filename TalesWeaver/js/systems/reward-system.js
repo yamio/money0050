@@ -23,7 +23,7 @@ function awardMonsterDrops(foe){
  return acquired;
 }
 function rollEquipmentDrop(foe){
- const guaranteed=state.kills%100===0,base=foe.level>=13?.015:(foe.level>=8?.01:.005);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;
+ const guaranteed=state.kills%200===0,base=foe.level>=13?.005:(foe.level>=8?.0035:.0025);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;
  const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1],id=pool.ids[Math.floor(Math.random()*pool.ids.length)],item=itemDefinitions[id];
  if(addInventoryItem(id,1)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];setDropLine('取得裝備：「'+item.name+'」');pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}
 }
