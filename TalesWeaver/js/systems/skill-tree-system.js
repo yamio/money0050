@@ -314,6 +314,13 @@
 
     function normalizeProgress(saved, characterId, characterLevel = 1) {
       const fresh = createProgress(characterId);
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+        const level = Math.max(1, Math.min(200, integer(characterLevel, 1)));
+        const earned = talentProgression[level].cumulativePoints;
+        fresh.characterTalentProgress.points = earned;
+        fresh.characterTalentProgress.earnedPoints = earned;
+        return fresh;
+      }
       if (saved && saved.characterId === characterId) {
         const candidate = cloneProgress(saved);
         candidate.characterTalentProgress = normalizeTalentProgress(candidate.characterTalentProgress, characterId, characterLevel);
