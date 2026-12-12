@@ -6,7 +6,7 @@ const {
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
- craftingRecipes,questDefinitions,achievementDefinitions,maps,changeMap,craftItem,acceptQuest,
+ craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,changeMap,craftItem,acceptQuest,
  refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level,
  startFor,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
  getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel
@@ -223,7 +223,7 @@ function renderMaps(){
 function updateMapListState(){
  mapRoot.querySelectorAll('[data-map-id]').forEach(button=>{const map=maps.find(item=>item.id===button.dataset.mapId);if(!map)return;const locked=level()<map.requirement;button.disabled=locked;button.classList.toggle('selected',state.map===map.id);const tag=button.querySelector('.map-status');if(tag){tag.textContent=locked?'Lv.'+map.requirement+' 開放':'可探索';tag.classList.toggle('lock',locked);}});
 }
-function updateBossButton(){const map=currentMap(),boss=map.boss,inBossFight=Boolean(currentFoe()&&currentFoe().isBoss&&currentFoe().id===(boss&&boss.id));updateBossButtonText(boss,inBossFight);}
+function updateBossButton(){const map=currentMap(),boss=map.boss,foe=getCurrentFoe(),inBossFight=Boolean(foe&&foe.isBoss&&foe.id===(boss&&boss.id));updateBossButtonText(boss,inBossFight);}
 function bindEvents(){
  inventoryRoot.addEventListener('click',event=>{const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'&&itemId==='health_potion'){if(state.potions<1){toast('沒有生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const actual=Math.min(Math.max(1,Math.round(maximum*.35)),maximum-hp);setCurrentHp(hp+actual);state.potions--;setInventoryNeedsRender(true);toast('生命藥水生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用生命藥水，恢復 '+Math.floor(actual)+' HP。');}save();render();});
  equipmentRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);save();render();});
