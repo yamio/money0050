@@ -5,6 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
+const combatSystem = fs.readFileSync(path.join(root, 'js/systems/combat-system.js'), 'utf8');
 const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
 const affixes = fs.readFileSync(path.join(root, 'database/monster_affixes.csv'), 'utf8').replace(/^\uFEFF/, '');
 const effects = fs.readFileSync(path.join(root, 'database/monster_affix_effects.csv'), 'utf8').replace(/^\uFEFF/, '');
@@ -24,7 +25,8 @@ assert.match(main, /enemyHp = Math\.min\(foeMaxHp\(foe\), enemyHp \+ healed\)/, 
 assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
 assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
 assert.match(main, /active-effect-badge/, 'active monster shields and phases must be visible in battle UI');
-assert.match(main, /options\.offline === true && currentFoe && currentFoe\.isBoss/, 'offline boss fights must be paused');
+assert.match(combatSystem, /options\.offline===true&&isOfflineBoss\(\)/, 'offline boss fights must be paused by combat controller');
+assert.match(main, /isOfflineBoss: \(\) => Boolean\(currentFoe && currentFoe\.isBoss\)/, 'main must identify offline boss state');
 assert.match(main, /simulate\(elapsed, \{ offline: true \}\)/, 'offline settlement must use offline mode');
 assert.match(main, /ratio <= \.4 && apocalypse > 0/, 'apocalypse summon must honor its 40% HP trigger');
 assert.match(main, /pageWasHidden[\s\S]*simulate\(hiddenDuration, \{ offline: true \}\)/, 'background tab catch-up must use offline mode');
