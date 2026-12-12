@@ -208,8 +208,18 @@
       const equipmentDropPools = [
         { maxFoeLevel: 7, ids: ['gear_training_blade','gear_cloth_band','gear_leather_armor','gear_cloth_gloves','gear_traveler_boots','gear_copper_ring'] },
         { maxFoeLevel: 12, ids: ['gear_iron_sword','gear_leather_cap','gear_chain_armor','gear_hunter_gloves','gear_wind_boots','gear_mana_pendant'] },
-        { maxFoeLevel: 99, ids: ['gear_mage_staff','gear_scout_hood','gear_scale_armor','gear_precision_gauntlets','gear_swift_boots','gear_guard_amulet'] }
+        { maxFoeLevel: 17, ids: ['gear_mage_staff','gear_scout_hood','gear_scale_armor','gear_precision_gauntlets','gear_swift_boots','gear_guard_amulet'] },
+        { maxFoeLevel: 24, ids: ['gear_forest_blade'] },
+        { maxFoeLevel: 30, ids: ['gear_crystal_hood'] },
+        { maxFoeLevel: 40, ids: ['gear_ember_armor'] },
+        { maxFoeLevel: 54, ids: ['gear_frost_boots'] },
+        { maxFoeLevel: 66, ids: ['gear_ancient_staff'] },
+        { maxFoeLevel: 82, ids: ['gear_rift_gauntlets'] },
+        { maxFoeLevel: 99, ids: ['gear_dragon_circlet'] }
       ];
+      if (equipmentDropPools.some(pool => !pool.ids.length || pool.ids.some(id => !itemDefinitions[id] || !itemDefinitions[id].equipSlot))) {
+        throw new Error('裝備掉落池引用不存在或非裝備物品');
+      }
       const craftingRecipes = recipeRows.map(row => {
         const ingredients = {};
         [1, 2, 3].forEach(index => {
