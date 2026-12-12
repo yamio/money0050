@@ -426,8 +426,9 @@
       let currentMp = Number.isFinite(state.currentMp)
         ? Math.max(0, Math.min(maxMp(), state.currentMp))
         : maxMp();
+      let equipmentAffixTargetStatusSystem=null;
       const worldSystem = window.TalesWeaverWorldSystem.create({
-        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
+        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
         setCurrentMonsterInstance: value => { currentMonsterInstance = value; }, setEnemyHp: value => { enemyHp = value; },
         foeMaxHp: (...args) => monsterRuntimeSystem.foeMaxHp(...args),
         createMonsterInstance: (...args) => monsterRuntimeSystem.createInstance(...args),
@@ -492,7 +493,7 @@
       const rewardSystem = window.TalesWeaverRewardSystem.create({
         state, Progression, economyConfig, skillsById, itemDefinitions, equipmentDropPools, isRecord, safeInt,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
-        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
+        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
         effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
@@ -548,9 +549,26 @@
       const unequipItem = (...args) => equipmentController.unequipItem(...args);
       const upgradeEquipment = (...args) => equipmentController.upgradeEquipment(...args);
       const repairEquipment = (...args) => equipmentController.repairEquipment(...args);
+      function getStatResetQuote(){return {gold:100000+Math.max(0,state.level-1)*1000,materials:{ancient_fragment:10,pure_crystal:5}};}
+      function getStatResetPreview(){
+        const baseStats=statsFromStart(startFor(state.character,state.startingType)),currentStats={...state.stats};
+        const allocations=Object.fromEntries(Object.keys(baseStats).map(key=>[key,Math.max(0,safeInt(currentStats[key],baseStats[key],0,9999)-baseStats[key])]));
+        return {baseStats,currentStats,allocations,totalAllocated:Object.values(allocations).reduce((sum,value)=>sum+value,0),freePoints:safeInt(state.statPoints,0,0,1000000)};
+      }
+      function resetAttributes(){
+        const preview=getStatResetPreview(),quote=getStatResetQuote();
+        if(preview.totalAllocated<=0){toast('目前沒有已分配的屬性點可重置。');return false;}
+        if(state.gold<quote.gold||Object.entries(quote.materials).some(([id,count])=>safeInt(state.inventory[id],0,0,1000000)<count)){toast('金幣或重置材料不足。');return false;}
+        const hpRatio=currentHp/Math.max(1,maxHp()),spRatio=currentSp/Math.max(1,maxSp()),mpRatio=currentMp/Math.max(1,maxMp());
+        state.gold-=quote.gold;Object.entries(quote.materials).forEach(([id,count])=>{state.inventory[id]-=count;if(state.inventory[id]<=0)delete state.inventory[id];});
+        state.stats={...preview.baseStats};state.statPoints=Math.min(1000000,safeInt(state.statPoints,0,0,1000000)+preview.totalAllocated);
+        currentHp=Math.max(0,Math.min(maxHp(),maxHp()*hpRatio));currentSp=Math.max(0,Math.min(maxSp(),maxSp()*spRatio));currentMp=Math.max(0,Math.min(maxMp(),maxMp()*mpRatio));
+        shopNeedsRender=inventoryNeedsRender=true;pushLog('完成素質重置，返還 '+preview.totalAllocated+' 點屬性點。');toast('素質重置完成，已返還 '+preview.totalAllocated+' 點屬性點。');save();render();return true;
+      }
       const shopController = window.TalesWeaverShopController.create({
         state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
         getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions, formatEquipmentStats, equipmentInstanceStats,
+        getStatResetQuote,getStatResetPreview,resetAttributes,confirm:message=>window.confirm(message),
         shopNpcRoot: $('shopNpcList'), shopCatalogRoot: $('shopCatalog'),
         getSelectedNpcId: () => selectedNpcId, setSelectedNpcId: value => { selectedNpcId = value; },
         upgradeEquipment, repairEquipment, addInventoryItem,
@@ -699,7 +717,7 @@
       function checkAchievements() { achievementSystem.check(); }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
       function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
-      const equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create();
+      equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create();
       const combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
         offlineBossTick: (ms) => {
