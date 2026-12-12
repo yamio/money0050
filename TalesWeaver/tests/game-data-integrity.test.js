@@ -12,7 +12,9 @@ const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.j
 assert.doesNotMatch(mainSource, /\bconst\s+skillSelect\b/, 'main must not retain a lexical skillSelect binding');
 assert.match(mainSource, /skillSelectElement:\s*\$\('skillSelect'\)/, 'UI controller receives the selector through a uniquely named binding');
 assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must not retain the ambiguous skillSelect binding');
-assert.match(mainSource, /const changeMap = id => worldSystem\.changeMap\(id\);[\s\S]*?const uiController =/, 'UI dependencies are initialized before controller creation');
+assert.doesNotMatch(mainSource, /\bconst\s+changeMap\b/, 'main must not retain a lexical changeMap binding');
+assert.match(mainSource, /changeMapHandler:\s*id\s*=>\s*worldSystem\.changeMap\(id\)/, 'map change handler is passed without a TDZ-prone binding');
+assert.doesNotMatch(uiControllerSource, /\bchangeMap\b/, 'UI controller must use the uniquely named map handler');
 assert.match(mainSource, /\$\('skillSelect'\)\.replaceChildren\(\)/, 'skill list is populated through a fresh DOM lookup');
 function read(name) { return fs.readFileSync(path.join(root, 'database', name), 'utf8').replace(/^\uFEFF/, ''); }
 function csv(name) {
