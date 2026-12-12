@@ -25,7 +25,7 @@ assert.match(main, /enemyHp = Math\.min\(foeMaxHp\(foe\), enemyHp \+ healed\)/, 
 assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
 assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
 assert.match(main, /active-effect-badge/, 'active monster shields and phases must be visible in battle UI');
-assert.match(combatSystem, /options\.offline===true&&isOfflineBoss\(\)/, 'offline boss fights must be paused by combat controller');
+assert.match(combatSource, /options\.offline===true&&isOfflineBoss\(\)/, 'offline boss fights must be paused by combat controller');
 assert.match(main, /isOfflineBoss: \(\) => Boolean\(currentFoe && currentFoe\.isBoss\)/, 'main must identify offline boss state');
 assert.match(main, /simulate\(elapsed, \{ offline: true \}\)/, 'offline settlement must use offline mode');
 assert.match(main, /ratio <= \.4 && apocalypse > 0/, 'apocalypse summon must honor its 40% HP trigger');
