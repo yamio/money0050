@@ -13,6 +13,7 @@ assert.match(uiControllerSource, /categories=\[\{id:'all',label:'全部'\},\{id:
 assert.match(uiControllerSource, /entry\.category===activeInventoryTab/, 'inventory tab selection must filter displayed entries');
 assert.match(uiControllerSource, /data-inventory-tab/,'inventory category buttons must be wired to click handling');
 
+const equipmentAffixEffectSource = fs.readFileSync(path.join(root, 'js/systems/equipment-affix-effect-system.js'), 'utf8');
 const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
 assert.match(htmlSource, /#playerBattleImage[\s\S]*?transform: translateY\(-50px\) scaleX\(-1\)/, 'battle player sprite must be positioned 15px lower than the previous offset');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
@@ -353,3 +354,12 @@ for (const code of ['proc_slow','proc_weaken_atk','proc_weaken_def','proc_stagge
 assert.equal(progression.length, 200);
 assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200}, (_,i)=>i+1));
 console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
+
+assert.match(mainSource,/TalesWeaverEquipmentAffixEffectSystem.create/,'main must initialize equipment affix runtime');
+assert.match(htmlSource,/equipment-affix-effect-system.js\\?v=20261213-43/,'HTML must load equipment affix runtime');
+assert.match(combatSource,/triggerEquipmentAffixes\\('on_hit'/,'combat must execute offensive equipment affixes');
+assert.match(combatSource,/triggerEquipmentAffixes\\('on_damage_taken'/,'combat must execute defensive equipment affixes');
+assert.match(combatSource,/triggerEquipmentAffixes\\('on_lethal'/,'combat must execute lethal protection affixes');
+assert.match(rewardSource,/triggerEquipmentAffixes\\('on_kill'/,'rewards must execute kill-triggered affixes');
+assert.match(equipmentAffixEffectSource,/case 'lifesteal'/,'affix runtime must implement life-steal');
+assert.match(equipmentAffixEffectSource,/case 'revive'/,'affix runtime must implement revive');
