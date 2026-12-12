@@ -65,11 +65,12 @@
         }
         return result;
       }
-      const [characters, monsterRows, questRows, recipeRows] = await Promise.all([
+      const [characters, monsterRows, questRows, recipeRows, achievementRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('quests.csv'),
-        loadCSV('recipes.csv')
+        loadCSV('recipes.csv'),
+        loadCSV('achievements.csv')
       ]);
       const monstersById = Object.fromEntries(monsterRows.map(row => [row.monster_id, row]));
       const maps = [
@@ -273,17 +274,31 @@
         !Number.isFinite(quest.exp) || !Number.isFinite(quest.gold) ||
         !Number.isFinite(quest.requiredLevel)
       )) throw new Error('quests.csv 資料驗證失敗');
-      const achievementDefinitions = [
-        { id: 'first_kill', name: '初次狩獵', description: '擊退第一隻魔物。', reward: 30, test: (st) => st.kills >= 1 },
-        { id: 'slayer_100', name: '百戰獵人', description: '累計擊退 100 隻魔物。', reward: 180, test: (st) => st.kills >= 100 },
-        { id: 'level_25', name: '中階冒險者', description: '角色達到 Lv.25。', reward: 250, test: (st) => st.level >= 25 },
-        { id: 'level_60', name: '遺跡征服者', description: '角色達到 Lv.60。', reward: 800, test: (st) => st.level >= 60 },
-        { id: 'map_explorer', name: '遠征者', description: '探索過至少 5 張不同地圖。', reward: 300, test: (st) => st.mapsVisited.length >= 5 },
-        { id: 'first_craft', name: '初級工匠', description: '成功製作第一件裝備。', reward: 120, test: (st) => st.craftedCount >= 1 },
-        { id: 'boss_hunter', name: '首領獵人', description: '擊敗第一隻區域首領。', reward: 500, test: (st) => st.bossKills >= 1 },
-        { id: 'boss_all', name: '終極討伐者', description: '擊敗 7 種區域首領。', reward: 2500, test: (st) => st.bossClears.length >= 7 },
-        { id: 'quest_5', name: '委託達人', description: '完成 5 項冒險任務。', reward: 700, test: (st) => st.completedQuests >= 5 }
-      ];
+      const achievementMetric = {
+        kills: st => st.kills,
+        level: st => st.level,
+        maps_visited: st => st.mapsVisited.length,
+        crafted_count: st => st.craftedCount,
+        boss_kills: st => st.bossKills,
+        boss_clears: st => st.bossClears.length,
+        completed_quests: st => st.completedQuests
+      };
+      const achievementDefinitions = achievementRows.map(row => {
+        const metric = achievementMetric[row.condition_type];
+        const threshold = Number(row.condition_value);
+        if (!metric || !Number.isFinite(threshold) || threshold < 0) {
+          throw new Error('achievements.csv 條件設定無效：' + row.achievement_id);
+        }
+        return {
+          id: row.achievement_id,
+          name: row.name,
+          description: row.description,
+          reward: Number(row.reward_gold) || 0,
+          rewardItemId: row.reward_item_id || null,
+          test: state => metric(state) >= threshold
+        };
+      });
+      if (!achievementDefinitions.length) throw new Error('achievements.csv 沒有成就資料');
       const emptyEquipment = () => Object.fromEntries(equipmentSlots.map(([slot]) => [slot, null]));
       const defaults = {
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
