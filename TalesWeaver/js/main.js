@@ -1229,7 +1229,6 @@
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
-        const displayedFoeStats = effectiveFoeStats();
         $('enemyLevel').textContent = (currentFoe.isBoss ? '區域首領 · 階段 ' + state.bossPhase + ' · ' : '魔物 ') + 'Lv. ' + currentFoe.level + ' · HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
         $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
         $('enemyImage').src = 'assets/' + currentFoe.image;
