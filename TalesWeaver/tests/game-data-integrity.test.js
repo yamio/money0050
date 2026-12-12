@@ -88,6 +88,8 @@ assert.ok(!htmlSource.includes('id="characterSelect"'),'game UI must not expose 
 assert.ok(mainSource.includes('characterSelectionLocked: false'),'new saves must begin with character selection unlocked');
 assert.ok(mainSource.includes('normalized.characterSelectionLocked = true'),'legacy saves must migrate to locked character selection');
 assert.ok(mainSource.includes('state.characterSelectionLocked = true'),'character and starting type must lock after confirmation');
+assert.match(mainSource,/gameStarted = true; lastTick = Date\.now\(\); showScreen\('game'\)/,'returning players must resume the game after the locked selection screen');
+assert.ok(mainSource.includes("typeof imported.characterSelectionLocked !== 'boolean') normalized.characterSelectionLocked = true"),'legacy imported saves must also migrate to locked selection');
 assert.match(mainSource,/if\s*\(state\.characterSelectionLocked\)\s*return false/,'character build changes must be blocked after initial confirmation');
 assert.match(uiControllerSource,/button\.disabled=Boolean\(progress\.activeClassId\)/,'class choices must be disabled after one class is selected');
 assert.match(uiControllerSource,/if\(target\.dataset\.classId\)h\.selectClass\(target\.dataset\.classId\)/,'class choice clicks must use the delegated class panel handler');
