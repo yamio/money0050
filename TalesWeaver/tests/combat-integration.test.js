@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
+global.window=global;global.document={getElementById:()=>null};
+require('../js/data-loader.js');require('../js/systems/skill-tree-system.js');
+require('../js/systems/skill-effect-system.js');require('../js/systems/character-system.js');
+require('../js/systems/combat-system.js');
+const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),parse=TalesWeaverData.parseCSV;
+const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
+const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),characterIds});
+const effectSystem=TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
+const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').progress;
+const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0};
+const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
+const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
+let hp=200,sp=100,mp=100,enemyHp=10000,turn=0;
+const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
+const Progression={expRequired:()=>100};
+const characterSystem=TalesWeaverCharacterSystem.create({
+ state,characters:{boris:{bonus:1,starts:[{hp:200,sp:100,mp:100}]}},Progression,
+ startFor:()=>({hp:200,sp:100,mp:100}),effectiveStat,equipmentBonuses:bonuses,
+ getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
+ getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},monsterAffixEffect:()=>null,
+ monsterRuntimeFlag:()=>false,setMonsterRuntimeFlag:()=>{},foeMaxHp:()=>10000,handlePlayerDefeat:()=>{},getSuppressLog:()=>true,pushLog:()=>{}
+});
+const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
+const combat=TalesWeaverCombatSystem.create({
+ isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
+ getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
+ getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>null,
+ recordClassSkillUse:()=>{},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:()=>foe.stats,
+ effectiveStat,equipmentBonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
+ monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
+ foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
+ getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
+ getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
+ monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>{},
+ strike:(_multiplier,_isMagic)=>{throw new Error('combat strike callback should not be used');},
+ playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
+ getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
+ runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+});
+const originalRandom=Math.random;Math.random=()=>0.5;
+function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
+try{
+ const baseline=actionDamage();
+ let invested=tree.investNode(state.skillProgressByCharacter.boris,'swordsman','sw_core_01');
+ assert.equal(invested.ok,true);state.skillProgressByCharacter.boris=invested.progress;
+ const classPassiveDamage=actionDamage();
+ assert.ok(classPassiveDamage>baseline,'invested class passive must increase real combat damage through CharacterSystem.attackPower');
+ state.skillProgressByCharacter.boris.characterTalentProgress.points=1;
+ const talent=tree.investTalent(state.skillProgressByCharacter.boris,20,'boris_talent_a_01');
+ assert.equal(talent.ok,true);state.skillProgressByCharacter.boris=talent.progress;
+ const talentDamage=actionDamage();
+ assert.ok(talentDamage>classPassiveDamage,'invested character talent must increase real combat damage');
+ assert.equal(turn,3,'each basic combat action must advance the class-skill turn once');
+}finally{Math.random=originalRandom;}
+console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
