@@ -1,0 +1,23 @@
+name: TalesWeaver equipment checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'TalesWeaver/**'
+      - '.github/workflows/talesweaver-equipment-check.yml'
+  pull_request:
+    paths:
+      - 'TalesWeaver/**'
+      - '.github/workflows/talesweaver-equipment-check.yml'
+jobs:
+  equipment-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: find TalesWeaver/js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Test equipment system
+        run: node TalesWeaver/tests/equipment-system.test.js
