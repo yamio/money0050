@@ -7,11 +7,12 @@
     const {
       SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
       maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
-      economyConfig, skillsById, questDefinitions, achievementDefinitions
+      economyConfig, skillsById, questDefinitions, achievementDefinitions,
+      monsterDefinitions = {}, monsterAffixDefinitions = {}
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment() };
+      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), monsterInstance: null };
     }
 
     function normalize(saved) {
@@ -75,6 +76,35 @@
             ? safeInt(saved.foeIndex, -1, -1, map.foes.length - 1) : -1;
           const validFoeIndex = foeIndex >= 0 ? foeIndex : null;
           const enemyHpValue = typeof saved.enemyHp === 'number' ? saved.enemyHp : NaN;
+          const activeFoe = validFoeIndex === null ? null : map.foes[validFoeIndex];
+          let monsterInstance = null;
+          if (isRecord(saved.monsterInstance) && activeFoe &&
+              saved.currentEnemyKind !== 'boss' &&
+              saved.monsterInstance.schemaVersion === 1 &&
+              saved.monsterInstance.monsterId === activeFoe.id &&
+              typeof saved.monsterInstance.instanceId === 'string' && saved.monsterInstance.instanceId.length > 0 && saved.monsterInstance.instanceId.length <= 100 &&
+              Number.isSafeInteger(saved.monsterInstance.seed) && saved.monsterInstance.seed >= 0 &&
+              Array.isArray(saved.monsterInstance.affixIds) && saved.monsterInstance.affixIds.length <= 5 &&
+              isRecord(saved.monsterInstance.stats) && Number.isFinite(saved.monsterInstance.stats.hp) && saved.monsterInstance.stats.hp >= 1 &&
+              Number.isFinite(saved.monsterInstance.currentHp) && saved.monsterInstance.currentHp >= 0 && saved.monsterInstance.currentHp <= saved.monsterInstance.stats.hp) {
+            const affixIds = [...new Set(saved.monsterInstance.affixIds.filter(id =>
+              typeof id === 'string' && Object.prototype.hasOwnProperty.call(monsterAffixDefinitions, id)))];
+            const definition = monsterDefinitions[activeFoe.id];
+            if (definition && affixIds.length === saved.monsterInstance.affixIds.length) {
+              monsterInstance = {
+                schemaVersion: 1,
+                instanceId: saved.monsterInstance.instanceId,
+                monsterId: activeFoe.id,
+                rankId: typeof saved.monsterInstance.rankId === 'string' ? saved.monsterInstance.rankId : 'normal',
+                affixIds,
+                seed: saved.monsterInstance.seed,
+                stats: { ...saved.monsterInstance.stats },
+                currentHp: saved.monsterInstance.currentHp,
+                runtimeEffects: Array.isArray(saved.monsterInstance.runtimeEffects) ? saved.monsterInstance.runtimeEffects.slice(0, 20) : [],
+                createdAt: safeInt(saved.monsterInstance.createdAt, now, 0, Number.MAX_SAFE_INTEGER)
+              };
+            }
+          }
 
           return {
             saveVersion: SAVE_VERSION,
@@ -100,6 +130,7 @@
             currentMp: typeof saved.currentMp === 'number' && Number.isFinite(saved.currentMp) ? saved.currentMp : null,
             foeIndex: validFoeIndex,
             enemyHp: Number.isFinite(enemyHpValue) && enemyHpValue > 0 ? enemyHpValue : null,
+            monsterInstance,
             attackRemainder: typeof saved.attackRemainder === 'number' && Number.isFinite(saved.attackRemainder)
               ? Math.max(0, Math.min(2500, saved.attackRemainder)) : 0,
             currentEnemyKind: saved.currentEnemyKind === 'boss' && map.boss ? 'boss' : 'normal',
