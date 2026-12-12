@@ -28,6 +28,13 @@ assert.equal(system.talentsByCharacter.boris.length, 8);
 
 let progress = system.createProgress('boris');
 assert.equal(system.validateProgress(progress), true);
+const missingBuild = JSON.parse(JSON.stringify(progress));
+delete missingBuild.classProgress.swordsman.builds;
+assert.notEqual(system.validateProgress(missingBuild), true, 'saved class progress must reject missing Build configurations');
+const invalidBuildSkill = JSON.parse(JSON.stringify(progress));
+invalidBuildSkill.classProgress.swordsman.builds[0].activeSkills = ['not_a_class_skill'];
+invalidBuildSkill.classProgress.swordsman.builds[0].activeSkillsConfigured = true;
+assert.notEqual(system.validateProgress(invalidBuildSkill), true, 'saved Build rotations must reject unknown or unlearned skills');
 assert.equal(progress.classProgress.swordsman.masteryLevel, 1);
 assert.equal(progress.classProgress.swordsman.skillPoints, 0);
 assert.equal(system.masteryExpRequired(1), 20);
