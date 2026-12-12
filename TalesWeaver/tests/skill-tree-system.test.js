@@ -182,6 +182,25 @@ for (let i = 0; i < 5; i++) {
 assert.equal(system.investNode(progress, 'swordsman', 'sw_core_01').ok, false);
 assert.equal(system.validateProgress(progress), true);
 
+const legacyTalentProgress=system.normalizeProgress(system.createProgress('boris'),'boris',25);
+assert.equal(legacyTalentProgress.characterTalentProgress.earnedPoints,2,'legacy character save at Lv.25 must receive two milestone talent points');
+assert.equal(legacyTalentProgress.characterTalentProgress.points,2,'legacy unspent talent points must be migrated without loss');
+let milestone=system.createProgress('boris');
+const beforeMilestone=system.grantTalentPoints(milestone,9);
+assert.equal(beforeMilestone.pointsGranted,0,'no talent points are awarded before the first level milestone');
+milestone=system.grantTalentPoints(milestone,10).progress;
+assert.equal(milestone.characterTalentProgress.points,1);
+assert.equal(milestone.characterTalentProgress.earnedPoints,1);
+assert.equal(system.grantTalentPoints(milestone,10).pointsGranted,0,'repeated level checks must not duplicate talent points');
+milestone=system.grantTalentPoints(milestone,20).progress;
+assert.equal(milestone.characterTalentProgress.points,2);
+assert.equal(system.validateProgress(milestone),true);
+const resetTalents=system.resetTalentTree(milestone);
+assert.equal(resetTalents.ok,true);
+assert.equal(resetTalents.refunded,0);
+assert.equal(resetTalents.progress.characterTalentProgress.earnedPoints,2);
+assert.equal(system.validateProgress(resetTalents.progress),true);
+
 const talentProgress = system.createProgress('boris', 'swordsman');
 talentProgress.characterTalentProgress.points = 2;
 talentProgress.characterTalentProgress.earnedPoints = 2;
@@ -205,7 +224,7 @@ assert.equal(capped.ok, false);
 
 const badNodes = nodes.concat([{ ...nodes[0], node_id: nodes[0].node_id }]);
 assert.throws(() => context.window.TalesWeaverSkillTreeSystem.create({
-  classes, nodes: badNodes, talents, masteryProgression,
+  classes, nodes: badNodes, talents, masteryProgression, talentProgression: parseCSV(read('character_talent_progression.csv')),
   characterIds: ['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']
 }), /無效或重複/);
 
