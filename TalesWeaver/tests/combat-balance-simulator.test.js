@@ -45,6 +45,12 @@ function buildProgress(characterId,classId,branch){
  return progress;
 }
 const gearCache=new Map();
+const chainProbe=buildProgress('boris','swordsman','a');
+const chainProbeNode=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.branchId==='a'&&n.type==='chain');
+let chainTrigger=chainProbeNode&&tree.nodes[chainProbeNode.prerequisiteNodeId];
+while(chainTrigger&&!chainTrigger.skillId&&chainTrigger.prerequisiteNodeId)chainTrigger=tree.nodes[chainTrigger.prerequisiteNodeId];
+assert.ok(chainProbeNode&&chainTrigger&&chainTrigger.skillId,'simulator Build must resolve a chain prerequisite skill');
+assert.ok(classSkillSystem.selectChain(chainProbe,chainTrigger.skillId,{},0),'simulator Build must make its chain skill selectable after the prerequisite');
 function gearFor(level,gearSet,random){
  const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
  const gearRandom=seeded(level*100000+gearSet.upgrade*100+gearSet.quality.length),totals={},equippedAffixes=[];
