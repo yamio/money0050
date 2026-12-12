@@ -12,7 +12,7 @@
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), monsterInstance: null };
+      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), monsterInstance: null, playerStatusEffects: [] };
     }
 
     function normalize(saved) {
@@ -135,6 +135,15 @@
             foeIndex: validFoeIndex,
             enemyHp: Number.isFinite(enemyHpValue) && enemyHpValue > 0 ? enemyHpValue : null,
             monsterInstance,
+            playerStatusEffects: Array.isArray(saved.playerStatusEffects)
+              ? saved.playerStatusEffects.filter(effect => effect && ['poison','slow','freeze','weaken_atk','weaken_def'].includes(effect.type) &&
+                  Number.isFinite(effect.remainingMs) && effect.remainingMs > 0 && effect.remainingMs <= 60000)
+                .slice(0, 5).map(effect => ({
+                  type: effect.type,
+                  remainingMs: safeInt(effect.remainingMs, 0, 1, 60000),
+                  magnitude: Math.max(0, Math.min(.8, Number(effect.magnitude) || 0)),
+                  carryMs: safeInt(effect.carryMs, 0, 0, 999)
+                })) : [],
             attackRemainder: typeof saved.attackRemainder === 'number' && Number.isFinite(saved.attackRemainder)
               ? Math.max(0, Math.min(2500, saved.attackRemainder)) : 0,
             currentEnemyKind: saved.currentEnemyKind === 'boss' && map.boss ? 'boss' : 'normal',
