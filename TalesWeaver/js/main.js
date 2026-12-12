@@ -571,7 +571,7 @@
             const ticks = Math.floor(total / 1000);
             effect.carryMs = total % 1000;
             if (ticks > 0 && currentHp > 0) {
-              const damage = Math.max(1, Math.floor(maxHp() * .01 * ticks));
+              const damage = Math.max(1, Math.floor(maxHp() * .01)) * ticks;
               currentHp = Math.max(0, currentHp - damage);
               if (!suppressLog) pushLog('中毒持續造成 ' + damage + ' 點傷害。');
               if (currentHp <= 0) { handlePlayerDefeat(); state.playerStatusEffects = []; return; }
