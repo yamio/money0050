@@ -578,6 +578,10 @@
       let equipmentNeedsRender = true;
       let craftingNeedsRender = true;
       let questNeedsRender = true;
+      const shopController = window.TalesWeaverShopController.create({
+        state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render,
+        onSale: () => { inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true; }
+      });
       const questSystem = window.TalesWeaverQuestSystem.create({
         state, definitions: questDefinitions, safeInt, toast, pushLog, save, render,
         addInventoryItem, itemDefinitions, gainExp, checkAchievements,
@@ -1267,48 +1271,23 @@
           enemyBonusAttacks(retaliationTarget);
         }
       }
-      function simulate(ms, options = {}) {
-        if (!Number.isFinite(ms) || ms <= 0) return 0;
-        if (options.offline === true && currentFoe && currentFoe.isBoss) {
+      const combatSystem = window.TalesWeaverCombatSystem.create({
+        isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
+        offlineBossTick: (ms) => {
           const seconds = ms / 1000;
           currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
           currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
           state.playerStatusEffects = (Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects : [])
             .map(effect => ({ ...effect, remainingMs: Math.max(0, Number(effect.remainingMs) - ms) }))
             .filter(effect => effect.remainingMs > 0);
-          attackRemainder = 0;
-          return 0;
-        }
-        if (!state.autoBattle) { advanceResources(ms); return 0; }
-        let remaining = ms;
-        const untilNext = Math.max(0, attackInterval() - attackRemainder);
-        if (remaining < untilNext) {
-          advanceResources(remaining);
-          attackRemainder += remaining;
-          return 0;
-        }
-        advanceResources(untilNext);
-        remaining -= untilNext;
-        let completed = 0;
-        const wasSuppressing = suppressLog;
-        try {
-          while (true) {
-            suppressLog = wasSuppressing || completed >= 3;
-            performSelectedSkill(false);
-            completed += 1;
-            const nextInterval = attackInterval();
-            if (remaining < nextInterval) break;
-            advanceResources(nextInterval);
-            remaining -= nextInterval;
-          }
-        } finally {
-          suppressLog = wasSuppressing;
-        }
-        advanceResources(remaining);
-        attackRemainder = remaining;
-        if (completed > 3) pushLog('冒險持續進行中……這段時間執行了 ' + completed + ' 次戰鬥行動。');
-        return completed;
-      }
+        },
+        isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
+        getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
+        performAction: () => performSelectedSkill(false),
+        getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; },
+        log: pushLog
+      });
+      function simulate(ms, options = {}) { return combatSystem.simulate(ms, options); }
       function challengeBoss(mapId) {
         const map = maps.find((entry) => entry.id === mapId);
         if (!map || !map.boss || state.level < map.requirement) return;
@@ -1587,20 +1566,11 @@
           }
         });
       }
-      function renderEquipment(){
-        const root=$('equipmentList');root.replaceChildren();
-        equipmentSlots.forEach(([slot,label])=>{
-          const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');
-          row.className='equipment-slot';
-          const header=document.createElement('div');header.className='equipment-slot-header';
-          const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;header.append(sl);
-          if(item){const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction='unequip';btn.dataset.slot=slot;btn.textContent='卸下';header.append(btn);}
-          const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+equipmentQualityName(inst.quality)+']':'尚未裝備';
-          row.append(header,nm);
-          if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');row.append(meta);}
-          root.append(row);
-        });
-      }
+      const uiController = window.TalesWeaverUIController.create({
+        document, root: $('equipmentList'), state, equipmentSlots, getEquipmentInstance, getEquipmentDefinition,
+        equipmentQualityName, equipmentAffixDefinitions, formatEquipmentStats, equipmentInstanceStats
+      });
+      function renderEquipment() { uiController.renderEquipment(); }
       function renderInventory(){
         const root=$('inventoryList');root.replaceChildren();
         const entries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([,n])=>n>0)];
@@ -1878,19 +1848,7 @@
         }
         const sellButton = event.target.closest('button[data-shop-sell]');
         if (sellButton && !sellButton.disabled) {
-          const itemId = sellButton.dataset.shopSell, action = sellButton.dataset.action;
-          const item = itemDefinitions[itemId], owned = safeInt(state.inventory[itemId],0,0,1000000);
-          const unitPrice = shopSystem.sellPrice(selectedNpcId,itemId);
-          const quantity = action === 'sell-all' ? owned : 1;
-          const income = unitPrice * quantity;
-          if (!item || owned < quantity || income <= 0 || state.gold + income > 1000000000000) return;
-          state.inventory[itemId] = owned - quantity;
-          if (!state.inventory[itemId]) delete state.inventory[itemId];
-          state.gold += income;
-          inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true;
-          toast('出售 ' + item.name + ' ×' + quantity + '，獲得 ' + income.toLocaleString() + ' G。');
-          pushLog('向素材收購商出售 ' + item.name + ' ×' + quantity + '。');
-          save(); render();
+          shopController.sell(selectedNpcId, sellButton.dataset.shopSell, sellButton.dataset.action);
         }
       });
       $('inventoryList').addEventListener('click', (event) => {
