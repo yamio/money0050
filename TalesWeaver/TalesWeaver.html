@@ -177,6 +177,26 @@
     #spFill { background: #d69b36; }
     #mpFill { background: #5797d1; }
     @media (max-width: 420px) { .inventory-item { grid-template-columns: 1fr; } .item-actions { justify-content: flex-start; } .equipment-slot { grid-template-columns: minmax(0,1fr); gap: 5px; } }
+    .class-choice-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:9px 0; }
+    .class-choice { display:grid; gap:3px; min-width:0; text-align:left; padding:7px; }
+    .class-choice strong { font-size:11px; }
+    .class-choice span { color:var(--muted); font-size:9px; line-height:1.4; }
+    .class-choice.active { border-color:var(--cyan); background:#edf5ef; box-shadow:inset 3px 0 var(--cyan); }
+    .skill-mastery-line { color:var(--gold); font-size:11px; font-weight:800; }
+    .skill-note,.skill-build-summary,.skill-talent-summary { color:var(--muted); font-size:9px; margin-top:5px; line-height:1.5; }
+    .skill-branch-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:10px 0; }
+    .skill-branch-tabs button { padding:6px 3px; font-size:10px; }
+    .skill-branch-tabs button.active { color:#fff; background:var(--cyan); border-color:var(--cyan); }
+    .skill-node-list { display:grid; gap:7px; }
+    .skill-node-card { min-width:0; padding:8px; border:1px solid #d4dfd7; background:#fbfcf8; }
+    .skill-node-card.invested { border-color:#9dbdad; background:#f0f7f0; }
+    .skill-node-heading { display:flex; justify-content:space-between; gap:7px; font-size:10px; }
+    .skill-node-heading span { color:var(--gold); white-space:nowrap; }
+    .skill-node-meta,.skill-node-description { color:var(--muted); font-size:9px; margin-top:4px; line-height:1.5; }
+    .skill-node-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+    .skill-node-actions button { padding:4px 7px; font-size:9px; }
+    .skill-tree-reset { margin-top:7px; }
+    .skill-tree-reset button { font-size:9px; padding:5px 8px; }
     .empty { color: #7d918f; font-size: 10px; }
     .settings { display: grid; gap: 7px; }
     .settings label { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
@@ -308,6 +328,18 @@
           </div>
           <div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
         </details>
+        <details class="panel fold-list" id="classSkillPanel" open>
+          <summary>職業與技能樹</summary>
+          <div class="fold-content">
+            <div class="subtitle">職業獨立保存熟練度、技能點與技能配置；角色起始型態不等於職業。</div>
+            <div class="class-choice-list" id="classChoiceList" aria-label="選擇或切換職業"></div>
+            <div id="classMasterySummary" aria-live="polite">尚未選擇職業。</div>
+            <div class="skill-build-summary" id="skillBuildSummary"></div>
+            <div class="skill-branch-tabs" id="skillBranchTabs" aria-label="技能樹分支"></div>
+            <div class="skill-node-list" id="skillNodeList"></div>
+            <div class="skill-talent-summary" id="characterTalentSummary"></div>
+          </div>
+        </details>
         <details class="panel fold-list">
           <summary>裝備欄</summary>
           <div class="fold-content">
@@ -320,7 +352,8 @@
           <div class="fold-content">
             <div class="settings">
               <label>更換角色<select id="characterSelect" aria-label="更換角色"></select></label>
-              <label>自動技能<select id="skillSelect" aria-label="選擇自動技能"><option value="slash">重斬｜165% 傷害・60 SP</option><option value="quick">迅擊｜雙擊・50 SP</option><option value="focus">專注｜3 次擊殺 +20% EXP・80 SP</option><option value="magic">魔法彈｜160% 魔法傷害・40 MP</option></select></label>
+              <label>戰鬥技能模式<span>依職業 Build 自動施放</span></label>
+              <select id="skillSelect" aria-label="職業技能自動施放模式" hidden><option value="class_auto">職業技能自動施放</option></select>
             </div>
             <div class="subtitle" style="margin-top:9px">每次升級獲得 3 點素質點數。</div>
             <div class="actions"><button id="exportSaveButton" type="button">匯出存檔</button><button id="importSaveButton" type="button">匯入存檔</button></div>
@@ -404,34 +437,34 @@
   <div class="toast" id="toast" role="status"></div>
 
  
-   <script src="./js/data-loader.js?v=20261212-10" defer></script>
-   <script src="./js/combat-rules.js?v=20261212-10" defer></script>
-   <script src="./js/core/utils.js?v=20261212-10" defer></script>
-   <script src="./js/core/game-state.js?v=20261212-10" defer></script>
-   <script src="./js/core/save-manager.js?v=20261212-10" defer></script>
-   <script src="./js/core/save-validator.js?v=20261212-10" defer></script>
-   <script src="./js/core/save-normalizer.js?v=20261212-10" defer></script>
-   <script src="./js/systems/progression-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/skill-tree-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/skill-effect-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/class-skill-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/monster-affix-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/monster-instance.js?v=20261212-10" defer></script>
-   <script src="./js/systems/monster-runtime-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/reward-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/crafting-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/world-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/character-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/equipment-controller.js?v=20261212-10" defer></script>
-   <script src="./js/systems/equipment-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/shop-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/quest-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/achievement-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/combat-system.js?v=20261212-10" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261212-10" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261212-10" defer></script>
-   <script src="./js/data/boss-abilities.js?v=20261212-10" defer></script>
-   <script src="./js/main.js?v=20261212-10" defer></script>
+   <script src="./js/data-loader.js?v=20261212-11" defer></script>
+   <script src="./js/combat-rules.js?v=20261212-11" defer></script>
+   <script src="./js/core/utils.js?v=20261212-11" defer></script>
+   <script src="./js/core/game-state.js?v=20261212-11" defer></script>
+   <script src="./js/core/save-manager.js?v=20261212-11" defer></script>
+   <script src="./js/core/save-validator.js?v=20261212-11" defer></script>
+   <script src="./js/core/save-normalizer.js?v=20261212-11" defer></script>
+   <script src="./js/systems/progression-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/skill-tree-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/skill-effect-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/class-skill-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/monster-affix-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/monster-instance.js?v=20261212-11" defer></script>
+   <script src="./js/systems/monster-runtime-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/reward-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/crafting-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/world-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/character-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/equipment-controller.js?v=20261212-11" defer></script>
+   <script src="./js/systems/equipment-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/shop-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/quest-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/achievement-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/combat-system.js?v=20261212-11" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261212-11" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261212-11" defer></script>
+   <script src="./js/data/boss-abilities.js?v=20261212-11" defer></script>
+   <script src="./js/main.js?v=20261212-11" defer></script>
 
 </body>
 </html>
