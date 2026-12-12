@@ -1,0 +1,30 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const main = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
+const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
+const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
+const raw = fs.readFileSync(path.join(root, 'database/quests.csv'), 'utf8').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n/);
+const headers = raw.shift().split(',');
+const rows = raw.map(line => Object.fromEntries(line.split(',').map((v,i)=>[headers[i],v])));
+const repeatables = rows.filter(row => row.quest_type === 'repeatable');
+assert.ok(repeatables.length >= 4, 'repeatable daily quests must exist');
+for (const q of repeatables) {
+  assert.ok(Number(q.daily_limit) >= 1 && Number(q.daily_limit) <= 10, 'daily limit invalid: ' + q.quest_id);
+  assert.ok(Number(q.reward_exp) > 0 && Number(q.reward_gold) > 0, 'repeatable quests must award EXP and gold');
+}
+assert.ok(repeatables.some(q => q.target_type === 'boss' && q.target_id === 'any_boss'), 'repeatable boss bounty must target any boss');
+assert.match(main, /state\\.bossCooldowns\\[foe\\.id\\] = Date\\.now\\(\\) \\+ 24 \\* 60 \\* 60 \\* 1000/, 'successful boss clear starts 24h cooldown');
+assert.match(main, /cooldownUntil > Date\\.now\\(\\)/, 'boss challenge must enforce cooldown');
+assert.match(main, /timeZone: 'Asia\\/Taipei'/, 'daily reset must use Taiwan time');
+assert.match(main, /state\\.dailyQuestCompletions\\[quest\\.id\\]/, 'daily completion counts are tracked');
+assert.match(main, /quest\\.target === 'any_boss'/, 'any-boss task condition must match all bosses');
+assert.match(normalizer, /bossCooldowns:/, 'boss cooldowns survive save normalization');
+assert.match(normalizer, /dailyQuestCompletions:/, 'daily quest counts survive save normalization');
+assert.match(validator, /bossCooldowns/, 'boss cooldowns are structurally validated');
+assert.match(validator, /dailyQuestCompletions/, 'daily quest counts are structurally validated');
+assert.match(main, /const poison = monsterEffectValue\\(target, 'proc_poison'\\)/, 'poison affix applies player status');
+assert.match(main, /const stagger = monsterEffectValue\\(target, 'proc_stagger'\\)/, 'stagger affix applies control status');
+console.log('Boss cooldown and repeatable quest checks passed (' + repeatables.length + ' repeatable quests).');
