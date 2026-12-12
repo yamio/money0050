@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 global.window = global;
 require('../js/core/save-normalizer.js');
 const defaults = {
-  character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0,
+  character: 'boris', startingType: 0, characterSelectionLocked: false, level: 1, exp: 0, gold: 50, kills: 0,
   statPoints: 0, stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
   weapon: 0, potions: 5, map: 'test_map', skill: 'slash', autoBattle: true,
   inventory: {}, equipment: { weapon: null }, equipmentInstances: null,
@@ -35,6 +35,9 @@ const normalized = normalizer.normalize({
 assert.equal(normalized.level, 150, 'normalizer must preserve a valid level 150 save');
 assert.equal(normalized.exp, 123, 'normalizer must preserve EXP below the level 200 cap');
 assert.equal(normalized.skillProgressByCharacter.boris.marker, 'fresh', 'legacy saves receive initialized skill progress');
+assert.equal(normalized.characterSelectionLocked, false, 'new or explicitly unlocked saves remain eligible for initial character selection');
+const locked = normalizer.normalize({ character: 'boris', startingType: 0, characterSelectionLocked: true, level: 10, gold: 10 });
+assert.equal(locked.characterSelectionLocked, true, 'the character and starting type lock must survive save normalization');
 const retained = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'boris', marker: 'retained' } } });
 assert.equal(retained.skillProgressByCharacter.boris.marker, 'retained', 'valid per-character skill progress must survive normalization');
 const repaired = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'lucian', marker: 'wrong-character' } } });
