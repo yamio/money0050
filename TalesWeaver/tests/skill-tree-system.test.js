@@ -1,0 +1,109 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+
+const context = { window: { document: { getElementById: () => null } } };
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data-loader.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(path.join(root, 'js/systems/skill-tree-system.js'), 'utf8'), context);
+const parseCSV = context.window.TalesWeaverData.parseCSV;
+const read = name => fs.readFileSync(path.join(root, 'database', name), 'utf8');
+const classes = parseCSV(read('class_mastery.csv'));
+const nodes = parseCSV(read('skill_tree.csv'));
+const talents = parseCSV(read('character_talents.csv'));
+const system = context.window.TalesWeaverSkillTreeSystem.create({
+  classes, nodes, talents,
+  characterIds: ['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']
+});
+
+assert.equal(Object.keys(system.classes).length, 8);
+assert.equal(Object.keys(system.nodes).length, 208);
+assert.equal(Object.keys(system.talents).length, 64);
+assert.equal(system.nodesByClass.swordsman.length, 26);
+assert.equal(system.talentsByCharacter.boris.length, 8);
+
+let progress = system.createProgress('boris', 'swordsman');
+assert.equal(system.validateProgress(progress), true);
+assert.equal(progress.classProgress.swordsman.masteryLevel, 1);
+assert.equal(progress.classProgress.swordsman.skillPoints, 0);
+
+for (let i = 0; i < 79; i++) {
+  const result = system.grantMasteryLevel(progress, 'swordsman');
+  assert.equal(result.ok, true);
+  progress = result.progress;
+}
+assert.equal(progress.classProgress.swordsman.masteryLevel, 80);
+assert.equal(progress.classProgress.swordsman.skillPoints, 79);
+
+for (let i = 1; i <= 8; i++) {
+  const id = 'sw_core_' + String(i).padStart(2, '0');
+  const result = system.investNode(progress, 'swordsman', id);
+  assert.equal(result.ok, true, 'core node should unlock in sequence: ' + id);
+  progress = result.progress;
+}
+assert.equal(system.canInvest(progress, 'swordsman', 'sw_a_01').ok, true);
+for (let i = 1; i <= 8; i++) {
+  const id = 'sw_a_' + String(i).padStart(2, '0');
+  const result = system.investNode(progress, 'swordsman', id);
+  assert.equal(result.ok, true, 'branch A node should unlock in sequence: ' + id);
+  progress = result.progress;
+}
+const ultimateA = system.investNode(progress, 'swordsman', 'sw_ult_a');
+assert.equal(ultimateA.ok, true);
+progress = ultimateA.progress;
+for (let i = 1; i <= 8; i++) {
+  const id = 'sw_b_' + String(i).padStart(2, '0');
+  const result = system.investNode(progress, 'swordsman', id);
+  assert.equal(result.ok, true, 'branch B node should unlock in sequence: ' + id);
+  progress = result.progress;
+}
+const ultimateB = system.investNode(progress, 'swordsman', 'sw_ult_b');
+assert.equal(ultimateB.ok, false);
+assert.match(ultimateB.reason, /互斥/);
+assert.equal(system.validateProgress(progress), true);
+
+const beforeResetPoints = progress.classProgress.swordsman.skillPoints;
+const reset = system.resetClassTree(progress, 'swordsman');
+assert.equal(reset.ok, true);
+assert.equal(reset.refunded, 25);
+assert.equal(reset.progress.classProgress.swordsman.skillPoints, beforeResetPoints + 25);
+assert.deepEqual(Object.keys(reset.progress.classProgress.swordsman.nodeRanks), []);
+progress = reset.progress;
+
+for (let i = 0; i < 5; i++) {
+  const result = system.investNode(progress, 'swordsman', 'sw_core_01');
+  assert.equal(result.ok, true);
+  progress = result.progress;
+}
+assert.equal(system.investNode(progress, 'swordsman', 'sw_core_01').ok, false);
+assert.equal(system.validateProgress(progress), true);
+
+const talentProgress = system.createProgress('boris', 'swordsman');
+talentProgress.characterTalentProgress.points = 2;
+const talentA1 = system.investTalent(talentProgress, 10, 'boris_talent_a_01');
+assert.equal(talentA1.ok, true);
+const talentA2 = system.investTalent(talentA1.progress, 10, 'boris_talent_a_02');
+assert.equal(talentA2.ok, true);
+assert.equal(talentA2.progress.characterTalentProgress.points, 0);
+assert.equal(system.investTalent(talentA2.progress, 10, 'boris_talent_a_03').ok, false);
+
+const invalidPrerequisite = JSON.parse(JSON.stringify(progress));
+invalidPrerequisite.classProgress.swordsman.nodeRanks.sw_core_02 = 1;
+assert.notEqual(system.validateProgress(invalidPrerequisite), true);
+const invalidBudget = JSON.parse(JSON.stringify(progress));
+invalidBudget.classProgress.swordsman.skillPoints += 1;
+assert.notEqual(system.validateProgress(invalidBudget), true);
+const capped = system.grantMasteryLevel({ ...progress, classProgress: {
+  ...progress.classProgress, swordsman: { ...progress.classProgress.swordsman, masteryLevel: 100, skillPoints: 99 - system.investedCost('swordsman', progress.classProgress.swordsman.nodeRanks) }
+}}, 'swordsman');
+assert.equal(capped.ok, false);
+
+const badNodes = nodes.concat([{ ...nodes[0], node_id: nodes[0].node_id }]);
+assert.throws(() => context.window.TalesWeaverSkillTreeSystem.create({
+  classes, nodes: badNodes, talents,
+  characterIds: ['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']
+}), /無效或重複/);
+
+console.log('Skill tree system checks passed: 8 classes, 208 class nodes, 64 character talents, mastery, unlocks, exclusivity, reset and validation.');
