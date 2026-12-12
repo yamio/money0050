@@ -7,12 +7,12 @@
     const {
       SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
       maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
-      economyConfig, skillsById, questDefinitions, achievementDefinitions,
+      economyConfig, skillsById, questDefinitions, achievementDefinitions, skillTreeSystem = null,
       monsterDefinitions = {}, monsterAffixDefinitions = {}, monsterAffixRuleDefinitions = {}
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [] };
+      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
     }
 
     function normalize(saved) {
@@ -82,6 +82,15 @@
           const lastSeenValue = Number(saved.lastSeen);
           const lastSeen = Number.isFinite(lastSeenValue) && lastSeenValue > 0
             ? Math.min(now, lastSeenValue) : now;
+          const skillProgressByCharacter = Object.create(null);
+          Object.keys(characters).forEach(characterId => {
+            const savedProgress = isRecord(saved.skillProgressByCharacter)
+              ? saved.skillProgressByCharacter[characterId] : null;
+            if (skillTreeSystem) skillProgressByCharacter[characterId] = skillTreeSystem.normalizeProgress(savedProgress, characterId);
+            else if (defaults.skillProgressByCharacter && defaults.skillProgressByCharacter[characterId]) {
+              skillProgressByCharacter[characterId] = JSON.parse(JSON.stringify(defaults.skillProgressByCharacter[characterId]));
+            }
+          });
           const foeIndex = Number.isInteger(saved.foeIndex)
             ? safeInt(saved.foeIndex, -1, -1, map.foes.length - 1) : -1;
           const validFoeIndex = foeIndex >= 0 ? foeIndex : null;
@@ -173,7 +182,8 @@
             dailyQuestDay: typeof saved.dailyQuestDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.dailyQuestDay) ? saved.dailyQuestDay : '',
             craftedCount: safeInt(saved.craftedCount, 0, 0, 1000000),
             bossKills: safeInt(saved.bossKills, 0, 0, 1000000),
-            achievementsUnlocked: Array.isArray(saved.achievementsUnlocked) ? [...new Set(saved.achievementsUnlocked.filter((id) => achievementDefinitions.some((a) => a.id === id)))] : []
+            achievementsUnlocked: Array.isArray(saved.achievementsUnlocked) ? [...new Set(saved.achievementsUnlocked.filter((id) => achievementDefinitions.some((a) => a.id === id)))] : [],
+            skillProgressByCharacter
           };
     }
 
