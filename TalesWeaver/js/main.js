@@ -490,7 +490,7 @@
       const rewardSystem = window.TalesWeaverRewardSystem.create({
         state, Progression, economyConfig, skillsById, itemDefinitions, equipmentDropPools, isRecord, safeInt,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
-        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { currentFoe = value; },
+        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(currentFoe&&value&&currentFoe.id!==value.id)resetCurrentCombatStats(); currentFoe = value; },
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
         effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
