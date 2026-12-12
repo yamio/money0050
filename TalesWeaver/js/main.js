@@ -393,7 +393,8 @@
         else if (currentMonsterInstance.runtimeEffects.length < 20) currentMonsterInstance.runtimeEffects.push({ type, ...values });
       }
       function handlePlayerDefeat() {
-        if (currentHp > 0) return;
+        if (currentHp > 0) return false;
+        playerDefeatedThisAction = true;
         const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * economyConfig.recovery_fee_rate)));
         state.gold -= recoveryFee;
         currentHp = maxHp();
@@ -410,6 +411,7 @@
         state.bossTurn = 0; state.bossBleedTurns = 0;
         pushLog(currentFoe.isBoss ? '你暫時撤退並恢復 HP；首領已受傷勢仍保留。' : '你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
         if (!suppressLog) $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
+        return true;
       }
       function foeMaxHp(foe = currentFoe) {
         return Math.max(1, Number(effectiveFoeStats(foe).hp) || Number(foe && foe.hp) || 1);
@@ -437,6 +439,7 @@
       let toastTimer;
       let suppressLog = true;
       let lastResourceFallbackMessage = '';
+      let playerDefeatedThisAction = false;
 
       function loadState() {
         try {
@@ -880,15 +883,6 @@
           setMonsterRuntimeFlag('unyielding_used', { used: true });
           pushLog('魔物「' + foe.name + '」觸發不屈效果，保留 ' + enemyHp + ' HP！');
         }
-        const reflect = monsterAffixEffect(foe, 'proc_reflect');
-        if (reflect && damage > 0) {
-          const reflected = Math.max(0, Math.floor(damage * Math.min(.5, Math.max(0, Number(reflect.effect_value) || 0))));
-          if (reflected > 0) {
-            currentHp -= reflected;
-            if (!suppressLog) pushLog('魔物「' + foe.name + '」的荊棘甲反射 ' + reflected + ' 點傷害。');
-            handlePlayerDefeat();
-          }
-        }
         if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foeMaxHp(foe) * ((foe.specialAbilities.enrage && foe.specialAbilities.enrage[0]) || .5)) {
           state.bossPhase = 2;
           pushLog('首領「' + foe.name + '」進入狂暴階段！攻擊力提升。');
@@ -900,6 +894,15 @@
           pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + foe.gold + ' G。');
           if (!suppressLog) $('battleStatus').textContent = (foe.isBoss ? '首領 ' : '') + foe.name + ' 已被擊敗！';
           return { defeated: true, target: foe, expAward };
+        }
+        const reflect = monsterAffixEffect(foe, 'proc_reflect');
+        if (reflect && damage > 0) {
+          const reflected = Math.max(0, Math.floor(damage * Math.min(.5, Math.max(0, Number(reflect.effect_value) || 0))));
+          if (reflected > 0) {
+            currentHp -= reflected;
+            if (!suppressLog) pushLog('魔物「' + foe.name + '」的荊棘甲反射 ' + reflected + ' 點傷害。');
+            handlePlayerDefeat();
+          }
         }
         return { defeated: false, target: foe, damage };
       }
@@ -967,6 +970,7 @@
         handlePlayerDefeat();
       }
       function performSelectedSkill(showFeedback) {
+        playerDefeatedThisAction = false;
         let retaliationTarget = currentFoe;
         const basic = () => { retaliationTarget = currentFoe; strike(1, false); };
         const fallback = (resource) => {
@@ -1014,7 +1018,7 @@
           fallback(skill.resourceType);
         }
         // 只有最後受擊且仍存活的同一隻魔物會反擊；被擊倒的魔物不會在死後反擊。
-        if (currentFoe === retaliationTarget && enemyHp > 0) enemyRetaliates(retaliationTarget);
+        if (!playerDefeatedThisAction && currentFoe === retaliationTarget && enemyHp > 0) enemyRetaliates(retaliationTarget);
       }
       function simulate(ms) {
         if (!Number.isFinite(ms) || ms <= 0) return 0;
