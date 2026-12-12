@@ -16,7 +16,8 @@ assert.match(uiControllerSource, /categories=\[\{id:'all',label:'全部'\},\{id:
 assert.match(uiControllerSource, /entry\.category===activeInventoryTab/, 'inventory tab selection must filter displayed entries');
 assert.match(uiControllerSource, /data-inventory-tab/,'inventory category buttons must be wired to click handling');
 assert.match(uiControllerSource,/data-map-band/,'map explorer must expose 20-level range tabs');
-assert.match(uiControllerSource,/Math\.floor\(\(Math\.max\(1,map\.minLevel\)-1\)\/20\)===activeMapBand/,'maps must be grouped into 20-level ranges');
+assert.match(uiControllerSource,/const MAP_BANDS=\[/,'map explorer must use explicit level-page definitions');
+assert.match(uiControllerSource,/selectedBand\.mapIds\.includes\(map\.id\)/,'each map page must render only its assigned three maps');
 assert.match(uiControllerSource,/地圖分佈：.*map\.foes\.map\(foe=>foe\.name\+' Lv\.'\+foe\.level\)/,'map cards must list each monster name and level');
 assert.match(uiControllerSource,/data-inventory-sort/,'inventory must expose sort controls');
 assert.match(uiControllerSource,/equipment-comparison/,'inventory gear entries must compare stats against equipped gear');
@@ -45,6 +46,8 @@ assert.match(mainSource,/currentValue: metric/,'achievement definitions must exp
 const equipmentAffixEffectSource = fs.readFileSync(path.join(root, 'js/systems/equipment-affix-effect-system.js'), 'utf8');
 const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
 assert.ok(htmlSource.includes('id="mapLevelTabs"'),'map level tab container must exist');
+assert.match(uiControllerSource,/\{label:'Lv\.1–17'[\s\S]*?mapIds:\['crandia1','crandia12','crandia13'\]\}/,'first map page must contain three starting maps');
+assert.match(uiControllerSource,/\{label:'Lv\.171–200'[\s\S]*?mapIds:\['primordial_cradle','eternal_spire','shattered_rift'\]\}/,'final map page must contain three endgame maps');
 assert.match(htmlSource, /#playerBattleImage[\s\S]*?transform: translateY\(-50px\) scaleX\(-1\)/, 'battle player sprite must be positioned 15px lower than the previous offset');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
@@ -123,17 +126,18 @@ assert.ok(mainSource.includes("loadCSV('equipment_affix_pools.csv')"), 'main mus
 assert.ok(loaderSource.includes("'equipment_drop_pools.csv'"), 'data loader must require map-specific equipment drop pools');
 assert.ok(mainSource.includes("loadCSV('equipment_drop_pools.csv')"), 'main must load map-specific equipment drop pools');
 assert.match(rewardSource, /row\.mapId===map\.id/, 'equipment drops must be scoped to the active map');
-assert.equal(maps.length, 17, 'world map must contain 10 original and 7 endgame maps');
-const endgameMaps = maps.filter(row => Number(row.min_level) >= 96).sort((a,b)=>Number(a.min_level)-Number(b.min_level));
+assert.equal(maps.length, 18, 'world map must contain 18 maps grouped into six pages');
+for(const row of maps){const count=row.monster_ids.split(';').filter(Boolean).length;assert.ok(count>=6&&count<=8,'every map must contain 6–8 normal monsters: '+row.map_id);}
+const endgameMaps = maps.filter(row => Number(row.min_level) >= 96 && row.map_id !== 'shattered_rift').sort((a,b)=>Number(a.min_level)-Number(b.min_level));
 assert.equal(endgameMaps.length, 7, 'endgame must contain seven maps from level 96 to 200');
 assert.equal(Number(endgameMaps[0].min_level), 96);
 assert.equal(Number(endgameMaps[endgameMaps.length-1].max_level), 200);
 endgameMaps.forEach((row,index)=> {
-  assert.equal(row.monster_ids.split(';').filter(Boolean).length, 4, 'each endgame map must contain four normal monsters');
+  assert.ok(row.monster_ids.split(';').filter(Boolean).length>=6, 'each mainline endgame map must contain at least six normal monsters');
   assert.ok(monsters.some(monster => monster.monster_id === row.boss_id && String(monster.monster_type).toUpperCase() === 'BOSS'), 'endgame map must reference its regional boss');
   if(index) assert.equal(Number(row.min_level), Number(endgameMaps[index-1].max_level)+1, 'endgame map level ranges must be continuous');
 });
-assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 36, 'endgame must contain 28 normal monsters, seven new bosses and the existing level 99 final boss');
+assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 57, 'endgame must include expanded mainline rosters, the optional Shattered Rift and all bosses');
 assert.equal(equipmentDropPools.length, equipment.length, 'every equipment item must have one map-specific drop pool entry');
 const equipmentById = new Map(equipment.map(row => [row.item_id,row]));
 for(const pool of equipmentDropPools) {
