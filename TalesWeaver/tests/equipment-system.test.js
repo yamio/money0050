@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
 require('../js/systems/equipment-system.js');
+require('../js/systems/equipment-affix-effect-system.js');
 const base = path.resolve(__dirname, '../database');
 function csv(name) {
   const lines = fs.readFileSync(path.join(base, name), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
@@ -93,3 +94,6 @@ assert.throws(() => TalesWeaverEquipmentSystem.create({
   durability: csv('durability.csv')
 }), /詞綴運算設定無效/, 'percentage operation must target a percentage stat');
 console.log('Equipment system tests passed.');
+
+assert.ok(affixRows.some(row=>row.effect_type==='proc'&&row.trigger==='on_hit'&&row.effect_code==='lifesteal'),'combat affixes must define executable life-steal procs');
+assert.ok(affixRows.some(row=>row.effect_type==='proc'&&row.trigger==='on_damage_taken'&&row.effect_code==='damage_reduction'),'defensive affixes must define executable damage reduction procs');
