@@ -105,14 +105,14 @@ for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].inclu
 assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
-assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-15'), 'HTML must load class skill runtime');
+assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-16'), 'HTML must load class skill runtime');
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
 assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must initialize skill effect system');
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
-assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-15'), 'HTML must load skill effect system before main');
-assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-15'), 'HTML must load skill tree system before main');
+assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-16'), 'HTML must load skill effect system before main');
+assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-16'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
 assert.match(uiControllerSource, /button\.dataset\.classId=cls\.id/, 'class choices must expose their class ID for delegated click handling');
