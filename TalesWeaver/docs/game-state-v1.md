@@ -613,7 +613,7 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 裝備欄改為單欄清單，顯示部位、裝備名稱、品質、詞綴、耐久、素質與卸下操作。
 - 背包裝備個體沒有直接出售入口；素材收購商列出可交易素材及所有未穿戴裝備個體，裝備按件出售。
 - 不變更存檔 schema 與裝備資料格式。
-- 尚未完成：strike 傷害結算、enemyRetaliates 首領／一般魔物反擊公式及怪物狀態效果仍由 main.js 提供；NPC 購買／工匠事件及其餘頁面 render/event 尚未全部抽離；main.js 初始化收尾仍待進行。
+- 尚未完成：製作、任務、成就、地圖、角色狀態等其他頁面的 render/event 尚未全部移至 UI Controller；main.js 初始化與主迴圈收尾仍待進行。
 
 
 ## 17. 裝備收購與 Combat／UI 模組化第二階段
@@ -621,7 +621,7 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 素材收購商現在同時列出可出售素材堆疊及未穿戴裝備個體；裝備個體以 instanceId 單件出售。
 - 已穿戴裝備不會出現在收購清單，交易 API 也會再次拒絕出售；需先卸下。
 - 裝備出售價沿用 items.csv sell_price × NPC buyback_rate，不按強化等級、品質或詞綴額外估值；避免未經平衡擅自創造經濟倍率。
-- Combat System 抽離 performSelectedSkill、enemyBonusAttacks；包含沉默／凍結行動、技能資源扣除、專注技能、多段攻擊、技能不足 fallback、怪物攻速額外攻擊與行動後反擊調度。傷害公式與 enemyRetaliates 仍以依賴注入提供。
+- Combat System 已抽離玩家技能執行、玩家攻擊傷害結算、怪物反擊及攻速額外攻擊；涵蓋技能資源扣除、專注技能、多段攻擊、命中／暴擊、Boss 護盾／反射／狂暴、怪物防禦／不屈／分裂、元素與控制效果、吸血、召喚協同攻擊等。
 - Shop Controller 抽離收購清單渲染、素材交易及裝備個體交易。
 - UI Controller 接管背包與裝備欄清單渲染。
 - 不變更 SAVE_VERSION、存檔欄位或 CSV schema。
