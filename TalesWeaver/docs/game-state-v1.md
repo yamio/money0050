@@ -493,15 +493,15 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 ## 12. NPC 商店系統（第一版）
 
 - NPC 定義由 `database/npcs.csv` 管理；商品清單及售價由 `database/shop_inventory.csv` 管理。
-- `systems/shop-system.js` 負責驗證 NPC、商品引用、價格、等級門檻與收購價格，提供 NPC 查詢、商品清單及收購報價 API。
+- `systems/shop-system.js` 負責驗證 NPC、商品引用、價格、等級門檻與收購價格，提供 NPC 查詢、商品清單及收購報價 API。素材收購商同時收購 `sellable=true` 的裝備定義，但交易時以單件 Equipment Instance 為單位。
 - 初始 NPC：
   - 武器防具商人：販售基礎至終階武器、防具；商品依角色等級開放。
   - 雜貨商人：販售生命藥水及普通保護符。
-  - 素材收購商：依 `items.csv` 的 `sell_price` 收購可交易的一般素材。
+  - 素材收購商：依 `items.csv` 的 `sell_price` 收購可交易的一般素材及未裝備的裝備個體；裝備逐件出售，不合併堆疊。
   - 裝備工匠：提供裝備強化、保護強化及修理操作。
 - 商品庫存目前採無限供應（`stock_limit=-1`）；有限庫存及刷新週期尚未實作。
 - 購買裝備會呼叫既有裝備個體生成流程，生成品質與詞綴；藥水則直接增加角色藥水數量。
-- 裝備個體不會被當作一般素材出售；第一版素材收購商只收購可交易且非裝備的堆疊物品。
+- 背包不提供直接出售按鈕；未裝備裝備個體需至素材收購商逐件出售。已穿戴裝備不可出售，必須先卸下。裝備售價目前沿用 items.csv 基礎 sell_price × NPC buyback_rate，未額外對強化與詞綴估價。
 - NPC 選擇屬 UI 狀態，不寫入存檔；交易直接更新既有金幣、背包與裝備個體資料，SAVE_VERSION 維持 3。
 - 自動測試涵蓋 NPC 與商品資料驗證、等級限制、收購價格及非法商品引用。
 - 尚未完成真實瀏覽器／手機 UI 操作測試與商店經濟長期平衡測試。
@@ -611,6 +611,17 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 新增 `js/systems/shop-controller.js`：負責 NPC 收購交易，交易層再次拒絕裝備（equipSlot）與不可出售物品，不能只依賴 UI 隱藏按鈕。
 - 新增 `js/systems/ui-controller.js`：接管裝備欄清單式渲染。
 - 裝備欄改為單欄清單，顯示部位、裝備名稱、品質、詞綴、耐久、素質與卸下操作。
-- 背包裝備個體沒有出售入口；NPC 商店出售清單只列可交易且非裝備的物品。
+- 背包裝備個體沒有直接出售入口；素材收購商列出可交易素材及所有未穿戴裝備個體，裝備按件出售。
 - 不變更存檔 schema 與裝備資料格式。
-- 尚未完成：完整 Combat domain extraction（strike、retaliation、skill effects）、完整 Shop DOM／事件抽離、統一 UI render/event controller，以及 main.js 初始化收尾。
+- 尚未完成：strike 傷害結算、enemyRetaliates 首領／一般魔物反擊公式及怪物狀態效果仍由 main.js 提供；NPC 購買／工匠事件及其餘頁面 render/event 尚未全部抽離；main.js 初始化收尾仍待進行。
+
+
+## 17. 裝備收購與 Combat／UI 模組化第二階段
+
+- 素材收購商現在同時列出可出售素材堆疊及未穿戴裝備個體；裝備個體以 instanceId 單件出售。
+- 已穿戴裝備不會出現在收購清單，交易 API 也會再次拒絕出售；需先卸下。
+- 裝備出售價沿用 items.csv sell_price × NPC buyback_rate，不按強化等級、品質或詞綴額外估值；避免未經平衡擅自創造經濟倍率。
+- Combat System 抽離 performSelectedSkill、enemyBonusAttacks；包含沉默／凍結行動、技能資源扣除、專注技能、多段攻擊、技能不足 fallback、怪物攻速額外攻擊與行動後反擊調度。傷害公式與 enemyRetaliates 仍以依賴注入提供。
+- Shop Controller 抽離收購清單渲染、素材交易及裝備個體交易。
+- UI Controller 接管背包與裝備欄清單渲染。
+- 不變更 SAVE_VERSION、存檔欄位或 CSV schema。
