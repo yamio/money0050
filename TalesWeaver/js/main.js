@@ -360,11 +360,14 @@
           mapLevel: Math.max(1, Number(currentMap().minLevel) || Number(definition.level) || 1)
         });
         monsterInstanceSequence += 1;
+        const goldMin = Math.max(0, Number(generated.stats.goldMin) || 0);
+        const goldMax = Math.max(goldMin, Number(generated.stats.goldMax) || goldMin);
+        const rewardGold = goldMin + Math.floor(Math.random() * (goldMax - goldMin + 1));
         return window.TalesWeaverMonsterInstance.create(definition, generated, {
           instanceId: 'mi-' + seed.toString(36) + '-' + monsterInstanceSequence.toString(36),
           seed,
           currentHp: generated.stats.hp,
-          rewardGold: foe.gold
+          rewardGold
         });
       }
       let currentMonsterInstance = createMonsterInstance(currentFoe, state.monsterInstance);
@@ -416,15 +419,24 @@
       function foeMaxHp(foe = currentFoe) {
         return Math.max(1, Number(effectiveFoeStats(foe).hp) || Number(foe && foe.hp) || 1);
       }
-      function monsterAffixDisplayLabel() {
-        if (!currentMonsterInstance || currentFoe.isBoss || !currentMonsterInstance.affixIds.length) return '';
-        const rank = monsterAffixRuleRows.find(row => row.rank_id === currentMonsterInstance.rankId);
-        const rankName = rank ? String(rank.name || rank.rank_id) : currentMonsterInstance.rankId;
-        const names = currentMonsterInstance.affixIds.map(id => {
+      function monsterAffixDisplayData() {
+        if (currentFoe.isBoss) return { rankName: '區域首領', affixNames: [], rankId: 'boss' };
+        const rank = currentMonsterInstance && monsterAffixRuleRows.find(row => row.rank_id === currentMonsterInstance.rankId);
+        const rankId = currentMonsterInstance ? currentMonsterInstance.rankId : 'normal';
+        const rankName = rank ? String(rank.name || rank.rank_id) : '普通怪物';
+        const affixNames = currentMonsterInstance ? currentMonsterInstance.affixIds.map(id => {
           const affix = monsterAffixDefinitions[id];
           return affix ? String(affix.name || id) : id;
-        });
-        return ' · ' + rankName + '｜' + names.join('、');
+        }) : [];
+        return { rankName, affixNames, rankId };
+      }
+      function currentMonsterDropMultiplier(foe = currentFoe) {
+        if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id) return 1;
+        return Math.max(1, Math.min(3, Number(currentMonsterInstance.stats.dropMultiplier) || 1));
+      }
+      function currentMonsterRewardGold(foe = currentFoe) {
+        if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id) return Math.max(0, Number(foe && foe.gold) || 0);
+        return Math.max(0, Number(currentMonsterInstance.rewardGold) || 0);
       }
       const restoredInstanceHp = currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id
         ? currentMonsterInstance.currentHp : null;
@@ -741,7 +753,8 @@
       }
       function rollEquipmentDrop(foe) {
         const guaranteed = state.kills % 100 === 0;
-        const chance = foe.level >= 13 ? .015 : (foe.level >= 8 ? .01 : .005);
+        const baseChance = foe.level >= 13 ? .015 : (foe.level >= 8 ? .01 : .005);
+        const chance = Math.min(1, baseChance * currentMonsterDropMultiplier(foe));
         if (!guaranteed && Math.random() >= chance) return;
         const pool = equipmentDropPools.find((entry) => foe.level <= entry.maxFoeLevel) || equipmentDropPools[equipmentDropPools.length - 1];
         const itemId = pool.ids[Math.floor(Math.random() * pool.ids.length)];
@@ -791,7 +804,8 @@
         const rates = Array.isArray(foe.dropRates) ? foe.dropRates : [foe.dropRate || 0];
         const acquired = [];
         ids.forEach((itemId, index) => {
-          const rate = Math.max(0, Math.min(1, Number(rates[index] ?? rates[0]) || 0));
+          const baseRate = Math.max(0, Math.min(1, Number(rates[index] ?? rates[0]) || 0));
+          const rate = Math.min(1, baseRate * currentMonsterDropMultiplier(foe));
           if (!itemId || Math.random() >= rate) return;
           const itemMeta = itemDefinitions[itemId];
           if (!itemMeta) {
@@ -838,8 +852,9 @@
         if (foe.isBoss) return defeatBoss(foe);
         const map = currentMap();
         state.kills += 1;
-        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
-        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
+        const rewardGold = currentMonsterRewardGold(foe);
+        state.gold = Math.min(1_000_000_000_000, state.gold + rewardGold);
+        const battleFee = Math.min(state.gold, Math.ceil(rewardGold * economyConfig.battle_fee_rate));
         state.gold -= battleFee;
         craftingNeedsRender = true;
         const expRate = expMultiplierFor(foe.level);
@@ -901,7 +916,7 @@
         if (!suppressLog) $('battleStatus').textContent = (critical ? '暴擊！' : '') + '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
         if (enemyHp <= 0) {
           const expAward = defeatEnemy(foe);
-          pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + foe.gold + ' G。');
+          pushLog((foe.isBoss ? '擊敗首領 ' : '擊退 ') + foe.name + '，獲得 ' + expAward + ' EXP、' + currentMonsterRewardGold(foe) + ' G。');
           if (!suppressLog) $('battleStatus').textContent = (foe.isBoss ? '首領 ' : '') + foe.name + ' 已被擊敗！';
           return { defeated: true, target: foe, expAward };
         }
@@ -1307,7 +1322,27 @@
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
-        $('enemyLevel').textContent = (currentFoe.isBoss ? '區域首領 · 階段 ' + state.bossPhase + ' · ' : '魔物 ') + 'Lv. ' + currentFoe.level + ' · HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi + monsterAffixDisplayLabel());
+        $('enemyLevel').textContent = (currentFoe.isBoss ? '階段 ' + state.bossPhase + ' · ' : 'Lv. ') + (currentFoe.isBoss ? '' : currentFoe.level + ' · ') + 'HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
+        const affixDisplay = monsterAffixDisplayData();
+        $('enemyAffixes').className = 'enemy-affixes rank-' + affixDisplay.rankId;
+        $('enemyAffixes').replaceChildren();
+        const rankBadge = document.createElement('span');
+        rankBadge.className = 'rank-badge';
+        rankBadge.textContent = affixDisplay.rankName;
+        $('enemyAffixes').append(rankBadge);
+        if (affixDisplay.affixNames.length) {
+          affixDisplay.affixNames.forEach(name => {
+            const badge = document.createElement('span');
+            badge.className = 'affix-badge';
+            badge.textContent = name;
+            $('enemyAffixes').append(badge);
+          });
+        } else if (!currentFoe.isBoss) {
+          const empty = document.createElement('span');
+          empty.className = 'affix-empty';
+          empty.textContent = '無特殊詞綴';
+          $('enemyAffixes').append(empty);
+        }
         $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
         $('enemyImage').src = 'assets/' + currentFoe.image;
         $('enemyImage').alt = currentFoe.name;
