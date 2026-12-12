@@ -1,81 +1,81 @@
 affix_id,name,category,stat,operation,value,min_level,max_level,weight,family_id,effect_type,trigger,stack_group,effect_code
-hp_minor,生命,defense,hp,flat,20,1,24,100,afam_045,stat,always,stat:hp,stat_bonus
-hp_major,強韌,defense,hp,flat,60,20,59,45,afam_045,stat,always,stat:hp,stat_bonus
-atk_minor,鋒利,offense,atk,flat,3,1,24,100,afam_001,stat,always,stat:atk,stat_bonus
-atk_major,破壞,offense,atk,flat,12,30,59,40,afam_001,stat,always,stat:atk,stat_bonus
-matk_minor,魔力,offense,matk,flat,3,1,24,100,afam_002,stat,always,stat:matk,stat_bonus
-matk_major,奧術,offense,matk,flat,12,30,59,40,afam_002,stat,always,stat:matk,stat_bonus
-def_minor,堅固,defense,def,flat,2,1,24,100,afam_046,stat,always,stat:def,stat_bonus
-def_major,壁壘,defense,def,flat,8,30,59,40,afam_046,stat,always,stat:def,stat_bonus
-mdef_minor,抗魔,defense,mdef,flat,2,1,24,100,afam_048,stat,always,stat:mdef,stat_bonus
-mdef_major,魔障,defense,mdef,flat,8,30,59,40,afam_049,stat,always,stat:mdef,stat_bonus
-stab_bonus,刺擊專精,offense,stab,flat,2,1,24,80,afam_013,stat,always,stat:stab,stat_bonus
-hack_bonus,斬擊專精,offense,hack,flat,2,1,24,80,afam_007,stat,always,stat:hack,stat_bonus
-int_bonus,智慧,utility,int,flat,2,1,24,80,afam_078,stat,always,stat:int,stat_bonus
-dex_bonus,精準,utility,dex,flat,2,1,24,80,afam_005,stat,always,stat:dex,stat_bonus
-agi_bonus,迅捷,utility,agi,flat,2,1,24,80,afam_089,stat,always,stat:agi,stat_bonus
-mr_bonus,精神,utility,mr,flat,2,1,24,80,afam_079,stat,always,stat:mr,stat_bonus
-sp_bonus,耐力,utility,sp,flat,30,1,24,65,afam_086,stat,always,stat:sp,stat_bonus
+hp_minor,生命,defense,hp,flat,20,1,24,100,legacy_hp_minor,stat,always,stat:hp,stat_bonus
+hp_major,強韌,defense,hp,flat,60,20,59,45,legacy_hp_major,stat,always,stat:hp,stat_bonus
+atk_minor,鋒利,offense,atk,flat,3,1,24,100,legacy_atk_minor,stat,always,stat:atk,stat_bonus
+atk_major,破壞,offense,atk,flat,12,30,59,40,legacy_atk_major,stat,always,stat:atk,stat_bonus
+matk_minor,魔力,offense,matk,flat,3,1,24,100,legacy_matk_minor,stat,always,stat:matk,stat_bonus
+matk_major,奧術,offense,matk,flat,12,30,59,40,legacy_matk_major,stat,always,stat:matk,stat_bonus
+def_minor,堅固,defense,def,flat,2,1,24,100,legacy_def_minor,stat,always,stat:def,stat_bonus
+def_major,壁壘,defense,def,flat,8,30,59,40,legacy_def_major,stat,always,stat:def,stat_bonus
+mdef_minor,抗魔,defense,mdef,flat,2,1,24,100,legacy_mdef_minor,stat,always,stat:mdef,stat_bonus
+mdef_major,魔障,defense,mdef,flat,8,30,59,40,legacy_mdef_major,stat,always,stat:mdef,stat_bonus
+stab_bonus,刺擊專精,offense,stab,flat,2,1,24,80,legacy_stab_bonus,stat,always,stat:stab,stat_bonus
+hack_bonus,斬擊專精,offense,hack,flat,2,1,24,80,legacy_hack_bonus,stat,always,stat:hack,stat_bonus
+int_bonus,智慧,utility,int,flat,2,1,24,80,legacy_int_bonus,stat,always,stat:int,stat_bonus
+dex_bonus,精準,utility,dex,flat,2,1,24,80,legacy_dex_bonus,stat,always,stat:dex,stat_bonus
+agi_bonus,迅捷,utility,agi,flat,2,1,24,80,legacy_agi_bonus,stat,always,stat:agi,stat_bonus
+mr_bonus,精神,utility,mr,flat,2,1,24,80,legacy_mr_bonus,stat,always,stat:mr,stat_bonus
+sp_bonus,耐力,utility,sp,flat,30,1,24,65,legacy_sp_bonus,stat,always,stat:sp,stat_bonus
 mp_bonus,法力,utility,mp,flat,30,1,24,65,legacy_mp_bonus,stat,always,stat:mp,stat_bonus
-crit_rate,致命,offense,critPct,pct,0.02,10,24,35,afam_004,stat,always,stat:critPct,stat_bonus
-evasion_rate,靈巧,defense,evasionPct,pct,0.02,10,24,35,afam_085,stat,always,stat:evasionPct,stat_bonus
+crit_rate,致命,offense,critPct,pct,0.02,10,24,35,legacy_crit_rate,stat,always,stat:critPct,stat_bonus
+evasion_rate,靈巧,defense,evasionPct,pct,0.02,10,24,35,legacy_evasion_rate,stat,always,stat:evasionPct,stat_bonus
 accuracy_rate,命中,offense,accuracyPct,pct,0.03,10,24,35,legacy_accuracy_rate,stat,always,stat:accuracyPct,stat_bonus
-attack_speed,迅速,offense,attackSpeedPct,pct,0.02,20,59,25,afam_006,stat,always,stat:attackSpeedPct,stat_bonus
-damage_reduction,守護,defense,damageReductionPct,pct,0.02,20,59,25,afam_041,stat,always,stat:damageReductionPct,stat_bonus
-hp_minor_t3,生命 III,defense,hp,flat,60,60,99,75,afam_045,stat,always,stat:hp,stat_bonus
-hp_minor_t4,生命 IV,defense,hp,flat,100,100,149,50,afam_045,stat,always,stat:hp,stat_bonus
-hp_minor_t5,生命 V,defense,hp,flat,160,150,200,30,afam_045,stat,always,stat:hp,stat_bonus
-atk_minor_t3,鋒利 III,offense,atk,flat,9,60,99,75,afam_001,stat,always,stat:atk,stat_bonus
-atk_minor_t4,鋒利 IV,offense,atk,flat,15,100,149,50,afam_001,stat,always,stat:atk,stat_bonus
-atk_minor_t5,鋒利 V,offense,atk,flat,24,150,200,30,afam_001,stat,always,stat:atk,stat_bonus
-matk_minor_t3,魔力 III,offense,matk,flat,9,60,99,75,afam_002,stat,always,stat:matk,stat_bonus
-matk_minor_t4,魔力 IV,offense,matk,flat,15,100,149,50,afam_002,stat,always,stat:matk,stat_bonus
-matk_minor_t5,魔力 V,offense,matk,flat,24,150,200,30,afam_002,stat,always,stat:matk,stat_bonus
-def_minor_t3,堅固 III,defense,def,flat,6,60,99,75,afam_046,stat,always,stat:def,stat_bonus
-def_minor_t4,堅固 IV,defense,def,flat,10,100,149,50,afam_046,stat,always,stat:def,stat_bonus
-def_minor_t5,堅固 V,defense,def,flat,16,150,200,30,afam_046,stat,always,stat:def,stat_bonus
-mdef_minor_t3,抗魔 III,defense,mdef,flat,6,60,99,75,afam_048,stat,always,stat:mdef,stat_bonus
-mdef_minor_t4,抗魔 IV,defense,mdef,flat,10,100,149,50,afam_048,stat,always,stat:mdef,stat_bonus
-mdef_minor_t5,抗魔 V,defense,mdef,flat,16,150,200,30,afam_048,stat,always,stat:mdef,stat_bonus
-stab_bonus_t3,刺擊專精 III,offense,stab,flat,6,60,99,60,afam_013,stat,always,stat:stab,stat_bonus
-stab_bonus_t4,刺擊專精 IV,offense,stab,flat,10,100,149,40,afam_013,stat,always,stat:stab,stat_bonus
-stab_bonus_t5,刺擊專精 V,offense,stab,flat,16,150,200,24,afam_013,stat,always,stat:stab,stat_bonus
-hack_bonus_t3,斬擊專精 III,offense,hack,flat,6,60,99,60,afam_007,stat,always,stat:hack,stat_bonus
-hack_bonus_t4,斬擊專精 IV,offense,hack,flat,10,100,149,40,afam_007,stat,always,stat:hack,stat_bonus
-hack_bonus_t5,斬擊專精 V,offense,hack,flat,16,150,200,24,afam_007,stat,always,stat:hack,stat_bonus
-int_bonus_t3,智慧 III,utility,int,flat,6,60,99,60,afam_078,stat,always,stat:int,stat_bonus
-int_bonus_t4,智慧 IV,utility,int,flat,10,100,149,40,afam_078,stat,always,stat:int,stat_bonus
-int_bonus_t5,智慧 V,utility,int,flat,16,150,200,24,afam_078,stat,always,stat:int,stat_bonus
-dex_bonus_t3,精準 III,utility,dex,flat,6,60,99,60,afam_005,stat,always,stat:dex,stat_bonus
-dex_bonus_t4,精準 IV,utility,dex,flat,10,100,149,40,afam_005,stat,always,stat:dex,stat_bonus
-dex_bonus_t5,精準 V,utility,dex,flat,16,150,200,24,afam_005,stat,always,stat:dex,stat_bonus
-agi_bonus_t3,迅捷 III,utility,agi,flat,6,60,99,60,afam_089,stat,always,stat:agi,stat_bonus
-agi_bonus_t4,迅捷 IV,utility,agi,flat,10,100,149,40,afam_089,stat,always,stat:agi,stat_bonus
-agi_bonus_t5,迅捷 V,utility,agi,flat,16,150,200,24,afam_089,stat,always,stat:agi,stat_bonus
-mr_bonus_t3,精神 III,utility,mr,flat,6,60,99,60,afam_079,stat,always,stat:mr,stat_bonus
-mr_bonus_t4,精神 IV,utility,mr,flat,10,100,149,40,afam_079,stat,always,stat:mr,stat_bonus
-mr_bonus_t5,精神 V,utility,mr,flat,16,150,200,24,afam_079,stat,always,stat:mr,stat_bonus
-sp_bonus_t3,耐力 III,utility,sp,flat,90,60,99,49,afam_086,stat,always,stat:sp,stat_bonus
-sp_bonus_t4,耐力 IV,utility,sp,flat,150,100,149,33,afam_086,stat,always,stat:sp,stat_bonus
-sp_bonus_t5,耐力 V,utility,sp,flat,240,150,200,20,afam_086,stat,always,stat:sp,stat_bonus
+attack_speed,迅速,offense,attackSpeedPct,pct,0.02,20,59,25,legacy_attack_speed,stat,always,stat:attackSpeedPct,stat_bonus
+damage_reduction,守護,defense,damageReductionPct,pct,0.02,20,59,25,legacy_damage_reduction,stat,always,stat:damageReductionPct,stat_bonus
+hp_minor_t3,生命 III,defense,hp,flat,60,60,99,75,legacy_hp_minor,stat,always,stat:hp,stat_bonus
+hp_minor_t4,生命 IV,defense,hp,flat,100,100,149,50,legacy_hp_minor,stat,always,stat:hp,stat_bonus
+hp_minor_t5,生命 V,defense,hp,flat,160,150,200,30,legacy_hp_minor,stat,always,stat:hp,stat_bonus
+atk_minor_t3,鋒利 III,offense,atk,flat,9,60,99,75,legacy_atk_minor,stat,always,stat:atk,stat_bonus
+atk_minor_t4,鋒利 IV,offense,atk,flat,15,100,149,50,legacy_atk_minor,stat,always,stat:atk,stat_bonus
+atk_minor_t5,鋒利 V,offense,atk,flat,24,150,200,30,legacy_atk_minor,stat,always,stat:atk,stat_bonus
+matk_minor_t3,魔力 III,offense,matk,flat,9,60,99,75,legacy_matk_minor,stat,always,stat:matk,stat_bonus
+matk_minor_t4,魔力 IV,offense,matk,flat,15,100,149,50,legacy_matk_minor,stat,always,stat:matk,stat_bonus
+matk_minor_t5,魔力 V,offense,matk,flat,24,150,200,30,legacy_matk_minor,stat,always,stat:matk,stat_bonus
+def_minor_t3,堅固 III,defense,def,flat,6,60,99,75,legacy_def_minor,stat,always,stat:def,stat_bonus
+def_minor_t4,堅固 IV,defense,def,flat,10,100,149,50,legacy_def_minor,stat,always,stat:def,stat_bonus
+def_minor_t5,堅固 V,defense,def,flat,16,150,200,30,legacy_def_minor,stat,always,stat:def,stat_bonus
+mdef_minor_t3,抗魔 III,defense,mdef,flat,6,60,99,75,legacy_mdef_minor,stat,always,stat:mdef,stat_bonus
+mdef_minor_t4,抗魔 IV,defense,mdef,flat,10,100,149,50,legacy_mdef_minor,stat,always,stat:mdef,stat_bonus
+mdef_minor_t5,抗魔 V,defense,mdef,flat,16,150,200,30,legacy_mdef_minor,stat,always,stat:mdef,stat_bonus
+stab_bonus_t3,刺擊專精 III,offense,stab,flat,6,60,99,60,legacy_stab_bonus,stat,always,stat:stab,stat_bonus
+stab_bonus_t4,刺擊專精 IV,offense,stab,flat,10,100,149,40,legacy_stab_bonus,stat,always,stat:stab,stat_bonus
+stab_bonus_t5,刺擊專精 V,offense,stab,flat,16,150,200,24,legacy_stab_bonus,stat,always,stat:stab,stat_bonus
+hack_bonus_t3,斬擊專精 III,offense,hack,flat,6,60,99,60,legacy_hack_bonus,stat,always,stat:hack,stat_bonus
+hack_bonus_t4,斬擊專精 IV,offense,hack,flat,10,100,149,40,legacy_hack_bonus,stat,always,stat:hack,stat_bonus
+hack_bonus_t5,斬擊專精 V,offense,hack,flat,16,150,200,24,legacy_hack_bonus,stat,always,stat:hack,stat_bonus
+int_bonus_t3,智慧 III,utility,int,flat,6,60,99,60,legacy_int_bonus,stat,always,stat:int,stat_bonus
+int_bonus_t4,智慧 IV,utility,int,flat,10,100,149,40,legacy_int_bonus,stat,always,stat:int,stat_bonus
+int_bonus_t5,智慧 V,utility,int,flat,16,150,200,24,legacy_int_bonus,stat,always,stat:int,stat_bonus
+dex_bonus_t3,精準 III,utility,dex,flat,6,60,99,60,legacy_dex_bonus,stat,always,stat:dex,stat_bonus
+dex_bonus_t4,精準 IV,utility,dex,flat,10,100,149,40,legacy_dex_bonus,stat,always,stat:dex,stat_bonus
+dex_bonus_t5,精準 V,utility,dex,flat,16,150,200,24,legacy_dex_bonus,stat,always,stat:dex,stat_bonus
+agi_bonus_t3,迅捷 III,utility,agi,flat,6,60,99,60,legacy_agi_bonus,stat,always,stat:agi,stat_bonus
+agi_bonus_t4,迅捷 IV,utility,agi,flat,10,100,149,40,legacy_agi_bonus,stat,always,stat:agi,stat_bonus
+agi_bonus_t5,迅捷 V,utility,agi,flat,16,150,200,24,legacy_agi_bonus,stat,always,stat:agi,stat_bonus
+mr_bonus_t3,精神 III,utility,mr,flat,6,60,99,60,legacy_mr_bonus,stat,always,stat:mr,stat_bonus
+mr_bonus_t4,精神 IV,utility,mr,flat,10,100,149,40,legacy_mr_bonus,stat,always,stat:mr,stat_bonus
+mr_bonus_t5,精神 V,utility,mr,flat,16,150,200,24,legacy_mr_bonus,stat,always,stat:mr,stat_bonus
+sp_bonus_t3,耐力 III,utility,sp,flat,90,60,99,49,legacy_sp_bonus,stat,always,stat:sp,stat_bonus
+sp_bonus_t4,耐力 IV,utility,sp,flat,150,100,149,33,legacy_sp_bonus,stat,always,stat:sp,stat_bonus
+sp_bonus_t5,耐力 V,utility,sp,flat,240,150,200,20,legacy_sp_bonus,stat,always,stat:sp,stat_bonus
 mp_bonus_t3,法力 III,utility,mp,flat,90,60,99,49,legacy_mp_bonus,stat,always,stat:mp,stat_bonus
 mp_bonus_t4,法力 IV,utility,mp,flat,150,100,149,33,legacy_mp_bonus,stat,always,stat:mp,stat_bonus
 mp_bonus_t5,法力 V,utility,mp,flat,240,150,200,20,legacy_mp_bonus,stat,always,stat:mp,stat_bonus
-crit_rate_t3,致命 III,offense,critPct,pct,0.06,60,99,26,afam_004,stat,always,stat:critPct,stat_bonus
-crit_rate_t4,致命 IV,offense,critPct,pct,0.1,100,149,18,afam_004,stat,always,stat:critPct,stat_bonus
-crit_rate_t5,致命 V,offense,critPct,pct,0.16,150,200,11,afam_004,stat,always,stat:critPct,stat_bonus
-evasion_rate_t3,靈巧 III,defense,evasionPct,pct,0.06,60,99,26,afam_085,stat,always,stat:evasionPct,stat_bonus
-evasion_rate_t4,靈巧 IV,defense,evasionPct,pct,0.1,100,149,18,afam_085,stat,always,stat:evasionPct,stat_bonus
-evasion_rate_t5,靈巧 V,defense,evasionPct,pct,0.16,150,200,11,afam_085,stat,always,stat:evasionPct,stat_bonus
+crit_rate_t3,致命 III,offense,critPct,pct,0.06,60,99,26,legacy_crit_rate,stat,always,stat:critPct,stat_bonus
+crit_rate_t4,致命 IV,offense,critPct,pct,0.1,100,149,18,legacy_crit_rate,stat,always,stat:critPct,stat_bonus
+crit_rate_t5,致命 V,offense,critPct,pct,0.16,150,200,11,legacy_crit_rate,stat,always,stat:critPct,stat_bonus
+evasion_rate_t3,靈巧 III,defense,evasionPct,pct,0.06,60,99,26,legacy_evasion_rate,stat,always,stat:evasionPct,stat_bonus
+evasion_rate_t4,靈巧 IV,defense,evasionPct,pct,0.1,100,149,18,legacy_evasion_rate,stat,always,stat:evasionPct,stat_bonus
+evasion_rate_t5,靈巧 V,defense,evasionPct,pct,0.16,150,200,11,legacy_evasion_rate,stat,always,stat:evasionPct,stat_bonus
 accuracy_rate_t3,命中 III,offense,accuracyPct,pct,0.09,60,99,26,legacy_accuracy_rate,stat,always,stat:accuracyPct,stat_bonus
 accuracy_rate_t4,命中 IV,offense,accuracyPct,pct,0.15,100,149,18,legacy_accuracy_rate,stat,always,stat:accuracyPct,stat_bonus
 accuracy_rate_t5,命中 V,offense,accuracyPct,pct,0.24,150,200,11,legacy_accuracy_rate,stat,always,stat:accuracyPct,stat_bonus
-attack_speed_t3,迅速 III,offense,attackSpeedPct,pct,0.06,60,99,19,afam_006,stat,always,stat:attackSpeedPct,stat_bonus
-attack_speed_t4,迅速 IV,offense,attackSpeedPct,pct,0.1,100,149,13,afam_006,stat,always,stat:attackSpeedPct,stat_bonus
-attack_speed_t5,迅速 V,offense,attackSpeedPct,pct,0.16,150,200,8,afam_006,stat,always,stat:attackSpeedPct,stat_bonus
-damage_reduction_t3,守護 III,defense,damageReductionPct,pct,0.06,60,99,19,afam_041,stat,always,stat:damageReductionPct,stat_bonus
-damage_reduction_t4,守護 IV,defense,damageReductionPct,pct,0.1,100,149,13,afam_041,stat,always,stat:damageReductionPct,stat_bonus
-damage_reduction_t5,守護 V,defense,damageReductionPct,pct,0.16,150,200,8,afam_041,stat,always,stat:damageReductionPct,stat_bonus
+attack_speed_t3,迅速 III,offense,attackSpeedPct,pct,0.06,60,99,19,legacy_attack_speed,stat,always,stat:attackSpeedPct,stat_bonus
+attack_speed_t4,迅速 IV,offense,attackSpeedPct,pct,0.1,100,149,13,legacy_attack_speed,stat,always,stat:attackSpeedPct,stat_bonus
+attack_speed_t5,迅速 V,offense,attackSpeedPct,pct,0.16,150,200,8,legacy_attack_speed,stat,always,stat:attackSpeedPct,stat_bonus
+damage_reduction_t3,守護 III,defense,damageReductionPct,pct,0.06,60,99,19,legacy_damage_reduction,stat,always,stat:damageReductionPct,stat_bonus
+damage_reduction_t4,守護 IV,defense,damageReductionPct,pct,0.1,100,149,13,legacy_damage_reduction,stat,always,stat:damageReductionPct,stat_bonus
+damage_reduction_t5,守護 V,defense,damageReductionPct,pct,0.16,150,200,8,legacy_damage_reduction,stat,always,stat:damageReductionPct,stat_bonus
 af002_t1,毀滅 I,offense,matk,flat,4,1,24,100,afam_002,stat,always,stat:matk,stat_bonus
 af002_t2,毀滅 II,offense,matk,flat,8,20,59,72,afam_002,stat,always,stat:matk,stat_bonus
 af002_t3,毀滅 III,offense,matk,flat,16,60,99,50,afam_002,stat,always,stat:matk,stat_bonus
@@ -1221,43 +1221,3 @@ af242_t2,裝備發現 II,utility,agi,flat,4,20,59,72,afam_242,stat,always,stat:a
 af242_t3,裝備發現 III,utility,agi,flat,8,60,99,50,afam_242,stat,always,stat:agi,stat_bonus
 af242_t4,裝備發現 IV,utility,agi,flat,14,100,149,34,afam_242,stat,always,stat:agi,stat_bonus
 af242_t5,裝備發現 V,utility,agi,flat,22,150,200,22,afam_242,stat,always,stat:agi,stat_bonus
-af243_t1,製作精通 I,utility,int,flat,2,1,24,100,afam_243,stat,always,stat:int,stat_bonus
-af243_t2,製作精通 II,utility,int,flat,4,20,59,72,afam_243,stat,always,stat:int,stat_bonus
-af243_t3,製作精通 III,utility,int,flat,8,60,99,50,afam_243,stat,always,stat:int,stat_bonus
-af243_t4,製作精通 IV,utility,int,flat,14,100,149,34,afam_243,stat,always,stat:int,stat_bonus
-af243_t5,製作精通 V,utility,int,flat,22,150,200,22,afam_243,stat,always,stat:int,stat_bonus
-af244_t1,工匠祝福 I,utility,sp,flat,35,1,24,100,afam_244,stat,always,stat:sp,stat_bonus
-af244_t2,工匠祝福 II,utility,sp,flat,70,20,59,72,afam_244,stat,always,stat:sp,stat_bonus
-af244_t3,工匠祝福 III,utility,sp,flat,140,60,99,50,afam_244,stat,always,stat:sp,stat_bonus
-af244_t4,工匠祝福 IV,utility,sp,flat,245,100,149,34,afam_244,stat,always,stat:sp,stat_bonus
-af244_t5,工匠祝福 V,utility,sp,flat,385,150,200,22,afam_244,stat,always,stat:sp,stat_bonus
-af245_t1,強化直覺 I,utility,mp,flat,25,1,24,100,afam_245,stat,always,stat:mp,stat_bonus
-af245_t2,強化直覺 II,utility,mp,flat,50,20,59,72,afam_245,stat,always,stat:mp,stat_bonus
-af245_t3,強化直覺 III,utility,mp,flat,100,60,99,50,afam_245,stat,always,stat:mp,stat_bonus
-af245_t4,強化直覺 IV,utility,mp,flat,175,100,149,34,afam_245,stat,always,stat:mp,stat_bonus
-af245_t5,強化直覺 V,utility,mp,flat,275,150,200,22,afam_245,stat,always,stat:mp,stat_bonus
-af246_t1,耐久保護 I,utility,hp,flat,30,1,24,100,afam_246,stat,always,stat:hp,stat_bonus
-af246_t2,耐久保護 II,utility,hp,flat,60,20,59,72,afam_246,stat,always,stat:hp,stat_bonus
-af246_t3,耐久保護 III,utility,hp,flat,120,60,99,50,afam_246,stat,always,stat:hp,stat_bonus
-af246_t4,耐久保護 IV,utility,hp,flat,210,100,149,34,afam_246,stat,always,stat:hp,stat_bonus
-af246_t5,耐久保護 V,utility,hp,flat,330,150,200,22,afam_246,stat,always,stat:hp,stat_bonus
-af247_t1,修理精通 I,utility,dex,flat,2,1,24,100,afam_247,stat,always,stat:dex,stat_bonus
-af247_t2,修理精通 II,utility,dex,flat,4,20,59,72,afam_247,stat,always,stat:dex,stat_bonus
-af247_t3,修理精通 III,utility,dex,flat,8,60,99,50,afam_247,stat,always,stat:dex,stat_bonus
-af247_t4,修理精通 IV,utility,dex,flat,14,100,149,34,afam_247,stat,always,stat:dex,stat_bonus
-af247_t5,修理精通 V,utility,dex,flat,22,150,200,22,afam_247,stat,always,stat:dex,stat_bonus
-af248_t1,冒險家 I,utility,agi,flat,2,1,24,100,afam_248,stat,always,stat:agi,stat_bonus
-af248_t2,冒險家 II,utility,agi,flat,4,20,59,72,afam_248,stat,always,stat:agi,stat_bonus
-af248_t3,冒險家 III,utility,agi,flat,8,60,99,50,afam_248,stat,always,stat:agi,stat_bonus
-af248_t4,冒險家 IV,utility,agi,flat,14,100,149,34,afam_248,stat,always,stat:agi,stat_bonus
-af248_t5,冒險家 V,utility,agi,flat,22,150,200,22,afam_248,stat,always,stat:agi,stat_bonus
-af249_t1,任務獎勵 I,utility,int,flat,2,1,24,100,afam_249,stat,always,stat:int,stat_bonus
-af249_t2,任務獎勵 II,utility,int,flat,4,20,59,72,afam_249,stat,always,stat:int,stat_bonus
-af249_t3,任務獎勵 III,utility,int,flat,8,60,99,50,afam_249,stat,always,stat:int,stat_bonus
-af249_t4,任務獎勵 IV,utility,int,flat,14,100,149,34,afam_249,stat,always,stat:int,stat_bonus
-af249_t5,任務獎勵 V,utility,int,flat,22,150,200,22,afam_249,stat,always,stat:int,stat_bonus
-af250_t1,探索者 I,utility,sp,flat,35,1,24,100,afam_250,stat,always,stat:sp,stat_bonus
-af250_t2,探索者 II,utility,sp,flat,70,20,59,72,afam_250,stat,always,stat:sp,stat_bonus
-af250_t3,探索者 III,utility,sp,flat,140,60,99,50,afam_250,stat,always,stat:sp,stat_bonus
-af250_t4,探索者 IV,utility,sp,flat,245,100,149,34,afam_250,stat,always,stat:sp,stat_bonus
-af250_t5,探索者 V,utility,sp,flat,385,150,200,22,afam_250,stat,always,stat:sp,stat_bonus
