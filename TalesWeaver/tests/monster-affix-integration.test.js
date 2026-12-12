@@ -20,10 +20,10 @@ assert.match(combatSource, /tryMonsterSplit\(foe\)/, 'split must intercept letha
 assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
 assert.match(validator, /'silence'/, 'silence must be accepted by save import validation');
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
-assert.match(main, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
+assert.match(combatSource, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
 assert.match(main, /enemyHp = Math\.min\(foeMaxHp\(foe\), enemyHp \+ healed\)/, 'eternal phase must heal');
 assert.match(main, /function magicAttackPower[^{]+\{[^}]*playerStatusMagnitude\('weaken_atk'\)/, 'attack weakening must affect magic too');
-assert.match(main, /haste_window/, 'timewarp must activate and persist a haste window');
+assert.ok(main.includes('haste_window') || combatSource.includes('haste_window'), 'timewarp must activate and persist a haste window');
 assert.match(main, /active-effect-badge/, 'active monster shields and phases must be visible in battle UI');
 assert.match(combatSource, /options\.offline===true&&isOfflineBoss\(\)/, 'offline boss fights must be paused by combat controller');
 assert.match(main, /isOfflineBoss: \(\) => Boolean\(currentFoe && currentFoe\.isBoss\)/, 'main must identify offline boss state');
