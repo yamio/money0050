@@ -3,7 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
- classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,restoreClassProgress,discardClassRecovery,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -84,6 +84,17 @@ function renderSkillTree(){
  const classList=$('classChoiceList'),summary=$('classMasterySummary'),tabs=$('skillBranchTabs'),nodesRoot=$('skillNodeList'),buildSummary=$('skillBuildSummary'),talentSummary=$('characterTalentSummary');
  if(!progress||!classSkillPanel)return;
  classList.replaceChildren();
+ const recovery=progress.recovery;
+ if(recovery){
+  const notice=document.createElement('div');notice.className='skill-note';notice.dataset.saveRecoveryNotice='true';
+  const title=document.createElement('strong');title.textContent='偵測到異常職業存檔，原始資料已保留。';
+  const reason=document.createElement('div');reason.textContent='原因：'+String(recovery.reason||'資料驗證未通過。');
+  const restore=document.createElement('button');restore.type='button';restore.dataset.saveRecovery='restore';restore.textContent='驗證並還原原始職業進度';
+  const discard=document.createElement('button');discard.type='button';discard.dataset.saveRecovery='discard';discard.textContent='放棄這份復原資料';
+  notice.append(title,reason,restore,discard);summary.replaceChildren(notice);
+ }else{
+  summary.querySelector('[data-save-recovery-notice]')?.remove();
+ }
  Object.values(skillTreeSystem.classes).filter(cls=>!progress.activeClassId||cls.id===progress.activeClassId).forEach(cls=>{
   const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
   button.disabled=Boolean(progress.activeClassId);
@@ -387,7 +398,9 @@ function bindGameEvents(h){
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
  classSkillPanel.addEventListener('click',event=>{
   const target=event.target.closest('button');if(!target)return;
-  if(target.dataset.classId)h.selectClass(target.dataset.classId);
+  if(target.dataset.saveRecovery==='restore')restoreClassProgress();
+  else if(target.dataset.saveRecovery==='discard')discardClassRecovery();
+  else if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)resetClassTree();
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
