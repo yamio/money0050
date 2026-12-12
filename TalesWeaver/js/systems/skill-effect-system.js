@@ -17,7 +17,9 @@ function create(config={}){
  function getBonuses(progress){
   const out=Object.create(null);if(!progress||typeof progress!=='object')return out;
   const classId=progress.activeClassId,data=classId&&progress.classProgress&&progress.classProgress[classId];
-  if(data&&data.nodeRanks)for(const [id,rank] of Object.entries(data.nodeRanks)){const n=tree.nodes[id];if(n&&n.classId===classId&&n.type==='passive')add(out,n.effectId,Number(rank)||0);}
+  const activeBuild=data&&Array.isArray(data.builds)?data.builds.find(build=>build&&build.buildId===data.activeBuildId):null;
+  const enabledPassives=new Set(activeBuild&&Array.isArray(activeBuild.passiveSkills)?activeBuild.passiveSkills:[]);
+  if(data&&data.nodeRanks)for(const [id,rank] of Object.entries(data.nodeRanks)){const n=tree.nodes[id];if(n&&n.classId===classId&&n.type==='passive'&&enabledPassives.has(id))add(out,n.effectId,Number(rank)||0);}
   const tp=progress.characterTalentProgress;
   if(tp&&tp.characterId===progress.characterId&&tp.nodeRanks)for(const [id,rank] of Object.entries(tp.nodeRanks)){const t=tree.talents[id];if(t&&t.characterId===progress.characterId)add(out,t.effectId,Number(rank)||0);}
   return out;
