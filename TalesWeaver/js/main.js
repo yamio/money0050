@@ -614,7 +614,7 @@
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
         state.playerStatusEffects = Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects.slice(0, 5) : [];
-        state.equipmentInstances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances.slice(0, 500) : [];
+        state.equipmentInstances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances.slice(0, 5000) : [];
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
         const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
         state.foeIndex = currentFoeIndex >= 0 ? currentFoeIndex : null;
@@ -725,7 +725,7 @@
       function itemIdForDrop(name) {
         return itemIdByName[name] || 'legacy:' + String(name).slice(0, 60);
       }
-      function addInventoryItem(itemId,quantity){const item=itemDefinitions[itemId];if(!item||!Number.isInteger(quantity)||quantity<1)return false;if(item.equipSlot){if(state.equipmentInstances.length+quantity>500)return false;for(let i=0;i<quantity;i++){const inst=makeEquipmentInstance(itemId);if(!inst)return false;state.equipmentInstances.push(inst);}}else{const owned=safeInt(state.inventory[itemId],0,0,1000000),max=Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;}inventoryNeedsRender=true;craftingNeedsRender=true;equipmentNeedsRender=true;return true;}
+      function addInventoryItem(itemId,quantity){const item=itemDefinitions[itemId];if(!item||!Number.isInteger(quantity)||quantity<1)return false;if(item.equipSlot){if(state.equipmentInstances.length+quantity>5000)return false;for(let i=0;i<quantity;i++){const inst=makeEquipmentInstance(itemId);if(!inst)return false;state.equipmentInstances.push(inst);}}else{const owned=safeInt(state.inventory[itemId],0,0,1000000),max=Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;}inventoryNeedsRender=true;craftingNeedsRender=true;equipmentNeedsRender=true;return true;}
       function formatEquipmentStats(stats) {
         const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF', critPct: '暴擊', evasionPct: '閃避', accuracyPct: '命中', attackSpeedPct: '攻速', damageReductionPct: '減傷' };
         return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
@@ -1142,7 +1142,7 @@
         for (const [id, quantity] of Object.entries(recipe.ingredients)) {
           if (safeInt(state.inventory[id], 0, 0, 1_000_000) < quantity) { toast('素材不足：' + itemDefinitions[id].name); return false; }
         }
-        if (output.equipSlot ? state.equipmentInstances.length >= 500 : safeInt(state.inventory[recipe.output], 0, 0, 1_000_000) >= output.maxStack) { toast('背包或裝備個體已達上限。'); return false; }
+        if (output.equipSlot ? state.equipmentInstances.length >= 5000 : safeInt(state.inventory[recipe.output], 0, 0, 1_000_000) >= output.maxStack) { toast('背包或裝備個體已達上限。'); return false; }
         Object.entries(recipe.ingredients).forEach(([id, quantity]) => {
           state.inventory[id] -= quantity;
           if (state.inventory[id] <= 0) delete state.inventory[id];
