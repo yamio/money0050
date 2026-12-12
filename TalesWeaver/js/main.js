@@ -579,7 +579,8 @@
       let craftingNeedsRender = true;
       let questNeedsRender = true;
       const shopController = window.TalesWeaverShopController.create({
-        state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render,
+        state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
+        getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
         onSale: () => { inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true; }
       });
       const questSystem = window.TalesWeaverQuestSystem.create({
@@ -1181,96 +1182,8 @@
         }
         handlePlayerDefeat();
       }
-      function enemyBonusAttacks(target) {
-        if (!target || target.isBoss || playerDefeatedThisAction || !currentMonsterInstance || currentMonsterInstance.monsterId !== target.id) return;
-        const hasteWindow = monsterRuntimeFlag('haste_window');
-        const hasteBonus = hasteWindow && Number(hasteWindow.remaining) > 0
-          ? Math.min(.75, monsterEffectValue(target, 'proc_haste_window')) : 0;
-        const speedBonus = Math.max(0, Math.min(2, (Number(effectiveFoeStats(target).attackSpeedPct) || 0) + hasteBonus));
-        if (speedBonus <= 0 || currentHp <= 0 || enemyHp <= 0) return;
-        const savedCarry = monsterRuntimeFlag('attack_speed_carry');
-        let carry = Math.max(0, Math.min(2.99, Number(savedCarry && savedCarry.value) || 0)) + speedBonus;
-        let extraAttacks = 0;
-        while (carry >= 1 && extraAttacks < 2 && currentHp > 0 && enemyHp > 0 && currentFoe === target) {
-          carry -= 1;
-          enemyRetaliates(target);
-          extraAttacks += 1;
-        }
-        setMonsterRuntimeFlag('attack_speed_carry', { value: carry });
-        if (hasteWindow && Number(hasteWindow.remaining) > 0) {
-          hasteWindow.remaining -= 1;
-          if (hasteWindow.remaining <= 0) hasteWindow.active = false;
-        }
-      }
-      function performSelectedSkill(showFeedback) {
-        playerDefeatedThisAction = false;
-        let retaliationTarget = currentFoe;
-        const basic = () => { retaliationTarget = currentFoe; strike(1, false); };
-        const fallback = (resource) => {
-          const message = resource + ' 不足，已改用普通攻擊。';
-          if (showFeedback) toast(message);
-          else if (lastResourceFallbackMessage !== message) $('battleStatus').textContent = message;
-          lastResourceFallbackMessage = message;
-          basic();
-        };
-        const skill = skillsById[state.skill] || skillsById.slash;
-        if (playerStatusMagnitude('silence') > 0) {
-          if (!suppressLog) pushLog('你受到沉默影響，無法施放技能，改以普通攻擊應戰。');
-          basic();
-          if (!playerDefeatedThisAction && currentFoe === retaliationTarget && enemyHp > 0) {
-            enemyRetaliates(retaliationTarget);
-            enemyBonusAttacks(retaliationTarget);
-          }
-          return;
-        }
-        if (playerStatusMagnitude('freeze') > 0) {
-          if (!suppressLog) pushLog('你受到凍結影響，無法完成本次行動。');
-          enemyRetaliates(currentFoe);
-          enemyBonusAttacks(currentFoe);
-          return;
-        }
-        const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
-        const hasResource = resource >= skill.resourceCost;
-        if (state.level < skill.requiredLevel) {
-          if (showFeedback) toast('需要 Lv.' + skill.requiredLevel + ' 才能使用此技能。');
-          basic();
-        } else if (skill.effectType === 'exp_bonus') {
-          if (state.focusKillsRemaining <= 0 && hasResource) {
-            if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
-            lastResourceFallbackMessage = '';
-            state.focusKillsRemaining = Math.max(1, skill.duration || 3);
-            if (!suppressLog) { pushLog('施展專注：接下來 ' + state.focusKillsRemaining + ' 次擊殺獲得額外經驗。'); if (showFeedback) toast('專注已啟動！'); }
-            basic();
-          } else if (state.focusKillsRemaining <= 0) {
-            fallback(skill.resourceType);
-          } else {
-            basic();
-          }
-        } else if (skill.hitCount > 1) {
-          if (hasResource) {
-            if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
-            lastResourceFallbackMessage = '';
-            const lockedTarget = currentFoe;
-            for (let i = 0; i < skill.hitCount; i++) {
-              if (currentFoe !== lockedTarget) break;
-              retaliationTarget = lockedTarget;
-              strike(skill.powerMultiplier / skill.hitCount, skill.type === '魔法', skill.intScaling);
-            }
-          } else fallback(skill.resourceType);
-        } else if (hasResource) {
-          if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
-          lastResourceFallbackMessage = '';
-          retaliationTarget = currentFoe;
-          strike(skill.powerMultiplier, skill.type === '魔法', skill.intScaling);
-        } else {
-          fallback(skill.resourceType);
-        }
-        // 只有最後受擊且仍存活的同一隻魔物會反擊；被擊倒的魔物不會在死後反擊。
-        if (!playerDefeatedThisAction && currentFoe === retaliationTarget && enemyHp > 0) {
-          enemyRetaliates(retaliationTarget);
-          enemyBonusAttacks(retaliationTarget);
-        }
-      }
+      function enemyBonusAttacks(target) { return combatSystem.enemyBonusAttacks(target); }
+      function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
       const combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
         offlineBossTick: (ms) => {
@@ -1284,8 +1197,19 @@
         isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false),
-        getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; },
-        log: pushLog
+        getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
+        state, skillsById, getCurrentFoe: () => currentFoe,
+        getPlayerDefeatedThisAction: () => playerDefeatedThisAction,
+        setPlayerDefeatedThisAction: value => { playerDefeatedThisAction = value; },
+        getCurrentHp: () => currentHp, getEnemyHp: () => enemyHp,
+        getCurrentMonsterInstance: () => currentMonsterInstance,
+        monsterRuntimeFlag, monsterEffectValue, effectiveFoeStats, setMonsterRuntimeFlag,
+        enemyRetaliates, enemyBonusAttacks: target => combatSystem.enemyBonusAttacks(target),
+        strike, playerStatusMagnitude, pushLog, toast,
+        getLastResourceFallbackMessage: () => lastResourceFallbackMessage,
+        setLastResourceFallbackMessage: value => { lastResourceFallbackMessage = value; },
+        getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
+        getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; }
       });
       function simulate(ms, options = {}) { return combatSystem.simulate(ms, options); }
       function challengeBoss(mapId) {
@@ -1389,30 +1313,7 @@
             empty.textContent = '目前等級沒有可購買的商品。'; catalog.append(empty);
           }
         } else if (npc.role === 'buyer') {
-          const sellable = Object.entries(itemDefinitions).filter(([id,item]) =>
-            item.sellable && !item.equipSlot && safeInt(state.inventory[id],0,0,1000000) > 0);
-          sellable.forEach(([id,item]) => {
-            const owned = safeInt(state.inventory[id],0,0,1000000);
-            const unitPrice = shopSystem.sellPrice(npc.id,id);
-            const card = document.createElement('div'); card.className = 'feature-card';
-            const title = document.createElement('div'); title.className = 'feature-title';
-            const name = document.createElement('span'); name.textContent = item.name + ' ×' + owned;
-            const price = document.createElement('span'); price.textContent = unitPrice.toLocaleString() + ' G／個';
-            title.append(name,price);
-            const meta = document.createElement('div'); meta.className = 'feature-meta'; meta.textContent = item.description;
-            const actions = document.createElement('div'); actions.className = 'feature-actions';
-            [['sell-one','出售 1 個'],['sell-all','全部出售']].forEach(([action,label]) => {
-              const button = document.createElement('button'); button.type = 'button';
-              button.dataset.shopSell = id; button.dataset.action = action; button.textContent = label;
-              button.disabled = unitPrice <= 0 || state.gold + unitPrice * (action === 'sell-all' ? owned : 1) > 1000000000000;
-              actions.append(button);
-            });
-            card.append(title,meta,actions); catalog.append(card);
-          });
-          if (!sellable.length) {
-            const empty = document.createElement('div'); empty.className = 'feature-empty';
-            empty.textContent = '目前沒有可出售的素材。'; catalog.append(empty);
-          }
+          shopController.renderBuyer(npc, catalog);
         } else if (npc.role === 'service') {
           const instances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances : [];
           instances.forEach(inst => {
@@ -1567,35 +1468,13 @@
         });
       }
       const uiController = window.TalesWeaverUIController.create({
-        document, root: $('equipmentList'), state, equipmentSlots, getEquipmentInstance, getEquipmentDefinition,
-        equipmentQualityName, equipmentAffixDefinitions, formatEquipmentStats, equipmentInstanceStats
+        document, equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'), state, equipmentSlots,
+        getEquipmentInstance, getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
+        formatEquipmentStats, equipmentInstanceStats, itemDefinitions,
+        getCurrentHp: () => currentHp, maxHp
       });
       function renderEquipment() { uiController.renderEquipment(); }
-      function renderInventory(){
-        const root=$('inventoryList');root.replaceChildren();
-        const entries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([,n])=>n>0)];
-        entries.forEach(([itemId,count])=>{const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};const row=document.createElement('div');row.className='inventory-item';
-          const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;
-          const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
-          const actions=document.createElement('div');actions.className='item-actions';
-          if(itemId==='health_potion'||item.equipSlot){
-            const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;
-            btn.textContent=itemId==='health_potion'?'使用':'轉換為裝備個體';
-            btn.disabled=itemId==='health_potion'?(count<1||currentHp>=maxHp()):state.equipmentInstances.length>=5000;
-            actions.append(btn);
-          }
-          row.append(info);if(actions.children.length)row.append(actions);root.append(row);
-        });
-        const equipped=new Set(Object.values(state.equipment).filter(Boolean));
-        state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{const item=getEquipmentDefinition(inst);if(!item)return;const row=document.createElement('div');row.className='inventory-item';
-          const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);
-          const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
-          const actions=document.createElement('div');actions.className='item-actions';
-          [['equip','裝備',inst.durability<=0]].forEach(([act,label,disabled])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction=act;btn.dataset.instanceId=inst.instanceId;btn.textContent=label;btn.disabled=disabled;actions.append(btn);});
-          row.append(info,actions);root.append(row);
-        });
-        if(!root.children.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='尚無物品。';root.append(empty);}
-      }
+      function renderInventory() { uiController.renderInventory(); }
       function render() {
         Array.from(skillSelect.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
         const character = characters[state.character] || characters.boris;
@@ -1845,6 +1724,11 @@
           toast('購買 ' + item.name + ' ×' + quantity + '，花費 ' + total.toLocaleString() + ' G。');
           pushLog('向「' + shopSystem.getNpc(selectedNpcId).name + '」購買 ' + item.name + ' ×' + quantity + '。');
           save(); render(); return;
+        }
+        const gearSellButton = event.target.closest('button[data-shop-sell-gear]');
+        if (gearSellButton && !gearSellButton.disabled) {
+          shopController.sellEquipment(selectedNpcId, gearSellButton.dataset.shopSellGear);
+          return;
         }
         const sellButton = event.target.closest('button[data-shop-sell]');
         if (sellButton && !sellButton.disabled) {
