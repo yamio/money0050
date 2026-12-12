@@ -275,10 +275,35 @@
     }
 
     function normalizeProgress(saved, characterId) {
+      const fresh = createProgress(characterId);
       if (saved && saved.characterId === characterId && validateProgress(saved) === true) {
         return cloneProgress(saved);
       }
-      return createProgress(characterId);
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return fresh;
+
+      // Keep the playable state safe, but never silently discard an invalid save.
+      // The original payload remains attached to the normalized progress so it
+      // survives subsequent local saves and can be recovered by a later tool.
+      let originalProgress = saved;
+      if (saved.recovery && saved.recovery.originalProgress &&
+          typeof saved.recovery.originalProgress === 'object') {
+        originalProgress = saved.recovery.originalProgress;
+      }
+      let preserved;
+      try {
+        preserved = JSON.parse(JSON.stringify(originalProgress));
+      } catch (_) {
+        preserved = null;
+      }
+      const validation = saved.characterId === characterId
+        ? validateProgress(saved)
+        : '存檔角色 ID 與目前角色不符。';
+      fresh.recovery = {
+        schemaVersion: 1,
+        reason: typeof validation === 'string' ? validation : '職業進度角色 ID 不符。',
+        originalProgress: preserved
+      };
+      return fresh;
     }
 
     function setActiveClass(progress, classId) {
