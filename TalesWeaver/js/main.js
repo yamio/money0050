@@ -603,7 +603,7 @@
       }
       function expNeeded() { return Progression.expRequired(state.level); }
       function attackInterval() {
-        const haste = Math.min(.7, (effectiveStat('agi') + effectiveStat('dex') * .5) * .015);
+        const haste = Math.min(.7, (effectiveStat('agi') + effectiveStat('dex') * .5) * .015 + Math.max(0, equipmentBonuses().attackSpeedPct));
         const slow = playerStatusMagnitude('slow');
         return Math.max(850, 2500 * (1 - haste) * (1 + slow));
       }
@@ -862,15 +862,15 @@
       function strike(multiplier, isMagic, intScaling = 4) {
         const foe = currentFoe;
         const foeStats = effectiveFoeStats(foe);
-        const accuracy = CombatRules.playerAccuracy(effectiveStat('dex'), state.level,
-          Number(foeStats.agi) || 0, Number(foeStats.evasionPct) || 0);
+        const accuracy = Math.min(.99, CombatRules.playerAccuracy(effectiveStat('dex'), state.level,
+          Number(foeStats.agi) || 0, Number(foeStats.evasionPct) || 0) * (1 + equipmentBonuses().accuracyPct));
         if (!CombatRules.hit(accuracy)) {
           if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
           return { defeated: false, target: foe, missed: true, damage: 0 };
         }
         const basePower = isMagic ? magicAttackPower(intScaling) * (1 - playerStatusMagnitude('weaken_atk')) : attackPower();
         const targetDefense = isMagic ? (Number(foeStats.mdef) || 0) : (Number(foeStats.def) || 0);
-        const critChance = CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi'));
+        const critChance = Math.min(.75, CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi')) + equipmentBonuses().critPct);
         const critical = CombatRules.hit(critChance);
         let damage = CombatRules.damage(basePower, multiplier, .9 + Math.random() * .2, critical ? 1.5 : 1, targetDefense);
         const shield = foe.specialAbilities && foe.specialAbilities.shield;
@@ -947,7 +947,7 @@
         } else {
           const targetStats = effectiveFoeStats(target);
           const enemyHit = CombatRules.enemyAccuracy(Number(targetStats.dex) || 0, effectiveStat('agi'),
-            Number(targetStats.accuracyPct) || 0);
+            Number(targetStats.accuracyPct) || 0) * (1 - Math.min(.75, equipmentBonuses().evasionPct));
           if (!CombatRules.hit(enemyHit)) {
             if (!suppressLog) $('battleStatus').textContent = target.name + ' 的攻擊被你閃避。';
             return;
@@ -967,6 +967,7 @@
             if (!suppressLog) pushLog('魔物「' + target.name + '」發動先制重擊！');
           }
         }
+        incoming = Math.max(1, Math.floor(incoming * (1 - Math.min(.75, equipmentBonuses().damageReductionPct))));
         const fire = monsterAffixEffect(target, 'proc_element_fire');
         if (fire && Math.random() < Math.max(0, Math.min(.75, Number(fire.effect_value) || 0))) {
           const bonus = Math.max(1, Math.floor(incoming * .15));
