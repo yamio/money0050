@@ -284,6 +284,7 @@
         target: row.target_type === 'kill_name'
           ? ((monstersById[row.target_id] && monstersById[row.target_id].name) || row.target_id)
           : row.target_id,
+        targetMonsterId: (row.target_type === 'kill_name' || (row.target_type === 'boss' && row.target_id !== 'any_boss')) ? String(row.target_id || '') : '',
         amount: Number(row.target_count),
         exp: Number(row.reward_exp),
         gold: Number(row.reward_gold),
@@ -316,6 +317,8 @@
           description: row.description,
           reward: Number(row.reward_gold) || 0,
           rewardItemId: row.reward_item_id || null,
+          targetValue: threshold,
+          currentValue: metric,
           test: state => metric(state) >= threshold
         };
       });
