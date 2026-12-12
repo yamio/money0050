@@ -893,10 +893,10 @@
         safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
         setInventoryNeedsRender: value => { inventoryNeedsRender = value; },
         craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
-        currentFoe: () => currentFoe, changeMap, craftItem, acceptQuest,
+        changeMap, craftItem, acceptQuest,
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
-        currentMap, startFor, maxHp, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
-        getCurrentHp: () => currentHp, getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
+        startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
+        getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
         getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag,
         expPenaltyLabel, updateMapListState: () => uiController.updateMapListState(), updateBossButton: () => uiController.updateBossButton(),
         updateBossButtonText: (boss, inBossFight) => {
