@@ -60,12 +60,25 @@
   }
 
   async function loadCSV(fileName) {
+    let response;
     try {
-      const response = await fetch('./database/' + fileName, { cache: 'no-cache' });
-      if (!response.ok) throw new Error(fileName + ' 載入失敗：HTTP ' + response.status);
-      return parseCSV(await response.text());
+      const url = new URL('./database/' + encodeURIComponent(fileName), root.document.baseURI);
+      response = await fetch(url.href, { cache: 'no-cache' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const content = await response.text();
+      return parseCSV(content);
     } catch (error) {
-      if (folderOverlay) folderOverlay.hidden = false;
+      // 只有網路／HTTP 讀取失敗才切換資料夾備援；CSV 格式錯誤直接回報，避免誤導使用者。
+      if (error instanceof SyntaxError || (error && /CSV/.test(error.message || ''))) {
+        throw new Error(fileName + ' 解析失敗：' + error.message);
+      }
+      if (folderOverlay) {
+        const heading = folderOverlay.querySelector('div:first-child');
+        const message = folderOverlay.querySelector('div:nth-child(2)');
+        if (heading) heading.textContent = '⚠ 無法自動讀取遊戲資料';
+        if (message) message.textContent = fileName + ' 載入失敗（' + (error && error.message ? error.message : '網路錯誤') + '）。請確認使用 GitHub Pages／本地伺服器網址，或選取完整 database 資料夾。';
+        folderOverlay.hidden = false;
+      }
       if (folderInput && !folderInput.dataset.waiting) {
         folderInput.dataset.waiting = 'true';
         folderInput.focus();
@@ -73,7 +86,11 @@
       await folderSelection;
       const file = folderFiles.get(fileName);
       if (!file) throw new Error('資料夾內缺少 ' + fileName + '，請重新選取完整 database 資料夾。');
-      return parseCSV(await file.text());
+      try {
+        return parseCSV(await file.text());
+      } catch (parseError) {
+        throw new Error(fileName + ' 格式錯誤：' + parseError.message);
+      }
     }
   }
 
