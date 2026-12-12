@@ -11,6 +11,7 @@ assert.equal(Object.keys(system.skills).length,96);
 let p=tree.createProgress('boris','swordsman');
 assert.equal(tree.setActiveBuild(p,'swordsman','build_2').progress.classProgress.swordsman.activeBuildId,'build_2','second Build can be selected');
 assert.equal(tree.setActiveBuild(p,'swordsman','invalid').ok,false,'invalid Build IDs are rejected');
+assert.equal(system.select(p,{},0),null,'uninvested skills are not available');
 const chainNode=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.type==='chain');
 assert.ok(chainNode,'swordsman must define chain skills');
 let parentNode=tree.nodes[chainNode.prerequisiteNodeId];
@@ -24,7 +25,6 @@ const chainBuild=p.classProgress.swordsman.builds[0];chainBuild.activeSkillsConf
 assert.equal(system.selectChain(p,parentNode.skillId,{},0),null,'custom Build can exclude a chain skill');
 chainBuild.activeSkills.push(chainNode.skillId);
 assert.equal(system.selectChain(p,parentNode.skillId,{},0).nodeId,chainNode.id,'custom Build can enable its chain skill');
-assert.equal(system.select(p,{},0),null,'uninvested skills are not available');
 for(let i=0;i<9;i++)p=tree.grantMasteryLevel(p,'swordsman').progress;
 p=tree.investNode(p,'swordsman','sw_core_01').progress;
 p=tree.investNode(p,'swordsman','sw_core_02').progress;
