@@ -1201,7 +1201,13 @@
         if (playerStatusMagnitude('silence') > 0) {
           if (!suppressLog) pushLog('你受到沉默影響，無法施放技能，改以普通攻擊應戰。');
           basic();
-        } else if (playerStatusMagnitude('freeze') > 0) {
+          if (!playerDefeatedThisAction && currentFoe === retaliationTarget && enemyHp > 0) {
+            enemyRetaliates(retaliationTarget);
+            enemyBonusAttacks(retaliationTarget);
+          }
+          return;
+        }
+        if (playerStatusMagnitude('freeze') > 0) {
           if (!suppressLog) pushLog('你受到凍結影響，無法完成本次行動。');
           enemyRetaliates(currentFoe);
           enemyBonusAttacks(currentFoe);
