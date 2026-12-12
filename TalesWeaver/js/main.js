@@ -319,6 +319,12 @@
       };
       const $ = (id) => document.getElementById(id);
       const saveManager = window.TalesWeaverSaveManager.createSaveManager(localStorage, SAVE_KEY, SAVE_BACKUP_KEY);
+      const saveNormalizer = window.TalesWeaverSaveNormalizer.createSaveNormalizer({
+        SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
+        maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
+        economyConfig, skillsById, questDefinitions, achievementDefinitions,
+        monsterDefinitions: monstersById, monsterAffixDefinitions
+      });
       const stateStore = window.TalesWeaverGameState.createStore(loadState());
       let state = stateStore.getState();
       let pendingCharacter = state.character;
@@ -376,12 +382,6 @@
       let suppressLog = true;
       let lastResourceFallbackMessage = '';
 
-      const saveNormalizer = window.TalesWeaverSaveNormalizer.createSaveNormalizer({
-        SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
-        maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
-        economyConfig, skillsById, questDefinitions, achievementDefinitions,
-        monsterDefinitions: monstersById, monsterAffixDefinitions
-      });
       let attemptedBackupRestore = false;
       function loadState() {
         try {
