@@ -49,9 +49,12 @@ try{
  assert.equal(invested.ok,true);state.skillProgressByCharacter.boris=invested.progress;
  const classPassiveDamage=actionDamage();
  assert.ok(classPassiveDamage>baseline,'invested class passive must increase real combat damage through CharacterSystem.attackPower');
- state.skillProgressByCharacter.boris.characterTalentProgress.points=1;state.skillProgressByCharacter.boris.characterTalentProgress.earnedPoints=1;
- const talent=tree.investTalent(state.skillProgressByCharacter.boris,20,'boris_talent_a_01');
- assert.equal(talent.ok,true);state.skillProgressByCharacter.boris=talent.progress;
+ state.skillProgressByCharacter.boris.characterTalentProgress.points=9;state.skillProgressByCharacter.boris.characterTalentProgress.earnedPoints=9;
+ let talentProgress=state.skillProgressByCharacter.boris;
+ for(const talentId of ['boris_talent_a_01','boris_talent_a_02','boris_talent_a_03']){
+  for(let rank=0;rank<3;rank++){const talent=tree.investTalent(talentProgress,20,talentId);assert.equal(talent.ok,true);talentProgress=talent.progress;}
+ }
+ state.skillProgressByCharacter.boris=talentProgress;
  const talentDamage=actionDamage();
  assert.ok(talentDamage>classPassiveDamage,'invested character talent must increase real combat damage');
  assert.equal(turn,3,'each basic combat action must advance the class-skill turn once');
