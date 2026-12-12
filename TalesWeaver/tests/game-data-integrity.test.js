@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const mainSource = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
+const loaderSource = fs.readFileSync(path.join(root, 'js/data-loader.js'), 'utf8');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
