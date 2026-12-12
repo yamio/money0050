@@ -329,7 +329,7 @@
 
       const emptyEquipment = () => Object.fromEntries(equipmentSlots.map(([slot]) => [slot, null]));
       const defaults = {
-        character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
+        character: 'boris', startingType: 0, characterSelectionLocked: false, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
@@ -543,7 +543,10 @@
           const raw = saveManager.readPrimary();
           if (!raw) return saveNormalizer.cloneDefaults();
           const saved = JSON.parse(raw);
-          return saveNormalizer.normalize(saved);
+          const normalized = saveNormalizer.normalize(saved);
+          // 舊版存檔代表角色已經完成初始選擇；升級時不允許重新選角或改型態。
+          if (typeof saved.characterSelectionLocked !== 'boolean') normalized.characterSelectionLocked = true;
+          return normalized;
         } catch (_) {
           if (!attemptedBackupRestore) {
             attemptedBackupRestore = true;
@@ -563,6 +566,7 @@
         return { stab: start.stab, hack: start.hack, dex: start.dex, agi: start.agi, int: start.int, mr: start.mr, def: start.def };
       }
       function applyBuild(characterId, typeIndex) {
+        if (state.characterSelectionLocked) return false;
         characterId = characters[characterId] ? characterId : state.character;
         typeIndex = Number.isInteger(typeIndex) && characters[characterId].starts[typeIndex] ? typeIndex : 0;
         const hpRatio = currentHp / Math.max(1, maxHp());
@@ -578,6 +582,7 @@
         currentHp = Math.max(1, Math.min(maxHp(), maxHp() * hpRatio));
         currentSp = Math.max(0, Math.min(maxSp(), maxSp() * spRatio));
         currentMp = Math.max(0, Math.min(maxMp(), maxMp() * mpRatio));
+        return true;
       }
       function getEquipmentInstance(id){return state.equipmentInstances.find(x=>x.instanceId===id)||null;}
       function getEquipmentDefinition(inst){return inst?itemDefinitions[inst.equipmentId]||null:null;}
@@ -640,6 +645,7 @@
       function showScreen(name) { uiController.showScreen(name); }
       function renderCharacterChoices() {
         pendingType = uiController.renderCharacterChoices(pendingCharacter, pendingType, id => {
+          if (state.characterSelectionLocked) return;
           pendingCharacter = id;
           pendingType = id === state.character ? state.startingType : 0;
           renderCharacterChoices();
@@ -732,11 +738,12 @@
         expPenaltyLabel,
         selectClass: classId => {
           const current = state.skillProgressByCharacter[state.character];
+          if (current && current.activeClassId) { toast('職業已選定，無法更改。'); return; }
           const result = skillTreeSystem.setActiveClass(current, classId);
           if (!result.ok) { toast(result.reason); return; }
           state.skillProgressByCharacter[state.character] = result.progress;
           state.classSkillCooldowns = {};
-          pushLog('已切換職業：' + skillTreeSystem.classes[classId].name + '。各職業熟練度與技能配置分開保存。');
+          pushLog('已選定職業：' + skillTreeSystem.classes[classId].name + '。此選擇無法更改。');
           save(); render(); uiController.renderSkillTree();
         },
         investClassNode: nodeId => {
@@ -812,11 +819,16 @@
       $('skillSelect').append(skillMode);
       $('skillSelect').value = 'class_auto';
       uiController.bindGameEvents({
-        enterCharacterSelection: () => { pendingCharacter = state.character; renderCharacterChoices(); showScreen('characters'); },
-        backToStart: () => showScreen('start'),
-        startingTypeChange: value => { pendingType = value; renderStartingPreview(); },
+        enterCharacterSelection: () => {
+          if (state.characterSelectionLocked) { showScreen('game'); return; }
+          pendingCharacter = state.character; pendingType = state.startingType; renderCharacterChoices(); showScreen('characters');
+        },
+        backToStart: () => { if (state.characterSelectionLocked) showScreen('game'); else showScreen('start'); },
+        startingTypeChange: value => { if (state.characterSelectionLocked) return; pendingType = value; renderStartingPreview(); },
         confirmCharacter: () => {
-          applyBuild(pendingCharacter, pendingType); attackRemainder = 0; gameStarted = true; lastTick = Date.now();
+          if (state.characterSelectionLocked) { showScreen('game'); return; }
+          if (!applyBuild(pendingCharacter, pendingType)) return;
+          state.characterSelectionLocked = true; attackRemainder = 0; gameStarted = true; lastTick = Date.now();
           pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
           render(); uiController.renderSkillTree(); save(); showScreen('game');
         },
@@ -843,7 +855,7 @@
         },
         toggleBattle: () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
         manualAttack: attackNow,
-        characterChange: value => { applyBuild(value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); uiController.renderSkillTree(); },
+        characterChange: () => { toast('角色與起始型態已鎖定，無法更改。'); },
         skillChange: () => { state.skill = 'class_auto'; attackRemainder = 0; pushLog('已切換為職業技能自動施放。'); save(); render(); },
         allocateStat: stat => {
           if (!state.statPoints) return;
