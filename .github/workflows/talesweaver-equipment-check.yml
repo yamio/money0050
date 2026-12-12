@@ -31,3 +31,5 @@ jobs:
         run: node TalesWeaver/tests/monster-affix-generator.test.js
       - name: Test game data integrity
         run: node TalesWeaver/tests/game-data-integrity.test.js
+      - name: Test boss cooldown and repeatable quests
+        run: node TalesWeaver/tests/boss-quest-system.test.js
