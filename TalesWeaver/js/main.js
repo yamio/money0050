@@ -673,9 +673,8 @@
       function renderMaps() { uiController.renderMaps(); }
       function updateMapListState() { uiController.updateMapListState(); }
       function updateBossButton() { uiController.updateBossButton(); }
-      const skillSelect = $('skillSelect');
       const uiController = window.TalesWeaverUIController.create({
-        document, $: id => $(id), skillSelect, skillsById, characters,
+        document, $: id => $(id), skillSelect: $('skillSelect'), skillsById, characters,
         equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
         craftingRoot: $('craftingList'), questRoot: $('questList'), questTabs: $('questTabs'),
         achievementRoot: $('achievementList'), achievementTabs: $('achievementTabs'),
@@ -719,13 +718,13 @@
 
       const select = $('characterSelect');
       Object.entries(characters).forEach(([id, c]) => { const option = document.createElement('option'); option.value = id; option.textContent = c.name; select.append(option); });
-      skillSelect.replaceChildren();
+      $('skillSelect').replaceChildren();
       Object.values(skillsById).forEach(skill => {
         const option = document.createElement('option');
         option.value = skill.id;
         option.textContent = skill.name + '｜' + skill.description;
         option.disabled = state.level < skill.requiredLevel;
-        skillSelect.append(option);
+        $('skillSelect').append(option);
       });
       uiController.bindGameEvents({
         enterCharacterSelection: () => { pendingCharacter = state.character; renderCharacterChoices(); showScreen('characters'); },
