@@ -8,7 +8,7 @@
       SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
       maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
       economyConfig, skillsById, questDefinitions, achievementDefinitions,
-      monsterDefinitions = {}, monsterAffixDefinitions = {}
+      monsterDefinitions = {}, monsterAffixDefinitions = {}, monsterAffixRuleDefinitions = {}
     } = dependencies;
 
     function cloneDefaults() {
@@ -82,6 +82,7 @@
               saved.currentEnemyKind !== 'boss' &&
               saved.monsterInstance.schemaVersion === 1 &&
               saved.monsterInstance.monsterId === activeFoe.id &&
+              Object.prototype.hasOwnProperty.call(monsterAffixRuleDefinitions, saved.monsterInstance.rankId) &&
               typeof saved.monsterInstance.instanceId === 'string' && saved.monsterInstance.instanceId.length > 0 && saved.monsterInstance.instanceId.length <= 100 &&
               Number.isSafeInteger(saved.monsterInstance.seed) && saved.monsterInstance.seed >= 0 &&
               Array.isArray(saved.monsterInstance.affixIds) && saved.monsterInstance.affixIds.length <= 5 &&
