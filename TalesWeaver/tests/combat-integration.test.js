@@ -6,7 +6,7 @@ require('../js/systems/skill-effect-system.js');require('../js/systems/character
 require('../js/systems/combat-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),parse=TalesWeaverData.parseCSV;
 const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
-const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),characterIds});
+const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds});
 const effectSystem=TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
 const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').progress;
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0};
@@ -48,7 +48,7 @@ try{
  assert.equal(invested.ok,true);state.skillProgressByCharacter.boris=invested.progress;
  const classPassiveDamage=actionDamage();
  assert.ok(classPassiveDamage>baseline,'invested class passive must increase real combat damage through CharacterSystem.attackPower');
- state.skillProgressByCharacter.boris.characterTalentProgress.points=1;
+ state.skillProgressByCharacter.boris.characterTalentProgress.points=1;state.skillProgressByCharacter.boris.characterTalentProgress.earnedPoints=1;
  const talent=tree.investTalent(state.skillProgressByCharacter.boris,20,'boris_talent_a_01');
  assert.equal(talent.ok,true);state.skillProgressByCharacter.boris=talent.progress;
  const talentDamage=actionDamage();
