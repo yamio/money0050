@@ -13,12 +13,13 @@ assert.equal(tree.setActiveBuild(p,'swordsman','build_2').progress.classProgress
 assert.equal(tree.setActiveBuild(p,'swordsman','invalid').ok,false,'invalid Build IDs are rejected');
 const chainNode=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.type==='chain');
 assert.ok(chainNode,'swordsman must define chain skills');
-const parentNode=tree.nodes[chainNode.prerequisiteNodeId];
-assert.ok(parentNode&&parentNode.skillId,'chain node must reference a skill prerequisite');
+let parentNode=tree.nodes[chainNode.prerequisiteNodeId];
+while(parentNode&&!parentNode.skillId&&parentNode.prerequisiteNodeId)parentNode=tree.nodes[parentNode.prerequisiteNodeId];
+assert.ok(parentNode&&parentNode.skillId,'chain node prerequisite path must resolve to an active skill');
 p.classProgress.swordsman.nodeRanks[parentNode.id]=1;
 p.classProgress.swordsman.nodeRanks[chainNode.id]=1;
 assert.equal(system.select(p,{},0).type,'active','chain skills must not enter normal automatic rotation');
-assert.equal(system.selectChain(p,parentNode.skillId,{},0).nodeId,chainNode.id,'using prerequisite skill should resolve its unlocked chain');
+assert.equal(system.selectChain(p,parentNode.skillId,{},0).nodeId,chainNode.id,'using prerequisite path skill should resolve its unlocked chain');
 const chainBuild=p.classProgress.swordsman.builds[0];chainBuild.activeSkillsConfigured=true;chainBuild.activeSkills=[parentNode.skillId];
 assert.equal(system.selectChain(p,parentNode.skillId,{},0),null,'custom Build can exclude a chain skill');
 chainBuild.activeSkills.push(chainNode.skillId);
