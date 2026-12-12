@@ -56,6 +56,7 @@ function createSkillDetail(node,rank){
   const skill=classSkillSystem&&classSkillSystem.byNode[node.id];
   if(skill){
    const power=skill.powerMultiplier+skill.perRankMultiplier*(previewRank-1),currentPower=currentRank?skill.powerMultiplier+skill.perRankMultiplier*(currentRank-1):null,nextPower=currentRank<node.maxRank?skill.powerMultiplier+skill.perRankMultiplier*currentRank:null;
+   addLine('攻擊屬性',skill.resourceType==='MP'?'魔法攻擊（依魔法攻擊力計算）':'物理攻擊（依物理攻擊力計算）');
    addLine('資源消耗',skill.resourceCost+' '+skill.resourceType);
    addLine('冷卻時間',skill.cooldownTurns+' 回合');
    addLine('攻擊段數',skill.hitCount+' 段');
