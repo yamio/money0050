@@ -31,6 +31,25 @@
         return key + ' 必須是物件。';
       }
     }
+    if (value.equipmentInstances !== undefined && value.equipmentInstances !== null &&
+        (!Array.isArray(value.equipmentInstances) || value.equipmentInstances.length > 500 ||
+         value.equipmentInstances.some(instance => !isPlainRecord(instance) ||
+           instance.schemaVersion !== 1 ||
+           typeof instance.instanceId !== 'string' || !instance.instanceId.trim() || instance.instanceId.length > 120 ||
+           typeof instance.equipmentId !== 'string' || !instance.equipmentId.trim() ||
+           !Number.isInteger(instance.upgradeLevel) || instance.upgradeLevel < 0 || instance.upgradeLevel > 30 ||
+           !Number.isFinite(instance.durability) || !Number.isFinite(instance.maxDurability) ||
+           instance.maxDurability < 1 || instance.durability < 0 || instance.durability > instance.maxDurability ||
+           !['common','uncommon','rare','epic','legendary','mythic'].includes(instance.quality) ||
+           !Array.isArray(instance.affixes) || instance.affixes.length > 5 ||
+           instance.affixes.some(id => typeof id !== 'string' || !id.trim()) ||
+           !Array.isArray(instance.gems) || instance.gems.length > 6))) {
+      return 'equipmentInstances 裝備個體資料格式無效。';
+    }
+    if (value.equipment !== undefined && isPlainRecord(value.equipment) &&
+        Object.values(value.equipment).some(id => id !== null && typeof id !== 'string')) {
+      return 'equipment 裝備欄必須保存裝備個體 ID。';
+    }
     if (value.playerStatusEffects !== undefined &&
         (!Array.isArray(value.playerStatusEffects) || value.playerStatusEffects.length > 5 ||
          value.playerStatusEffects.some(effect => !isPlainRecord(effect) ||
