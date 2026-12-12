@@ -2,7 +2,7 @@
 const {state,Progression,economyConfig,skillsById,itemDefinitions,equipmentDropPools,isRecord,safeInt,
 getCurrentHp,setCurrentHp,maxHp,getCurrentFoe,setCurrentFoe,getCurrentMonsterInstance,setCurrentMonsterInstance,
 getEnemyHp,setEnemyHp,foeMaxHp,currentMap,pickFoe,createMonsterInstance,effectiveFoeStats,currentMonsterRewardGold,currentMonsterDropMultiplier,
-addEquipmentInstance,addInventoryStack,onInventoryChange,onProgressChange,pushLog,toast,getSuppressLog,setDropLine,trackQuestKill,checkAchievements,grantClassMasteryExp,grantCharacterTalentPoints}=d;
+addEquipmentInstance,addInventoryStack,onInventoryChange,onProgressChange,pushLog,toast,getSuppressLog,setDropLine,trackQuestKill,checkAchievements,grantClassMasteryExp,grantCharacterTalentPoints,triggerEquipmentAffixes=()=>({})}=d;
 function expMultiplierFor(foeLevel){return Progression.expMultiplier(state.level,foeLevel);}
 function expPenaltyLabel(foe){const rate=expMultiplierFor(foe.level);return rate===0?'等級差距過大：無法獲得一般經驗值。':'等級差距經驗倍率：'+Math.round(rate*100)+'%';}
 function gainExp(amount){
@@ -19,7 +19,7 @@ function addInventoryItem(itemId,quantity,dropLevel=null){
 }
 function awardMonsterDrops(foe){
  const ids=Array.isArray(foe.dropItemIds)?foe.dropItemIds:(foe.dropItemId?[foe.dropItemId]:[]),rates=Array.isArray(foe.dropRates)?foe.dropRates:[foe.dropRate||0],acquired=[];
- ids.forEach((itemId,index)=>{const baseRate=Math.max(0,Math.min(1,Number(rates[index]??rates[0])||0)),rate=Math.min(1,baseRate*currentMonsterDropMultiplier(foe));if(!itemId||Math.random()>=rate)return;const item=itemDefinitions[itemId];if(!item){pushLog('掉落資料錯誤：找不到物品 '+itemId+'。');return;}if(addInventoryItem(itemId,1)){acquired.push(item.name);setDropLine('拾獲了「'+item.name+'」');pushLog('拾獲道具：'+item.name+'。');}else pushLog('「'+item.name+'」已達堆疊上限，未能拾取。');});
+ ids.forEach((itemId,index)=>{const baseRate=Math.max(0,Math.min(1,Number(rates[index]??rates[0])||0)),dropProc=triggerEquipmentAffixes('on_drop',{foe,log:false}),rate=Math.min(1,baseRate*currentMonsterDropMultiplier(foe)*(1+(Number(dropProc.dropMultiplier)||0)));if(!itemId||Math.random()>=rate)return;const item=itemDefinitions[itemId];if(!item){pushLog('掉落資料錯誤：找不到物品 '+itemId+'。');return;}if(addInventoryItem(itemId,1)){acquired.push(item.name);setDropLine('拾獲了「'+item.name+'」');pushLog('拾獲道具：'+item.name+'。');}else pushLog('「'+item.name+'」已達堆疊上限，未能拾取。');});
  return acquired;
 }
 function rollEquipmentDrop(foe){
@@ -54,7 +54,7 @@ function defeatBoss(foe){
 }
 function defeatEnemy(foe){
  if(foe.isBoss)return defeatBoss(foe);const map=currentMap();state.kills++;
- const rewardGold=currentMonsterRewardGold(foe);state.gold=Math.min(1000000000000,state.gold+rewardGold);const battleFee=Math.min(state.gold,Math.ceil(rewardGold*economyConfig.battle_fee_rate));state.gold-=battleFee;onProgressChange();
+ const rewardGold=currentMonsterRewardGold(foe),killProc=triggerEquipmentAffixes('on_kill',{foe,log:false});state.gold=Math.min(1000000000000,state.gold+Math.floor(rewardGold*(1+(Number(killProc.goldMultiplier)||0))));const battleFee=Math.min(state.gold,Math.ceil(rewardGold*economyConfig.battle_fee_rate));state.gold-=battleFee;onProgressChange();
  const expRate=expMultiplierFor(foe.level),focusSkill=skillsById.focus,expBonus=state.focusKillsRemaining>0&&expRate>0?1+Math.max(0,focusSkill&&focusSkill.effectType==='exp_bonus'?focusSkill.effectValue:.2):1;
  if(expRate>0&&state.focusKillsRemaining>0)state.focusKillsRemaining--;
  const foeStats=effectiveFoeStats(foe),expAward=Math.floor((Number(foeStats.exp)||0)*expRate*expBonus);
