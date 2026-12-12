@@ -13,6 +13,7 @@ const {
  getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel
 }=d;
 let activeQuestTab='inProgress';
+let activeInventoryTab='all';
 let activeAchievementTab='incomplete';
 let activeSkillBranch='core';
  let activeTalentBranch='a';
@@ -331,25 +332,44 @@ function renderEquipment(){
 }
 function renderInventory(){
  inventoryRoot.replaceChildren();
- const entries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([,n])=>n>0)];
- entries.forEach(([itemId,count])=>{
-  const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};
-  const row=document.createElement('div');row.className='inventory-item';
-  const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;
-  const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
-  const actions=document.createElement('div');actions.className='item-actions';
-  if(itemId==='health_potion'||item.equipSlot){const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':'轉換為裝備個體';btn.disabled=itemId==='health_potion'?(count<1||getCurrentHp()>=maxHp()):state.equipmentInstances.length>=5000;actions.append(btn);}
-  row.append(info);if(actions.children.length)row.append(actions);inventoryRoot.append(row);
- });
  const equipped=new Set(Object.values(state.equipment).filter(Boolean));
- state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{
-  const item=getEquipmentDefinition(inst);if(!item)return;
-  const row=document.createElement('div');row.className='inventory-item';
-  const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);
-  const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
-  const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction='equip';btn.dataset.instanceId=inst.instanceId;btn.textContent='裝備';btn.disabled=inst.durability<=0;actions.append(btn);row.append(info,actions);inventoryRoot.append(row);
+ const stackEntries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([id,n])=>id!=='health_potion'&&n>0)].map(([itemId,count])=>{
+  const item=itemDefinitions[itemId]||{name:itemId,category:'其他',description:'',sellable:false};
+  const category=item.equipSlot||['武器','頭部','身體','手部','腳部','飾品'].includes(item.category)?'gear':item.category==='消耗品'||item.usable?'consumable':item.category==='素材'?'material':'other';
+  return {itemId,count,item,category};
  });
- if(!inventoryRoot.children.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='尚無物品。';inventoryRoot.append(empty);}
+ const gearEntries=state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).map(inst=>({inst,item:getEquipmentDefinition(inst),category:'gear'})).filter(entry=>entry.item);
+ const entries=[...stackEntries,...gearEntries];
+ const categories=[{id:'all',label:'全部'},{id:'gear',label:'裝備'},{id:'consumable',label:'消耗品'},{id:'material',label:'素材'},{id:'other',label:'其他'}];
+ const counts={all:entries.reduce((sum,entry)=>sum+(entry.count||1),0)};
+ categories.slice(1).forEach(category=>counts[category.id]=entries.filter(entry=>entry.category===category.id).reduce((sum,entry)=>sum+(entry.count||1),0));
+ const tabs=document.createElement('div');tabs.className='inventory-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','背包物品分類');
+ categories.forEach(category=>{
+  const button=document.createElement('button');button.type='button';button.dataset.inventoryTab=category.id;button.className=activeInventoryTab===category.id?'active':'';
+  button.setAttribute('aria-pressed',String(activeInventoryTab===category.id));button.textContent=category.label+' ('+counts[category.id]+')';tabs.append(button);
+ });
+ inventoryRoot.append(tabs);
+ const list=document.createElement('div');list.className='inventory-items';
+ const visible=activeInventoryTab==='all'?entries:entries.filter(entry=>entry.category===activeInventoryTab);
+ visible.forEach(entry=>{
+  const row=document.createElement('div');row.className='inventory-item';
+  const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';
+  const actions=document.createElement('div');actions.className='item-actions';
+  if(entry.inst){
+   const inst=entry.inst,item=entry.item;
+   name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);
+   const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
+   const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction='equip';btn.dataset.instanceId=inst.instanceId;btn.textContent='裝備';btn.disabled=inst.durability<=0;actions.append(btn);
+  }else{
+   const {itemId,count,item}=entry;
+   name.textContent=item.name+' ×'+count;
+   const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
+   if(itemId==='health_potion'||item.equipSlot){const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':'轉換為裝備個體';btn.disabled=itemId==='health_potion'?(count<1||getCurrentHp()>=maxHp()):state.equipmentInstances.length>=5000;actions.append(btn);}
+  }
+  row.append(info);if(actions.children.length)row.append(actions);list.append(row);
+ });
+ if(!visible.length){const empty=document.createElement('span');empty.className='empty';empty.textContent=entries.length?'此分類目前沒有物品。':'尚無物品。';list.append(empty);}
+ inventoryRoot.append(list);
 }
 function renderCrafting(){
  craftingRoot.replaceChildren();
@@ -422,7 +442,7 @@ function updateMapListState(){
 }
 function updateBossButton(){const map=currentMap(),boss=map.boss,foe=getCurrentFoe(),inBossFight=Boolean(foe&&foe.isBoss&&foe.id===(boss&&boss.id));updateBossButtonText(boss,inBossFight);}
 function bindEvents(){
- inventoryRoot.addEventListener('click',event=>{const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'&&itemId==='health_potion'){if(state.potions<1){toast('沒有生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const actual=Math.min(Math.max(1,Math.round(maximum*.35)),maximum-hp);setCurrentHp(hp+actual);state.potions--;setInventoryNeedsRender(true);toast('生命藥水生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用生命藥水，恢復 '+Math.floor(actual)+' HP。');}save();render();});
+ inventoryRoot.addEventListener('click',event=>{const tab=event.target.closest('button[data-inventory-tab]');if(tab){activeInventoryTab=tab.dataset.inventoryTab;renderInventory();return;}const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'&&itemId==='health_potion'){if(state.potions<1){toast('沒有生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const actual=Math.min(Math.max(1,Math.round(maximum*.35)),maximum-hp);setCurrentHp(hp+actual);state.potions--;setInventoryNeedsRender(true);toast('生命藥水生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用生命藥水，恢復 '+Math.floor(actual)+' HP。');}save();render();});
  equipmentRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);save();render();});
  questTabs.addEventListener('click',event=>{const button=event.target.closest('[data-quest-tab]');if(!button)return;activeQuestTab=button.dataset.questTab;renderQuests();});
  questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
