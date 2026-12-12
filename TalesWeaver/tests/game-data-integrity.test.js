@@ -12,6 +12,8 @@ const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.j
 assert.doesNotMatch(mainSource, /\bconst\s+skillSelect\b/, 'main must not retain a lexical skillSelect binding');
 assert.match(mainSource, /skillSelectElement:\s*\$\('skillSelect'\)/, 'UI controller receives the selector through a uniquely named binding');
 assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must not retain the ambiguous skillSelect binding');
+assert.match(uiControllerSource, /skillSelectElement\.addEventListener\('change'/, 'UI controller must bind events to the injected skill selector element');
+assert.doesNotMatch(uiControllerSource, /getElementById\('skillSelectElement'\)/, 'skillSelectElement is a JavaScript binding, not a DOM id');
 assert.doesNotMatch(mainSource, /\bconst\s+changeMap\b/, 'main must not retain a lexical changeMap binding');
 assert.match(mainSource, /changeMapHandler:\s*id\s*=>\s*worldSystem\.changeMap\(id\)/, 'map change handler is passed without a TDZ-prone binding');
 assert.doesNotMatch(uiControllerSource, /\bchangeMap\b/, 'UI controller must use the uniquely named map handler');
