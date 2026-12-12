@@ -155,8 +155,8 @@
         classProgress[id] = {
           masteryLevel: 1, masteryExp: 0, skillPoints: 0, nodeRanks: {},
           builds: [
-            { buildId: 'build_1', name: '配置一', activeSkills: [], passiveSkills: [] },
-            { buildId: 'build_2', name: '配置二', activeSkills: [], passiveSkills: [] }
+            { buildId: 'build_1', name: '配置一', activeSkills: [], activeSkillsConfigured: false, passiveSkills: [] },
+            { buildId: 'build_2', name: '配置二', activeSkills: [], activeSkillsConfigured: false, passiveSkills: [] }
           ],
           activeBuildId: 'build_1'
         };
@@ -288,7 +288,7 @@
       const refunded = investedCost(classId, data.nodeRanks);
       data.skillPoints += refunded;
       data.nodeRanks = {};
-      data.builds.forEach(build => { build.activeSkills = []; build.passiveSkills = []; });
+      data.builds.forEach(build => { build.activeSkills = []; build.activeSkillsConfigured = false; build.passiveSkills = []; });
       return { ok: true, progress: next, refunded, skillPoints: data.skillPoints };
     }
 
