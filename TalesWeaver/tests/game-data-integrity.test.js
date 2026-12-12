@@ -15,11 +15,11 @@ assert.match(uiControllerSource, /data-inventory-tab/,'inventory category button
 assert.match(uiControllerSource,/data-map-band/,'map explorer must expose 20-level range tabs');
 assert.match(uiControllerSource,/Math\.floor\(\(Math\.max\(1,map\.minLevel\)-1\)\/20\)===activeMapBand/,'maps must be grouped into 20-level ranges');
 assert.match(uiControllerSource,/地圖分佈：.*map\.foes\.map\(foe=>foe\.name\+' Lv\.'\+foe\.level\)/,'map cards must list each monster name and level');
-assert.ok(htmlSource.includes('id="mapLevelTabs"'),'map level tab container must exist');
 
 
 const equipmentAffixEffectSource = fs.readFileSync(path.join(root, 'js/systems/equipment-affix-effect-system.js'), 'utf8');
 const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
+assert.ok(htmlSource.includes('id="mapLevelTabs"'),'map level tab container must exist');
 assert.match(htmlSource, /#playerBattleImage[\s\S]*?transform: translateY\(-50px\) scaleX\(-1\)/, 'battle player sprite must be positioned 15px lower than the previous offset');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
