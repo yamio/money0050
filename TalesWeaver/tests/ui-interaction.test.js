@@ -38,13 +38,15 @@ const progress={
  classProgress:{swordsman:{masteryLevel:10,masteryExp:0,skillPoints:3,nodeRanks:{},builds:[{buildId:'build_1',name:'配置一',activeSkills:[],activeSkillsConfigured:false}],activeBuildId:'build_1'}},
  characterTalentProgress:{points:0}
 };
+const talentNode={id:'boris_talent_a_01',characterId:'boris',branchId:'a',name:'劍士之魂基礎',maxRank:3,pointCost:1,requiredCharacterLevel:1,prerequisiteTalentId:null,effectId:null,description:'測試角色天賦'};
+progress.characterTalentProgress={points:1,earnedPoints:1,nodeRanks:{}};
 const node={id:'sw_core_01',name:'基本斬擊',classId:'swordsman',branchId:'core',type:'active',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
 const calls=[];
 const classes={swordsman:{id:'swordsman',name:'劍士',role:'近戰輸出',masteryCap:100,branchAName:'猛攻',branchBName:'防禦'}};
 const skillTreeSystem={
- classes,nodes:{[node.id]:node},nodesByClass:{swordsman:[node]},
+ classes,nodes:{[node.id]:node},nodesByClass:{swordsman:[node]},talents:{[talentNode.id]:talentNode},talentsByCharacter:{boris:[talentNode]},
  masteryExpRequired:()=>100,
- canInvest:(p,c,n)=>({ok:true,reason:''})
+ canInvest:(p,c,n)=>({ok:true,reason:''}),canInvestTalent:(p,l,id)=>({ok:true,reason:''})
 };
 const classSkillSystem={byNode:{[node.id]:{id:'slash_1',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10}}};
 const skillEffectSystem={effects:{}};
@@ -55,7 +57,7 @@ const ui=ctx.window.TalesWeaverUIController.create({
  document,$:id=>document.getElementById(id),skillSelectElement:new FakeElement(),skillsById:{},characters:{},equipmentRoot:new FakeElement(),inventoryRoot:new FakeElement(),craftingRoot:new FakeElement(),questRoot:new FakeElement(),questTabs:new FakeElement(),achievementRoot:new FakeElement(),achievementTabs:new FakeElement(),mapRoot:new FakeElement(),bossButton:new FakeElement(),
  classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,
  selectClass:id=>calls.push(['selectClass',id]),investClassNode:id=>calls.push(['invest',id]),resetClassTree:()=>calls.push(['reset']),
- restoreClassProgress:()=>calls.push(['restore']),discardClassRecovery:()=>calls.push(['discard']),
+ restoreClassProgress:()=>calls.push(['restore']),discardClassRecovery:()=>calls.push(['discard']),investCharacterTalent:id=>calls.push(['talentInvest',id]),resetCharacterTalentTree:()=>calls.push(['talentReset']),
  state:{character:'boris',skillProgressByCharacter:{boris:progress}},
  equipmentSlots:[],getEquipmentInstance:()=>null,getEquipmentDefinition:()=>null,equipmentQualityName:x=>x,equipmentAffixDefinitions:{},formatEquipmentStats:()=>'',equipmentInstanceStats:()=>({}),itemDefinitions:{},getCurrentHp:()=>1,setCurrentHp:()=>{},maxHp:()=>1,safeInt:(v,d)=>d,equipItem:()=>false,unequipItem:()=>false,save:()=>{},render:()=>{},toast:reason=>calls.push(['toast',reason]),pushLog:()=>{},addInventoryItem:()=>false,setInventoryNeedsRender:()=>{},craftingRecipes:[],questDefinitions:[],achievementDefinitions:[],maps:[],currentMap:()=>({}),changeMapHandler:()=>{},craftItem:()=>{},acceptQuest:()=>{},refreshDailyQuestDay:()=>{},dailyQuestCount:()=>0,updateBossButtonText:()=>{},level:()=>1,startFor:()=>({}),maxSp:()=>1,maxMp:()=>1,expNeeded:()=>1,equipmentBonuses:()=>({}),effectiveStat:()=>1,magicDefense:()=>1,attackPower:()=>1,defense:()=>1,getCurrentSp:()=>1,getCurrentMp:()=>1,getCurrentFoe:()=>null,getEnemyHp:()=>1,foeMaxHp:()=>1,monsterAffixDisplayData:()=>[],monsterRuntimeFlag:()=>false,expPenaltyLabel:()=>''
 });
@@ -114,5 +116,21 @@ assert.ok(restoreButton&&discardButton,'recovery controls must render');
 classSkillPanel.handlers.click.at(-1)({target:restoreButton});
 classSkillPanel.handlers.click.at(-1)({target:discardButton});
 assert.deepEqual(calls.splice(0),[['restore'],['discard']],'recovery controls must invoke their callbacks');
+
+const talentButton=roots.characterTalentSummary.find(el=>el.dataset&&el.dataset.talentInvest===talentNode.id);
+assert.ok(talentButton,'character talent investment button should render');
+talentButton.click();
+assert.deepEqual(calls.shift(),['talentInvest',talentNode.id],'talent investment click must invoke its callback');
+const talentBranchB=roots.characterTalentSummary.find(el=>el.dataset&&el.dataset.talentBranch==='b');
+classSkillPanel.handlers.click.at(-1)({target:talentBranchB});
+assert.equal(roots.characterTalentSummary.find(el=>el.dataset&&el.dataset.talentInvest===talentNode.id),null,'talent branch switch must filter nodes');
+const talentBranchA=roots.characterTalentSummary.find(el=>el.dataset&&el.dataset.talentBranch==='a');
+classSkillPanel.handlers.click.at(-1)({target:talentBranchA});
+progress.characterTalentProgress.nodeRanks[talentNode.id]=1;
+ui.renderSkillTree();
+const talentReset=roots.characterTalentSummary.find(el=>el.dataset&&el.dataset.talentReset==='true');
+assert.ok(talentReset&&!talentReset.disabled,'talent reset must enable after investment');
+classSkillPanel.handlers.click.at(-1)({target:talentReset});
+assert.deepEqual(calls.shift(),['talentReset'],'talent reset click must invoke its callback');
 
 console.log('UI interaction tests passed: class selection/lock, skill investment, skill details, branch navigation, reset and save recovery.');
