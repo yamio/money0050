@@ -22,6 +22,9 @@
     if (!isRecord(config)) throw new TypeError('EquipmentSystem 缺少設定。');
     const qualities = index(config.qualities, 'quality_id', 'equipment_quality.csv');
     const affixes = index(config.affixes, 'affix_id', 'equipment_affixes.csv');
+    const poolRows=Array.isArray(config.pools)?config.pools:[];
+    const affixPoolBySlot=Object.create(null);
+    poolRows.forEach(row=>{const slot=id(row.slot),type=id(row.pool_type),affixId=id(row.affix_id);if(!affixes[affixId]||!['weapon','head','body','hands','feet','accessory'].includes(slot)||!['primary','general'].includes(type))throw new Error('equipment_affix_pools.csv 設定無效：'+affixId);((affixPoolBySlot[slot] ||= {primary:[],general:[]})[type]).push(row);});
     const percentageStats = new Set(['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct']);
     Object.values(affixes).forEach(affix => {
       const operation = id(affix.operation), stat = id(affix.stat);
@@ -74,13 +77,16 @@
       const quality = qualities[qualityId] || qualities.common;
       const min = Math.max(0, Math.floor(num(quality.affix_min)));
       const max = Math.max(min, Math.floor(num(quality.affix_max)));
-      const eligible = Object.values(affixes).filter(affix =>
-        num(affix.min_level, 1) <= itemLevel &&
-        num(affix.max_level, 200) >= itemLevel);
+      const slot=id(definition.equipSlot||definition.slot),slotPools=affixPoolBySlot[slot]||{primary:[],general:[]};
+      const eligibleByPool=rows=>rows.map(row=>affixes[id(row.affix_id)]).filter(a=>a&&num(a.min_level,1)<=itemLevel&&num(a.max_level,200)>=itemLevel);
+      const primaryEligible=eligibleByPool(slotPools.primary),generalEligible=eligibleByPool(slotPools.general);
+      const eligible=slot?primaryEligible:Object.values(affixes).filter(a=>num(a.min_level,1)<=itemLevel&&num(a.max_level,200)>=itemLevel);
       const selected = [];
       const pool = eligible.slice();
       const count = min + Math.floor(clamp(num(random()), 0, .999999999) * (max - min + 1));
-      while (selected.length < count && pool.length) {
+      const useGeneral=!!slot&&generalEligible.length>0&&count>0&&num(random())<0.35;
+      const primaryTarget=Math.max(0,count-(useGeneral?1:0)),stackGroups=new Set();
+      while (selected.length < primaryTarget && pool.length) {
         const weightTotal = pool.reduce((sum, affix) => sum + Math.max(0, num(affix.weight, 1)), 0);
         let pick = clamp(num(random()), 0, .999999999) * Math.max(1, weightTotal);
         let chosen = pool[0];
@@ -89,11 +95,10 @@
           if (pick < 0) { chosen = affix; break; }
         }
         selected.push(id(chosen.affix_id));
-        const selectedStat = id(chosen.stat);
-        for (let index = pool.length - 1; index >= 0; index--) {
-          if (id(pool[index].stat) === selectedStat) pool.splice(index, 1);
-        }
+        const group=id(chosen.stack_group||chosen.stat);stackGroups.add(group);
+        for(let index=pool.length-1;index>=0;index--){if(id(pool[index].stack_group||pool[index].stat)===group)pool.splice(index,1);}
       }
+      if(useGeneral&&selected.length<count){const candidates=generalEligible.filter(a=>!selected.includes(id(a.affix_id))&&!stackGroups.has(id(a.stack_group||a.stat)));if(candidates.length){const chosen=candidates[Math.floor(clamp(num(random()),0,.999999999)*candidates.length)];selected.push(id(chosen.affix_id));}}
       const unique = options.instanceId || ('eq-' + Date.now().toString(36) + '-' + Math.floor(clamp(num(random()), 0, .999999999) * 0x7fffffff).toString(36));
       return createInstance(definition, { ...options, instanceId: unique, quality: qualityId, affixes: selected });
     }
@@ -168,7 +173,9 @@
       createInstance, generateInstance, validateInstance, calculateStats, attemptUpgrade, repair,
       get maxUpgrade() { return maxUpgrade; },
       getQuality: qualityId => qualities[id(qualityId)] || null,
-      getAffix: affixId => affixes[id(affixId)] || null
+      getAffix: affixId => affixes[id(affixId)] || null,
+      getAffixPool: slot => affixPoolBySlot[id(slot)] || {primary:[],general:[]},
+      getAffixCount: () => Object.keys(affixes).length
     });
   }
 
