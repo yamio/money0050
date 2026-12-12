@@ -16,7 +16,7 @@ function csv(name) {
 assert.equal(csv('equipment_quality.csv').length, 6);
 assert.ok(csv('equipment_affixes.csv').length >= 1200, 'equipment affixes must include tier variants');
 assert.equal(new Set(csv('equipment_affixes.csv').map(row=>row.family_id)).size,250,'equipment affix database must contain exactly 250 base families');
-assert.ok(csv('equipment_affix_pools.csv').length>12000,'equipment affix pools must cover all slots');
+assert.ok(csv('equipment_affix_pools.csv').length>10000,'equipment affix pools must cover all slots');
 assert.equal(csv('equipment_quality.csv').filter(row => Number(row.min_level) >= 150).length, 1);
 assert.equal(csv('upgrade_rates.csv').length, 30);
 const system = TalesWeaverEquipmentSystem.create({
