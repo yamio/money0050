@@ -213,6 +213,13 @@ const talentA2 = system.investTalent(talentA1.progress, 10, 'boris_talent_a_02')
 assert.equal(talentA2.ok, true);
 assert.equal(talentA2.progress.characterTalentProgress.points, 0);
 assert.equal(system.investTalent(talentA2.progress, 10, 'boris_talent_a_03').ok, false);
+const talentReset=system.resetTalentTree(talentA2.progress);
+assert.equal(talentReset.ok,true);
+assert.equal(talentReset.refunded,2);
+assert.equal(talentReset.progress.characterTalentProgress.points,2);
+assert.deepEqual(Object.keys(talentReset.progress.characterTalentProgress.nodeRanks),[]);
+assert.equal(talentReset.progress.characterTalentProgress.earnedPoints,2);
+assert.equal(system.validateProgress(talentReset.progress),true);
 
 const invalidPrerequisite = JSON.parse(JSON.stringify(progress));
 invalidPrerequisite.classProgress.swordsman.nodeRanks.sw_core_02 = 1;
