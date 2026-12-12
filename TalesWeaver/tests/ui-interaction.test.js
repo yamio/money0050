@@ -1,0 +1,108 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync(__dirname+'/../js/systems/ui-controller.js','utf8');
+
+class FakeElement {
+ constructor(dataset={}) {
+  this.dataset=dataset;this.children=[];this.handlers={};this.attributes={};this.style={};
+  this.className='';this.textContent='';this.disabled=false;this.hidden=false;this.value='';
+  this.classList={toggle:()=>{},add:()=>{},remove:()=>{}};
+ }
+ append(...nodes){this.children.push(...nodes);}
+ replaceChildren(...nodes){this.children=[...nodes];}
+ setAttribute(k,v){this.attributes[k]=String(v);}
+ addEventListener(name,fn){(this.handlers[name]??=[]).push(fn);}
+ click(){if(this.disabled)return;for(const fn of this.handlers.click||[])fn({target:this,currentTarget:this,preventDefault(){},stopPropagation(){}});}
+ querySelector(selector){
+  const match=selector.match(/data-skill-detail-panel="([^"]+)"/);
+  if(match)return this.find(node=>node.dataset&&node.dataset.skillDetailPanel===match[1]);
+  return null;
+ }
+ querySelectorAll(){return [];}
+ closest(){return this;}
+ find(predicate){if(predicate(this))return this;for(const child of this.children){if(child&&typeof child.find==='function'){const found=child.find(predicate);if(found)return found;}}return null;}
+}
+const ids=['classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary'];
+const roots=Object.fromEntries(ids.map(id=>[id,new FakeElement()]));
+const classSkillPanel=new FakeElement();
+const document={
+ createElement:()=>new FakeElement(),
+ getElementById:id=>roots[id]||(roots[id]=new FakeElement()),
+ querySelector:()=>null,
+ querySelectorAll:()=>[]
+};
+const progress={
+ characterId:'boris',activeClassId:null,
+ classProgress:{swordsman:{masteryLevel:10,masteryExp:0,skillPoints:3,nodeRanks:{},builds:[{buildId:'build_1',name:'配置一',activeSkills:[],activeSkillsConfigured:false}],activeBuildId:'build_1'}},
+ characterTalentProgress:{points:0}
+};
+const node={id:'sw_core_01',name:'基本斬擊',classId:'swordsman',branchId:'core',type:'active',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
+const calls=[];
+const classes={swordsman:{id:'swordsman',name:'劍士',role:'近戰輸出',masteryCap:100,branchAName:'猛攻',branchBName:'防禦'}};
+const skillTreeSystem={
+ classes,nodes:{[node.id]:node},nodesByClass:{swordsman:[node]},
+ masteryExpRequired:()=>100,
+ canInvest:(p,c,n)=>({ok:true,reason:''})
+};
+const classSkillSystem={byNode:{[node.id]:{id:'slash_1',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10}}};
+const skillEffectSystem={effects:{}};
+const ctx={window:{},document,Math,Number,Object,String,Set};
+vm.createContext(ctx);vm.runInContext(source,ctx);
+const ui=ctx.window.TalesWeaverUIController.create({
+ document,$:id=>document.getElementById(id),skillSelectElement:new FakeElement(),skillsById:{},characters:{},equipmentRoot:new FakeElement(),inventoryRoot:new FakeElement(),craftingRoot:new FakeElement(),questRoot:new FakeElement(),questTabs:new FakeElement(),achievementRoot:new FakeElement(),achievementTabs:new FakeElement(),mapRoot:new FakeElement(),bossButton:new FakeElement(),
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,
+ selectClass:id=>calls.push(['selectClass',id]),investClassNode:id=>calls.push(['invest',id]),resetClassTree:()=>calls.push(['reset']),
+ restoreClassProgress:()=>calls.push(['restore']),discardClassRecovery:()=>calls.push(['discard']),
+ state:{character:'boris',skillProgressByCharacter:{boris:progress}},
+ equipmentSlots:[],getEquipmentInstance:()=>null,getEquipmentDefinition:()=>null,equipmentQualityName:x=>x,equipmentAffixDefinitions:{},formatEquipmentStats:()=>'',equipmentInstanceStats:()=>({}),itemDefinitions:{},getCurrentHp:()=>1,setCurrentHp:()=>{},maxHp:()=>1,safeInt:(v,d)=>d,equipItem:()=>false,unequipItem:()=>false,save:()=>{},render:()=>{},toast:reason=>calls.push(['toast',reason]),pushLog:()=>{},addInventoryItem:()=>false,setInventoryNeedsRender:()=>{},craftingRecipes:[],questDefinitions:[],achievementDefinitions:[],maps:[],currentMap:()=>({}),changeMapHandler:()=>{},craftItem:()=>{},acceptQuest:()=>{},refreshDailyQuestDay:()=>{},dailyQuestCount:()=>0,updateBossButtonText:()=>{},level:()=>1,startFor:()=>({}),maxSp:()=>1,maxMp:()=>1,expNeeded:()=>1,equipmentBonuses:()=>({}),effectiveStat:()=>1,magicDefense:()=>1,attackPower:()=>1,defense:()=>1,getCurrentSp:()=>1,getCurrentMp:()=>1,getCurrentFoe:()=>null,getEnemyHp:()=>1,foeMaxHp:()=>1,monsterAffixDisplayData:()=>[],monsterRuntimeFlag:()=>false,expPenaltyLabel:()=>''
+});
+
+ui.renderSkillTree();
+assert.equal(roots.classChoiceList.children.length,1,'unselected character should see class choices');
+const classButton=roots.classChoiceList.children[0];
+assert.equal(classButton.disabled,false,'class choice must be enabled before selection');
+classButton.click();
+assert.deepEqual(calls.shift(),['selectClass','swordsman'],'real class button click must invoke selection callback');
+
+progress.activeClassId='swordsman';
+ui.renderSkillTree();
+assert.equal(roots.classChoiceList.children.length,1,'selected character should only see the locked class');
+assert.equal(roots.classChoiceList.children[0].disabled,true,'selected class button must be locked');
+const invest=roots.skillNodeList.find(el=>el.dataset&&el.dataset.nodeInvest===node.id);
+assert.ok(invest,'skill investment button should render');
+assert.equal(invest.disabled,false);
+invest.click();
+assert.deepEqual(calls.shift(),['invest',node.id],'real investment button click must invoke investment callback');
+
+const detailButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetail===node.id);
+assert.ok(detailButton,'skill detail button should render');
+const detailPanel=classSkillPanel.querySelector('[data-skill-detail-panel="sw_core_01"]');
+assert.ok(detailPanel,'skill detail panel should exist');
+assert.equal(detailPanel.hidden,true);
+classSkillPanel.handlers.click[0]({target:detailButton});
+assert.equal(detailPanel.hidden,false,'delegated skill detail click must expand details');
+assert.equal(detailButton.attributes['aria-expanded'],'true');
+classSkillPanel.handlers.click[0]({target:detailButton});
+assert.equal(detailPanel.hidden,true,'second detail click must collapse details');
+
+const branchButton=roots.skillBranchTabs.children.find(el=>el.dataset.skillBranch==='a');
+classSkillPanel.handlers.click[0]({target:branchButton});
+assert.equal(roots.skillNodeList.children.length,0,'switching to an empty branch must update rendered nodes');
+
+const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
+assert.ok(resetButton,'reset control should render when invested ranks exist');
+classSkillPanel.handlers.click[0]({target:resetButton});
+assert.deepEqual(calls.shift(),['reset'],'reset click must invoke reset callback');
+
+progress.recovery={reason:'測試異常',originalProgress:{}};
+ui.renderSkillTree();
+const restoreButton=roots.classMasterySummary.find(el=>el.dataset.saveRecovery==='restore');
+const discardButton=roots.classMasterySummary.find(el=>el.dataset.saveRecovery==='discard');
+assert.ok(restoreButton&&discardButton,'recovery controls must render');
+classSkillPanel.handlers.click[0]({target:restoreButton});
+classSkillPanel.handlers.click[0]({target:discardButton});
+assert.deepEqual(calls.splice(0),[['restore'],['discard']],'recovery controls must invoke their callbacks');
+
+console.log('UI interaction tests passed: class selection/lock, skill investment, skill details, branch navigation, reset and save recovery.');
