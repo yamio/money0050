@@ -1137,7 +1137,7 @@
         const recipe = craftingRecipes.find((entry) => entry.id === recipeId);
         if (!recipe || state.level < recipe.level) return false;
         const output = itemDefinitions[recipe.output];
-        if (!output || !output.equipSlot) return false;
+        if (!output) return false;
         if (state.gold < recipe.gold) { toast('銀幣不足，無法製作。'); return false; }
         for (const [id, quantity] of Object.entries(recipe.ingredients)) {
           if (safeInt(state.inventory[id], 0, 0, 1_000_000) < quantity) { toast('素材不足：' + itemDefinitions[id].name); return false; }
