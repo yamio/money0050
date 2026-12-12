@@ -50,6 +50,11 @@ const destroyInput = { ...common, upgradeLevel: 5 };
 let destructionRolls = [.999, 0];
 const destroyed = system.attemptUpgrade(destroyInput, { random: () => destructionRolls.shift() ?? 0 });
 assert.equal(destroyed.destroyed, true);
+const belowConditionalButAboveActual = system.attemptUpgrade(destroyInput, {
+  random: (() => { const rolls = [.999, .005]; return () => rolls.shift() ?? .005; })()
+});
+assert.equal(belowConditionalButAboveActual.destroyed, false, 'destruction chance must include failure probability');
+assert.equal(belowConditionalButAboveActual.instance.upgradeLevel, 4);
 const protectedInput = { ...common, upgradeLevel: 5 };
 let rolls = [.999, 0];
 const protectedResult = system.attemptUpgrade(protectedInput, {
