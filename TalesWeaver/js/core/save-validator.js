@@ -32,7 +32,7 @@
       }
     }
     if (value.equipmentInstances !== undefined && value.equipmentInstances !== null &&
-        (!Array.isArray(value.equipmentInstances) || value.equipmentInstances.length > 500 ||
+        (!Array.isArray(value.equipmentInstances) || value.equipmentInstances.length > 5000 ||
          value.equipmentInstances.some(instance => !isPlainRecord(instance) ||
            instance.schemaVersion !== 1 ||
            typeof instance.instanceId !== 'string' || !instance.instanceId.trim() || instance.instanceId.length > 120 ||
