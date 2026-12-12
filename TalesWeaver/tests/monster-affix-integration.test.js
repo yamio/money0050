@@ -8,6 +8,8 @@ const combatSource = fs.readFileSync(path.join(root, 'js/systems/combat-system.j
 const monsterRuntime = fs.readFileSync(path.join(root, 'js/systems/monster-runtime-system.js'), 'utf8');
 const uiSource = fs.readFileSync(path.join(root, 'js/systems/ui-controller.js'), 'utf8');
 const characterSource = fs.readFileSync(path.join(root, 'js/systems/character-system.js'), 'utf8');
+const affixGeneratorSource = fs.readFileSync(path.join(root, 'js/systems/monster-affix-system.js'), 'utf8');
+const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
 const validator = fs.readFileSync(path.join(root, 'js/core/save-validator.js'), 'utf8');
 const normalizer = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
 const affixes = fs.readFileSync(path.join(root, 'database/monster_affixes.csv'), 'utf8').replace(/^\uFEFF/, '');
@@ -15,6 +17,13 @@ const effects = fs.readFileSync(path.join(root, 'database/monster_affix_effects.
 const rows = effects.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
 const codes = new Set(rows.map(row => row[1]));
 const required = ["proc_guard_low_hp","proc_regen_per_second","proc_lifesteal","proc_element_fire","proc_slow","proc_weaken_atk","proc_stagger","proc_first_strike","proc_reflect","proc_poison","proc_silence","proc_split_on_death","proc_execute_player","proc_shield_periodic","proc_survive_lethal","proc_element_lightning","proc_weaken_def","proc_freeze","proc_summon_minion","proc_shield_low_hp","proc_haste_window","proc_element_surge","proc_dread_aura","proc_mirror_clone","proc_phase_cataclysm","proc_world_guard","proc_phase_eternal","proc_primal_elements","proc_apocalypse_summon"];
+const allRuntimeSources=[main,combatSource,monsterRuntime,characterSource,affixGeneratorSource,rewardSource].join('\n');
+const allEffectCodes=[...codes];
+assert.equal(allEffectCodes.length,43,'monster affix catalog must define 43 unique runtime effect codes');
+for(const code of allEffectCodes){
+  assert.ok(allRuntimeSources.includes(code),'effect code has no runtime implementation reference: '+code);
+}
+assert.equal(new Set(rows.map(row=>row[0])).size,60,'all 60 monster affixes must have one effect definition');
 for (const code of required) {
   assert.ok(codes.has(code), 'missing CSV effect ' + code);
   assert.ok(main.includes("'" + code + "'") || combatSource.includes("'" + code + "'") || monsterRuntime.includes("'" + code + "'") || characterSource.includes("'" + code + "'"), 'missing combat integration ' + code);
@@ -35,4 +44,4 @@ assert.match(monsterRuntime, /ratio<=\.4&&apocalypse>0/, 'apocalypse summon must
 assert.match(main, /pageWasHidden[\s\S]*simulate\(hiddenDuration, \{ offline: true \}\)/, 'background tab catch-up must use offline mode');
 const defenseBody = monsterRuntime.slice(monsterRuntime.indexOf('function applyMonsterDefenses'), monsterRuntime.indexOf('function tryMonsterSplit'));
 assert.ok(!defenseBody.includes('handlePlayerDefeat()'), 'defeat resolution must occur after incoming damage is fully applied');
-console.log('Monster affix combat integration checks passed (' + required.length + ' effects).');
+console.log('Monster affix audit passed: 60 definitions, 43 effect codes, ' + required.length + ' critical proc integrations.');
