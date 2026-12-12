@@ -690,6 +690,13 @@
           toast('需要 Lv.' + item.requiredLevel + ' 才能裝備「' + item.name + '」。');
           return false;
         }
+        const unmetRequirement = Object.entries(item.requiredStats || {})
+          .find(([stat, required]) => required > 0 && (state.stats[stat] || 0) < required);
+        if (unmetRequirement) {
+          const labels = { stab: 'STAB', hack: 'HACK', int: 'INT', def: 'DEF', agi: 'AGI', dex: 'DEX', mr: 'MR' };
+          toast('裝備需求：' + (labels[unmetRequirement[0]] || unmetRequirement[0]) + ' ' + unmetRequirement[1] + '。');
+          return false;
+        }
         const slot = item.equipSlot;
         const previousId = state.equipment[slot];
         if (previousId === itemId) { toast('這件裝備已經穿戴。'); return false; }
