@@ -256,6 +256,7 @@
         id: row.quest_id,
         name: row.name,
         description: row.description,
+        questType: String(row.quest_type || '支線'), repeatable: String(row.quest_type || '').toLowerCase() === 'repeatable', dailyLimit: Math.max(1, Math.min(10, Number(row.daily_limit) || 1)),
         type: row.target_type === 'kill_any' ? 'kill_any' : (row.target_type === 'boss' ? 'boss' : 'kill_name'),
         target: row.target_type === 'kill_name'
           ? ((monstersById[row.target_id] && monstersById[row.target_id].name) || row.target_id)
@@ -317,7 +318,7 @@
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
-        bossClears: [], mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], craftedCount: 0, bossKills: 0, achievementsUnlocked: []
+        bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: []
       };
       const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
@@ -721,6 +722,7 @@
       }
       function save() {
         const savedAt = Date.now();
+        refreshDailyQuestDay();
         state.lastSeen = savedAt;
         state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
@@ -866,7 +868,7 @@
         let matched = false;
         if (quest.type === 'kill_any' && !foe.isBoss) matched = true;
         if (quest.type === 'kill_name' && !foe.isBoss && (foe.id === quest.target || foe.name === quest.target)) matched = true;
-        if (quest.type === 'boss' && foe.isBoss && foe.id === quest.target) matched = true;
+        if (quest.type === 'boss' && foe.isBoss && (quest.target === 'any_boss' || foe.id === quest.target)) matched = true;
         if (!matched) return;
         state.questProgress = Math.min(quest.amount, state.questProgress + 1);
         questNeedsRender = true;
@@ -880,7 +882,8 @@
           craftingNeedsRender = true; questNeedsRender = true;
           gainExp(quest.exp);
           state.completedQuests += 1;
-          if (!state.completedQuestIds.includes(quest.id)) state.completedQuestIds.push(quest.id);
+          if (quest.repeatable) state.dailyQuestCompletions[quest.id] = dailyQuestCount(quest.id) + 1;
+          else if (!state.completedQuestIds.includes(quest.id)) state.completedQuestIds.push(quest.id);
           pushLog('任務完成：「' + quest.name + '」，獲得 ' + quest.exp + ' EXP、' + quest.gold + ' G。');
           toast('任務完成：' + quest.name);
           state.activeQuestId = null;
@@ -942,6 +945,8 @@
         if (expAward > 0) gainExp(expAward);
         state.bossKills += 1;
         if (!state.bossClears.includes(foe.id)) state.bossClears.push(foe.id);
+        state.bossCooldowns = isRecord(state.bossCooldowns) ? state.bossCooldowns : {};
+        state.bossCooldowns[foe.id] = Date.now() + 24 * 60 * 60 * 1000;
         state.equipmentInstances.forEach(instance => { if (Object.values(state.equipment).includes(instance.instanceId)) instance.durability = Math.max(0, instance.durability - 5); });
         const bossDrops = awardMonsterDrops(foe);
         state.gold = Math.min(1_000_000_000_000, state.gold + economyConfig.boss_clear_bonus);
@@ -1143,6 +1148,16 @@
           }
           const silence = monsterEffectValue(target, 'proc_silence');
           if (silence > 0 && Math.random() < Math.min(.75, silence)) applyPlayerStatus('silence', 3500, .5);
+          const slow = monsterEffectValue(target, 'proc_slow');
+          if (slow > 0 && Math.random() < Math.min(.75, slow)) applyPlayerStatus('slow', 4000, .25);
+          const weakenAtk = monsterEffectValue(target, 'proc_weaken_atk');
+          if (weakenAtk > 0 && Math.random() < Math.min(.75, weakenAtk)) applyPlayerStatus('weaken_atk', 6000, Math.min(.5, weakenAtk));
+          const weakenDef = monsterEffectValue(target, 'proc_weaken_def');
+          if (weakenDef > 0 && Math.random() < Math.min(.75, weakenDef)) applyPlayerStatus('weaken_def', 6000, Math.min(.5, weakenDef));
+          const poison = monsterEffectValue(target, 'proc_poison');
+          if (poison > 0 && Math.random() < Math.min(.75, poison)) applyPlayerStatus('poison', 5000, Math.min(.05, Math.max(.01, poison)));
+          const stagger = monsterEffectValue(target, 'proc_stagger');
+          if (stagger > 0 && Math.random() < Math.min(.75, stagger)) applyPlayerStatus('freeze', 1000, .25);
           const dread = monsterEffectValue(target, 'proc_dread_aura');
           if (dread > 0) {
             const turn = monsterFlagValue('dread_turn', 'value', 0) + 1;
@@ -1334,7 +1349,8 @@
         const map = maps.find((entry) => entry.id === mapId);
         if (!map || !map.boss || state.level < map.requirement) return;
         if (currentFoe && currentFoe.isBoss && currentFoe.id === map.boss.id) { toast('首領戰已經開始。'); return; }
-        if (state.bossClears.includes(map.boss.id)) { toast('此區域首領已完成討伐。'); return; }
+        const cooldownUntil = safeInt(state.bossCooldowns && state.bossCooldowns[map.boss.id], 0, 0, Number.MAX_SAFE_INTEGER);
+        if (cooldownUntil > Date.now()) { toast('首領尚在冷卻，剩餘 ' + Math.ceil((cooldownUntil - Date.now()) / 3600000) + ' 小時。'); return; }
         state.map = map.id;
         if (!state.mapsVisited.includes(map.id)) state.mapsVisited.push(map.id);
         currentFoe = { ...map.boss, isBoss: true };
@@ -1372,9 +1388,27 @@
         save(); render();
         return true;
       }
+      function taiwanDayKey(timestamp = Date.now()) {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(timestamp));
+        const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+        return values.year + '-' + values.month + '-' + values.day;
+      }
+      function refreshDailyQuestDay() {
+        const today = taiwanDayKey();
+        if (state.dailyQuestDay !== today) {
+          state.dailyQuestDay = today;
+          state.dailyQuestCompletions = {};
+          if (state.activeQuestId) {
+            const active = questDefinitions.find(q => q.id === state.activeQuestId);
+            if (active && active.repeatable) { state.activeQuestId = null; state.questProgress = 0; }
+          }
+        }
+      }
+      function dailyQuestCount(id) { return safeInt(state.dailyQuestCompletions && state.dailyQuestCompletions[id], 0, 0, 10); }
       function acceptQuest(questId) {
+        refreshDailyQuestDay();
         const quest = questDefinitions.find((entry) => entry.id === questId);
-        if (!quest || state.activeQuestId || state.completedQuestIds.includes(questId)) return;
+        if (!quest || state.activeQuestId || (!quest.repeatable && state.completedQuestIds.includes(questId)) || (quest.repeatable && dailyQuestCount(questId) >= quest.dailyLimit)) return;
         if (state.level < (quest.requiredLevel || 1)) { toast('需要 Lv.' + quest.requiredLevel + ' 才能接受此任務。'); return; }
         state.activeQuestId = questId;
         state.questProgress = 0; questNeedsRender = true;
@@ -1522,15 +1556,19 @@
             card.append(title, meta); root.append(card);
           }
         }
+        refreshDailyQuestDay();
         questDefinitions.forEach((quest) => {
           const card = document.createElement('div'); card.className = 'feature-card';
           const title = document.createElement('div'); title.className = 'feature-title'; title.textContent = quest.name;
           const meta = document.createElement('div'); meta.className = 'feature-meta'; meta.textContent = quest.description + ' 獎勵：' + quest.exp + ' EXP、' + quest.gold + ' G。';
           const actions = document.createElement('div'); actions.className = 'feature-actions';
           const button = document.createElement('button');
-          const complete = state.completedQuestIds.includes(quest.id);
-          button.textContent = complete ? '已完成' : (state.activeQuestId === quest.id ? '進行中' : '接受任務');
-          button.disabled = complete || Boolean(state.activeQuestId) || state.level < (quest.requiredLevel || 1);
+          const complete = !quest.repeatable && state.completedQuestIds.includes(quest.id);
+          const dailyDone = quest.repeatable ? dailyQuestCount(quest.id) : 0;
+          const exhausted = quest.repeatable && dailyDone >= quest.dailyLimit;
+          meta.textContent += quest.repeatable ? ' 今日完成：' + dailyDone + '/' + quest.dailyLimit + '（台灣時間每日重置）' : '';
+          button.textContent = complete ? '已完成' : (exhausted ? '今日已完成' : (state.activeQuestId === quest.id ? '進行中' : (quest.repeatable ? '接受委託' : '接受任務')));
+          button.disabled = complete || exhausted || Boolean(state.activeQuestId) || state.level < (quest.requiredLevel || 1);
           button.dataset.questId = quest.id;
           actions.append(button); card.append(title, meta, actions); root.append(card);
         });
@@ -1566,8 +1604,10 @@
         const button = $('bossButton');
         const boss = map.boss;
         const inBossFight = Boolean(currentFoe && currentFoe.isBoss && currentFoe.id === (boss && boss.id));
-        button.disabled = !boss || state.level < map.requirement || state.bossClears.includes(boss.id) || inBossFight;
-        button.textContent = !boss ? '此區域沒有首領' : (state.bossClears.includes(boss.id) ? '已完成首領討伐' : (inBossFight ? '首領戰進行中' : '挑戰首領｜' + boss.name + ' Lv.' + boss.level));
+        const cooldownUntil = boss ? safeInt(state.bossCooldowns && state.bossCooldowns[boss.id], 0, 0, Number.MAX_SAFE_INTEGER) : 0;
+        const cooling = cooldownUntil > Date.now();
+        button.disabled = !boss || state.level < map.requirement || cooling || inBossFight;
+        button.textContent = !boss ? '此區域沒有首領' : (cooling ? '首領冷卻中｜' + Math.ceil((cooldownUntil - Date.now()) / 3600000) + ' 小時' : (inBossFight ? '首領戰進行中' : '挑戰首領｜' + boss.name + ' Lv.' + boss.level));
       }
       function renderMaps() {
         const root = $('mapList');
