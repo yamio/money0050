@@ -44,6 +44,7 @@ const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
 try{
  const baseline=actionDamage();
+ const mastery=tree.grantMasteryLevel(state.skillProgressByCharacter.boris,'swordsman');assert.equal(mastery.ok,true);state.skillProgressByCharacter.boris=mastery.progress;
  let invested=tree.investNode(state.skillProgressByCharacter.boris,'swordsman','sw_core_01');
  assert.equal(invested.ok,true);state.skillProgressByCharacter.boris=invested.progress;
  const classPassiveDamage=actionDamage();
