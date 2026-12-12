@@ -374,7 +374,7 @@
       function effectiveFoeStats(foe = currentFoe) {
         if (!foe || foe.isBoss || String(foe.monsterType || '').toUpperCase() === 'BOSS') return foe || {};
         return currentMonsterInstance && currentMonsterInstance.monsterId === foe.id
-          ? currentMonsterInstance.stats
+          ? { ...foe, ...currentMonsterInstance.stats }
           : foe;
       }
       function monsterAffixEffect(foe, effectCode) {
@@ -1068,7 +1068,7 @@
         handlePlayerDefeat();
       }
       function enemyBonusAttacks(target) {
-        if (!target || target.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== target.id) return;
+        if (!target || target.isBoss || playerDefeatedThisAction || !currentMonsterInstance || currentMonsterInstance.monsterId !== target.id) return;
         const speedBonus = Math.max(0, Math.min(2, Number(effectiveFoeStats(target).attackSpeedPct) || 0));
         if (speedBonus <= 0 || currentHp <= 0 || enemyHp <= 0) return;
         const savedCarry = monsterRuntimeFlag('attack_speed_carry');
