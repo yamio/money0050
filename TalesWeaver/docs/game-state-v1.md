@@ -603,3 +603,14 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - 新增 `tests/quest-achievement-system.test.js`，測試台灣日期、每日上限、EXP／金幣與成就防重複發獎。
 - 不變更存檔 schema、CSV 格式與既有 UI 流程。
 - 後續階段：Combat orchestration、Shop controller、UI controller。現有 shop-system.js 仍負責商店資料／規則，商店 DOM 與事件尚待抽離。
+
+
+## 16. 戰鬥／商店／UI 控制器模組化階段
+
+- 新增 `js/systems/combat-system.js`：集中處理戰鬥時間模擬、離線 Boss 保護、行動排程與 log 抑制；具體技能傷害與怪物效果仍由 main.js 既有戰鬥函式提供，後續再逐段搬移。
+- 新增 `js/systems/shop-controller.js`：負責 NPC 收購交易，交易層再次拒絕裝備（equipSlot）與不可出售物品，不能只依賴 UI 隱藏按鈕。
+- 新增 `js/systems/ui-controller.js`：接管裝備欄清單式渲染。
+- 裝備欄改為單欄清單，顯示部位、裝備名稱、品質、詞綴、耐久、素質與卸下操作。
+- 背包裝備個體沒有出售入口；NPC 商店出售清單只列可交易且非裝備的物品。
+- 不變更存檔 schema 與裝備資料格式。
+- 尚未完成：完整 Combat domain extraction（strike、retaliation、skill effects）、完整 Shop DOM／事件抽離、統一 UI render/event controller，以及 main.js 初始化收尾。
