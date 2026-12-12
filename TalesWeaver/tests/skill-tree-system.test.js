@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 
-const context = { window: { document: { getElementById: () => null } } };
+const document = { getElementById: () => null };
+const context = { document, window: { document } };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'js/data-loader.js'), 'utf8'), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'js/systems/skill-tree-system.js'), 'utf8'), context);
 const parseCSV = context.window.TalesWeaverData.parseCSV;
