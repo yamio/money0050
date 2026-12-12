@@ -515,6 +515,173 @@
         const bonus = equipmentBonuses()[key] || 0;
         return (state.stats[key] || 0) + bonus;
       }
+      function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + effectiveStat('def') * 4 + equipmentBonuses().hp; }
+      function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
+      function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
+      function attackPower() { return Math.max(1, (6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + characters[state.character].bonus + equipmentBonuses().atk) * (1 - playerStatusMagnitude('weaken_atk'))); }
+      function magicAttackPower(intScaling = 4) { return (8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk) * (1 - playerStatusMagnitude('weaken_atk')); }
+      function defense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('def') / 3) + equipmentBonuses().def) * (1 - playerStatusMagnitude('weaken_def')))); }
+      function magicDefense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef) * (1 - playerStatusMagnitude('weaken_def')))); }
+      function applyPlayerStatus(type, durationMs, magnitude = 0) {
+        const allowed = ['poison', 'slow', 'freeze', 'weaken_atk', 'weaken_def', 'silence'];
+        if (!allowed.includes(type)) return;
+        if (!Array.isArray(state.playerStatusEffects)) state.playerStatusEffects = [];
+        const existing = state.playerStatusEffects.find(effect => effect && effect.type === type);
+        if (existing) {
+          existing.remainingMs = Math.max(existing.remainingMs, durationMs);
+          existing.magnitude = Math.max(existing.magnitude, magnitude);
+        } else if (state.playerStatusEffects.length < 6) {
+          state.playerStatusEffects.push({ type, remainingMs: durationMs, magnitude, carryMs: 0 });
+        }
+        pushLog('你受到狀態效果：' + ({ poison: '中毒', slow: '緩速', freeze: '凍結', weaken_atk: '攻擊弱化', weaken_def: '防禦弱化', silence: '沉默（無法施放技能）' }[type]) + '。');
+      }
+      function playerStatusMagnitude(type) {
+        const effect = (state.playerStatusEffects || []).find(entry => entry && entry.type === type && entry.remainingMs > 0);
+        return effect ? Math.max(0, Math.min(.8, Number(effect.magnitude) || 0)) : 0;
+      }
+      function advancePlayerStatusEffects(ms) {
+        if (!Array.isArray(state.playerStatusEffects) || !state.playerStatusEffects.length) return;
+        const remaining = [];
+        for (const effect of state.playerStatusEffects) {
+          if (!effect || !Number.isFinite(effect.remainingMs) || effect.remainingMs <= 0) continue;
+          const elapsed = Math.min(ms, effect.remainingMs);
+          if (effect.type === 'poison') {
+            const total = Math.max(0, Number(effect.carryMs) || 0) + elapsed;
+            const ticks = Math.floor(total / 1000);
+            effect.carryMs = total % 1000;
+            if (ticks > 0 && currentHp > 0) {
+              const damage = Math.max(1, Math.floor(maxHp() * .01)) * ticks;
+              currentHp = Math.max(0, currentHp - damage);
+              if (!suppressLog) pushLog('中毒持續造成 ' + damage + ' 點傷害。');
+              if (currentHp <= 0) { handlePlayerDefeat(); state.playerStatusEffects = []; return; }
+            }
+          }
+          effect.remainingMs -= elapsed;
+          if (effect.remainingMs > 0) remaining.push(effect);
+          else if (!suppressLog) pushLog('狀態效果已解除：' + effect.type + '。');
+        }
+        state.playerStatusEffects = remaining;
+      }
+      function advanceResources(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return;
+        advancePlayerStatusEffects(ms);
+        const seconds = ms / 1000;
+        currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
+        currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
+        const regen = state.autoBattle ? monsterAffixEffect(currentFoe, 'proc_regen_per_second') : null;
+        const eternalRegen = state.autoBattle && monsterRuntimeFlag('phase_eternal') ? .02 : 0;
+        if ((regen || eternalRegen > 0) && enemyHp > 0) {
+          const rate = Math.max(eternalRegen, Math.min(.05, Number(regen && regen.effect_value) || 0));
+          const runtime = monsterRuntimeFlag('regen');
+          const carry = runtime && Number.isFinite(runtime.carry) ? runtime.carry : 0;
+          const total = carry + foeMaxHp() * rate * seconds;
+          const restored = Math.floor(total);
+          setMonsterRuntimeFlag('regen', { carry: total - restored });
+          if (restored > 0) enemyHp = Math.min(foeMaxHp(), enemyHp + restored);
+        }
+      }
+      function expNeeded() { return Progression.expRequired(state.level); }
+      function attackInterval() {
+        const haste = Math.min(.7, (effectiveStat('agi') + effectiveStat('dex') * .5) * .015 + Math.max(0, equipmentBonuses().attackSpeedPct));
+        const slow = playerStatusMagnitude('slow');
+        return Math.max(850, 2500 * (1 - haste) * (1 + slow));
+      }
+      function save() {
+        const savedAt = Date.now();
+        refreshDailyQuestDay();
+        state.lastSeen = savedAt;
+        state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
+        state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
+        state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
+        state.playerStatusEffects = Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects.slice(0, 6) : [];
+        state.equipmentInstances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances.slice(0, 5000) : [];
+        state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
+        const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
+        state.foeIndex = currentFoeIndex >= 0 ? currentFoeIndex : null;
+        state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(foeMaxHp(), enemyHp)) : foeMaxHp();
+        if (!currentFoe.isBoss && currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id) {
+          window.TalesWeaverMonsterInstance.setCurrentHp(currentMonsterInstance, enemyHp);
+          state.monsterInstance = JSON.parse(JSON.stringify(currentMonsterInstance));
+        } else {
+          currentMonsterInstance = null;
+          state.monsterInstance = null;
+        }
+        state.attackRemainder = Math.max(0, Math.min(attackInterval() - 1, attackRemainder));
+        state.currentEnemyKind = currentFoe.isBoss ? 'boss' : 'normal';
+        state.bossId = currentFoe.isBoss ? currentFoe.id : null;
+        state.bossTurn = safeInt(state.bossTurn, 0, 0, 1000000);
+        state.bossPhase = safeInt(state.bossPhase, 1, 1, 2);
+        state.bossBleedTurns = safeInt(state.bossBleedTurns, 0, 0, 3);
+        try {
+          state.saveVersion = SAVE_VERSION;
+          saveManager.write(JSON.stringify(stateStore.snapshot()));
+          lastSaveAt = savedAt;
+          $('saveState').textContent = '● 本機存檔';
+        } catch (_) {
+          $('saveState').textContent = '! 存檔失敗（儲存空間或權限不足）';
+        }
+      }
+      function pushLog(message) {
+        if (suppressLog) return;
+        const row = document.createElement('p');
+        const time = document.createElement('time');
+        time.textContent = new Date().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        row.append(time, document.createTextNode(message));
+        $('feed').prepend(row);
+        while ($('feed').children.length > 35) $('feed').lastElementChild.remove();
+      }
+      function toast(message) {
+        $('toast').textContent = message;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2100);
+      }
+      function showScreen(name) { uiController.showScreen(name); }
+      function renderCharacterChoices() {
+        pendingType = uiController.renderCharacterChoices(pendingCharacter, pendingType, id => {
+          pendingCharacter = id;
+          pendingType = id === state.character ? state.startingType : 0;
+          renderCharacterChoices();
+        });
+      }
+      function renderStartingPreview() { pendingType = uiController.renderStartingPreview(pendingCharacter, pendingType); }
+      function gainExp(amount) {
+        const result = Progression.applyExperience(state.level, state.exp, amount, Progression.LEGACY_MAX_LEVEL);
+        state.exp = result.exp;
+        craftingNeedsRender = true;
+        if (!result.levelsGained) return;
+        state.level = result.level;
+        state.statPoints = Math.min(1_000_000,
+          state.statPoints + Progression.ATTRIBUTE_POINTS_PER_LEVEL);
+        currentHp = maxHp();
+        pushLog('等級提升！現在是 Lv. ' + state.level + '，獲得 3 點素質點數。');
+        toast('等級提升！Lv. ' + state.level);
+      }
+      function itemIdForDrop(name) {
+        return itemIdByName[name] || 'legacy:' + String(name).slice(0, 60);
+      }
+      function addInventoryItem(itemId,quantity){const item=itemDefinitions[itemId];if(!item||!Number.isInteger(quantity)||quantity<1)return false;if(item.equipSlot){if(state.equipmentInstances.length+quantity>5000)return false;for(let i=0;i<quantity;i++){const inst=makeEquipmentInstance(itemId);if(!inst)return false;state.equipmentInstances.push(inst);}}else{const owned=safeInt(state.inventory[itemId],0,0,1000000),max=Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;}inventoryNeedsRender=true;craftingNeedsRender=true;equipmentNeedsRender=true;return true;}
+      function formatEquipmentStats(stats) {
+        const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF', critPct: '暴擊', evasionPct: '閃避', accuracyPct: '命中', attackSpeedPct: '攻速', damageReductionPct: '減傷' };
+        return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
+          .map(([key, value]) => labels[key] + ' +' + (['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(key) ? (Math.round(value * 10000) / 100) + '%' : value)).join('／');
+      }
+      function preserveResources(action) {
+        const ratios = {
+          hp: currentHp / Math.max(1, maxHp()),
+          sp: currentSp / Math.max(1, maxSp()),
+          mp: currentMp / Math.max(1, maxMp())
+        };
+        action();
+        currentHp = Math.max(1, Math.min(maxHp(), maxHp() * ratios.hp));
+        currentSp = Math.max(0, Math.min(maxSp(), maxSp() * ratios.sp));
+        currentMp = Math.max(0, Math.min(maxMp(), maxMp() * ratios.mp));
+      }
+      function equipItem(id){const inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst);if(!inst||!item||!item.equipSlot||inst.durability<=0)return false;if(state.level<item.requiredLevel){toast('需要 Lv.'+item.requiredLevel+' 才能裝備。');return false;}const unmet=Object.entries(item.requiredStats||{}).find(([k,n])=>n>0&&(state.stats[k]||0)<n);if(unmet){toast('裝備需求不足：'+unmet[0].toUpperCase()+' '+unmet[1]);return false;}preserveResources(()=>{state.equipment[item.equipSlot]=id;});inventoryNeedsRender=true;equipmentNeedsRender=true;toast('已裝備「'+item.name+'」。');return true;}
+      function unequipItem(slot){if(!equipmentSlots.some(([s])=>s===slot)||!state.equipment[slot])return false;preserveResources(()=>{state.equipment[slot]=null;});inventoryNeedsRender=true;equipmentNeedsRender=true;return true;}
+      function upgradeEquipment(id,useProtection=false){const inst=getEquipmentInstance(id);if(!inst)return false;const row=equipmentUpgradeCosts[String(inst.upgradeLevel+1)];if(!row){toast('已達強化上限。');return false;}const mat=row.material_id,n=safeInt(row.material_count,0,0,999),gold=safeInt(row.gold_cost,0,0,1e9);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('強化所需銀幣或素材不足。');return false;}if(useProtection&&safeInt(state.inventory.basic_protection_seal,0,0,999)<1){toast('沒有普通保護符。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];if(useProtection){state.inventory.basic_protection_seal--;if(!state.inventory.basic_protection_seal)delete state.inventory.basic_protection_seal;}const result=equipmentSystem.attemptUpgrade(inst,{protectionId:useProtection?'basic_seal':null});const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);if(result.destroyed){state.equipmentInstances.splice(ix,1);for(const [slot] of equipmentSlots)if(state.equipment[slot]===id)state.equipment[slot]=null;}else state.equipmentInstances[ix]=result.instance;toast(result.success?'強化成功：+'+result.instance.upgradeLevel:(result.destroyed?'強化失敗，裝備破壞。':'強化失敗。'));inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
+      function repairEquipment(id){const inst=getEquipmentInstance(id);if(!inst||inst.durability>=inst.maxDurability)return false;const missing=inst.maxDurability-inst.durability,gold=Math.ceil(Number(equipmentRepairConfig.gold_base)+missing*Number(equipmentRepairConfig.gold_per_missing_durability)),mat=equipmentRepairConfig.material_id,n=Math.ceil(missing/20)*Number(equipmentRepairConfig.material_per_20_missing);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('修理所需銀幣或素材不足。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);state.equipmentInstances[ix]=equipmentSystem.repair(inst);toast('裝備已修復。');inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
+      function rollEquipmentDrop(foe){const guaranteed=state.kills%100===0,base=foe.level>=13?.015:(foe.level>=8?.01:.005);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1],id=pool.ids[Math.floor(Math.random()*pool.ids.length)],item=itemDefinitions[id];if(addInventoryItem(id,1)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];$('dropLine').textContent='取得裝備：「'+item.name+'」';pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}}
       function trackQuestKill(foe) { questSystem.trackKill(foe); }
       function checkAchievements() { achievementSystem.check(); }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
