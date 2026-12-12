@@ -1006,7 +1006,7 @@
         if (state.level < skill.requiredLevel) {
           if (showFeedback) toast('需要 Lv.' + skill.requiredLevel + ' 才能使用此技能。');
           basic();
-        } else if (skill.id === 'focus') {
+        } else if (skill.effectType === 'exp_bonus') {
           if (state.focusKillsRemaining <= 0 && hasResource) {
             if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
             lastResourceFallbackMessage = '';
@@ -1018,7 +1018,7 @@
           } else {
             basic();
           }
-        } else if (skill.id === 'quick') {
+        } else if (skill.hitCount > 1) {
           if (hasResource) {
             if (skill.resourceType === 'MP') currentMp -= skill.resourceCost; else currentSp -= skill.resourceCost;
             lastResourceFallbackMessage = '';
@@ -1026,7 +1026,7 @@
             for (let i = 0; i < skill.hitCount; i++) {
               if (currentFoe !== lockedTarget) break;
               retaliationTarget = lockedTarget;
-              strike(skill.powerMultiplier / 2, skill.type === '魔法', skill.intScaling);
+              strike(skill.powerMultiplier / skill.hitCount, skill.type === '魔法', skill.intScaling);
             }
           } else fallback(skill.resourceType);
         } else if (hasResource) {
