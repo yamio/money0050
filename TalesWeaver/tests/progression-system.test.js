@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 global.window = global;
 require('../js/systems/progression-system.js');
-const csv = fs.readFileSync(path.join(__dirname, '../database/level_progression.csv'), 'utf8').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n/);
+const csv = fs.readFileSync(path.join(__dirname, '../database/level_progression.csv'), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 const headers = csv.shift().split(',');
 const rows = csv.map(line => {
   const cells = line.split(',');
