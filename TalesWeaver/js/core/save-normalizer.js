@@ -99,7 +99,7 @@
                 rankId: typeof saved.monsterInstance.rankId === 'string' ? saved.monsterInstance.rankId : 'normal',
                 affixIds,
                 seed: saved.monsterInstance.seed,
-                stats: Object.fromEntries(['hp', 'atk', 'def', 'matk', 'mdef', 'exp', 'goldMin', 'goldMax', 'dropMultiplier']
+                stats: Object.fromEntries(['hp', 'atk', 'def', 'matk', 'mdef', 'dex', 'agi', 'accuracyPct', 'attackSpeedPct', 'evasionPct', 'critPct', 'armorPenPct', 'damagePct', 'damageReductionPct', 'exp', 'goldMin', 'goldMax', 'dropMultiplier']
                   .filter(key => Number.isFinite(saved.monsterInstance.stats[key]) && saved.monsterInstance.stats[key] >= 0)
                   .map(key => [key, saved.monsterInstance.stats[key]])),
                 currentHp: saved.monsterInstance.currentHp,
