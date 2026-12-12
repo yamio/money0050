@@ -43,10 +43,12 @@ class MemoryStorage{
 const storage=new MemoryStorage(),manager=TalesWeaverSaveManager.createSaveManager(storage,'save','backup');
 const progress=tree.createProgress('boris');
 let selected=tree.setActiveClass(progress,'swordsman');assert.equal(selected.ok,true);
-let mastery=tree.grantMasteryLevel(selected.progress,'swordsman');assert.equal(mastery.ok,true);
-let invested=tree.investNode(mastery.progress,'swordsman','sw_core_01');assert.equal(invested.ok,true);
+let mastery=selected.progress;for(let i=0;i<9;i++){const result=tree.grantMasteryLevel(mastery,'swordsman');assert.equal(result.ok,true);mastery=result.progress;}
+let invested=tree.investNode(mastery,'swordsman','sw_core_01');assert.equal(invested.ok,true);
+invested=tree.investNode(invested.progress,'swordsman','sw_core_02');assert.equal(invested.ok,true);
+invested=tree.investNode(invested.progress,'swordsman','sw_core_03');assert.equal(invested.ok,true);
 const classData=invested.progress.classProgress.swordsman;
-classData.builds[0].activeSkills=['cs_sw_core_01'];classData.builds[0].activeSkillsConfigured=true;
+classData.builds[0].activeSkills=['cs_sw_core_03'];classData.builds[0].activeSkillsConfigured=true;
 invested.progress.characterTalentProgress.points=3;
 invested.progress.characterTalentProgress.nodeRanks.boris_talent_a_01=1;
 assert.equal(tree.validateProgress(invested.progress),true);
@@ -62,9 +64,10 @@ assert.equal(manager.readPrimary(),payload);
 const reloaded=normalizer.normalize(JSON.parse(manager.readPrimary()));
 const restored=reloaded.skillProgressByCharacter.boris;
 assert.equal(restored.activeClassId,'swordsman');
-assert.equal(restored.classProgress.swordsman.masteryLevel,2);
+assert.equal(restored.classProgress.swordsman.masteryLevel,10);
 assert.equal(restored.classProgress.swordsman.nodeRanks.sw_core_01,1);
-assert.deepEqual(restored.classProgress.swordsman.builds[0].activeSkills,['cs_sw_core_01']);
+assert.equal(restored.classProgress.swordsman.nodeRanks.sw_core_03,1);
+assert.deepEqual(restored.classProgress.swordsman.builds[0].activeSkills,['cs_sw_core_03']);
 assert.equal(restored.classProgress.swordsman.builds[0].activeSkillsConfigured,true);
 assert.equal(restored.characterTalentProgress.points,3);
 assert.equal(restored.characterTalentProgress.nodeRanks.boris_talent_a_01,1);
