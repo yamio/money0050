@@ -499,16 +499,6 @@
           if (typeof uiController !== 'undefined') uiController.renderSkillTree();
           return result.pointsGranted;
         },
-        grantCharacterTalentPoints: characterLevel => {
-          const current = state.skillProgressByCharacter && state.skillProgressByCharacter[state.character];
-          if (!current) return 0;
-          const result = skillTreeSystem.grantTalentPoints(current, characterLevel);
-          if (!result.ok || result.pointsGranted <= 0) return 0;
-          state.skillProgressByCharacter[state.character] = result.progress;
-          pushLog('角色天賦成長：Lv.' + characterLevel + '，取得 ' + result.pointsGranted + ' 點天賦點數。');
-          if (typeof uiController !== 'undefined') uiController.renderSkillTree();
-          return result.pointsGranted;
-        },
         pushLog, toast, getSuppressLog: () => suppressLog, setDropLine: value => { $('dropLine').textContent = value; },
         trackQuestKill: foe => questSystem.trackKill(foe), checkAchievements: () => achievementSystem.check()
       });
