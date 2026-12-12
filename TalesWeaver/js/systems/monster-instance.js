@@ -27,6 +27,10 @@
     const stats = isRecord(generated.stats) ? clone(generated.stats) : {};
     const baseHp = Math.max(1, finiteInt(stats.hp, finiteInt(definition.hp, 1)));
     const currentHp = Math.max(0, Math.min(baseHp, finiteInt(options.currentHp ?? generated.currentHp, baseHp)));
+    const goldMin = Math.max(0, finiteInt(stats.goldMin, finiteInt(definition.goldMin ?? definition.gold_min, 0)));
+    const goldMax = Math.max(goldMin, finiteInt(stats.goldMax, finiteInt(definition.goldMax ?? definition.gold_max, goldMin)));
+    const rewardGold = Math.max(goldMin, Math.min(goldMax,
+      finiteInt(options.rewardGold ?? generated.rewardGold, goldMin)));
 
     return {
       schemaVersion: VERSION,
@@ -37,8 +41,7 @@
       seed,
       stats: { ...stats, hp: baseHp },
       currentHp,
-      rewardGold: Math.max(0, Math.min(Math.max(0, finiteInt(stats.goldMax, finiteInt(definition.goldMax ?? definition.gold_max, 0))),
-        finiteInt(options.rewardGold ?? generated.rewardGold, finiteInt(stats.goldMin, finiteInt(definition.goldMin ?? definition.gold_min, 0))))),
+      rewardGold,
       runtimeEffects: Array.isArray(options.runtimeEffects) ? clone(options.runtimeEffects) : [],
       createdAt: finiteInt(options.createdAt, Date.now())
     };
