@@ -38,6 +38,16 @@ function renderShop(){
     const details=[item.category,'需求 Lv.'+item.requiredLevel,stats.length?'裝備數值：'+stats.join('、'):'裝備數值：無額外加成',requirements.length?'能力需求：'+requirements.join('、'):''].filter(Boolean);
     meta.textContent=details.join('｜')+'｜'+item.description;
    }
+   if(item.equipSlot){
+    const comparison=document.createElement('div');comparison.className='feature-meta shop-equipment-comparison';
+    const equippedId=state.equipment&&state.equipment[item.equipSlot],equipped=equippedId&&(state.equipmentInstances||[]).find(inst=>inst.instanceId===equippedId);
+    if(equipped){
+     const current=equipmentInstanceStats(equipped)||{},labels={atk:'ATK',matk:'MATK',def:'DEF',mdef:'MDEF',hp:'HP',sp:'SP',mp:'MP',stab:'STAB',hack:'HACK',int:'INT',dex:'DEX',agi:'AGI',mr:'MR'};
+     const delta=Object.keys(labels).map(key=>({key,value:(Number(item.stats&&item.stats[key])||0)-(Number(current[key])||0)})).filter(x=>x.value!==0);
+     comparison.textContent='基礎素質對比 '+(getEquipmentDefinition(equipped)?.name||'目前裝備')+'：'+(delta.length?delta.map(x=>(x.value>0?'+':'')+x.value+' '+labels[x.key]).join('、'):'基礎素質相同')+'。購買後的品質、強化與隨機詞綴可能改變最終結果。';
+    }else comparison.textContent='此部位目前空缺。購買後將產生隨機品質與詞綴。';
+    card.append(comparison);
+   }
    const actions=document.createElement('div');actions.className='feature-actions';[1,5].forEach(quantity=>{const button=document.createElement('button');button.type='button';button.dataset.shopBuy=entry.itemId;button.dataset.quantity=String(quantity);button.textContent='購買 ×'+quantity;const owned=entry.itemId==='health_potion'?state.potions:safeInt(state.inventory[entry.itemId],0,0,1000000);const cap=entry.itemId==='health_potion'?99:item.maxStack;button.disabled=state.gold<entry.buyPrice*quantity||owned+quantity>cap;actions.append(button);});card.append(title,meta,actions);catalog.append(card);
   });
   if(!stock.length){const empty=document.createElement('div');empty.className='feature-empty';empty.textContent='目前等級沒有可購買的商品。';catalog.append(empty);}
