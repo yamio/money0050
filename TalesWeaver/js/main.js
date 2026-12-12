@@ -698,6 +698,7 @@
       function updateBossButton() { uiController.updateBossButton(); }
       const uiController = window.TalesWeaverUIController.create({
         document, $: id => $(id), skillSelectElement: $('skillSelect'), skillsById, characters,
+        classSkillPanel: $('classSkillPanel'), skillTreeSystem, classSkillSystem,
         equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
         craftingRoot: $('craftingList'), questRoot: $('questList'), questTabs: $('questTabs'),
         achievementRoot: $('achievementList'), achievementTabs: $('achievementTabs'),
@@ -714,6 +715,55 @@
         getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
         getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag,
         expPenaltyLabel,
+        selectClass: classId => {
+          const current = state.skillProgressByCharacter[state.character];
+          const result = skillTreeSystem.setActiveClass(current, classId);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          state.classSkillCooldowns = {};
+          pushLog('已切換職業：' + skillTreeSystem.classes[classId].name + '。各職業熟練度與技能配置分開保存。');
+          save(); render(); uiController.renderSkillTree();
+        },
+        investClassNode: nodeId => {
+          const current = state.skillProgressByCharacter[state.character], classId = current.activeClassId;
+          if (!classId) return;
+          const result = skillTreeSystem.investNode(current, classId, nodeId);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          pushLog('技能節點「' + skillTreeSystem.nodes[nodeId].name + '」提升至 Rank ' + result.rank + '。');
+          save(); render(); uiController.renderSkillTree();
+        },
+        resetClassTree: () => {
+          const current = state.skillProgressByCharacter[state.character], classId = current.activeClassId;
+          if (!classId) return;
+          if (!window.confirm('確定重置「' + skillTreeSystem.classes[classId].name + '」技能樹？已投入技能點會全數返還。')) return;
+          const result = skillTreeSystem.resetClassTree(current, classId);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          pushLog('已重置職業技能樹，返還 ' + result.refunded + ' 點技能點。');
+          save(); render(); uiController.renderSkillTree();
+        },
+        toggleBuildSkill: skillId => {
+          const current = state.skillProgressByCharacter[state.character], classId = current.activeClassId;
+          if (!classId) return;
+          const data = current.classProgress[classId], build = data.builds.find(item => item.buildId === data.activeBuildId);
+          const skill = classSkillSystem.getSkill(skillId);
+          if (!build || !skill || skill.classId !== classId || !(Number(data.nodeRanks[skill.nodeId]) > 0)) return;
+          build.activeSkillsConfigured = true;
+          const index = build.activeSkills.indexOf(skillId);
+          if (index >= 0) build.activeSkills.splice(index, 1); else build.activeSkills.push(skillId);
+          save(); render(); uiController.renderSkillTree();
+        },
+        moveBuildSkill: (skillId, direction) => {
+          const current = state.skillProgressByCharacter[state.character], classId = current.activeClassId;
+          if (!classId) return;
+          const data = current.classProgress[classId], build = data.builds.find(item => item.buildId === data.activeBuildId);
+          if (!build) return;
+          const index = build.activeSkills.indexOf(skillId), next = index + (direction === 'up' ? -1 : 1);
+          if (index < 0 || next < 0 || next >= build.activeSkills.length) return;
+          [build.activeSkills[index], build.activeSkills[next]] = [build.activeSkills[next], build.activeSkills[index]];
+          save(); render(); uiController.renderSkillTree();
+        },
         updateBossButtonText: (boss, inBossFight) => {
           const cooldownUntil = boss ? safeInt(state.bossCooldowns && state.bossCooldowns[boss.id], 0, 0, Number.MAX_SAFE_INTEGER) : 0;
           const cooling = cooldownUntil > Date.now();
@@ -753,7 +803,7 @@
         confirmCharacter: () => {
           applyBuild(pendingCharacter, pendingType); attackRemainder = 0; gameStarted = true; lastTick = Date.now();
           pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
-          render(); save(); showScreen('game');
+          render(); uiController.renderSkillTree(); save(); showScreen('game');
         },
         exportSave: () => {
           save(); const payload = saveManager.readPrimary();
@@ -778,7 +828,7 @@
         },
         toggleBattle: () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
         manualAttack: attackNow,
-        characterChange: value => { applyBuild(value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); },
+        characterChange: value => { applyBuild(value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); uiController.renderSkillTree(); },
         skillChange: () => { state.skill = 'class_auto'; attackRemainder = 0; pushLog('已切換為職業技能自動施放。'); save(); render(); },
         allocateStat: stat => {
           if (!state.statPoints) return;
@@ -815,6 +865,7 @@
       renderMaps();
       equipmentNeedsRender = true;
       render();
+      uiController.renderSkillTree();
       save();
       showScreen('start');
       setInterval(() => {
