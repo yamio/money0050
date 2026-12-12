@@ -124,6 +124,9 @@ assert.match(uiControllerSource, /invest\.addEventListener\('click'/, 'skill inv
 assert.match(uiControllerSource, /investClassNode\(node\.id\)/, 'direct investment handler must invoke the investment callback');
 assert.match(uiControllerSource, /invest\.addEventListener\('click'/, 'investment clicks must be bound directly to each investment button');
 assert.match(uiControllerSource, /investClassNode\(node\.id\)/, 'investment buttons must invoke the class node investment callback');
+assert.match(uiControllerSource, /classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,/, 'UI controller must receive the reset callback');
+assert.match(uiControllerSource, /else if\(target\.dataset\.skillReset\)resetClassTree\(\)/, 'reset button must invoke the injected reset callback directly');
+assert.doesNotMatch(uiControllerSource, /h\.resetClassTree\(\)/, 'reset button must not call a callback absent from the event-handler object');
 assert.doesNotMatch(uiControllerSource, /target\.dataset\.nodeInvest/, 'investment must not depend on the removed delegated click handler');
 assert.match(uiControllerSource, /function createSkillDetail\(/, 'skill tree must provide expandable detailed descriptions for every node');
 assert.match(uiControllerSource, /dataset\.skillDetail=node\.id/, 'every skill node must expose a details control');
