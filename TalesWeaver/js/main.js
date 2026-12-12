@@ -761,8 +761,8 @@
         return true;
       }
       function rollEquipmentDrop(foe) {
-        const guaranteed = state.kills % 20 === 0;
-        const chance = foe.level >= 13 ? .05 : (foe.level >= 8 ? .04 : .03);
+        const guaranteed = state.kills % 100 === 0;
+        const chance = foe.level >= 13 ? .015 : (foe.level >= 8 ? .01 : .005);
         if (!guaranteed && Math.random() >= chance) return;
         const pool = equipmentDropPools.find((entry) => foe.level <= entry.maxFoeLevel) || equipmentDropPools[equipmentDropPools.length - 1];
         const itemId = pool.ids[Math.floor(Math.random() * pool.ids.length)];
