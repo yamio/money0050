@@ -701,9 +701,9 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 `skillProgressByCharacter` 按角色 ID 保存技能進度。每個角色資料包含：
 - `characterId`、`activeClassId`。
 - `classProgress[classId]`：`masteryLevel`、`masteryExp`、未使用 `skillPoints`、`nodeRanks`、兩組 Build 與目前 Build ID。
-- `characterTalentProgress`：角色天賦點數與節點階級。
+- `characterTalentProgress`：`points`（可用天賦點）、`earnedPoints`（累計取得點數）與 `nodeRanks`（天賦節點階級）。
 
-每個角色的職業熟練度及天賦分開保存。新角色初始沒有選定職業；所有職業熟練度從 Lv.1、0 技能點開始。職業每升一級取得 1 點，故 Lv.100 最多取得 99 點。角色天賦點數來源尚未定案，初始為 0。
+每個角色的職業熟練度及天賦分開保存。新角色初始沒有選定職業；所有職業熟練度從 Lv.1、0 技能點開始。職業每升一級取得 1 點，故 Lv.100 最多取得 99 點。角色天賦點數由獨立 `character_talent_progression.csv` 管理：每達角色等級 10 的倍數取得 1 點，Lv.200 累計 20 點。
 
 ### 19.3 舊存檔相容
 
@@ -728,7 +728,7 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 
 Build 的 `activeSkills` 保存技能 ID 順序；新增 `activeSkillsConfigured` 布林欄位區分「未自訂，依資料表優先序輪替」與「玩家自訂清單」。自訂清單為空時不施放職業主動技能。舊存檔缺少此欄位時視為未自訂，不影響舊 Build。
 
-暫行限制：職業熟練度 EXP 來源／曲線、轉職金幣費用、技能重置費用、角色天賦點來源及第二組 Build 切換尚未定案或完成；目前職業切換與技能重置不收費，僅屬過渡 UI 行為。
+暫行限制：職業熟練度 EXP 來源／曲線、轉職金幣費用、技能重置費用及第二組 Build 切換尚未定案或完成；目前職業技能樹與角色天賦重置均返還已投入點數，不收費。
 
 
 ## 22. 職業熟練度經驗與技能點取得
@@ -748,3 +748,28 @@ HTML 新增標題列快速跳轉至職業技能樹，面板移至左側欄首位
 - `characterSelectionLocked` 必須寫入玩家存檔。新遊戲初始值為 `false`，確認角色與型態後改為 `true`。
 - 舊版存檔與未帶鎖定欄位的匯入存檔，一律視為已完成初始角色選擇並遷移為鎖定，避免舊玩家重新選角造成角色屬性與裝備資料不一致。
 - 職業鎖定由技能樹系統 API 再次驗證，不只依賴 UI 隱藏或停用按鈕。
+
+
+## 24. 角色專屬天賦成長系統（第一版）
+
+### 24.1 獨立天賦點數表
+
+- 新增唯讀資料表 `database/character_talent_progression.csv`，包含角色 Lv.1～200 共 200 筆。
+- 欄位：`character_level`、`points_awarded`、`cumulative_points`。
+- 每逢角色等級 10、20、30……200，取得 1 點角色天賦點；Lv.200 累計 20 點。
+- 天賦點與職業熟練度技能點、角色自由屬性點完全分離。
+- 天賦點在角色升級時由 Reward System 發放；依累計總額差額結算，重複檢查同一等級不會重複發點。
+
+### 24.2 投資、重置與效果
+
+- 每位角色有獨立 A／B 兩條天賦分支，各 4 個節點；每節點最高 Rank 3。
+- 投資需同時滿足角色等級、天賦點數、節點階級及前置天賦條件。
+- 天賦重置會返還全部已投入點數，保留累計取得點數；目前不收取金幣或材料。
+- 天賦效果由 `skill_effects.csv` 定義，經 Skill Effect System 聚合至角色屬性；實際戰鬥傷害整合測試確認角色天賦及職業被動可影響 Combat System 的實際傷害。
+
+### 24.3 存檔相容
+
+- `characterTalentProgress` 新增 `earnedPoints`，用來驗證可用點數與已投資成本的總帳一致：`points + investedTalentCost = earnedPoints`。
+- 舊存檔缺少 `earnedPoints` 時，依當前角色等級的累計天賦表補算；已投資成本會先扣除，避免重複發點。
+- 舊存檔缺少角色技能進度時，也會依角色等級初始化應得天賦點。
+- SAVE_VERSION 維持 3，不要求玩家重新開始。
