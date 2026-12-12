@@ -16,8 +16,8 @@ assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must n
 assert.match(uiControllerSource, /skillSelectElement\.addEventListener\('change'/, 'UI controller must bind events to the injected skill selector element');
 assert.doesNotMatch(uiControllerSource, /getElementById\('skillSelectElement'\)/, 'skillSelectElement is a JavaScript binding, not a DOM id');
 assert.match(uiControllerSource, /skillSelectElement\.value\s*=\s*state\.skill/, 'renderGame must use the injected skill selector element');
-const htmlIds = new Set([...htmlSource.matchAll(/\\bid=[\"']([^\"']+)[\"']/g)].map(match => match[1]));
-for (const match of uiControllerSource.matchAll(/\\$\\([\"']([^\"']+)[\"']\\)/g)) {
+const htmlIds = new Set([...htmlSource.matchAll(/id="([^"]+)"/g)].map(match => match[1]));
+for (const match of uiControllerSource.matchAll(/\$\('([^']+)'\)/g)) {
   assert.ok(htmlIds.has(match[1]), `UI controller references missing HTML element #${match[1]}`);
 }
 assert.doesNotMatch(mainSource, /\bconst\s+changeMap\b/, 'main must not retain a lexical changeMap binding');
