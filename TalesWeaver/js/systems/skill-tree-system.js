@@ -260,6 +260,12 @@
 
     function setActiveClass(progress, classId) {
       if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
+      if (!progress || !classes[progress.activeClassId] && progress.activeClassId !== null) {
+        return { ok: false, reason: '目前職業進度無效。' };
+      }
+      if (progress.activeClassId && progress.activeClassId !== classId) {
+        return { ok: false, reason: '職業已選定，無法更改。' };
+      }
       const next = cloneProgress(progress);
       next.activeClassId = classId;
       return { ok: true, progress: next };
