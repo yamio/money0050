@@ -16,7 +16,7 @@ const nodes = parseCSV(read('skill_tree.csv'));
 const talents = parseCSV(read('character_talents.csv'));
 const masteryProgression = parseCSV(read('class_mastery_progression.csv'));
 const system = context.window.TalesWeaverSkillTreeSystem.create({
-  classes, nodes, talents, masteryProgression,
+  classes, nodes, talents, masteryProgression, talentProgression: parseCSV(read('character_talent_progression.csv')),
   characterIds: ['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']
 });
 
@@ -184,6 +184,7 @@ assert.equal(system.validateProgress(progress), true);
 
 const talentProgress = system.createProgress('boris', 'swordsman');
 talentProgress.characterTalentProgress.points = 2;
+talentProgress.characterTalentProgress.earnedPoints = 2;
 const talentA1 = system.investTalent(talentProgress, 10, 'boris_talent_a_01');
 assert.equal(talentA1.ok, true);
 const talentA2 = system.investTalent(talentA1.progress, 10, 'boris_talent_a_02');
