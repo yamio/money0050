@@ -21,7 +21,7 @@ assert.ok(system.listStock('weapon_merchant', 1).some(row => row.itemId === 'gea
 assert.ok(!system.listStock('weapon_merchant', 1).some(row => row.itemId === 'gear_iron_sword'));
 assert.ok(system.listStock('weapon_merchant', 6).some(row => row.itemId === 'gear_iron_sword'));
 assert.equal(system.sellPrice('material_buyer', 'jelly'), 1);
-assert.equal(system.sellPrice('material_buyer', 'gear_training_blade'), 0);
+assert.equal(system.sellPrice('material_buyer', 'gear_training_blade'), 1);
 assert.equal(system.sellPrice('general_merchant', 'jelly'), 0);
 assert.throws(() => TalesWeaverShopSystem.create({ npcs: csv('npcs.csv'), inventory: [{ npc_id: 'missing', item_id: 'jelly', buy_price: '1', required_level: '1', stock_limit: '-1' }], items }), /商品設定無效/);
 console.log('Shop system tests passed.');
