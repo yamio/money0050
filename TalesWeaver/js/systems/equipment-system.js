@@ -59,7 +59,9 @@
 
     function generateInstance(definition, options = {}) {
       const random = typeof options.random === 'function' ? options.random : Math.random;
+      const itemLevel = clamp(Math.floor(num(options.level, 1)), 1, 200);
       const qualityWeights = Object.values(qualities)
+        .filter(row => num(row.min_level, 1) <= itemLevel && num(row.max_level, 200) >= itemLevel)
         .map(row => [id(row.quality_id), Math.max(0, num(row.drop_weight))])
         .filter(([qualityId, weight]) => qualities[qualityId] && weight > 0);
       const total = qualityWeights.reduce((sum, row) => sum + row[1], 0);
@@ -73,8 +75,8 @@
       const min = Math.max(0, Math.floor(num(quality.affix_min)));
       const max = Math.max(min, Math.floor(num(quality.affix_max)));
       const eligible = Object.values(affixes).filter(affix =>
-        num(affix.min_level, 1) <= num(options.level, 1) &&
-        num(affix.max_level, 200) >= num(options.level, 1));
+        num(affix.min_level, 1) <= itemLevel &&
+        num(affix.max_level, 200) >= itemLevel);
       const selected = [];
       const pool = eligible.slice();
       const count = min + Math.floor(clamp(num(random()), 0, .999999999) * (max - min + 1));
@@ -87,7 +89,10 @@
           if (pick < 0) { chosen = affix; break; }
         }
         selected.push(id(chosen.affix_id));
-        pool.splice(pool.indexOf(chosen), 1);
+        const selectedStat = id(chosen.stat);
+        for (let index = pool.length - 1; index >= 0; index--) {
+          if (id(pool[index].stat) === selectedStat) pool.splice(index, 1);
+        }
       }
       const unique = options.instanceId || ('eq-' + Date.now().toString(36) + '-' + Math.floor(clamp(num(random()), 0, .999999999) * 0x7fffffff).toString(36));
       return createInstance(definition, { ...options, instanceId: unique, quality: qualityId, affixes: selected });
