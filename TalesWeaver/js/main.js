@@ -494,7 +494,8 @@
         const inRange = map.foes.filter((foe) => foe.level >= (map.minLevel || 1) && foe.level <= (map.maxLevel || 99));
         const candidates = inRange.filter((foe) => foe.level <= state.level + 3);
         const pool = candidates.length ? candidates : (inRange.length ? inRange : map.foes);
-        return pool[Math.floor(Math.random() * pool.length)];
+        const selected = pool[Math.floor(Math.random() * pool.length)];
+        return { ...selected, gold: selected.goldMin + Math.floor(Math.random() * (selected.goldMax - selected.goldMin + 1)) };
       }
       function expMultiplierFor(foeLevel) {
         const gap = state.level - foeLevel;
@@ -762,6 +763,28 @@
           toast('成就解鎖：' + achievement.name);
         });
       }
+      function awardMonsterDrops(foe) {
+        const ids = Array.isArray(foe.dropItemIds) ? foe.dropItemIds : (foe.dropItemId ? [foe.dropItemId] : []);
+        const rates = Array.isArray(foe.dropRates) ? foe.dropRates : [foe.dropRate || 0];
+        const acquired = [];
+        ids.forEach((itemId, index) => {
+          const rate = Math.max(0, Math.min(1, Number(rates[index] ?? rates[0]) || 0));
+          if (!itemId || Math.random() >= rate) return;
+          const itemMeta = itemDefinitions[itemId];
+          if (!itemMeta) {
+            pushLog('掉落資料錯誤：找不到物品 ' + itemId + '。');
+            return;
+          }
+          if (addInventoryItem(itemId, 1)) {
+            acquired.push(itemMeta.name);
+            $('dropLine').textContent = '拾獲了「' + itemMeta.name + '」';
+            pushLog('拾獲道具：' + itemMeta.name + '。');
+          } else {
+            pushLog('「' + itemMeta.name + '」已達堆疊上限，未能拾取。');
+          }
+        });
+        return acquired;
+      }
       function defeatBoss(foe) {
         const map = currentMap();
         const expRate = expMultiplierFor(foe.level);
@@ -773,10 +796,10 @@
         if (expAward > 0) gainExp(expAward);
         state.bossKills += 1;
         if (!state.bossClears.includes(foe.id)) state.bossClears.push(foe.id);
-        const coreAdded = addInventoryItem('boss_core', 1);
+        const bossDrops = awardMonsterDrops(foe);
         state.gold = Math.min(1_000_000_000_000, state.gold + 350);
         state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
-        pushLog('首領「' + foe.name + '」已被擊敗，' + (coreAdded ? '取得首領核心' : '背包已滿，未能取得首領核心') + '，並獲得額外 350 G。');
+        pushLog('首領「' + foe.name + '」已被擊敗，' + (bossDrops.length ? '取得 ' + bossDrops.join('、') : '未取得掉落物') + '，並獲得額外 350 G。');
         toast('首領討伐成功！');
         trackQuestKill(foe);
         checkAchievements();
@@ -795,16 +818,7 @@
         const expAward = Math.floor(foe.exp * expRate * expBonus);
         if (expAward > 0) gainExp(expAward);
         else if (!suppressLog) toast('等級差距過大，沒有獲得經驗值。');
-        if (foe.dropItemId && Math.random() < foe.dropRate) {
-          const itemId = foe.dropItemId;
-          const itemMeta = Object.prototype.hasOwnProperty.call(itemDefinitions, itemId) ? itemDefinitions[itemId] : null;
-          if (itemMeta && addInventoryItem(itemId, 1)) {
-            $('dropLine').textContent = '拾獲了「' + itemMeta.name + '」';
-            pushLog('拾獲道具：' + itemMeta.name + '。');
-          } else if (itemMeta) {
-            pushLog('「' + itemMeta.name + '」已達堆疊上限，未能拾取。');
-          }
-        }
+        awardMonsterDrops(foe);
         if (state.kills % 5 === 0) {
           const coin = 10 + Math.floor(Math.random() * 16);
           state.gold = Math.min(1_000_000_000_000, state.gold + coin);
@@ -821,7 +835,8 @@
       function strike(multiplier, isMagic) {
         const foe = currentFoe;
         const basePower = isMagic ? magicAttackPower() : attackPower();
-        let damage = Math.max(1, Math.floor(basePower * multiplier * (.9 + Math.random() * .2)));
+        const targetDefense = isMagic ? (Number(foe.mdef) || 0) : (Number(foe.def) || 0);
+        let damage = Math.max(1, Math.floor(basePower * multiplier * (.9 + Math.random() * .2) - targetDefense));
         if (foe.isBoss && state.bossTurn > 0 && state.bossTurn % 4 === 3) {
           damage = Math.max(1, Math.floor(damage * .7));
           if (!suppressLog) $('battleStatus').textContent = '首領架起護盾，你造成 ' + damage + ' 點傷害。';
