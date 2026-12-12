@@ -48,6 +48,7 @@ const skillTreeSystem={
 };
 const classSkillSystem={byNode:{[node.id]:{id:'slash_1',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10}}};
 const skillEffectSystem={effects:{}};
+classSkillPanel.append(...Object.values(roots));
 const ctx={window:{},document,Math,Number,Object,String,Set};
 vm.createContext(ctx);vm.runInContext(source,ctx);
 const ui=ctx.window.TalesWeaverUIController.create({
@@ -60,6 +61,7 @@ const ui=ctx.window.TalesWeaverUIController.create({
 });
 
 ui.renderSkillTree();
+ui.bindGameEvents({});
 assert.equal(roots.classChoiceList.children.length,1,'unselected character should see class choices');
 const classButton=roots.classChoiceList.children[0];
 assert.equal(classButton.disabled,false,'class choice must be enabled before selection');
@@ -78,22 +80,24 @@ assert.deepEqual(calls.shift(),['invest',node.id],'real investment button click 
 
 const detailButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetail===node.id);
 assert.ok(detailButton,'skill detail button should render');
-const detailPanel=classSkillPanel.querySelector('[data-skill-detail-panel="sw_core_01"]');
+const detailPanel=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetailPanel==='sw_core_01');
 assert.ok(detailPanel,'skill detail panel should exist');
 assert.equal(detailPanel.hidden,true);
-classSkillPanel.handlers.click[0]({target:detailButton});
+classSkillPanel.handlers.click.at(-1)({target:detailButton});
 assert.equal(detailPanel.hidden,false,'delegated skill detail click must expand details');
 assert.equal(detailButton.attributes['aria-expanded'],'true');
-classSkillPanel.handlers.click[0]({target:detailButton});
+classSkillPanel.handlers.click.at(-1)({target:detailButton});
 assert.equal(detailPanel.hidden,true,'second detail click must collapse details');
 
 const branchButton=roots.skillBranchTabs.children.find(el=>el.dataset.skillBranch==='a');
-classSkillPanel.handlers.click[0]({target:branchButton});
+classSkillPanel.handlers.click.at(-1)({target:branchButton});
 assert.equal(roots.skillNodeList.children.length,0,'switching to an empty branch must update rendered nodes');
 
+progress.classProgress.swordsman.nodeRanks[node.id]=1;
+ui.renderSkillTree();
 const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
 assert.ok(resetButton,'reset control should render when invested ranks exist');
-classSkillPanel.handlers.click[0]({target:resetButton});
+classSkillPanel.handlers.click.at(-1)({target:resetButton});
 assert.deepEqual(calls.shift(),['reset'],'reset click must invoke reset callback');
 
 progress.recovery={reason:'測試異常',originalProgress:{}};
@@ -101,8 +105,8 @@ ui.renderSkillTree();
 const restoreButton=roots.classMasterySummary.find(el=>el.dataset.saveRecovery==='restore');
 const discardButton=roots.classMasterySummary.find(el=>el.dataset.saveRecovery==='discard');
 assert.ok(restoreButton&&discardButton,'recovery controls must render');
-classSkillPanel.handlers.click[0]({target:restoreButton});
-classSkillPanel.handlers.click[0]({target:discardButton});
+classSkillPanel.handlers.click.at(-1)({target:restoreButton});
+classSkillPanel.handlers.click.at(-1)({target:discardButton});
 assert.deepEqual(calls.splice(0),[['restore'],['discard']],'recovery controls must invoke their callbacks');
 
 console.log('UI interaction tests passed: class selection/lock, skill investment, skill details, branch navigation, reset and save recovery.');
