@@ -84,7 +84,7 @@
       const selected = [];
       const pool = eligible.slice();
       const count = min + Math.floor(clamp(num(random()), 0, .999999999) * (max - min + 1));
-      const useGeneral=!!slot&&generalEligible.length>0&&count>0&&num(random())<0.35;
+      const useGeneral=!!slot&&generalEligible.length>0&&(count>=5||(count===4&&num(random())<0.35));
       const primaryTarget=Math.max(0,count-(useGeneral?1:0)),stackGroups=new Set();
       while (selected.length < primaryTarget && pool.length) {
         const weightTotal = pool.reduce((sum, affix) => sum + Math.max(0, num(affix.weight, 1)), 0);
