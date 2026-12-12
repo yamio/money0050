@@ -279,7 +279,7 @@
         crafted_count: st => st.craftedCount,
         boss_kills: st => st.bossKills,
         boss_clears: st => st.bossClears.length,
-        completed_quests: st => st.completedQuests
+        completed_quests: st => Array.isArray(st.completedQuestIds) ? st.completedQuestIds.length : 0
       };
       const achievementDefinitions = achievementRows.map(row => {
         const metric = achievementMetric[row.condition_type];
@@ -880,11 +880,12 @@
             else pushLog('任務物品獎勵未能放入背包：' + rewardItem.name + '。');
           }
           craftingNeedsRender = true; questNeedsRender = true;
-          gainExp(quest.exp);
+          const questExp = quest.repeatable ? Math.floor(quest.exp * Math.min(5, Math.max(1, state.level / 20))) : quest.exp;
+          gainExp(questExp);
           state.completedQuests += 1;
           if (quest.repeatable) state.dailyQuestCompletions[quest.id] = dailyQuestCount(quest.id) + 1;
           else if (!state.completedQuestIds.includes(quest.id)) state.completedQuestIds.push(quest.id);
-          pushLog('任務完成：「' + quest.name + '」，獲得 ' + quest.exp + ' EXP、' + quest.gold + ' G。');
+          pushLog('任務完成：「' + quest.name + '」，獲得 ' + questExp + ' EXP、' + quest.gold + ' G。');
           toast('任務完成：' + quest.name);
           state.activeQuestId = null;
           state.questProgress = 0;
