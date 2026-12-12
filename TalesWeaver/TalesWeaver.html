@@ -158,13 +158,14 @@
     .achievement-tabs button.active { color: #fff; background: #548d86; border-color: #548d86; font-weight: 800; }
     .feature-empty { color: var(--muted); font-size: 10px; }
     .inventory-list { display: grid; gap: 7px; min-height: 25px; }
-    .equipment-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .equipment-slot { display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0; min-height: 86px; padding: 9px; border: 1px solid #d4dfd7; border-radius: 5px; background: #fbfcf8; }
-    .equipment-slot-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .equipment-slot-label { color: var(--muted); font-size: 9px; font-weight: 700; }
+    .equipment-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
+    .equipment-slot { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: start; gap: 9px; min-width: 0; padding: 9px 5px; border: 0; border-bottom: 1px solid #d4dfd7; background: transparent; }
+    .equipment-slot-header { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+    .equipment-slot-label { color: var(--muted); font-size: 10px; font-weight: 800; }
+    .equipment-slot-info { min-width: 0; display: grid; gap: 3px; }
     .equipment-slot-name { color: #76572a; font-size: 11px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
-    .equipment-slot-bonus { color: var(--muted); font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
-    .equipment-slot button { flex: 0 0 auto; padding: 3px 7px; font-size: 9px; }
+    .equipment-slot-bonus { color: var(--muted); font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+    .equipment-slot button { padding: 3px 7px; font-size: 9px; }
     .equipment-note { margin-top: 8px; color: var(--muted); font-size: 9px; }
     .inventory-item { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; align-items: start; padding: 7px 8px; border: 1px solid #d4dfd7; background: #fbfcf8; }
     .item-name { color: #76572a; font-size: 10px; font-weight: 800; }
@@ -174,7 +175,7 @@
     .item-actions .use-item { color: #38664c; border-color: #b7cfbc; background: #f2f8ef; }
     #spFill { background: #d69b36; }
     #mpFill { background: #5797d1; }
-    @media (max-width: 420px) { .inventory-item { grid-template-columns: 1fr; } .item-actions { justify-content: flex-start; } .equipment-list { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .inventory-item { grid-template-columns: 1fr; } .item-actions { justify-content: flex-start; } .equipment-slot { grid-template-columns: 64px minmax(0,1fr); gap: 7px; } }
     .empty { color: #7d918f; font-size: 10px; }
     .settings { display: grid; gap: 7px; }
     .settings label { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
@@ -412,6 +413,9 @@
    <script src="./js/systems/shop-system.js" defer></script>
    <script src="./js/systems/quest-system.js" defer></script>
    <script src="./js/systems/achievement-system.js" defer></script>
+   <script src="./js/systems/combat-system.js" defer></script>
+   <script src="./js/systems/shop-controller.js" defer></script>
+   <script src="./js/systems/ui-controller.js" defer></script>
    <script src="./js/data/boss-abilities.js" defer></script>
    <script src="./js/main.js" defer></script>
 
