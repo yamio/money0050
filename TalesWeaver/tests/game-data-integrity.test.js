@@ -240,7 +240,7 @@ assert.match(uiControllerSource, /node\.requiredMasteryLevel/, 'skill details mu
 assert.match(uiControllerSource, /node\.prerequisiteNodeId/, 'skill details must show prerequisite nodes');
 assert.match(mainSource, /classSkillPanel: \$\('classSkillPanel'\), skillTreeSystem, skillEffectSystem, classSkillSystem/, 'UI must receive actual passive effect data');
 assert.ok(htmlSource.includes('.skill-detail-panel[hidden]'), 'skill detail panels must support collapsed state');
-assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261213-46'), 'HTML must load the detailed skill UI version');
+assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261213-47'), 'HTML must load the detailed skill UI version');
 assert.match(uiControllerSource, /dataset\.buildSkill/, 'skill tree UI must expose Build rotation actions');
 assert.match(mainSource, /investClassNode:/, 'main must connect skill node investment');
 assert.match(mainSource, /selectClass:/, 'main must connect class selection');
