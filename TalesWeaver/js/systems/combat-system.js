@@ -189,7 +189,7 @@ function performSelectedSkill(showFeedback){
     const chainResource=chainSkill.resourceType==='MP'?getCurrentMp():getCurrentSp();
     if(chainResource>=chainSkill.resourceCost){
      if(chainSkill.resourceType==='MP')setCurrentMp(chainResource-chainSkill.resourceCost);else setCurrentSp(chainResource-chainSkill.resourceCost);
-     if(typeof recordClassSkillUse==='function')recordClassSkillUse(chainSkill);else advanceClassSkillTurn();
+     if(typeof recordClassSkillChainUse==='function')recordClassSkillChainUse(chainSkill);else if(typeof recordClassSkillUse==='function')recordClassSkillUse(chainSkill);
      if(chainSkill.effectType==='guard_strike'){state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,1);state.classGuardRate=Math.max(Number(state.classGuardRate)||0,chainSkill.effectValue);}
      if(chainSkill.effectType==='heal_strike'){const healed=Math.max(1,Math.floor(maxHp()*chainSkill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));}
      let chainMultiplier=Number(chainSkill.effectivePower)||Number(chainSkill.powerMultiplier)||1;
