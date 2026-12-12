@@ -63,4 +63,19 @@ const protectedResult = system.attemptUpgrade(protectedInput, {
 assert.equal(protectedResult.destroyed, false);
 assert.equal(protectedResult.instance.upgradeLevel, 4);
 assert.equal(system.maxUpgrade, 30);
+
+const percentAffix = system.createInstance(definition, {
+  instanceId: 'test-percent-affix', quality: 'common', affixes: ['crit_rate'], upgradeLevel: 0
+});
+assert.equal(system.calculateStats(definition, percentAffix).critPct, 0.02,
+  'percentage affixes must contribute percentage-point values to ratio stats');
+assert.throws(() => TalesWeaverEquipmentSystem.create({
+  qualities: csv('equipment_quality.csv'),
+  affixes: [...csv('equipment_affixes.csv'), {
+    affix_id: 'invalid_pct_atk', stat: 'atk', operation: 'pct', value: '0.1'
+  }],
+  upgrades: csv('upgrade_rates.csv'),
+  protection: csv('upgrade_protection.csv'),
+  durability: csv('durability.csv')
+}), /詞綴運算設定無效/, 'percentage operation must target a percentage stat');
 console.log('Equipment system tests passed.');
