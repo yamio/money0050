@@ -505,3 +505,23 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - NPC 選擇屬 UI 狀態，不寫入存檔；交易直接更新既有金幣、背包與裝備個體資料，SAVE_VERSION 維持 3。
 - 自動測試涵蓋 NPC 與商品資料驗證、等級限制、收購價格及非法商品引用。
 - 尚未完成真實瀏覽器／手機 UI 操作測試與商店經濟長期平衡測試。
+
+
+### 9.6 怪物詞綴戰鬥行為補完（第一批）
+
+本批將以下 effect code 接入一般怪物線上與離線共用戰鬥流程：
+
+- `proc_silence`：機率沉默 3.5 秒；沉默期間不能施放技能，但仍可普通攻擊。狀態納入存檔匯入驗證。
+- `proc_split_on_death`：致死時最多分裂兩次，每次以原始最大 HP 比例建立較弱個體生命階段；不額外結算 EXP、金幣、掉落、任務擊殺及成就，避免重複刷取。
+- `proc_execute_player`：玩家 HP 低於 30% 時提高該次魔物傷害。
+- `proc_shield_periodic`：每四次玩家命中啟動一次吸收護盾。
+- `proc_shield_low_hp`：魔物 HP 低於 30% 時一次性啟動護盾。
+- `proc_element_lightning`、`proc_element_surge`、`proc_primal_elements`：雷擊追加傷害、元素風暴隨機火／冰／雷效果、原初元素循環追加傷害及弱化。
+- `proc_summon_minion`、`proc_apocalypse_summon`：魔物生命低於 70% 時召喚支援單位；每三次魔物反擊追加協同傷害，單次召喚數上限 3。
+- `proc_dread_aura`：每四次魔物攻擊施加攻擊及防禦弱化。
+- `proc_mirror_clone`：生命低於 50% 時建立額外護盾，護盾存在期間降低玩家命中率。
+- `proc_phase_cataclysm`、`proc_phase_eternal`：生命低於 50% 進入高階階段；災厄提高攻擊，永恆立即恢復生命並持續再生。
+- `proc_world_guard`：每五次玩家命中觸發特殊防禦，減免部分傷害並反擊。
+- 分裂、護盾、鏡像、召喚、階段及計數器狀態存入 Monster Instance 的 `runtimeEffects`，沿用既有存檔 snapshot。
+
+平衡數值（護盾倍率、觸發頻率、元素追加比例、分裂生命比例及階段攻擊倍率）屬第一版實作參數，尚未經長時間實戰平衡；需依後續戰鬥數據調整。Boss 仍使用獨立 Boss 能力，不套用一般怪物詞綴。
