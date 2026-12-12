@@ -1204,12 +1204,13 @@
         getCurrentHp: () => currentHp, getEnemyHp: () => enemyHp,
         getCurrentMonsterInstance: () => currentMonsterInstance,
         monsterRuntimeFlag, monsterEffectValue, effectiveFoeStats, setMonsterRuntimeFlag,
-        enemyRetaliates, enemyBonusAttacks: target => combatSystem.enemyBonusAttacks(target),
+        enemyRetaliates, runEnemyBonusAttacks: target => combatSystem.enemyBonusAttacks(target),
         strike, playerStatusMagnitude, pushLog, toast,
         getLastResourceFallbackMessage: () => lastResourceFallbackMessage,
         setLastResourceFallbackMessage: value => { lastResourceFallbackMessage = value; },
         getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
-        getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; }
+        getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; },
+        setBattleStatus: message => { $('battleStatus').textContent = message; }
       });
       function simulate(ms, options = {}) { return combatSystem.simulate(ms, options); }
       function challengeBoss(mapId) {
