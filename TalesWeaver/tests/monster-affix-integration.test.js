@@ -16,7 +16,7 @@ for (const code of required) {
   assert.ok(codes.has(code), 'missing CSV effect ' + code);
   assert.ok(main.includes("'" + code + "'"), 'missing combat integration ' + code);
 }
-assert.match(main, /tryMonsterSplit\(foe\)/, 'split must intercept lethal damage');
+assert.match(combatSource, /tryMonsterSplit\(foe\)/, 'split must intercept lethal damage');
 assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
 assert.match(validator, /'silence'/, 'silence must be accepted by save import validation');
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
