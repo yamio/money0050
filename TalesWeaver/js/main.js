@@ -8,41 +8,7 @@
       const SAVE_BACKUP_KEY = SAVE_KEY + '_backup';
       const SAVE_VERSION = 3;
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
-      // CSV 共用解析器：支援雙引號欄位、欄位內逗號與 BOM。
-      function parseCSV(text) {
-        const input = String(text || '').replace(/^\uFEFF/, '');
-        const rows = [];
-        let row = [], field = '', quoted = false;
-        for (let i = 0; i < input.length; i++) {
-          const ch = input[i];
-          if (quoted) {
-            if (ch === '"' && input[i + 1] === '"') { field += '"'; i++; }
-            else if (ch === '"') quoted = false;
-            else field += ch;
-          } else if (ch === '"' && field === '') quoted = true;
-          else if (ch === ',') { row.push(field); field = ''; }
-          else if (ch === '\n') {
-            row.push(field.replace(/\r$/, ''));
-            if (row.some(value => value !== '')) rows.push(row);
-            row = [];
-            field = '';
-          } else field += ch;
-        }
-        if (field !== '' || row.length) {
-          row.push(field.replace(/\r$/, ''));
-          if (row.some(value => value !== '')) rows.push(row);
-        }
-        if (quoted) throw new Error('CSV 引號未正確閉合');
-        if (rows.length < 2) throw new Error('CSV 沒有資料列');
-        const headers = rows.shift().map(value => value.trim());
-        if (headers.some(header => !header) || new Set(headers).size !== headers.length) throw new Error('CSV 標題欄位空白或重複');
-        return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
-      }
-      async function loadCSV(fileName) {
-        const response = await fetch('./database/' + fileName, { cache: 'no-cache' });
-        if (!response.ok) throw new Error(fileName + ' 載入失敗：HTTP ' + response.status);
-        return parseCSV(await response.text());
-      }
+      const { parseCSV, loadCSV } = window.TalesWeaverData;
       async function loadCharacters() {
         const rows = await loadCSV('characters.csv');
         const result = {};
@@ -1392,6 +1358,48 @@
         lastTick = Date.now();
         pushLog('你選擇了 ' + characters[state.character].name + '的' + startFor(state.character, state.startingType).weapon + '・' + startFor(state.character, state.startingType).type + '，旅程開始。');
         render(); save(); showScreen('game');
+      });
+      $('exportSaveButton').addEventListener('click', () => {
+        save();
+        const payload = localStorage.getItem(SAVE_KEY);
+        if (!payload) { toast('目前沒有可匯出的存檔。'); return; }
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'talesweaver-save-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        toast('存檔已匯出。');
+      });
+      $('importSaveButton').addEventListener('click', () => $('importSaveInput').click());
+      $('importSaveInput').addEventListener('change', event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || ''));
+            if (!isRecord(imported) || !characters[imported.character] ||
+                !Number.isFinite(Number(imported.level)) || !Number.isFinite(Number(imported.gold))) {
+              throw new Error('存檔格式或角色資料不正確。');
+            }
+            const current = localStorage.getItem(SAVE_KEY);
+            if (current) localStorage.setItem(SAVE_BACKUP_KEY, current);
+            imported.saveVersion = SAVE_VERSION;
+            localStorage.setItem(SAVE_KEY, JSON.stringify(imported));
+            toast('存檔匯入成功，正在重新載入。');
+            location.reload();
+          } catch (error) {
+            toast('匯入失敗：' + (error && error.message ? error.message : '存檔格式錯誤'));
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.onerror = () => toast('無法讀取存檔檔案。');
+        reader.readAsText(file);
       });
       $('toggleBattle').addEventListener('click', () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); });
       $('manualAttack').addEventListener('click', attackNow);
