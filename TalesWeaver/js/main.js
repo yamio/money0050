@@ -775,7 +775,14 @@
           if (!window.confirm('已通過完整資料驗證。確定還原「' + className + '」職業進度（熟練度 Lv.' + mastery + '）？目前安全進度將由這份原始進度取代。')) return;
           state.skillProgressByCharacter[state.character] = result.progress;
           state.classSkillCooldowns = {};
-          pushLog('已成功還原職業進度：' + className + '。');
+          if (result.partial) {
+            const skipped = result.skippedSections.join('、');
+            toast('已復原可用資料；以下資料仍異常，尚未還原：' + skipped);
+            pushLog('部分還原職業進度：' + className + '。未還原：' + skipped + '。');
+          } else {
+            toast('職業進度已完整還原：' + className + '。');
+            pushLog('已完整還原職業進度：' + className + '。');
+          }
           save(); render(); uiController.renderSkillTree();
         },
         discardClassRecovery: () => {
