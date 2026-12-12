@@ -50,13 +50,14 @@ const ui=ctx.window.TalesWeaverUIController.create({
 });
 ui.renderQuests();
 assert.equal(questTabs.progressTab.textContent,'進行中 (2)');
-assert.equal(questTabs.completeTab.textContent,'完成 (2)');
+assert.equal(questTabs.completeTab.textContent,'完成 (3)');
 assert.equal(questRoot.children.length,2,'in-progress view shows current quest and available repeatable quest');
 ui.bindEvents();
 questTabs.handlers.click({target:{closest:()=>questTabs.completeTab}});
-assert.equal(questRoot.children.length,2,'completed view shows completed one-time and exhausted repeatable quests');
+assert.equal(questRoot.children.length,3,'completed view shows completed one-time, partially completed daily and exhausted repeatable quests');
 assert.equal(questRoot.children[0].children[0].textContent,'已完成任務');
-assert.equal(questRoot.children[1].children[0].textContent,'額度用盡');
+assert.equal(questRoot.children[1].children[0].textContent,'每日委託');
+assert.equal(questRoot.children[2].children[0].textContent,'額度用盡');
 ui.renderEquipment();
 const equipmentRow=equipmentRoot.children[0];
 assert.equal(equipmentRow.children[1].className,'equipment-slot-info');
