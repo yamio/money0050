@@ -81,7 +81,17 @@ assert.ok(htmlSource.includes('id="classSkillPanel"'),'class skill panel must be
 assert.ok(uiControllerSource.includes('masteryExpRequired(data.masteryLevel)'),'skill UI must show mastery EXP progress');
 assert.ok(uiControllerSource.includes('state.level >= 200'),'character level UI must use the level 200 cap');
 assert.ok(!uiControllerSource.includes('state.level >= 99'),'character level UI must not display MAX at level 99');
-assert.ok(htmlSource.indexOf('id="classSkillPanel"') < htmlSource.indexOf('summary>角色狀態'),'class selection panel must precede character status in the left column');
+assert.ok(htmlSource.indexOf('summary>角色狀態') < htmlSource.indexOf('id="classSkillPanel"'),'class selection panel must follow character status in the left column');
+assert.ok(htmlSource.includes('<summary>職業&技能樹</summary>'),'class panel must use the requested concise label');
+assert.ok(htmlSource.includes('職業&技能樹</a>'),'navigation link must use the concise class label');
+assert.ok(!htmlSource.includes('id="characterSelect"'),'game UI must not expose character switching after initial selection');
+assert.ok(mainSource.includes('characterSelectionLocked: false'),'new saves must begin with character selection unlocked');
+assert.ok(mainSource.includes('normalized.characterSelectionLocked = true'),'legacy saves must migrate to locked character selection');
+assert.ok(mainSource.includes('state.characterSelectionLocked = true'),'character and starting type must lock after confirmation');
+assert.match(mainSource,/if\s*\(state\.characterSelectionLocked\)\s*return false/,'character build changes must be blocked after initial confirmation');
+assert.match(uiControllerSource,/button\.disabled=Boolean\(progress\.activeClassId\)/,'class choices must be disabled after one class is selected');
+assert.match(uiControllerSource,/if\(target\.dataset\.classId\)h\.selectClass\(target\.dataset\.classId\)/,'class choice clicks must use the delegated class panel handler');
+assert.match(mainSource,/職業已選定，無法更改/,'main must reject attempts to change an already selected class');
 
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
@@ -93,17 +103,17 @@ for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].inclu
 assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
-assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-13'), 'HTML must load class skill runtime');
+assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-14'), 'HTML must load class skill runtime');
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
 assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must initialize skill effect system');
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
-assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-13'), 'HTML must load skill effect system before main');
-assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-13'), 'HTML must load skill tree system before main');
+assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-14'), 'HTML must load skill effect system before main');
+assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-14'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
-assert.match(uiControllerSource, /button\.addEventListener\('click',\(\)=>selectClass\(cls\.id\)\)/, 'Each class choice must have a direct click handler');
+assert.match(uiControllerSource, /button\.dataset\.classId=cls\.id/, 'class choices must expose their class ID for delegated click handling');
 assert.match(uiControllerSource, /skillNavLink\.addEventListener\('click'/, 'Skill navigation link must explicitly open and scroll to the class panel');
 assert.match(uiControllerSource, /dataset\.nodeInvest/, 'skill tree UI must expose node investment actions');
 assert.match(uiControllerSource, /dataset\.buildSkill/, 'skill tree UI must expose Build rotation actions');
