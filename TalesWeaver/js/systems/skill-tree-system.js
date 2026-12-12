@@ -315,13 +315,43 @@
       if (original.characterId !== characterId || !characterIds.has(characterId)) {
         return { ok: false, reason: '原始存檔角色與目前角色不符，不能復原。' };
       }
-      const validation = validateProgress(original);
-      if (validation !== true) {
-        return { ok: false, reason: '原始職業進度仍未通過驗證：' + validation };
+
+      // Salvage each independently valid class record; never reintroduce invalid data.
+      const restored = createProgress(characterId);
+      const skippedSections = [];
+      for (const classId of Object.keys(classes)) {
+        const classData = original.classProgress && original.classProgress[classId];
+        if (validateClassProgress(classId, classData) === true) {
+          restored.classProgress[classId] = JSON.parse(JSON.stringify(classData));
+        } else {
+          skippedSections.push('職業：' + classes[classId].name);
+        }
       }
-      const restored = cloneProgress(original);
-      delete restored.recovery;
-      return { ok: true, progress: restored };
+      if (classes[original.activeClassId]) restored.activeClassId = original.activeClassId;
+      else if (original.activeClassId !== null) skippedSections.push('已選職業');
+
+      const candidateTalent = cloneProgress(restored);
+      candidateTalent.characterTalentProgress = original.characterTalentProgress;
+      if (validateProgress(candidateTalent) === true) {
+        restored.characterTalentProgress = JSON.parse(JSON.stringify(original.characterTalentProgress));
+      } else {
+        skippedSections.push('角色天賦');
+      }
+
+      if (skippedSections.length) {
+        restored.recovery = {
+          schemaVersion: 1,
+          reason: '已復原可通過驗證的部分；部分資料仍有異常，請確認後再放棄復原紀錄。',
+          originalProgress: JSON.parse(JSON.stringify(original)),
+          skippedSections
+        };
+      }
+      return {
+        ok: true, progress: restored, partial: skippedSections.length > 0,
+        recoveredClassIds: Object.keys(classes).filter(id =>
+          validateClassProgress(id, original.classProgress && original.classProgress[id]) === true),
+        skippedSections
+      };
     }
 
     function discardRecovery(progress) {
