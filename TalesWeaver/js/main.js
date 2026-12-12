@@ -578,6 +578,15 @@
       let equipmentNeedsRender = true;
       let craftingNeedsRender = true;
       let questNeedsRender = true;
+      const questSystem = window.TalesWeaverQuestSystem.create({
+        state, definitions: questDefinitions, safeInt, toast, pushLog, save, render,
+        addInventoryItem, itemDefinitions, gainExp, checkAchievements,
+        onChange: () => { questNeedsRender = true; craftingNeedsRender = true; }
+      });
+      const achievementSystem = window.TalesWeaverAchievementSystem.create({
+        state, definitions: achievementDefinitions, itemDefinitions, addInventoryItem, pushLog, toast,
+        onUnlock: () => { achievementNeedsRender = true; craftingNeedsRender = true; }
+      });
       let achievementNeedsRender = true;
       let activeAchievementTab = 'incomplete';
       let toastTimer;
@@ -861,54 +870,8 @@
       function upgradeEquipment(id,useProtection=false){const inst=getEquipmentInstance(id);if(!inst)return false;const row=equipmentUpgradeCosts[String(inst.upgradeLevel+1)];if(!row){toast('已達強化上限。');return false;}const mat=row.material_id,n=safeInt(row.material_count,0,0,999),gold=safeInt(row.gold_cost,0,0,1e9);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('強化所需銀幣或素材不足。');return false;}if(useProtection&&safeInt(state.inventory.basic_protection_seal,0,0,999)<1){toast('沒有普通保護符。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];if(useProtection){state.inventory.basic_protection_seal--;if(!state.inventory.basic_protection_seal)delete state.inventory.basic_protection_seal;}const result=equipmentSystem.attemptUpgrade(inst,{protectionId:useProtection?'basic_seal':null});const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);if(result.destroyed){state.equipmentInstances.splice(ix,1);for(const [slot] of equipmentSlots)if(state.equipment[slot]===id)state.equipment[slot]=null;}else state.equipmentInstances[ix]=result.instance;toast(result.success?'強化成功：+'+result.instance.upgradeLevel:(result.destroyed?'強化失敗，裝備破壞。':'強化失敗。'));inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
       function repairEquipment(id){const inst=getEquipmentInstance(id);if(!inst||inst.durability>=inst.maxDurability)return false;const missing=inst.maxDurability-inst.durability,gold=Math.ceil(Number(equipmentRepairConfig.gold_base)+missing*Number(equipmentRepairConfig.gold_per_missing_durability)),mat=equipmentRepairConfig.material_id,n=Math.ceil(missing/20)*Number(equipmentRepairConfig.material_per_20_missing);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('修理所需銀幣或素材不足。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);state.equipmentInstances[ix]=equipmentSystem.repair(inst);toast('裝備已修復。');inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
       function rollEquipmentDrop(foe){const guaranteed=state.kills%100===0,base=foe.level>=13?.015:(foe.level>=8?.01:.005);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1],id=pool.ids[Math.floor(Math.random()*pool.ids.length)],item=itemDefinitions[id];if(addInventoryItem(id,1)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];$('dropLine').textContent='取得裝備：「'+item.name+'」';pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}}
-      function trackQuestKill(foe) {
-        if (!state.activeQuestId) return;
-        const quest = questDefinitions.find((q) => q.id === state.activeQuestId);
-        if (!quest) { state.activeQuestId = null; state.questProgress = 0; return; }
-        let matched = false;
-        if (quest.type === 'kill_any' && !foe.isBoss) matched = true;
-        if (quest.type === 'kill_name' && !foe.isBoss && (foe.id === quest.target || foe.name === quest.target)) matched = true;
-        if (quest.type === 'boss' && foe.isBoss && (quest.target === 'any_boss' || foe.id === quest.target)) matched = true;
-        if (!matched) return;
-        state.questProgress = Math.min(quest.amount, state.questProgress + 1);
-        questNeedsRender = true;
-        if (state.questProgress >= quest.amount) {
-          state.gold = Math.min(1_000_000_000_000, state.gold + quest.gold);
-          if (quest.rewardItemId) {
-            const rewardItem = itemDefinitions[quest.rewardItemId];
-            if (addInventoryItem(quest.rewardItemId, 1)) pushLog('任務額外獎勵：' + rewardItem.name + '。');
-            else pushLog('任務物品獎勵未能放入背包：' + rewardItem.name + '。');
-          }
-          craftingNeedsRender = true; questNeedsRender = true;
-          const questExp = quest.repeatable ? Math.floor(quest.exp * Math.min(5, Math.max(1, state.level / 20))) : quest.exp;
-          gainExp(questExp);
-          state.completedQuests += 1;
-          if (quest.repeatable) state.dailyQuestCompletions[quest.id] = dailyQuestCount(quest.id) + 1;
-          else if (!state.completedQuestIds.includes(quest.id)) state.completedQuestIds.push(quest.id);
-          pushLog('任務完成：「' + quest.name + '」，獲得 ' + questExp + ' EXP、' + quest.gold + ' G。');
-          toast('任務完成：' + quest.name);
-          state.activeQuestId = null;
-          state.questProgress = 0;
-          questNeedsRender = true;
-          checkAchievements();
-        }
-      }
-      function checkAchievements() {
-        achievementDefinitions.forEach((achievement) => {
-          if (state.achievementsUnlocked.includes(achievement.id)) return;
-          if (!achievement.test(state)) return;
-          state.achievementsUnlocked.push(achievement.id);
-          achievementNeedsRender = true; craftingNeedsRender = true;
-          state.gold = Math.min(1_000_000_000_000, state.gold + achievement.reward);
-          if (achievement.rewardItemId) {
-            const rewardItem = itemDefinitions[achievement.rewardItemId];
-            if (addInventoryItem(achievement.rewardItemId, 1)) pushLog('成就額外獎勵：' + rewardItem.name + '。');
-            else pushLog('成就物品獎勵未能放入背包：' + rewardItem.name + '。');
-          }
-          pushLog('解鎖成就「' + achievement.name + '」，獲得 ' + achievement.reward + ' G。');
-          toast('成就解鎖：' + achievement.name);
-        });
-      }
+      function trackQuestKill(foe) { questSystem.trackKill(foe); }
+      function checkAchievements() { achievementSystem.check(); }
       function awardMonsterDrops(foe) {
         const ids = Array.isArray(foe.dropItemIds) ? foe.dropItemIds : (foe.dropItemId ? [foe.dropItemId] : []);
         const rates = Array.isArray(foe.dropRates) ? foe.dropRates : [foe.dropRate || 0];
@@ -1389,34 +1352,10 @@
         save(); render();
         return true;
       }
-      function taiwanDayKey(timestamp = Date.now()) {
-        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(timestamp));
-        const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-        return values.year + '-' + values.month + '-' + values.day;
-      }
-      function refreshDailyQuestDay() {
-        const today = taiwanDayKey();
-        if (state.dailyQuestDay !== today) {
-          state.dailyQuestDay = today;
-          state.dailyQuestCompletions = {};
-          if (state.activeQuestId) {
-            const active = questDefinitions.find(q => q.id === state.activeQuestId);
-            if (active && active.repeatable) { state.activeQuestId = null; state.questProgress = 0; }
-          }
-        }
-      }
-      function dailyQuestCount(id) { return safeInt(state.dailyQuestCompletions && state.dailyQuestCompletions[id], 0, 0, 10); }
-      function acceptQuest(questId) {
-        refreshDailyQuestDay();
-        const quest = questDefinitions.find((entry) => entry.id === questId);
-        if (!quest || state.activeQuestId || (!quest.repeatable && state.completedQuestIds.includes(questId)) || (quest.repeatable && dailyQuestCount(questId) >= quest.dailyLimit)) return;
-        if (state.level < (quest.requiredLevel || 1)) { toast('需要 Lv.' + quest.requiredLevel + ' 才能接受此任務。'); return; }
-        state.activeQuestId = questId;
-        state.questProgress = 0; questNeedsRender = true;
-        pushLog('接受任務：「' + quest.name + '」。');
-        toast('已接受任務：' + quest.name);
-        save(); render();
-      }
+      function taiwanDayKey(timestamp) { return questSystem.taiwanDayKey(timestamp); }
+      function refreshDailyQuestDay() { questSystem.refreshDailyQuestDay(); }
+      function dailyQuestCount(id) { return questSystem.dailyQuestCount(id); }
+      function acceptQuest(id) { questSystem.acceptQuest(id); }
       function renderShop() {
         const npcRoot = $('shopNpcList'), catalog = $('shopCatalog');
         npcRoot.replaceChildren(); catalog.replaceChildren();
