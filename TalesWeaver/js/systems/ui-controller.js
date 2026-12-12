@@ -3,7 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
- classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,restoreClassProgress,discardClassRecovery,
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,restoreClassProgress,discardClassRecovery,investCharacterTalent,resetCharacterTalentTree,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -15,6 +15,7 @@ const {
 let activeQuestTab='inProgress';
 let activeAchievementTab='incomplete';
 let activeSkillBranch='core';
+ let activeTalentBranch='a';
 function showScreen(name){$('startScreen').hidden=name!=='start';$('characterScreen').hidden=name!=='characters';$('gameScreen').hidden=name!=='game';}
 function renderStartingPreview(characterId,typeIndex){
  const character=characters[characterId]||characters.boris,select=$('startingTypeChoice');select.replaceChildren();
@@ -155,8 +156,42 @@ function renderSkillTree(){
   const discard=document.createElement('button');discard.type='button';discard.dataset.saveRecovery='discard';discard.textContent='放棄這份復原資料';
   notice.append(title,reason,restore,discard);summary.append(notice);
  }
- const talent=progress.characterTalentProgress||{points:0};
- talentSummary.textContent='角色專屬天賦點：'+(Number(talent.points)||0)+'｜天賦點取得來源尚未定案，暫不開放投資。';
+ const talent=progress.characterTalentProgress||{points:0,earnedPoints:0,nodeRanks:{}};
+ talentSummary.replaceChildren();
+ const talentHeader=document.createElement('div');talentHeader.className='skill-mastery-line';
+ talentHeader.textContent='角色專屬天賦｜可用點數 '+(Number(talent.points)||0)+'｜累計取得 '+(Number(talent.earnedPoints)||0)+'｜角色 Lv.'+level();
+ talentSummary.append(talentHeader);
+ const talentNote=document.createElement('div');talentNote.className='skill-note';
+ talentNote.textContent='獨立天賦成長：角色每達 Lv.10、20、30……200，取得 1 點天賦點。與職業熟練度及職業技能點完全分離。';
+ talentSummary.append(talentNote);
+ const talentReset=document.createElement('button');talentReset.type='button';talentReset.dataset.talentReset='true';talentReset.textContent='重置角色天賦';talentReset.disabled=!Object.keys(talent.nodeRanks||{}).length;talentSummary.append(talentReset);
+ const talentTabs=document.createElement('div');talentTabs.className='skill-branch-tabs';
+ [['a','專屬分支 A'],['b','專屬分支 B']].forEach(([branch,label])=>{
+  const button=document.createElement('button');button.type='button';button.dataset.talentBranch=branch;button.className=activeTalentBranch===branch?'active':'';button.textContent=label;talentTabs.append(button);
+ });
+ talentSummary.append(talentTabs);
+ const talentNodes=document.createElement('div');talentNodes.className='skill-node-list';
+ (skillTreeSystem.talentsByCharacter[state.character]||[]).filter(node=>node.branchId===activeTalentBranch).forEach(node=>{
+  const rank=Number(talent.nodeRanks&&talent.nodeRanks[node.id])||0;
+  const check=skillTreeSystem.canInvestTalent(progress,level(),node.id);
+  const card=document.createElement('article');card.className='skill-node-card'+(rank?' invested':'');
+  const heading=document.createElement('div');heading.className='skill-node-heading';
+  const name=document.createElement('strong');name.textContent=node.name;
+  const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
+  heading.append(name,rankText);
+  const meta=document.createElement('div');meta.className='skill-node-meta';
+  meta.textContent='角色 Lv.'+node.requiredCharacterLevel+'｜消耗 '+node.pointCost+' 天賦點｜角色專屬被動';
+  const description=document.createElement('div');description.className='skill-node-description';description.textContent=node.description;
+  card.append(heading,meta,description);
+  if(node.prerequisiteTalentId){const prerequisite=skillTreeSystem.talents[node.prerequisiteTalentId];const line=document.createElement('div');line.className='skill-node-meta';line.textContent='前置天賦：'+(prerequisite?prerequisite.name:node.prerequisiteTalentId)+' Rank '+node.prerequisiteRank;card.append(line);}
+  const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
+  if(effect){const line=document.createElement('div');line.className='skill-node-meta';const value=Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*(rank||1));line.textContent='效果：'+(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,value)+(rank?'｜目前 Rank '+rank:'｜Rank 1 預覽');card.append(line);}
+  const actions=document.createElement('div');actions.className='skill-node-actions';
+  const invest=document.createElement('button');invest.type='button';invest.dataset.talentInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資天賦點';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此天賦':check.reason;
+  invest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!check.ok){toast(check.reason);return;}investCharacterTalent(node.id);});
+  actions.append(invest);card.append(actions);talentNodes.append(card);
+ });
+ talentSummary.append(talentNodes);
 }
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
@@ -403,6 +438,8 @@ function bindGameEvents(h){
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
   else if(target.dataset.skillBranch){activeSkillBranch=target.dataset.skillBranch;renderSkillTree();}
+  else if(target.dataset.talentBranch){activeTalentBranch=target.dataset.talentBranch;renderSkillTree();}
+  else if(target.dataset.talentReset)resetCharacterTalentTree();
  });
 }
 return Object.freeze({showScreen,renderCharacterChoices,renderStartingPreview,renderGame,renderSkillTree,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
