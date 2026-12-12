@@ -38,18 +38,36 @@ function create(config={}){
   const build=(Array.isArray(data.builds)?data.builds:[]).find(item=>item&&item.buildId===data.activeBuildId);
   const configured=Boolean(build&&build.activeSkillsConfigured);
   const order=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
-  const available=Object.values(byNode).filter(skill=>skill.classId===classId&&(Number(data.nodeRanks[skill.nodeId])||0)>0&&
+  const available=Object.values(byNode).filter(skill=>skill.classId===classId&&skill.type!=='chain'&&(Number(data.nodeRanks[skill.nodeId])||0)>0&&
    (Number(cooldowns[skill.id])||0)<=turn&&(!configured||order.includes(skill.id)));
   available.sort((a,b)=>configured?order.indexOf(a.id)-order.indexOf(b.id):(b.priority-a.priority||a.id.localeCompare(b.id)));
   if(!available.length)return null;
   const skill=available[0],rank=Number(data.nodeRanks[skill.nodeId])||1;
   return Object.freeze({...skill,rank,effectivePower:skill.powerMultiplier+skill.perRankMultiplier*(rank-1)});
  }
+ function selectChain(progress,sourceSkillId,cooldowns={},turn=0){
+  if(!progress||!progress.activeClassId)return null;
+  const source=skills[sourceSkillId];
+  if(!source||source.type==='chain')return null;
+  const classId=progress.activeClassId,data=progress.classProgress&&progress.classProgress[classId];
+  if(!data||!data.nodeRanks)return null;
+  const build=(Array.isArray(data.builds)?data.builds:[]).find(item=>item&&item.buildId===data.activeBuildId);
+  const configured=Boolean(build&&build.activeSkillsConfigured),order=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
+  const candidates=Object.values(byNode).filter(skill=>{
+   const node=tree.nodes[skill.nodeId];
+   return skill.classId===classId&&skill.type==='chain'&&node&&node.prerequisiteNodeId===source.nodeId&&
+    (Number(data.nodeRanks[skill.nodeId])||0)>0&&(Number(cooldowns[skill.id])||0)<=turn&&(!configured||order.includes(skill.id));
+  });
+  candidates.sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
+  if(!candidates.length)return null;
+  const skill=candidates[0],rank=Number(data.nodeRanks[skill.nodeId])||1;
+  return Object.freeze({...skill,rank,effectivePower:skill.powerMultiplier+skill.perRankMultiplier*(rank-1)});
+ }
  function commit(skill,cooldowns={},turn=0){
   const next={...cooldowns};if(skill&&skills[skill.id])next[skill.id]=turn+skills[skill.id].cooldownTurns;return next;
  }
  function getSkill(id){return skills[id]||null;}
- return Object.freeze({skills:Object.freeze(skills),byNode:Object.freeze(byNode),select,commit,getSkill});
+ return Object.freeze({skills:Object.freeze(skills),byNode:Object.freeze(byNode),select,selectChain,commit,getSkill});
 }
 root.TalesWeaverClassSkillSystem=Object.freeze({create});
 })(window);
