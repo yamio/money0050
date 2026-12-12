@@ -1538,4 +1538,10 @@
         if (document.visibilityState === 'hidden') save();
       });
       window.addEventListener('pagehide', save);
-    })();
+    })().catch(error => {
+      const overlay = document.getElementById('csvLoaderOverlay');
+      const message = overlay && overlay.querySelector('div:nth-child(2)');
+      if (overlay) overlay.hidden = false;
+      if (message) message.textContent = '遊戲初始化失敗：' + (error && error.message ? error.message : String(error));
+      console.error('TalesWeaver initialization failed:', error);
+    });
