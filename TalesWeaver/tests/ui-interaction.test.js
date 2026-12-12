@@ -35,7 +35,7 @@ const document={
 };
 const progress={
  characterId:'boris',activeClassId:null,
- classProgress:{swordsman:{masteryLevel:10,masteryExp:0,skillPoints:3,nodeRanks:{},builds:[{buildId:'build_1',name:'配置一',activeSkills:[],activeSkillsConfigured:false}],activeBuildId:'build_1'}},
+ classProgress:{swordsman:{masteryLevel:10,masteryExp:0,skillPoints:3,nodeRanks:{},builds:[{buildId:'build_1',name:'配置一',activeSkills:[],activeSkillsConfigured:false,passiveSkills:[]},{buildId:'build_2',name:'配置二',activeSkills:[],activeSkillsConfigured:false,passiveSkills:[]}],activeBuildId:'build_1'}},
  characterTalentProgress:{points:0}
 };
 const talentNode={id:'boris_talent_a_01',characterId:'boris',branchId:'a',name:'劍士之魂基礎',maxRank:3,pointCost:1,requiredCharacterLevel:1,prerequisiteTalentId:null,effectId:null,description:'測試角色天賦'};
