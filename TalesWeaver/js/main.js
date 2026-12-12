@@ -872,6 +872,11 @@
         questNeedsRender = true;
         if (state.questProgress >= quest.amount) {
           state.gold = Math.min(1_000_000_000_000, state.gold + quest.gold);
+          if (quest.rewardItemId) {
+            const rewardItem = itemDefinitions[quest.rewardItemId];
+            if (addInventoryItem(quest.rewardItemId, 1)) pushLog('任務額外獎勵：' + rewardItem.name + '。');
+            else pushLog('任務物品獎勵未能放入背包：' + rewardItem.name + '。');
+          }
           craftingNeedsRender = true; questNeedsRender = true;
           gainExp(quest.exp);
           state.completedQuests += 1;
@@ -891,6 +896,11 @@
           state.achievementsUnlocked.push(achievement.id);
           achievementNeedsRender = true; craftingNeedsRender = true;
           state.gold = Math.min(1_000_000_000_000, state.gold + achievement.reward);
+          if (achievement.rewardItemId) {
+            const rewardItem = itemDefinitions[achievement.rewardItemId];
+            if (addInventoryItem(achievement.rewardItemId, 1)) pushLog('成就額外獎勵：' + rewardItem.name + '。');
+            else pushLog('成就物品獎勵未能放入背包：' + rewardItem.name + '。');
+          }
           pushLog('解鎖成就「' + achievement.name + '」，獲得 ' + achievement.reward + ' G。');
           toast('成就解鎖：' + achievement.name);
         });
