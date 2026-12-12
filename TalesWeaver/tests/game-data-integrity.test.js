@@ -82,13 +82,22 @@ for (const row of skillTree) {
     assert.ok(Number(row.prerequisite_rank) >= 1 && Number(row.prerequisite_rank) <= Number(parent.max_rank), 'invalid prerequisite rank ' + row.node_id);
   }
 }
+const classPrefixes = { swordsman: 'sw', guardian: 'gd', berserker: 'bz', duelist: 'du', martial_artist: 'ma', scout: 'sc', elementalist: 'el', cleric: 'cl' };
+const ultimateNames = {
+  swordsman: ['無雙劍舞','天崩斬'], guardian: ['絕對壁壘','王者反擊'],
+  berserker: ['血色終焉','深淵魔劍'], duelist: ['絕命突刺','無懈決鬥'],
+  martial_artist: ['百裂奧義','崩山擊'], scout: ['暗影處刑','絕境獵場'],
+  elementalist: ['元素風暴','原初元素'], cleric: ['神聖救贖','天罰降臨']
+};
 for (const classId of classIds) {
   const rows = skillTree.filter(row => row.class_id === classId);
+  assert.ok(rows.every(row => row.node_id.startsWith(classPrefixes[classId] + '_')), 'node ID prefix must match class ' + classId);
   assert.equal(rows.filter(row => row.branch_id === 'core').length, 8, 'core node count ' + classId);
   assert.equal(rows.filter(row => row.branch_id === 'a').length, 9, 'branch A node count including ultimate ' + classId);
   assert.equal(rows.filter(row => row.branch_id === 'b').length, 9, 'branch B node count including ultimate ' + classId);
-  const ultimates = rows.filter(row => row.node_type === 'ultimate');
+  const ultimates = rows.filter(row => row.node_type === 'ultimate').sort((a,b) => a.branch_id.localeCompare(b.branch_id));
   assert.equal(ultimates.length, 2, 'two ultimate nodes per class ' + classId);
+  assert.deepEqual(ultimates.map(row => row.node_name), ultimateNames[classId], 'ultimate names must match class design ' + classId);
   assert.ok(ultimates[0].exclusive_group && ultimates[0].exclusive_group === ultimates[1].exclusive_group, 'ultimate nodes must share exclusive group ' + classId);
 }
 for (const row of characterTalents) {
