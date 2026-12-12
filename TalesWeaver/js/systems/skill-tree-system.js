@@ -502,6 +502,32 @@
       return { ok: true, progress: next, refunded, skillPoints: data.skillPoints };
     }
 
+    function setActiveBuild(progress, classId, buildId) {
+      const data = progress && progress.classProgress && progress.classProgress[classId];
+      if (!classes[classId] || !data || !['build_1', 'build_2'].includes(buildId) ||
+          !data.builds.some(build => build && build.buildId === buildId)) {
+        return { ok: false, reason: '指定的職業 Build 不存在。' };
+      }
+      const next = cloneProgress(progress);
+      next.classProgress[classId].activeBuildId = buildId;
+      return { ok: true, progress: next, activeBuildId: buildId };
+    }
+
+    function toggleBuildPassive(progress, classId, nodeId) {
+      const node = nodes[nodeId], data = progress && progress.classProgress && progress.classProgress[classId];
+      if (!classes[classId] || !data || !node || node.classId !== classId || node.type !== 'passive' ||
+          integer(data.nodeRanks[nodeId]) < 1) {
+        return { ok: false, reason: '只能配置已投資的本職業被動技能。' };
+      }
+      const next = cloneProgress(progress), nextData = next.classProgress[classId];
+      const build = nextData.builds.find(item => item && item.buildId === nextData.activeBuildId);
+      if (!build) return { ok: false, reason: '目前啟用的 Build 不存在。' };
+      const index = build.passiveSkills.indexOf(nodeId);
+      if (index >= 0) build.passiveSkills.splice(index, 1);
+      else build.passiveSkills.push(nodeId);
+      return { ok: true, progress: next, enabled: index < 0, buildId: build.buildId };
+    }
+
     function canInvestTalent(progress, characterLevel, talentId) {
       const talent = talents[talentId], current = progress && progress.characterTalentProgress;
       if (!talent || !current || talent.characterId !== current.characterId) return { ok: false, reason: '角色天賦不存在或角色不符。' };
@@ -558,7 +584,7 @@
       nodesByClass: Object.freeze(nodesByClass), talentsByCharacter: Object.freeze(talentsByCharacter),
       createProgress, normalizeProgress, validateProgress, validateClassProgress, restoreRecovery, discardRecovery, setActiveClass, grantMasteryLevel,
       masteryExpRequired, applyMasteryExperience, masteryProgression: Object.freeze(masteryProgression), talentProgression: Object.freeze(talentProgression),
-      canInvest, investNode, resetClassTree, canInvestTalent, investTalent, grantTalentPoints, resetTalentTree, investedCost
+      canInvest, investNode, resetClassTree, setActiveBuild, toggleBuildPassive, canInvestTalent, investTalent, grantTalentPoints, resetTalentTree, investedCost
     });
   }
 
