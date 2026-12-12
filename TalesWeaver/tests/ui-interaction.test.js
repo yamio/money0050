@@ -61,7 +61,7 @@ const ui=ctx.window.TalesWeaverUIController.create({
 });
 
 ui.renderSkillTree();
-ui.bindGameEvents({});
+ui.bindGameEvents({toggleBuildSkill:id=>calls.push(['build',id]),moveBuildSkill:(id,direction)=>calls.push(['move',id,direction])});
 assert.equal(roots.classChoiceList.children.length,1,'unselected character should see class choices');
 const classButton=roots.classChoiceList.children[0];
 assert.equal(classButton.disabled,false,'class choice must be enabled before selection');
@@ -95,6 +95,10 @@ assert.equal(roots.skillNodeList.children.length,0,'switching to an empty branch
 
 progress.classProgress.swordsman.nodeRanks[node.id]=1;
 ui.renderSkillTree();
+const buildButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.buildSkill==='slash_1');
+assert.ok(buildButton,'learned active skill should expose Build rotation control');
+classSkillPanel.handlers.click.at(-1)({target:buildButton});
+assert.deepEqual(calls.shift(),['build','slash_1'],'Build rotation click must invoke its callback');
 const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
 assert.ok(resetButton,'reset control should render when invested ranks exist');
 classSkillPanel.handlers.click.at(-1)({target:resetButton});
