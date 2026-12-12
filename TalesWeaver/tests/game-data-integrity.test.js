@@ -60,13 +60,22 @@ const unique = (rows, key) => {
   return new Set(values);
 };
 const classMastery = csv('class_mastery.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), skillEffects = csv('skill_effects.csv');
+const classSkills = csv('class_skills.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
-const talentIds = unique(characterTalents, 'talent_id'), effectIds = unique(skillEffects, 'effect_id');
+const talentIds = unique(characterTalents, 'talent_id'), effectIds = unique(skillEffects, 'effect_id'), classSkillIds = unique(classSkills, 'skill_id');
 const characterIds = new Set(csv('characters.csv').map(row => row.character_id));
 assert.equal(classMastery.length, 8, 'expected eight class definitions');
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
+assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
+const classSkillByNode = new Map(classSkills.map(skill => [skill.node_id, skill]));
+for (const node of skillTree) { if (['active','chain','ultimate'].includes(node.node_type)) { assert.ok(classSkillIds.has(node.skill_id), 'active node missing class skill ' + node.node_id); assert.equal(classSkillByNode.get(node.node_id).class_id, node.class_id); } else assert.equal(node.skill_id, '', 'passive node must not reference an active skill'); }
+for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].includes(skill.skill_type)); assert.ok(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike'].includes(skill.effect_type)); assert.ok(Number(skill.resource_cost) >= 0 && Number(skill.power_multiplier) > 0 && Number(skill.cooldown_turns) >= 1); }
+assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
+assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
+assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
+assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-10'), 'HTML must load class skill runtime');
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','skill_tree.csv','character_talents.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
