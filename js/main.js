@@ -2,13 +2,13 @@
 // Phase 0: behavior-preserving extraction. Logic is intentionally kept together
 // until each subsystem can be separated and regression-tested safely.
 
-(function () {
+(async function () {
       'use strict';
       const SAVE_KEY = 'talesweaver_idle_prototype_v1';
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
       // CSV 共用解析器：支援雙引號欄位、欄位內逗號與 BOM。
       function parseCSV(text) {
-        const input = String(text || '').replace(/^\\uFEFF/, '');
+        const input = String(text || '').replace(/^\uFEFF/, '');
         const rows = [];
         let row = [], field = '', quoted = false;
         for (let i = 0; i < input.length; i++) {
@@ -19,10 +19,17 @@
             else field += ch;
           } else if (ch === '"' && field === '') quoted = true;
           else if (ch === ',') { row.push(field); field = ''; }
-          else if (ch === '\\n') { row.push(field.replace(/\\r$/, '')); if (row.some(value => value !== '')) rows.push(row); row = []; field = ''; }
-          else field += ch;
+          else if (ch === '\n') {
+            row.push(field.replace(/\r$/, ''));
+            if (row.some(value => value !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else field += ch;
         }
-        if (field !== '' || row.length) { row.push(field.replace(/\\r$/, '')); if (row.some(value => value !== '')) rows.push(row); }
+        if (field !== '' || row.length) {
+          row.push(field.replace(/\r$/, ''));
+          if (row.some(value => value !== '')) rows.push(row);
+        }
         if (rows.length < 2) throw new Error('CSV 沒有資料列');
         const headers = rows.shift().map(value => value.trim());
         return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
