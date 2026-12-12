@@ -657,7 +657,7 @@
         if (existing) {
           existing.remainingMs = Math.max(existing.remainingMs, durationMs);
           existing.magnitude = Math.max(existing.magnitude, magnitude);
-        } else if (state.playerStatusEffects.length < 5) {
+        } else if (state.playerStatusEffects.length < 6) {
           state.playerStatusEffects.push({ type, remainingMs: durationMs, magnitude, carryMs: 0 });
         }
         pushLog('你受到狀態效果：' + ({ poison: '中毒', slow: '緩速', freeze: '凍結', weaken_atk: '攻擊弱化', weaken_def: '防禦弱化', silence: '沉默（無法施放技能）' }[type]) + '。');
@@ -719,7 +719,7 @@
         state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
-        state.playerStatusEffects = Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects.slice(0, 5) : [];
+        state.playerStatusEffects = Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects.slice(0, 6) : [];
         state.equipmentInstances = Array.isArray(state.equipmentInstances) ? state.equipmentInstances.slice(0, 5000) : [];
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
         const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
