@@ -431,7 +431,7 @@ function renderAchievements(){
  visible.forEach(a=>{const done=unlocked.has(a.id),card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title'+(done?' achievement-done':'');title.textContent=(done?'✓ ':'◇ ')+a.name;const meta=document.createElement('div');meta.className='feature-meta';meta.textContent=a.description+' 獎勵：'+a.reward+' G'+(done?'｜已領取':'｜尚未解鎖');card.append(title,meta);achievementRoot.append(card);});
 }
 function renderMaps(){
- const tabs=$('mapLevelTabs');tabs.replaceChildren();
+ const tabs=document.getElementById('mapLevelTabs');tabs.replaceChildren();
  for(let band=0;band<10;band++){
   const min=band*20+1,max=Math.min(200,(band+1)*20),tab=document.createElement('button');tab.type='button';tab.dataset.mapBand=String(band);tab.className='map-level-tab'+(activeMapBand===band?' active':'');tab.textContent='Lv.'+min+'–'+max;tab.setAttribute('aria-pressed',String(activeMapBand===band));tabs.append(tab);
  }
@@ -456,7 +456,7 @@ function bindEvents(){
  questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
  achievementTabs.addEventListener('click',event=>{const button=event.target.closest('[data-achievement-tab]');if(!button)return;activeAchievementTab=button.dataset.achievementTab;renderAchievements();});
  craftingRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-craft-id]');if(button&&!button.disabled)craftItem(button.dataset.craftId);});
- const mapLevelTabs=$('mapLevelTabs');mapLevelTabs.addEventListener('click',event=>{const tab=event.target.closest('button[data-map-band]');if(!tab)return;activeMapBand=safeInt(tab.dataset.mapBand,0,0,9);renderMaps();});
+ const mapLevelTabs=document.getElementById('mapLevelTabs');mapLevelTabs.addEventListener('click',event=>{const tab=event.target.closest('button[data-map-band]');if(!tab)return;activeMapBand=safeInt(tab.dataset.mapBand,0,0,9);renderMaps();});
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
