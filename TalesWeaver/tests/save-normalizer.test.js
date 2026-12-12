@@ -1,0 +1,40 @@
+'use strict';
+const assert = require('node:assert/strict');
+global.window = global;
+require('../js/core/save-normalizer.js');
+const defaults = {
+  character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0,
+  statPoints: 0, stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
+  weapon: 0, potions: 5, map: 'test_map', skill: 'slash', autoBattle: true,
+  inventory: {}, equipment: { weapon: null }, equipmentInstances: null,
+  focusKillsRemaining: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
+  foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0,
+  currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
+  bossClears: [], bossCooldowns: {}, mapsVisited: ['test_map'], activeQuestId: null,
+  questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {},
+  dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: []
+};
+const safeInt = (value, fallback, min, max) => Number.isSafeInteger(Number(value))
+  ? Math.max(min, Math.min(max, Number(value))) : fallback;
+const normalizer = TalesWeaverSaveNormalizer.createSaveNormalizer({
+  SAVE_VERSION: 3, defaults, characters: { boris: { starts: [{}] } },
+  statsFromStart: () => ({ ...defaults.stats }), safeInt,
+  isRecord: value => value !== null && typeof value === 'object' && !Array.isArray(value),
+  maps: [{ id: 'test_map', requirement: 1, foes: [], boss: null }],
+  itemDefinitions: {}, itemIdByName: {}, equipmentSlots: [['weapon', '武器']],
+  emptyEquipment: () => ({ weapon: null }), economyConfig: { weapon_upgrade_cap: 30 },
+  skillsById: { slash: { duration: 0 } }, questDefinitions: [], achievementDefinitions: []
+});
+const normalized = normalizer.normalize({
+  character: 'boris', startingType: 0, level: 150, exp: 123, gold: 10,
+  stats: { ...defaults.stats }, map: 'test_map', skill: 'slash'
+});
+assert.equal(normalized.level, 150, 'normalizer must preserve a valid level 150 save');
+assert.equal(normalized.exp, 123, 'normalizer must preserve EXP below the level 200 cap');
+const maxed = normalizer.normalize({
+  character: 'boris', startingType: 0, level: 200, exp: 999, gold: 10,
+  stats: { ...defaults.stats }, map: 'test_map', skill: 'slash'
+});
+assert.equal(maxed.level, 200);
+assert.equal(maxed.exp, 0, 'level 200 must not retain overflow EXP');
+console.log('Save normalizer level 200 tests passed.');
