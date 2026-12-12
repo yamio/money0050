@@ -1,0 +1,13 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const context = { window: { document: { getElementById: () => null } } };
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(__dirname + '/../js/data-loader.js', 'utf8'), context);
+const parse = context.window.TalesWeaverData.parseCSV;
+assert.deepEqual(JSON.parse(JSON.stringify(parse('a,b\\n1,2'))), [{ a: '1', b: '2' }]);
+assert.deepEqual(JSON.parse(JSON.stringify(parse('a,b\\n"one,two",3'))), [{ a: 'one,two', b: '3' }]);
+assert.throws(() => parse('a,b\\n1'), /欄位數錯誤/);
+assert.throws(() => parse('a,b\\n1,2,3'), /欄位數錯誤/);
+console.log('CSV parser structure tests passed.');
