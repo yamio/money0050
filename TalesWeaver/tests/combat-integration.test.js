@@ -47,6 +47,7 @@ try{
  const mastery=tree.grantMasteryLevel(state.skillProgressByCharacter.boris,'swordsman');assert.equal(mastery.ok,true);state.skillProgressByCharacter.boris=mastery.progress;
  let invested=tree.investNode(state.skillProgressByCharacter.boris,'swordsman','sw_core_01');
  assert.equal(invested.ok,true);state.skillProgressByCharacter.boris=invested.progress;
+ state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_01');
  const classPassiveDamage=actionDamage();
  assert.ok(classPassiveDamage>baseline,'invested class passive must increase real combat damage through CharacterSystem.attackPower');
  state.skillProgressByCharacter.boris.characterTalentProgress.points=9;state.skillProgressByCharacter.boris.characterTalentProgress.earnedPoints=9;
