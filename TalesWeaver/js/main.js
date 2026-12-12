@@ -322,6 +322,8 @@
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
       const equipmentRepairConfig=equipmentRepairRows.find(row=>row.repair_id==='standard')||equipmentRepairRows[0];
       const equipmentAffixDefinitions=Object.fromEntries(equipmentAffixRows.map(row=>[row.affix_id,row]));
+      const equipmentQualityDefinitions=Object.fromEntries(equipmentQualityRows.map(row=>[row.quality_id,row]));
+      function equipmentQualityName(id){return equipmentQualityDefinitions[id]?.name||id;}
       const $ = (id) => document.getElementById(id);
       const saveManager = window.TalesWeaverSaveManager.createSaveManager(localStorage, SAVE_KEY, SAVE_BACKUP_KEY);
       let attemptedBackupRestore = false;
@@ -730,7 +732,7 @@
       function formatEquipmentStats(stats) {
         const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF', critPct: '暴擊', evasionPct: '閃避', accuracyPct: '命中', attackSpeedPct: '攻速', damageReductionPct: '減傷' };
         return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
-          .map(([key, value]) => labels[key] + ' +' + value).join('／');
+          .map(([key, value]) => labels[key] + ' +' + (['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(key) ? (Math.round(value * 10000) / 100) + '%' : value)).join('／');
       }
       function preserveResources(action) {
         const ratios = {
@@ -1275,7 +1277,7 @@
         const root=$('equipmentList');root.replaceChildren();
         equipmentSlots.forEach(([slot,label])=>{const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');row.className='equipment-slot';
           const info=document.createElement('div');info.className='equipment-slot-info';const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;
-          const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+inst.quality+']':'尚未裝備';info.append(sl,nm);
+          const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+equipmentQualityName(inst.quality)+']':'尚未裝備';info.append(sl,nm);
           if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');info.append(meta);}
           row.append(info);if(item){[['upgrade','強化'],['upgrade-protected','保護強化'],['repair','修理'],['unequip','卸下']].forEach(([action,label])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction=action;btn.dataset.slot=slot;btn.textContent=label;btn.disabled=((action==='upgrade'||action==='upgrade-protected')&&inst.durability<=0)||(action==='upgrade-protected'&&safeInt(state.inventory.basic_protection_seal,0,0,999)<1)||(action==='repair'&&inst.durability>=inst.maxDurability);row.append(btn);});}root.append(row);
         });
@@ -1290,7 +1292,7 @@
         });
         const equipped=new Set(Object.values(state.equipment).filter(Boolean));
         state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{const item=getEquipmentDefinition(inst);if(!item)return;const row=document.createElement('div');row.className='inventory-item';
-          const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+inst.quality;
+          const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);
           const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
           const actions=document.createElement('div');actions.className='item-actions';
           [['equip','裝備',inst.durability<=0],['upgrade','強化',inst.durability<=0||inst.upgradeLevel>=30],['upgrade-protected','保護強化',inst.durability<=0||inst.upgradeLevel>=30||safeInt(state.inventory.basic_protection_seal,0,0,999)<1],['repair','修理',inst.durability>=inst.maxDurability]].forEach(([act,label,disabled])=>{const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction=act;btn.dataset.instanceId=inst.instanceId;btn.textContent=label;btn.disabled=disabled;actions.append(btn);});
