@@ -6,10 +6,10 @@ const {
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
- craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,currentFoe,changeMap,craftItem,acceptQuest,
+ craftingRecipes,questDefinitions,achievementDefinitions,maps,changeMap,craftItem,acceptQuest,
  refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level,
- currentMap,startFor,maxHp,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
- getCurrentHp,getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel,updateMapListState,updateBossButton
+ startFor,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
+ getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel,updateMapListState,updateBossButton
 }=d;
 let activeQuestTab='inProgress';
 let activeAchievementTab='incomplete';
