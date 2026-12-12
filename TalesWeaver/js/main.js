@@ -343,7 +343,7 @@
       if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;const quantity=safeInt(count,0,0,100000),reserved=Object.values(oldSlots).filter(Boolean).length,room=Math.max(0,5000-state.equipmentInstances.length-reserved),converted=Math.min(quantity,room);for(let i=0;i<converted;i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}if(converted>=quantity)delete state.inventory[id];else state.inventory[id]=quantity-converted;});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
       else{state.equipmentInstances=state.equipmentInstances.filter(inst=>equipmentSystem.validateInstance(inst,itemDefinitions));equipmentSlots.forEach(([slot])=>{const id=state.equipment[slot];if(id&&!state.equipmentInstances.some(inst=>inst.instanceId===id))state.equipment[slot]=null;});}
       const characterSystem = window.TalesWeaverCharacterSystem.create({
-        state, Progression, startFor, effectiveStat, equipmentBonuses, getStatusMagnitude: (...args) => characterSystem.playerStatusMagnitude(...args),
+        state, characters, Progression, startFor, effectiveStat, equipmentBonuses,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; },
         getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
         getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; },
