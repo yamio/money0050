@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const folderFiles = new Map();
-  const requiredFiles = ['characters.csv','items.csv','equipment.csv','monsters.csv','maps.csv','recipes.csv','skills.csv','quests.csv','achievements.csv','economy.csv'];
+  const requiredFiles = ['characters.csv','items.csv','equipment.csv','monsters.csv','maps.csv','recipes.csv','skills.csv','quests.csv','achievements.csv','economy.csv','level_progression.csv'];
   let resolveFolderSelection;
   const folderSelection = new Promise(resolve => { resolveFolderSelection = resolve; });
   const folderInput = document.getElementById('csvFolderInput');
