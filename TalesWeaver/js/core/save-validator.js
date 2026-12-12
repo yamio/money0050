@@ -40,7 +40,7 @@
           !Array.isArray(instance.affixIds) || instance.affixIds.length > 5 ||
           !isPlainRecord(instance.stats) || !Number.isFinite(instance.stats.hp) || instance.stats.hp < 1 ||
           !Number.isFinite(instance.currentHp) || instance.currentHp < 0 || instance.currentHp > instance.stats.hp ||
-          (instance.runtimeEffects !== undefined && (!Array.isArray(instance.runtimeEffects) || instance.runtimeEffects.length > 20))) {
+          (instance.runtimeEffects !== undefined && (!Array.isArray(instance.runtimeEffects) || instance.runtimeEffects.length > 20 || instance.runtimeEffects.some(effect => !isPlainRecord(effect))))) {
         return 'monsterInstance 個體資料格式無效。';
       }
       if (instance.affixIds.some(id => typeof id !== 'string' || !id.trim()) ||
