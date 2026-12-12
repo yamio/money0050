@@ -65,6 +65,11 @@ try{
  combat.performSelectedSkill(false);
  assert.equal(chainTriggered,1,'a successful prerequisite skill hit must trigger its chain skill in the same action');
  assert.equal(turn,1,'a chain follow-up must not advance the global skill turn twice');
+ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
+ state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;state.classGuardTurns=0;enemyHp=5000;hp=200;
+ combat.enemyRetaliates(boss);
+ assert.equal(enemyHp,5049,'boss drain must heal 5% of damage dealt, not 5% of maximum HP');
+ assert.equal(hp,200-996,'boss drain test must apply the boss attack before its lifesteal');
 
 }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
