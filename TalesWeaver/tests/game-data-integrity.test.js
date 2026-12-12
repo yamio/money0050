@@ -103,6 +103,20 @@ const unique = (rows, key) => {
   assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
   return new Set(values);
 };
+const equipmentIds = new Set(equipment.map(row => row.item_id));
+const merchantGearStock = stock.filter(row => row.npc_id === 'weapon_merchant' && equipmentIds.has(row.item_id));
+assert.equal(merchantGearStock.length, equipment.length, 'weapon merchant must stock every equipment base item');
+for(const gear of equipment) {
+  const listing = merchantGearStock.find(row => row.item_id === gear.item_id);
+  assert.ok(listing, 'weapon merchant missing equipment ' + gear.item_id);
+  assert.equal(Number(listing.required_level), Number(gear.required_level), 'merchant gear unlock must match equipment level ' + gear.item_id);
+  assert.ok(Number(listing.buy_price)>0, 'merchant gear must have a positive purchase price ' + gear.item_id);
+}
+const highEquipmentIds = new Set(equipment.filter(row => Number(row.required_level)>=96).map(row => row.item_id));
+const highCraftedIds = new Set(recipes.filter(row => highEquipmentIds.has(row.result_item_id)).map(row => row.result_item_id));
+assert.equal(highCraftedIds.size, highEquipmentIds.size, 'every level 96-200 equipment item must have a crafting recipe');
+assert.match(shopControllerSource, /stab:'STAB',hack:'HACK',int:'INT',dex:'DEX',agi:'AGI',mr:'MR'/, 'NPC merchant must label all six primary equipment bonus stats');
+assert.match(shopControllerSource, /formatEquipmentStats\(equipmentInstanceStats\(inst\)\)/, 'NPC equipment service and buyback views must display complete calculated stats');
 unique(equipmentDropPools, 'item_id');
 const classMastery = csv('class_mastery.csv'), masteryProgression = csv('class_mastery_progression.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), talentProgression = csv('character_talent_progression.csv'), skillEffects = csv('skill_effects.csv');
 const classSkills = csv('class_skills.csv');
