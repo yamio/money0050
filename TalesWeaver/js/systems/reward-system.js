@@ -23,7 +23,7 @@ function awardMonsterDrops(foe){
  return acquired;
 }
 function rollEquipmentDrop(foe){
- const guaranteed=state.kills%200===0,base=foe.level>=13?.005:(foe.level>=8?.0035:.0025);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;
+ const guaranteed=state.kills%200===0,base=foe.level>=13?.005:(foe.level>=8?.0035:.0025),dropProc=triggerEquipmentAffixes('on_drop',{foe,equipment:true,log:false}),dropRate=Math.min(1,base*currentMonsterDropMultiplier(foe)*(1+(Number(dropProc.dropMultiplier)||0)));if(!guaranteed&&Math.random()>=dropRate)return;
  let id='';
  if(equipmentDropPools.length&&equipmentDropPools[0].itemId){
   const map=currentMap(),mapPool=equipmentDropPools.filter(row=>!row.mapId||(map&&row.mapId===map.id));
@@ -42,9 +42,9 @@ function rollEquipmentDrop(foe){
  if(addInventoryItem(id,1,foe.level)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];setDropLine('取得裝備：「'+item.name+'」');pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}
 }
 function defeatBoss(foe){
- const map=currentMap(),expRate=expMultiplierFor(foe.level),focusSkill=skillsById.focus,expBonus=state.focusKillsRemaining>0&&expRate>0?1+Math.max(0,focusSkill&&focusSkill.effectType==='exp_bonus'?focusSkill.effectValue:.2):1,expAward=Math.floor(foe.exp*expRate*expBonus);
+ const map=currentMap(),bossProc=triggerEquipmentAffixes('on_kill',{foe,log:false}),expRate=expMultiplierFor(foe.level),focusSkill=skillsById.focus,expBonus=state.focusKillsRemaining>0&&expRate>0?1+Math.max(0,focusSkill&&focusSkill.effectType==='exp_bonus'?focusSkill.effectValue:.2):1,expAward=Math.floor(foe.exp*expRate*expBonus);
  if(expRate>0&&state.focusKillsRemaining>0)state.focusKillsRemaining--;
- state.gold=Math.min(1000000000000,state.gold+foe.gold);const battleFee=Math.min(state.gold,Math.ceil(foe.gold*economyConfig.battle_fee_rate));state.gold-=battleFee;onProgressChange();if(expAward>0){gainExp(expAward);if(typeof grantClassMasteryExp==='function')grantClassMasteryExp(Math.max(1,Math.floor(expAward*.025)),foe);}
+ state.gold=Math.min(1000000000000,state.gold+Math.floor(foe.gold*(1+(Number(bossProc.goldMultiplier)||0))));const battleFee=Math.min(state.gold,Math.ceil(foe.gold*economyConfig.battle_fee_rate));state.gold-=battleFee;onProgressChange();if(expAward>0){gainExp(expAward);if(typeof grantClassMasteryExp==='function')grantClassMasteryExp(Math.max(1,Math.floor(expAward*.025)),foe);}
  state.bossKills++;if(!state.bossClears.includes(foe.id))state.bossClears.push(foe.id);
  state.bossCooldowns=isRecord(state.bossCooldowns)?state.bossCooldowns:{};state.bossCooldowns[foe.id]=Date.now()+24*60*60*1000;
  state.equipmentInstances.forEach(instance=>{if(Object.values(state.equipment).includes(instance.instanceId))instance.durability=Math.max(0,instance.durability-5);});
