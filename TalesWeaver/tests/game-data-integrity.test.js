@@ -1,0 +1,71 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+function read(name) { return fs.readFileSync(path.join(root, 'database', name), 'utf8').replace(/^\uFEFF/, ''); }
+function csv(name) {
+  const source = read(name).trim(), rows = [];
+  let row = [], value = '', quoted = false;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (quoted) {
+      if (c === '"' && source[i + 1] === '"') { value += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else value += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(value); value = ''; }
+    else if (c === '\n') { row.push(value); rows.push(row); row = []; value = ''; }
+    else if (c !== '\r') value += c;
+  }
+  row.push(value); rows.push(row);
+  const headers = rows.shift();
+  return rows.filter(r => r.some(Boolean)).map(r => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ''])));
+}
+const monsters = csv('monsters.csv'), maps = csv('maps.csv'), items = csv('items.csv');
+const equipment = csv('equipment.csv'), recipes = csv('recipes.csv'), quests = csv('quests.csv');
+const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv');
+const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
+const compatibility = csv('monster_affix_compatibility.csv'), progression = csv('level_progression.csv');
+const npcs = csv('npcs.csv'), stock = csv('shop_inventory.csv');
+const unique = (rows, key) => {
+  const values = rows.map(r => r[key]);
+  assert.ok(values.every(Boolean), key + ' contains blank IDs');
+  assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
+  return new Set(values);
+};
+const monsterIds = unique(monsters, 'monster_id'), itemIds = unique(items, 'item_id');
+const affixIds = unique(affixes, 'affix_id'), npcIds = unique(npcs, 'npc_id');
+unique(maps, 'map_id'); unique(equipment, 'item_id'); unique(recipes, 'recipe_id');
+unique(quests, 'quest_id'); unique(achievements, 'achievement_id');
+assert.equal(affixes.length, 60);
+assert.equal(effects.length, affixes.length);
+for (const row of effects) assert.ok(affixIds.has(row.affix_id), 'orphan effect ' + row.affix_id);
+for (const row of affixes) assert.ok(effects.some(e => e.affix_id === row.affix_id), 'affix missing effect ' + row.affix_id);
+for (const row of maps) {
+  for (const id of row.monster_ids.split(';').filter(Boolean)) assert.ok(monsterIds.has(id), 'map missing monster ' + id);
+  if (row.boss_id) assert.ok(monsterIds.has(row.boss_id), 'map missing boss ' + row.boss_id);
+}
+for (const row of monsters) {
+  const drops = row.drop_item_ids.split(';').filter(Boolean), rates = row.drop_rates.split(';').filter(Boolean);
+  assert.equal(drops.length, rates.length, 'drop/rate mismatch ' + row.monster_id);
+  for (const id of drops) assert.ok(itemIds.has(id), 'monster missing item ' + id);
+}
+for (const row of equipment) assert.ok(itemIds.has(row.item_id), 'equipment missing item ' + row.item_id);
+for (const row of recipes) {
+  assert.ok(itemIds.has(row.result_item_id), 'recipe missing output ' + row.recipe_id);
+  for (const key of ['material_1_id','material_2_id','material_3_id']) if (row[key]) assert.ok(itemIds.has(row[key]), 'recipe missing material ' + row[key]);
+}
+for (const row of compatibility) assert.ok(affixIds.has(row.affix_a_id) && affixIds.has(row.affix_b_id), 'invalid compatibility ' + row.rule_id);
+for (const row of stock) assert.ok(npcIds.has(row.npc_id) && itemIds.has(row.item_id), 'invalid shop stock ' + row.npc_id + ':' + row.item_id);
+const metrics = new Set(['kills','level','maps_visited','crafted_count','boss_kills','boss_clears','completed_quests']);
+for (const row of achievements) {
+  assert.ok(metrics.has(row.condition_type), 'unsupported achievement metric ' + row.condition_type);
+  assert.ok(Number.isFinite(Number(row.condition_value)), 'invalid achievement threshold ' + row.achievement_id);
+  if (row.condition_type === 'level') assert.ok(Number(row.condition_value) <= 99, 'unreachable level achievement ' + row.achievement_id);
+}
+const bossKillAchievements = achievements.filter(a => ['boss_first_clear','boss_5','boss_20'].includes(a.achievement_id));
+assert.ok(bossKillAchievements.every(a => a.condition_type === 'boss_kills'), 'repeat boss achievements must count kills');
+assert.equal(progression.length, 200);
+assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200}, (_,i)=>i+1));
+console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
