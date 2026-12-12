@@ -67,9 +67,10 @@
         }
         return result;
       }
-      const [characters, monsterRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
+      const [characters, monsterRows, mapRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
+        loadCSV('maps.csv'),
         loadCSV('quests.csv'),
         loadCSV('recipes.csv'),
         loadCSV('achievements.csv'),
@@ -77,83 +78,71 @@
         loadCSV('equipment.csv')
       ]);
       const monstersById = Object.fromEntries(monsterRows.map(row => [row.monster_id, row]));
-      const maps = [
-        { id: 'crandia1', name: '克蘭迪平原1', image: 'crandia-plain-1.gif', requirement: 1, foes: [
-          { name: '果凍雞', level: 1, hp: 110, dex: 1, agi: 1, atk: 2, exp: 10, gold: 4, drop: '果凍', image: 'jelly-chicken.gif' },
-          { name: '綠葉果凍雞', level: 2, hp: 95, dex: 2, agi: 2, atk: 2, exp: 13, gold: 5, drop: '果凍葉', image: 'green-leaf-jelly-chicken.gif' },
-          { name: '布布', level: 4, hp: 255, dex: 4, agi: 4, atk: 4, exp: 24, gold: 8, drop: '布布的殼', image: 'bubu.gif' },
-          { name: '咕嚕咕布布', level: 4, hp: 200, dex: 5, agi: 6, atk: 4, exp: 24, gold: 8, drop: '布布的頭巾', image: 'gulugubu.gif' },
-          { name: '黑貓', level: 6, hp: 40, dex: 6, agi: 6, atk: 5, exp: 16, gold: 7, drop: '黑貓蝴蝶結', image: 'black-cat.gif' },
-          { name: '蠍子', level: 7, hp: 550, dex: 7, agi: 7, atk: 6, exp: 34, gold: 11, drop: '蠍殼', image: 'scorpion.gif' }
-        ] },
-        { id: 'crandia12', name: '克蘭迪平原1-2', image: 'crandia-plain-1-2.gif', requirement: 5, foes: [
-          { name: '果子樹', level: 1, hp: 500, dex: 1, agi: 1, atk: 2, exp: 12, gold: 4, drop: '果子', image: 'fruit-tree.gif' },
-          { name: '嘟嘟', level: 5, hp: 300, dex: 6, agi: 6, atk: 5, exp: 30, gold: 10, drop: '羽毛', image: 'dudu.gif' },
-          { name: '黑貓', level: 6, hp: 40, dex: 6, agi: 6, atk: 5, exp: 16, gold: 7, drop: '黑貓蝴蝶結', image: 'black-cat.gif' },
-          { name: '紅貓', level: 12, hp: 1755, dex: 5, agi: 5, atk: 9, exp: 52, gold: 18, drop: '紅貓蝴蝶結', image: 'red-cat.gif' },
-          { name: '鴨戰士', level: 10, hp: 1430, dex: 5, agi: 5, atk: 8, exp: 44, gold: 16, drop: '鴨戰士的羽毛', image: 'duck-warrior.gif' },
-          { name: '蠍子', level: 7, hp: 550, dex: 7, agi: 7, atk: 6, exp: 34, gold: 11, drop: '蠍殼', image: 'scorpion.gif' }
-        ] },
-        { id: 'crandia13', name: '克蘭迪平原1-3', image: 'crandia-plain-1-3.gif', requirement: 10, foes: [
-          { name: '綠葉毒果凍雞', level: 9, hp: 800, dex: 5, agi: 9, atk: 7, exp: 38, gold: 13, drop: '毒果凍葉', image: 'green-poison-jelly-chicken.gif' },
-          { name: '黑貓', level: 6, hp: 40, dex: 6, agi: 6, atk: 5, exp: 16, gold: 7, drop: '黑貓蝴蝶結', image: 'black-cat.gif' },
-          { name: '庫洛米濃', level: 11, hp: 1560, dex: 9, agi: 16, atk: 9, exp: 48, gold: 17, drop: '庫洛米濃的毛', image: 'kuromino.gif' },
-          { name: '明庫斯', level: 11, hp: 1200, dex: 9, agi: 18, atk: 9, exp: 48, gold: 17, drop: '明庫斯的毛', image: 'mingkus.gif' },
-          { name: '千年樹精', level: 10, hp: 1365, dex: 5, agi: 5, atk: 8, exp: 44, gold: 16, drop: '樹精嫩芽', image: 'millennium-tree-spirit.gif' },
-          { name: '羅克貝克', level: 14, hp: 2015, dex: 10, agi: 5, atk: 11, exp: 62, gold: 21, drop: '羅克貝克的羽毛', image: 'rockbeak.gif' },
-          { name: '毒蠍', level: 17, hp: 2150, dex: 10, agi: 5, atk: 13, exp: 75, gold: 25, drop: '毒蠍尾', image: 'poison-scorpion.gif' }
-        ] }
-        ,{ id: 'mistwood', name: '霧影森林', image: 'crandia-plain-1-3.gif', requirement: 18, foes: [
-          { name: '霧林幼狼', level: 18, hp: 5200, dex: 16, agi: 18, atk: 38, exp: 160, gold: 35, drop: '森林精華', image: 'black-cat.gif' },
-          { name: '苔甲菇怪', level: 19, hp: 6100, dex: 14, agi: 12, atk: 42, exp: 175, gold: 38, drop: '苔甲孢子', image: 'green-poison-jelly-chicken.gif' },
-          { name: '月影妖精', level: 21, hp: 5700, dex: 22, agi: 24, atk: 45, exp: 195, gold: 42, drop: '月光粉塵', image: 'kuromino.gif' },
-          { name: '古藤守衛', level: 22, hp: 8200, dex: 18, agi: 10, atk: 52, exp: 220, gold: 48, drop: '古藤木芯', image: 'millennium-tree-spirit.gif' }
-        ], boss: { id: 'mistwood_guardian', name: '千年古樹守衛', level: 24, hp: 24000, atk: 78, exp: 900, gold: 260, drop: '首領核心', image: 'millennium-tree-spirit.gif' } },
-        { id: 'crystalcave', name: '水晶洞窟', image: 'crandia-plain-1-2.gif', requirement: 25, foes: [
-          { name: '晶殼蟲', level: 25, hp: 10500, dex: 20, agi: 16, atk: 68, exp: 290, gold: 55, drop: '水晶碎片', image: 'scorpion.gif' },
-          { name: '洞窟蝙蝠', level: 27, hp: 9800, dex: 25, agi: 29, atk: 72, exp: 320, gold: 60, drop: '蝙蝠翼膜', image: 'black-cat.gif' },
-          { name: '晶化魔偶', level: 28, hp: 14800, dex: 18, agi: 12, atk: 80, exp: 355, gold: 68, drop: '魔偶齒輪', image: 'bubu.gif' },
-          { name: '深層水晶獸', level: 30, hp: 16500, dex: 22, agi: 18, atk: 88, exp: 390, gold: 75, drop: '純淨晶核', image: 'poison-scorpion.gif' }
-        ], boss: { id: 'crystal_colossus', name: '深層晶窟魔像', level: 32, hp: 62000, atk: 120, exp: 1800, gold: 480, drop: '首領核心', image: 'bubu.gif' } },
-        { id: 'emberwastes', name: '赤焰荒原', image: 'crandia-plain-1-3.gif', requirement: 35, foes: [
-          { name: '焦土蜥蜴', level: 35, hp: 22500, dex: 28, agi: 22, atk: 112, exp: 520, gold: 95, drop: '熔岩礦石', image: 'scorpion.gif' },
-          { name: '灰燼魔犬', level: 37, hp: 24800, dex: 31, agi: 34, atk: 120, exp: 570, gold: 105, drop: '灰燼毛皮', image: 'black-cat.gif' },
-          { name: '熔火甲蟲', level: 39, hp: 31000, dex: 26, agi: 18, atk: 132, exp: 640, gold: 115, drop: '熔火甲殼', image: 'bubu.gif' },
-          { name: '火山巨人', level: 40, hp: 36000, dex: 20, agi: 14, atk: 145, exp: 690, gold: 125, drop: '火山岩心', image: 'rockbeak.gif' }
-        ], boss: { id: 'ember_behemoth', name: '熔核巨獸', level: 42, hp: 135000, atk: 190, exp: 3800, gold: 850, drop: '首領核心', image: 'poison-scorpion.gif' } },
-        { id: 'frostvalley', name: '冰封山谷', image: 'crandia-plain-1-2.gif', requirement: 48, foes: [
-          { name: '雪原獵犬', level: 48, hp: 47000, dex: 40, agi: 44, atk: 190, exp: 900, gold: 150, drop: '寒霜毛皮', image: 'black-cat.gif' },
-          { name: '冰晶妖', level: 50, hp: 52000, dex: 43, agi: 38, atk: 205, exp: 980, gold: 165, drop: '冰晶粉末', image: 'kuromino.gif' },
-          { name: '霜甲巨蟹', level: 52, hp: 68000, dex: 35, agi: 20, atk: 220, exp: 1080, gold: 180, drop: '霜甲碎片', image: 'scorpion.gif' },
-          { name: '冰原守望者', level: 54, hp: 76000, dex: 42, agi: 28, atk: 235, exp: 1180, gold: 195, drop: '寒冰核心', image: 'millennium-tree-spirit.gif' }
-        ], boss: { id: 'frost_queen', name: '永霜女王', level: 56, hp: 265000, atk: 285, exp: 6800, gold: 1350, drop: '首領核心', image: 'kuromino.gif' } },
-        { id: 'ancientruins', name: '失落古代遺跡', image: 'crandia-plain-1-3.gif', requirement: 60, foes: [
-          { name: '遺跡石像', level: 60, hp: 92000, dex: 45, agi: 20, atk: 285, exp: 1450, gold: 230, drop: '古代碎片', image: 'bubu.gif' },
-          { name: '符文守衛', level: 62, hp: 105000, dex: 48, agi: 32, atk: 305, exp: 1580, gold: 250, drop: '符文石', image: 'rockbeak.gif' },
-          { name: '封印術士', level: 64, hp: 88000, dex: 52, agi: 40, atk: 320, exp: 1660, gold: 270, drop: '封印墨水', image: 'mingkus.gif' },
-          { name: '古代戰偶', level: 66, hp: 135000, dex: 43, agi: 25, atk: 345, exp: 1820, gold: 290, drop: '古代齒輪', image: 'duck-warrior.gif' }
-        ], boss: { id: 'ancient_sentinel', name: '失落王陵守墓者', level: 68, hp: 520000, atk: 410, exp: 11500, gold: 2200, drop: '首領核心', image: 'rockbeak.gif' } },
-        { id: 'magicrift', name: '魔力裂谷', image: 'crandia-plain-1-2.gif', requirement: 75, foes: [
-          { name: '裂隙獵影', level: 75, hp: 185000, dex: 58, agi: 62, atk: 430, exp: 2450, gold: 360, drop: '裂隙精華', image: 'black-cat.gif' },
-          { name: '混沌晶獸', level: 77, hp: 210000, dex: 54, agi: 45, atk: 455, exp: 2650, gold: 390, drop: '混沌晶片', image: 'poison-scorpion.gif' },
-          { name: '魔力吞噬者', level: 80, hp: 235000, dex: 60, agi: 50, atk: 480, exp: 2900, gold: 420, drop: '魔力殘渣', image: 'green-poison-jelly-chicken.gif' },
-          { name: '虛空巡狩者', level: 82, hp: 265000, dex: 64, agi: 55, atk: 505, exp: 3150, gold: 450, drop: '虛空核心', image: 'rockbeak.gif' }
-        ], boss: { id: 'rift_watcher', name: '裂隙監視者', level: 84, hp: 920000, atk: 560, exp: 20500, gold: 3600, drop: '首領核心', image: 'green-poison-jelly-chicken.gif' } },
-        { id: 'finalaltar', name: '終焉祭壇', image: 'crandia-plain-1-3.gif', requirement: 88, foes: [
-          { name: '終焉侍從', level: 88, hp: 320000, dex: 68, agi: 60, atk: 590, exp: 3650, gold: 520, drop: '龍鱗碎片', image: 'duck-warrior.gif' },
-          { name: '深淵翼龍', level: 91, hp: 380000, dex: 72, agi: 70, atk: 625, exp: 3950, gold: 560, drop: '龍翼膜', image: 'rockbeak.gif' },
-          { name: '終末術士', level: 93, hp: 345000, dex: 75, agi: 64, atk: 650, exp: 4200, gold: 590, drop: '終末符文', image: 'mingkus.gif' },
-          { name: '黑曜守衛', level: 95, hp: 455000, dex: 70, agi: 52, atk: 680, exp: 4550, gold: 620, drop: '黑曜核心', image: 'poison-scorpion.gif' }
-        ], boss: { id: 'world_ender', name: '終焉巨龍', level: 99, hp: 1850000, atk: 760, exp: 50000, gold: 7500, drop: '首領核心', image: 'rockbeak.gif' } }
-      ];
-      // 以 monsters.csv 對應地圖魔物，讓魔物 ID、掉落物與掉落率由資料庫控制。
-      maps.forEach(map => map.foes.forEach(foe => {
-        const monster = monsterRows.find(row => row.name === foe.name);
-        if (!monster) throw new Error('maps.csv／monsters.csv 魔物資料不一致：' + foe.name);
-        foe.id = monster.monster_id;
-        foe.dropItemId = String(monster.drop_item_ids || '').split(';').map(value => value.trim()).filter(Boolean)[0] || null;
-        foe.dropRate = Math.max(0, Math.min(1, Number(monster.drop_rates) || 0));
+      const monsterIdSet = new Set(monsterRows.map(row => String(row.monster_id || '').trim()).filter(Boolean));
+      if (monsterIdSet.size !== monsterRows.length) throw new Error('monsters.csv 存在空白或重複 monster_id');
+      const monstersById = Object.fromEntries(monsterRows.map(row => {
+        const id = String(row.monster_id || '').trim();
+        const number = (key, fallback = 0) => {
+          const value = Number(row[key]);
+          return Number.isFinite(value) ? value : fallback;
+        };
+        const dropIds = String(row.drop_item_ids || '').split(';').map(value => value.trim()).filter(Boolean);
+        const dropRates = String(row.drop_rates || '').split(';').map(value => {
+          const rate = Number(value);
+          return Number.isFinite(rate) ? Math.max(0, Math.min(1, rate)) : 0;
+        });
+        return [id, {
+          id, name: String(row.name || id), level: Math.max(1, number('level', 1)),
+          hp: Math.max(1, number('hp', 1)), atk: Math.max(0, number('atk')),
+          def: Math.max(0, number('def')), matk: Math.max(0, number('matk')),
+          mdef: Math.max(0, number('mdef')), dex: Math.max(0, number('dex', number('level', 1))),
+          agi: Math.max(0, number('agi', number('level', 1))),
+          exp: Math.max(0, number('exp')), goldMin: Math.max(0, number('gold_min')),
+          goldMax: Math.max(number('gold_min'), number('gold_max')),
+          gold: Math.max(0, number('gold_min')),
+          monsterType: String(row.monster_type || '普通'),
+          dropItemIds: dropIds, dropRates,
+          dropItemId: dropIds[0] || null, dropRate: dropRates[0] || 0,
+          bossPhase: Math.max(1, number('boss_phase', 1)),
+          specialAbilities: String(row.special_abilities || ''),
+          image: String(row.image || '')
+        }];
       }));
+      const maps = mapRows.map(row => {
+        const id = String(row.map_id || '').trim();
+        const monsterIds = String(row.monster_ids || '').split(';').map(value => value.trim()).filter(Boolean);
+        if (!id || !monsterIds.length) throw new Error('maps.csv 地圖 ID 或 monster_ids 不可空白');
+        const foes = monsterIds.map(monsterId => {
+          const monster = monstersById[monsterId];
+          if (!monster) throw new Error('maps.csv 引用不存在的魔物：' + id + ' / ' + monsterId);
+          if (String(monster.monsterType).toUpperCase() === 'BOSS') throw new Error('maps.csv 一般魔物清單不可放入 BOSS：' + monsterId);
+          return { ...monster, gold: monster.goldMin + Math.floor(Math.random() * (monster.goldMax - monster.goldMin + 1)), isBoss: false };
+        });
+        const bossId = String(row.boss_id || '').trim();
+        const bossData = bossId ? monstersById[bossId] : null;
+        if (bossId && (!bossData || String(bossData.monsterType).toUpperCase() !== 'BOSS')) {
+          throw new Error('maps.csv 首領 ID 無效或不是 BOSS：' + id + ' / ' + bossId);
+        }
+        const levels = foes.map(foe => foe.level);
+        return {
+          id, name: String(row.name || id), description: String(row.description || ''),
+          minLevel: Math.max(1, Number(row.min_level) || Math.min(...levels)),
+          maxLevel: Math.max(1, Number(row.max_level) || Math.max(...levels)),
+          requirement: Math.max(1, Number(row.required_level) || 1),
+          image: String(row.background || '').replace(/^assets\\//, ''),
+          unlockCondition: String(row.unlock_condition || ''),
+          foes,
+          boss: bossData ? {
+            ...bossData,
+            gold: bossData.goldMin + Math.floor(Math.random() * (bossData.goldMax - bossData.goldMin + 1)),
+            isBoss: true
+          } : null
+        };
+      });
+      if (!maps.length || new Set(maps.map(map => map.id)).size !== maps.length) {
+        throw new Error('maps.csv 沒有有效地圖或存在重複 map_id');
+      }
+      // maps.csv 定義地圖與魔物配置；monsters.csv 定義所有一般魔物及首領數值。
       // 物品與裝備資料以 items.csv、equipment.csv 為唯一執行時來源。
       const equipmentByItemId = Object.fromEntries(equipmentRows.map(row => [row.item_id, row]));
       const equipmentStatFields = {
