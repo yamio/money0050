@@ -60,9 +60,9 @@ const characterIds = new Set(csv('characters.csv').map(row => row.character_id))
 assert.equal(classMastery.length, 8, 'expected eight class definitions');
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
-assert.match(loaderSource, /'class_mastery\\.csv','skill_tree\\.csv','character_talents\\.csv'/, 'data loader must require class and talent tables');
-assert.match(mainSource, /TalesWeaverSkillTreeSystem\\.create/, 'main must validate skill tree tables during initialization');
-assert.match(htmlSource, /systems\\/skill-tree-system\\.js\\?v=20261212-8/, 'HTML must load skill tree system before main');
+assert.ok(loaderSource.includes("'class_mastery.csv','skill_tree.csv','character_talents.csv'"), 'data loader must require class and talent tables');
+assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
+assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-8'), 'HTML must load skill tree system before main');
 for (const row of skillTree) {
   assert.ok(classIds.has(row.class_id), 'skill node references unknown class ' + row.node_id);
   assert.ok(['core','a','b'].includes(row.branch_id), 'invalid skill branch ' + row.node_id);
