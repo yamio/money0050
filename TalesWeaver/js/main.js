@@ -1278,8 +1278,15 @@
           enemyBonusAttacks(retaliationTarget);
         }
       }
-      function simulate(ms) {
+      function simulate(ms, options = {}) {
         if (!Number.isFinite(ms) || ms <= 0) return 0;
+        if (options.offline === true && currentFoe && currentFoe.isBoss) {
+          const seconds = ms / 1000;
+          currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
+          currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
+          attackRemainder = 0;
+          return 0;
+        }
         if (!state.autoBattle) { advanceResources(ms); return 0; }
         let remaining = ms;
         const untilNext = Math.max(0, attackInterval() - attackRemainder);
@@ -1923,15 +1930,18 @@
       if (elapsed > 0) {
         const beforeKills = state.kills;
         const beforeGold = state.gold;
-        simulate(elapsed);
+        const wasOfflineBoss = Boolean(currentFoe && currentFoe.isBoss);
+        simulate(elapsed, { offline: true });
         const earnedKills = state.kills - beforeKills;
         if (elapsed > 60_000) {
           const minutes = Math.floor(elapsed / 60_000);
           const notice = $('offlineNotice');
           notice.style.display = 'block';
-          notice.textContent = state.autoBattle
-            ? '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G；SP、MP 已依時間恢復。離線收益最多計算 8 小時。'
-            : '角色離線了 ' + minutes + ' 分鐘；冒險已暫停，SP、MP 已依時間恢復。離線恢復最多計算 8 小時。';
+          notice.textContent = wasOfflineBoss
+            ? '角色離線了 ' + minutes + ' 分鐘；首領戰不會在離線期間進行，首領 HP 與階段進度已保留。SP、MP 已依時間恢復。'
+            : (state.autoBattle
+              ? '角色離線了 ' + minutes + ' 分鐘，擊退 ' + earnedKills + ' 隻魔物，獲得 ' + (state.gold - beforeGold) + ' G；SP、MP 已依時間恢復。離線收益最多計算 8 小時。'
+              : '角色離線了 ' + minutes + ' 分鐘；冒險已暫停，SP、MP 已依時間恢復。離線恢復最多計算 8 小時。');
         }
         if (earnedKills > 0) pushLog('離線冒險結算：' + earnedKills + ' 隻魔物。');
       }
