@@ -411,14 +411,7 @@
         return { ...selected, gold: selected.goldMin + Math.floor(Math.random() * (selected.goldMax - selected.goldMin + 1)) };
       }
       function expMultiplierFor(foeLevel) {
-        const gap = state.level - foeLevel;
-        if (gap <= -6) return 1.2;
-        if (gap <= 5) return 1;
-        if (gap <= 10) return .6;
-        if (gap <= 15) return .3;
-        if (gap <= 20) return .1;
-        if (gap <= 25) return .03;
-        return 0;
+        return Progression.expMultiplier(state.level, foeLevel);
       }
       function expPenaltyLabel(foe) {
         const rate = expMultiplierFor(foe.level);
@@ -438,7 +431,8 @@
         currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
         currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
       }
-      function expNeeded() { return 30 + state.level * state.level * 18; }
+      const Progression = window.TalesWeaverProgression;
+      function expNeeded() { return Progression.expRequired(state.level); }
       function attackInterval() {
         const haste = Math.min(.7, (effectiveStat('agi') + effectiveStat('dex') * .5) * .015);
         return Math.max(850, 2500 * (1 - haste));
@@ -537,17 +531,17 @@
         });
       }
       function gainExp(amount) {
-        if (!Number.isFinite(amount) || amount <= 0 || state.level >= 99) return;
-        state.exp += amount;
-        while (state.exp >= expNeeded() && state.level < 99) {
-          state.exp -= expNeeded();
-          state.level += 1;
-          state.statPoints = Math.min(1_000_000, state.statPoints + 3);
-          currentHp = maxHp();
-          pushLog('等級提升！現在是 Lv. ' + state.level + '，獲得 3 點素質點數。');
-          toast('等級提升！Lv. ' + state.level);
+        const result = Progression.applyExperience(state.level, state.exp, amount, Progression.LEGACY_MAX_LEVEL);
+        if (!result.levelsGained) return;
+        state.level = result.level;
+        state.exp = result.exp;
+        state.statPoints = Math.min(1_000_000,
+          state.statPoints + result.levelsGained * Progression.ATTRIBUTE_POINTS_PER_LEVEL);
+        currentHp = maxHp();
+        for (let index = 0; index < result.levelsGained; index += 1) {
+          pushLog('等級提升！現在是 Lv. ' + (result.level - result.levelsGained + index + 1) + '，獲得 3 點素質點數。');
         }
-        if (state.level >= 99) state.exp = 0;
+        toast('等級提升！Lv. ' + state.level);
         craftingNeedsRender = true;
       }
       function itemIdForDrop(name) {
