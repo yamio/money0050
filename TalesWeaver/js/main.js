@@ -898,7 +898,7 @@
         startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
         getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
         getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag,
-        expPenaltyLabel, updateMapListState: () => uiController.updateMapListState(), updateBossButton: () => uiController.updateBossButton(),
+        expPenaltyLabel,
         updateBossButtonText: (boss, inBossFight) => {
           const cooldownUntil = boss ? safeInt(state.bossCooldowns && state.bossCooldowns[boss.id], 0, 0, Number.MAX_SAFE_INTEGER) : 0;
           const cooling = cooldownUntil > Date.now();
