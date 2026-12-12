@@ -10,7 +10,7 @@ const {
  craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,changeMapHandler,craftItem,acceptQuest,
  refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level,
  startFor,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
- getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,getEnemyStatusEffects=()=>[],expPenaltyLabel
+ getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,getEnemyStatusEffects=()=>[],getCombatStats=()=>({current:{},total:{}}),recordCombatMetric=()=>{},expPenaltyLabel
 }=d;
 let activeQuestTab='inProgress';
 let activeInventoryTab='all';
@@ -228,6 +228,15 @@ function renderStatusBadges(root,effects,kind){
  });
  if(!root.children.length){const empty=document.createElement('span');empty.className='status-empty';empty.textContent='無異常狀態';root.append(empty);}
 }
+function renderCombatStats(){
+ const stats=getCombatStats()||{},current=stats.current||{},total=stats.total||{};
+ const format=value=>Math.max(0,Number(value)||0).toLocaleString('zh-TW');
+ ['damageDealt','damageTaken','healing'].forEach(key=>{
+  const currentNode=$('combatCurrent-'+key),totalNode=$('combatTotal-'+key);
+  if(currentNode)currentNode.textContent=format(current[key]);
+  if(totalNode)totalNode.textContent=format(total[key]);
+ });
+}
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
         Array.from(skillSelectElement.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
@@ -268,6 +277,7 @@ function renderGame(){
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
         renderStatusBadges($('playerStatusBadges'),state.playerStatusEffects||[],'player');
         renderStatusBadges($('enemyStatusBadges'),getEnemyStatusEffects()||[],'enemy');
+        renderCombatStats();
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
         $('enemyLevel').textContent = (currentFoe.isBoss ? '階段 ' + state.bossPhase + ' · ' : 'Lv. ') + (currentFoe.isBoss ? '' : currentFoe.level + ' · ') + 'HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
@@ -509,7 +519,7 @@ function updateMapListState(){
 function updateBossButton(){const map=currentMap(),boss=map.boss,foe=getCurrentFoe(),inBossFight=Boolean(foe&&foe.isBoss&&foe.id===(boss&&boss.id));updateBossButtonText(boss,inBossFight);}
 function bindEvents(){
  inventoryRoot.addEventListener('change',event=>{if(event.target.matches('select[data-inventory-sort]')){activeInventorySort=event.target.value;renderInventory();}});
- inventoryRoot.addEventListener('click',event=>{const tab=event.target.closest('button[data-inventory-tab]');if(tab){activeInventoryTab=tab.dataset.inventoryTab;renderInventory();return;}const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'){const item=itemDefinitions[itemId],legacy=itemId==='health_potion',owned=legacy?state.potions:safeInt(state.inventory[itemId],0,0,1000000);if(!item||item.healPercent<=0||owned<1){toast('沒有可使用的生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const actual=Math.min(Math.max(1,Math.round(maximum*item.healPercent/100)),maximum-hp);setCurrentHp(hp+actual);if(legacy)state.potions--;else{state.inventory[itemId]=owned-1;if(!state.inventory[itemId])delete state.inventory[itemId];}setInventoryNeedsRender(true);toast(item.name+'生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用'+item.name+'，恢復 '+Math.floor(actual)+' HP。');}save();render();});
+ inventoryRoot.addEventListener('click',event=>{const tab=event.target.closest('button[data-inventory-tab]');if(tab){activeInventoryTab=tab.dataset.inventoryTab;renderInventory();return;}const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'){const item=itemDefinitions[itemId],legacy=itemId==='health_potion',owned=legacy?state.potions:safeInt(state.inventory[itemId],0,0,1000000);if(!item||item.healPercent<=0||owned<1){toast('沒有可使用的生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const actual=Math.min(Math.max(1,Math.round(maximum*item.healPercent/100)),maximum-hp);setCurrentHp(hp+actual);recordCombatMetric('healing',actual);if(legacy)state.potions--;else{state.inventory[itemId]=owned-1;if(!state.inventory[itemId])delete state.inventory[itemId];}setInventoryNeedsRender(true);toast(item.name+'生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用'+item.name+'，恢復 '+Math.floor(actual)+' HP。');}save();render();});
  equipmentRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);save();render();});
  questTabs.addEventListener('click',event=>{const button=event.target.closest('[data-quest-tab]');if(!button)return;activeQuestTab=button.dataset.questTab;renderQuests();});
  questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
