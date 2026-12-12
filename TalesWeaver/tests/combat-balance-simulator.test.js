@@ -37,7 +37,8 @@ function buildProgress(characterId,classId,branch){
  const spent=selectedNodes.reduce((sum,n)=>sum+ranks[n.id]*n.pointCost,0);
  data.masteryLevel=100;data.masteryExp=0;data.skillPoints=Math.max(0,99-spent);data.nodeRanks=ranks;
  const skillById=Object.fromEntries(classSkills.map(s=>[s.skill_id,s]));
- const activeSkills=selectedNodes.filter(n=>n.skill_id&&['active','ultimate','chain'].includes(n.type)).map(n=>n.skill_id).sort((a,b)=>num(skillById[a].priority)-num(skillById[b].priority));
+ assert.ok(selectedNodes.some(n=>n.skillId&&n.type==='active'),'Build must unlock active skills for '+classId+'/'+branch);
+ const activeSkills=selectedNodes.filter(n=>n.skillId&&['active','ultimate','chain'].includes(n.type)).map(n=>n.skillId).sort((a,b)=>num(skillById[a].priority)-num(skillById[b].priority));
  const passiveSkills=selectedNodes.filter(n=>n.type==='passive').map(n=>n.id);
  data.builds[0]={buildId:'build_1',name:'模擬配置',activeSkills,activeSkillsConfigured:true,passiveSkills};
  data.activeBuildId='build_1';
