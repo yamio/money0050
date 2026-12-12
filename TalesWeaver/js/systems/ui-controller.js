@@ -99,8 +99,8 @@ function renderGame(){
         const map = currentMap();
         const hp = maxHp();
         $('levelValue').textContent = 'Lv. ' + state.level;
-        $('xpValue').textContent = state.level >= 99 ? 'MAX' : state.exp.toLocaleString() + ' / ' + expNeeded().toLocaleString();
-        $('xpFill').style.width = (state.level >= 99 ? 100 : Math.min(100, state.exp / expNeeded() * 100)) + '%';
+        $('xpValue').textContent = state.level >= 200 ? 'MAX' : state.exp.toLocaleString() + ' / ' + expNeeded().toLocaleString();
+        $('xpFill').style.width = (state.level >= 200 ? 100 : Math.min(100, state.exp / expNeeded() * 100)) + '%';
         $('goldValue').textContent = state.gold.toLocaleString() + ' G';
         $('killsValue').textContent = state.kills.toLocaleString();
         $('heroName').textContent = character.name;
