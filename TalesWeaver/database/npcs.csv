@@ -1,5 +1,5 @@
 ﻿npc_id,name,role,description,buyback_rate,required_level
 weapon_merchant,武器防具商人,merchant,販售各階段武器與防具，依角色等級逐步開放商品。,0,1
 general_merchant,雜貨商人,merchant,販售冒險補給品與強化保護符。,0,1
-material_buyer,素材收購商,buyer,收購可交易的魔物素材與一般材料；裝備個體不在此收購。,1,1
+material_buyer,素材收購商,buyer,收購可交易的魔物素材與一般材料，也收購未穿戴的裝備個體；已裝備物品請先卸下。,1,1
 blacksmith,裝備工匠,service,提供裝備強化、保護強化與耐久修理服務。,0,1
