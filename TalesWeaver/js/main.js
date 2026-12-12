@@ -416,6 +416,16 @@
       function foeMaxHp(foe = currentFoe) {
         return Math.max(1, Number(effectiveFoeStats(foe).hp) || Number(foe && foe.hp) || 1);
       }
+      function monsterAffixDisplayLabel() {
+        if (!currentMonsterInstance || currentFoe.isBoss || !currentMonsterInstance.affixIds.length) return '';
+        const rank = monsterAffixRuleRows.find(row => row.rank_id === currentMonsterInstance.rankId);
+        const rankName = rank ? String(rank.name || rank.rank_id) : currentMonsterInstance.rankId;
+        const names = currentMonsterInstance.affixIds.map(id => {
+          const affix = monsterAffixDefinitions[id];
+          return affix ? String(affix.name || id) : id;
+        });
+        return ' · ' + rankName + '｜' + names.join('、');
+      }
       const restoredInstanceHp = currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id
         ? currentMonsterInstance.currentHp : null;
       let enemyHp = Number.isFinite(restoredInstanceHp)
@@ -525,7 +535,7 @@
         const seconds = ms / 1000;
         currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
         currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
-        const regen = monsterAffixEffect(currentFoe, 'proc_regen_per_second');
+        const regen = state.autoBattle ? monsterAffixEffect(currentFoe, 'proc_regen_per_second') : null;
         if (regen && enemyHp > 0) {
           const rate = Math.max(0, Math.min(.05, Number(regen.effect_value) || 0));
           const runtime = monsterRuntimeFlag('regen');
@@ -1297,7 +1307,7 @@
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
         $('locationName').textContent = map.name;
         $('enemyName').textContent = currentFoe.name;
-        $('enemyLevel').textContent = (currentFoe.isBoss ? '區域首領 · 階段 ' + state.bossPhase + ' · ' : '魔物 ') + 'Lv. ' + currentFoe.level + ' · HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
+        $('enemyLevel').textContent = (currentFoe.isBoss ? '區域首領 · 階段 ' + state.bossPhase + ' · ' : '魔物 ') + 'Lv. ' + currentFoe.level + ' · HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi + monsterAffixDisplayLabel());
         $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
         $('enemyImage').src = 'assets/' + currentFoe.image;
         $('enemyImage').alt = currentFoe.name;
