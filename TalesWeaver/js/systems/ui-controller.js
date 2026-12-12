@@ -190,7 +190,6 @@ function renderGame(){
         $('mapCaption').textContent = '地圖導覽｜' + map.name;
         $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
-        $('characterSelect').value = state.character;
         skillSelectElement.value = state.skill;
         updateMapListState();
         $('expPenalty').textContent = expPenaltyLabel(currentFoe);
@@ -329,7 +328,6 @@ function bindGameEvents(h){
  document.getElementById('importSaveInput').addEventListener('change',h.importSave);
  document.getElementById('toggleBattle').addEventListener('click',h.toggleBattle);
  document.getElementById('manualAttack').addEventListener('click',h.manualAttack);
- document.getElementById('characterSelect').addEventListener('change',event=>h.characterChange(event.target.value));
  skillSelectElement.addEventListener('change',event=>h.skillChange(event.target.value));
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
  classSkillPanel.addEventListener('click',event=>{
