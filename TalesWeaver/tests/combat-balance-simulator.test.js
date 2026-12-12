@@ -1,0 +1,227 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
+global.window=global;global.document={getElementById:()=>null};
+require('../js/data-loader.js');
+require('../js/combat-rules.js');
+require('../js/systems/skill-tree-system.js');
+require('../js/systems/skill-effect-system.js');
+require('../js/systems/class-skill-system.js');
+require('../js/systems/equipment-system.js');
+require('../js/systems/monster-affix-system.js');
+require('../js/systems/equipment-affix-effect-system.js');
+require('../js/systems/equipment-affix-target-status-system.js');
+const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),csv=TalesWeaverData.parseCSV;
+const rows=name=>csv(read(name));
+const classes=rows('class_mastery.csv'),nodes=rows('skill_tree.csv'),talents=rows('character_talents.csv');
+const mastery=rows('class_mastery_progression.csv'),talentProgression=rows('character_talent_progression.csv');
+const characterRows=rows('characters.csv'),characters=[...new Map(characterRows.map(r=>[r.character_id,r])).values()];
+const tree=TalesWeaverSkillTreeSystem.create({classes,nodes,talents,masteryProgression:mastery,talentProgression,characterIds:characters.map(r=>r.character_id)});
+const skillEffects=rows('skill_effects.csv'),skillEffectSystem=TalesWeaverSkillEffectSystem.create({effects:skillEffects,skillTreeSystem:tree});
+const classSkills=rows('class_skills.csv'),classSkillSystem=TalesWeaverClassSkillSystem.create({skills:classSkills,skillTreeSystem:tree});
+const equipmentRows=rows('equipment.csv'),qualities=rows('equipment_quality.csv'),equipmentAffixes=rows('equipment_affixes.csv'),equipmentPools=rows('equipment_affix_pools.csv');
+const equipmentSystem=TalesWeaverEquipmentSystem.create({qualities,affixes:equipmentAffixes,pools:equipmentPools,upgrades:rows('upgrade_rates.csv'),protection:rows('upgrade_protection.csv'),durability:rows('durability.csv')});
+const monsterRows=rows('monsters.csv'),monsterById=Object.fromEntries(monsterRows.map(r=>[r.monster_id,r]));
+const maps=rows('maps.csv'),monsterAffixes=rows('monster_affixes.csv'),monsterEffects=rows('monster_affix_effects.csv'),monsterRules=rows('monster_affix_rules.csv'),monsterCompatibility=rows('monster_affix_compatibility.csv');
+const monsterGenerator=TalesWeaverMonsterAffixSystem.create({affixes:monsterAffixes,effects:monsterEffects,rules:monsterRules,compatibility:monsterCompatibility});
+const affixEffectRows=rows('monster_affix_effects.csv'),equipmentEffectSystem=TalesWeaverEquipmentAffixEffectSystem;
+const CombatRules=TalesWeaverCombatRules;
+const TARGET_LEVELS=[96,110,129,144,159,174,189,200];
+const GEAR_SETS=[{quality:'rare',upgrade:5},{quality:'epic',upgrade:15},{quality:'mythic',upgrade:30}];
+const CLASS_STATS={swordsman:{stab:2,hack:1},guardian:{stab:1,hack:1,def:1},berserker:{stab:2,hack:1},duelist:{stab:2,hack:1},martial_artist:{stab:2,hack:1},scout:{stab:1,hack:1,dex:1},elementalist:{int:3},cleric:{int:2,mr:1}};
+function seeded(seed){let x=(seed>>>0)||1;return()=>{x=(x+0x6D2B79F5)|0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function num(v,f=0){const n=Number(v);return Number.isFinite(n)?n:f;}
+function buildProgress(characterId,classId,branch){
+ const progress=tree.createProgress(characterId,classId),data=progress.classProgress[classId];
+ const selectedNodes=Object.values(tree.nodes).filter(n=>n.classId===classId&&(n.branchId==='core'||n.branchId===branch));
+ const ranks={};selectedNodes.forEach(n=>ranks[n.id]=n.type==='ultimate'?1:n.maxRank);
+ const spent=selectedNodes.reduce((sum,n)=>sum+ranks[n.id]*n.pointCost,0);
+ data.masteryLevel=100;data.masteryExp=0;data.skillPoints=Math.max(0,99-spent);data.nodeRanks=ranks;
+ const skillById=Object.fromEntries(classSkills.map(s=>[s.skill_id,s]));
+ const activeSkills=selectedNodes.filter(n=>n.skill_id&&['active','ultimate','chain'].includes(n.type)).map(n=>n.skill_id).sort((a,b)=>num(skillById[a].priority)-num(skillById[b].priority));
+ const passiveSkills=selectedNodes.filter(n=>n.type==='passive').map(n=>n.id);
+ data.builds[0]={buildId:'build_1',name:'模擬配置',activeSkills,activeSkillsConfigured:true,passiveSkills};
+ data.activeBuildId='build_1';
+ return progress;
+}
+function gearFor(level,gearSet,random){
+ const totals={},equippedAffixes=[],used=new Set();
+ const slots=['weapon','head','body','hands','feet','accessory'];
+ for(const slot of slots){
+  const candidates=equipmentRows.filter(r=>r.slot===slot&&num(r.required_level)<=level).sort((a,b)=>num(b.required_level)-num(a.required_level));
+  const definition=candidates[0];if(!definition)continue;
+  const quality=qualities.find(q=>q.quality_id===gearSet.quality);
+  const pool=equipmentPools.filter(p=>p.slot===slot&&['primary','general'].includes(p.pool_type)&&equipmentAffixes.some(a=>a.affix_id===p.affix_id&&num(a.min_level)<=level&&num(a.max_level)>=level))
+   .sort((a,b)=>num(b.weight)-num(a.weight));
+  const ids=[];
+  for(const p of pool){if(ids.length>=num(quality.affix_min,2))break;if(!used.has(p.affix_id)){ids.push(p.affix_id);used.add(p.affix_id);}}
+  if(ids.length<num(quality.affix_min,2)){
+   for(const a of equipmentAffixes.filter(a=>num(a.min_level)<=level&&num(a.max_level)>=level).sort((a,b)=>num(b.weight)-num(a.weight))){
+    if(ids.length>=num(quality.affix_min,2))break;if(!used.has(a.affix_id)){ids.push(a.affix_id);used.add(a.affix_id);}
+   }
+  }
+  const instance=equipmentSystem.createInstance(definition,{quality:gearSet.quality,upgradeLevel:gearSet.upgrade,affixes:ids,durability:100});
+  const stats=equipmentSystem.calculateStats(definition,instance);
+  Object.entries(stats).forEach(([k,v])=>totals[k]=(totals[k]||0)+num(v));
+  ids.forEach(id=>{const affix=equipmentAffixes.find(a=>a.affix_id===id);if(affix&&affix.effect_type==='proc')equippedAffixes.push(affix);});
+ }
+ const procAffixes=equipmentAffixes.filter(a=>a.effect_type==='proc'&&num(a.min_level)<=level&&num(a.max_level)>=level&&['on_hit','on_damage_taken','on_lethal'].includes(a.trigger)&&!equippedAffixes.some(x=>x.affix_id===a.affix_id));
+ for(const a of procAffixes){if(equippedAffixes.length>=6)break;equippedAffixes.push(a);}
+ return{totals,affixes:equippedAffixes,random};
+}
+function parseBossAbilities(raw){
+ const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
+}
+function simulate({classId,character,level,branch,gearSet,target,seed}){
+ const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch),skillBonus=skillEffectSystem.getBonuses(progress),gear=gearFor(level,gearSet,random);
+ const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
+ const allocation=CLASS_STATS[classId]||{};Object.keys(allocation).forEach(k=>stats[k]=(stats[k]||0)+allocation[k]*(level-1)*3);
+ Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
+ Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
+ const bonus=key=>num(gear.totals[key]);
+ const maxHp=num(character.hp)+(level-1)*10+stats.def*4+bonus('hp');
+ const maxSp=num(character.sp)+stats.int*20+bonus('sp'),maxMp=num(character.mp)+stats.int*10+bonus('mp');
+ let playerHp=maxHp,sp=maxSp,mp=maxMp,enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
+ const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{};
+ let enemyStats={hp:enemyHp,atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),accuracyPct:0,critPct:0,armorPenPct:0,damagePct:0,damageReductionPct:0,evasionPct:0,attackSpeedPct:0};
+ let affixIds=[],affixRows=[];
+ if(!boss){const generated=monsterGenerator.generate({id:target.monster_id,level:num(target.level),hp:num(target.hp),atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),exp:num(target.exp),goldMin:num(target.gold_min),goldMax:num(target.gold_max),monsterType:target.monster_type},{seed,mapLevel:Math.max(1,num(target.level))});enemyStats={...enemyStats,...generated.stats};enemyHp=enemyMaxHp=enemyStats.hp;affixIds=generated.affixIds;affixRows=affixIds.map(id=>monsterAffixes.find(a=>a.affix_id===id)).filter(Boolean);}
+ const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
+ const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
+ const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0};
+ const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
+ const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
+ const playerStatuses={};
+ function applyPlayerStatus(type,duration,magnitude){const old=playerStatuses[type];playerStatuses[type]={remaining:Math.max(old?old.remaining:0,duration),magnitude:Math.max(old?old.magnitude:0,magnitude),carry:old?old.carry:0};}
+ function status(type){const x=playerStatuses[type];return x&&x.remaining>0?x.magnitude:0;}
+ function attackPower(){return Math.max(1,(6+level*2+(stats.stab+stats.hack)*2+num(character.bonus)+bonus('atk'))*(1-status('weaken_atk')));}
+ function magicPower(scaling=4){return(8+level*2+stats.int*scaling+bonus('matk'))*(1-status('weaken_atk'));}
+ function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3)+bonus('def'))*(1-status('weaken_def'))));}
+ function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3)+bonus('mdef'))*(1-status('weaken_def'))));}
+ function interval(){const haste=Math.min(.7,(stats.agi+stats.dex*.5)*.015+Math.max(0,bonus('attackSpeedPct')));return Math.max(850,2500*(1-haste)*(1+status('slow')));}
+ function finishDamage(raw){
+  let damage=Math.max(0,Math.floor(raw));runtime.hitCount++;
+  if(effectValue('proc_guard_low_hp')>0&&enemyHp<=enemyMaxHp*.3)damage=Math.max(1,Math.floor(damage*(1-Math.min(.8,effectValue('proc_guard_low_hp')))));
+  const periodic=effectValue('proc_shield_periodic');if(periodic>0&&runtime.hitCount%4===0&&runtime.periodicShield<=0)runtime.periodicShield=Math.max(1,Math.floor(enemyMaxHp*Math.min(.8,periodic)));
+  const low=effectValue('proc_shield_low_hp');if(low>0&&enemyHp<=enemyMaxHp*.3&&runtime.lowShield<=0)runtime.lowShield=Math.max(1,Math.floor(enemyMaxHp*Math.min(.8,low)));
+  const mirror=effectValue('proc_mirror_clone');if(mirror>0&&enemyHp<=enemyMaxHp*.5&&runtime.mirrorShield<=0)runtime.mirrorShield=Math.max(1,Math.floor(enemyMaxHp*Math.min(.8,mirror)));
+  let shieldDamage=damage;for(const key of ['lowShield','periodicShield','mirrorShield']){const absorbed=Math.min(runtime[key],shieldDamage);runtime[key]-=absorbed;shieldDamage-=absorbed;}
+  const world=effectValue('proc_world_guard');if(world>0&&runtime.hitCount%5===0){const reduced=Math.floor(shieldDamage*Math.min(.85,world+.35));shieldDamage-=reduced;playerHp=Math.max(0,playerHp-Math.floor((damage-shieldDamage)*.5));}
+  enemyHp=Math.max(0,enemyHp-shieldDamage);
+  const reflect=effectValue('proc_reflect');if(reflect>0&&shieldDamage>0)playerHp=Math.max(0,playerHp-Math.floor(shieldDamage*Math.min(.5,reflect)));
+  if(enemyHp<=0&&effectValue('proc_survive_lethal')>0&&!runtime.unyielding){runtime.unyielding=true;enemyHp=Math.max(1,Math.floor(enemyMaxHp*Math.min(.5,Math.max(.01,effectValue('proc_survive_lethal')))));}
+  if(enemyHp<=0&&effectValue('proc_split_on_death')>0&&runtime.split<2){runtime.split++;enemyHp=Math.max(1,Math.floor(enemyMaxHp*Math.min(.6,Math.max(.15,effectValue('proc_split_on_death')))));}
+  return damage;
+ }
+ function playerAttack(skill){
+  const isMagic=skill&&skill.resourceType==='MP',hits=skill?Math.max(1,Math.min(10,skill.hitCount)):1;
+  let multiplier=skill?skill.effectivePower:1;
+  if(skill&&skill.effectType==='execute'&&enemyHp<=enemyMaxHp*.3)multiplier*=1+Math.min(.75,skill.effectValue);
+  const lockedTarget=target,base=isMagic?magicPower(skill.intScaling):attackPower();let total=0;
+  for(let i=0;i<hits&&enemyHp>0;i++){
+   const accuracy=Math.min(.99,CombatRules.playerAccuracy(stats.dex,level,enemyStats.agi,num(enemyStats.evasionPct))*(1+bonus('accuracyPct')));
+   if(!CombatRules.hit(accuracy,random()))continue;
+   const critChance=Math.min(.75,CombatRules.playerCriticalChance(stats.dex,stats.agi)+bonus('critPct')),critical=CombatRules.hit(critChance,random());
+   let damage=CombatRules.damage(base,multiplier/hits,.9+random()*.2,critical?1.5:1,isMagic?enemyStats.mdef:enemyStats.def);
+   if(boss&&abilities.shield&&bossTurn>0&&bossTurn%4===3)damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,abilities.shield[0])))));
+   damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,num(enemyStats.damageReductionPct))))));
+   const proc=equipmentProcs.trigger('on_hit',{foe:lockedTarget,damage,targetHpPct:enemyHp/Math.max(1,enemyMaxHp),isCritical:critical,log:false});
+   damage+=Math.max(0,num(proc.bonusDamage));
+   if(proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects);
+   total+=finishDamage(damage);
+   if(boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0])))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));
+  }
+  if(skill&&skill.effectType==='heal_strike')playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(maxHp*skill.effectValue)));
+  if(skill&&skill.effectType==='drain_strike'&&total>0)playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(total*skill.effectValue)));
+  return total;
+ }
+ function enemyAttack(){
+  if(boss){
+   bossTurn++;const enrage=abilities.enrage&&enemyHp<=enemyMaxHp*abilities.enrage[0]?(abilities.enrage[1]||1.3):1;
+   const heavy=abilities.heavy||[1.65,3],heavyEvery=Math.max(1,Math.floor(heavy[1]||3)),isHeavy=bossTurn%heavyEvery===0;
+   if(isHeavy)bleedTurns=Math.max(bleedTurns,Math.floor((abilities.bleed||[3,.025])[0]||3));
+   let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));
+   if(bleedTurns>0){const bleed=abilities.bleed||[3,.025];incoming+=Math.max(1,Math.floor(maxHp*(bleed[1]||.025)));bleedTurns--;}
+   const proc=equipmentProcs.trigger('on_damage_taken',{foe:target,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));
+   playerHp=Math.max(0,playerHp-incoming);
+   if(abilities.drain&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.max(0,Math.min(.2,abilities.drain[0]))));
+  }else{
+   const accuracy=CombatRules.enemyAccuracy(enemyStats.dex,stats.agi,enemyStats.accuracyPct);
+   if(CombatRules.hit(accuracy,random())){
+    const armorPen=num(enemyStats.armorPenPct),damageMultiplier=1+Math.max(0,num(enemyStats.damagePct)),critical=CombatRules.hit(CombatRules.enemyCriticalChance(enemyStats.critPct),random());
+    let incoming=CombatRules.incomingDamage(enemyStats.matk>0?enemyStats.matk:enemyStats.atk,enemyStats.matk>0?magicDefense():defense(),armorPen,damageMultiplier,critical?1.5:1);
+    if(effectValue('proc_first_strike')>0&&!runtime.firstStrike){incoming=Math.max(1,Math.floor(incoming*(1+Math.min(2,effectValue('proc_first_strike')))));runtime.firstStrike=true;}
+    if(runtime.phaseCataclysm)incoming=Math.floor(incoming*1.5);
+    if(effectValue('proc_execute_player')>0&&playerHp<=maxHp*.3)incoming=Math.floor(incoming*(1+Math.min(.75,effectValue('proc_execute_player'))));
+    if(runtime.summons>0){runtime.summonTurn++;if(runtime.summonTurn%3===0)incoming+=Math.max(1,Math.floor(enemyStats.atk*.08*runtime.summons));}
+    for(const [code,type,duration,magnitude] of [['proc_poison','poison',5000,.01],['proc_slow','slow',4000,.25],['proc_freeze','freeze',2000,.5],['proc_weaken_atk','weaken_atk',6000,.2],['proc_weaken_def','weaken_def',6000,.2],['proc_silence','silence',3500,.5],['proc_stagger','slow',2000,.35]]){
+     const chance=effectValue(code);if(chance>0&&random()<Math.min(.75,chance))applyPlayerStatus(type,duration,magnitude);
+    }
+    const damageProc=equipmentProcs.trigger('on_damage_taken',{foe:target,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(damageProc.damageReduction))));
+    playerHp=Math.max(0,playerHp-incoming);
+    const steal=effectValue('proc_lifesteal');if(steal>0&&incoming>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.min(.5,steal)));
+   }
+   const fire=effectValue('proc_element_fire');if(fire>0&&random()<Math.min(.75,fire))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(enemyStats.atk*.15)));
+   const lightning=effectValue('proc_element_lightning');if(lightning>0&&random()<Math.min(.75,lightning))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(enemyStats.atk*.25)));
+  }
+  const lethal=playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:target,damage:0,log:false}):null;
+  if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
+ }
+ function advance(ms){
+  const seconds=ms/1000;sp=Math.min(maxSp,sp+(3+stats.mr*.2)*seconds);mp=Math.min(maxMp,mp+(1+stats.mr*.1)*seconds);
+  for(const [type,x] of Object.entries(playerStatuses)){
+   if(x.remaining<=0)continue;const elapsed=Math.min(ms,x.remaining);
+   if(type==='poison'){x.carry+=elapsed;const ticks=Math.floor(x.carry/1000);x.carry%=1000;if(ticks>0)playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(maxHp*.01))*ticks);}
+   x.remaining-=elapsed;
+  }
+  Object.keys(playerStatuses).forEach(k=>{if(playerStatuses[k].remaining<=0)delete playerStatuses[k];});
+  const regen=effectValue('proc_regen_per_second');if(regen>0&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(enemyMaxHp*regen*seconds));
+  if(effectValue('proc_summon_minion')>0&&enemyHp<=enemyMaxHp*.7&&runtime.summons===0)runtime.summons=1;
+  if(effectValue('proc_apocalypse_summon')>0&&enemyHp<=enemyMaxHp*.4)runtime.summons=Math.min(3,runtime.summons+Math.max(1,Math.floor(effectValue('proc_apocalypse_summon'))));
+  if(effectValue('proc_mirror_clone')>0&&enemyHp<=enemyMaxHp*.5&&runtime.mirrorShield<=0)runtime.mirrorShield=Math.max(1,Math.floor(enemyMaxHp*Math.min(.8,effectValue('proc_mirror_clone'))));
+  if(effectValue('proc_phase_cataclysm')>0&&enemyHp<=enemyMaxHp*.5)runtime.phaseCataclysm=true;
+  if(effectValue('proc_phase_eternal')>0&&enemyHp<=enemyMaxHp*.5&&!runtime.phaseEternal){runtime.phaseEternal=true;enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(enemyMaxHp*.2));}
+ }
+ let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
+ while(turn<5000&&timeMs<900000){
+  const elapsed=interval();advance(elapsed);timeMs+=elapsed;
+  if(status('freeze')<=0){
+   const silence=status('silence')>0;
+   let skill=silence?null:classSkillSystem.select(progress,{},turn);
+   // Cooldowns are maintained separately for each simulated Build.
+   if(skill&&((skill.resourceType==='SP'?sp:mp)<skill.resourceCost))skill=null;
+   if(skill){if(skill.resourceType==='SP')sp-=skill.resourceCost;else mp-=skill.resourceCost;skillUses++;}
+   let damage=playerAttack(skill);damageDone+=damage;
+   if(skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,{},turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;chainUses++;damageDone+=playerAttack(chain);}}
+  }
+  if(enemyHp<=0){killed=true;break;}
+  const statusTick=targetStatuses.tick(target,enemyMaxHp);
+  if(statusTick.damage>0)enemyHp=Math.max(0,enemyHp-statusTick.damage);
+  if(enemyHp<=0){killed=true;break;}
+  if(!statusTick.skipTurn)enemyAttack();
+  if(playerHp<=0){died=true;break;}
+  if(enemyHp<=0){killed=true;break;}
+  turn++;
+ }
+ return{ttkMs:killed?timeMs:null,died,turns:turn,skillUses,chainUses,damageDone,gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+}
+const results=[];
+for(let ci=0;ci<classes.length;ci++){
+ const cls=classes[ci],character=characters[ci%characters.length];
+ for(const level of TARGET_LEVELS){
+  const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+  assert.ok(map,'missing benchmark map at level '+level);
+  const normalIds=map.monster_ids.split(';'),normal=normalIds.map(id=>monsterById[id]).sort((a,b)=>Math.abs(num(a.level)-level)-Math.abs(num(b.level)-level))[0];
+  const boss=monsterById[map.boss_id];assert.ok(normal&&boss,'map must provide normal monster and boss at level '+level);
+  for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
+   const result=simulate({classId:cls.class_id,character,level,branch,gearSet,target,seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length});
+   assert.ok(result.turns<5000,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
+   assert.ok(Number.isFinite(result.damageDone),'simulator must produce finite damage');
+   results.push({...result,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
+  }
+ }
+}
+const completed=results.filter(r=>r.ttkMs!==null),deaths=results.filter(r=>r.died),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.ttkMs<90000||r.ttkMs>180000):(r.gearQuality==='rare'?(r.ttkMs<8000||r.ttkMs>15000):(r.ttkMs<5000||r.ttkMs>10000)));
+console.log('Combat balance simulator: '+results.length+' scenarios; '+completed.length+' defeated; '+deaths.length+' player defeats; '+outliers.length+' TTK outliers.');
+console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:r.ttkMs===null?null:Number((r.ttkMs/1000).toFixed(1)),died:r.died,skills:r.skillUses,chains:r.chainUses}))));
+assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
+assert.ok(completed.length>0,'at least some benchmark encounters must be completed');
