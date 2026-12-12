@@ -74,7 +74,7 @@ function gearFor(level,gearSet,random){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch),skillBonus=skillEffectSystem.getBonuses(progress),gear=gearFor(level,gearSet,random);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=CLASS_STATS[classId]||{},points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+amount;assigned+=amount;});
@@ -111,7 +111,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
   let shieldDamage=damage;for(const key of ['lowShield','periodicShield','mirrorShield']){const absorbed=Math.min(runtime[key],shieldDamage);runtime[key]-=absorbed;shieldDamage-=absorbed;}
   const world=effectValue('proc_world_guard');if(world>0&&runtime.hitCount%5===0){const reduced=Math.floor(shieldDamage*Math.min(.85,world+.35));shieldDamage-=reduced;playerHp=Math.max(0,playerHp-Math.floor((damage-shieldDamage)*.5));}
   enemyHp=Math.max(0,enemyHp-shieldDamage);
-  const reflect=effectValue('proc_reflect');if(reflect>0&&shieldDamage>0)playerHp=Math.max(0,playerHp-Math.floor(shieldDamage*Math.min(.5,reflect)));
+  const reflect=effectValue('proc_reflect');if(!ignoreIncoming&&reflect>0&&shieldDamage>0)playerHp=Math.max(0,playerHp-Math.floor(shieldDamage*Math.min(.5,reflect)));
   if(enemyHp<=0&&effectValue('proc_survive_lethal')>0&&!runtime.unyielding){runtime.unyielding=true;enemyHp=Math.max(1,Math.floor(enemyMaxHp*Math.min(.5,Math.max(.01,effectValue('proc_survive_lethal')))));}
   if(enemyHp<=0&&effectValue('proc_split_on_death')>0&&runtime.split<2){runtime.split++;enemyHp=Math.max(1,Math.floor(enemyMaxHp*Math.min(.6,Math.max(.15,effectValue('proc_split_on_death')))));}
   return damage;
@@ -132,7 +132,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
    damage+=Math.max(0,num(proc.bonusDamage));
    if(proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects);
    total+=finishDamage(damage);
-   if(boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0])))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));
+   if(!ignoreIncoming&&boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0])))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));
   }
   if(skill&&skill.effectType==='heal_strike')playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(maxHp*skill.effectValue)));
   if(skill&&skill.effectType==='drain_strike'&&total>0)playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(total*skill.effectValue)));
@@ -169,7 +169,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
     const steal=effectValue('proc_lifesteal');if(steal>0&&incoming>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.min(.5,steal)));
    }
   }
-  const lethal=playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:runtimeTarget,damage:0,log:false}):null;
+  const lethal=!ignoreIncoming&&playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:runtimeTarget,damage:0,log:false}):null;
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
  }
  function advance(ms){
@@ -191,7 +191,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
   if(effectValue('proc_dread_aura')>0){runtime.dreadTurn++;if(runtime.dreadTurn%4===0){applyPlayerStatus('weaken_atk',4000,Math.min(.5,effectValue('proc_dread_aura')));applyPlayerStatus('weaken_def',4000,Math.min(.5,effectValue('proc_dread_aura')));}}
  }
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
- while(turn<300&&timeMs<900000){
+ while(turn<250&&timeMs<900000){
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   if(status('freeze')<=0){
    const silence=status('silence')>0;
@@ -206,8 +206,8 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed})
   const statusTick=targetStatuses.tick(runtimeTarget,enemyMaxHp);enemyStatusDamageMultiplier=num(statusTick.damageMultiplier,1);
   if(statusTick.damage>0)enemyHp=Math.max(0,enemyHp-statusTick.damage);
   if(enemyHp<=0){killed=true;break;}
-  if(!statusTick.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
-  if(playerHp<=0){died=true;break;}
+  if(!ignoreIncoming&&!statusTick.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
+  if(!ignoreIncoming&&playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
@@ -222,15 +222,17 @@ for(let ci=0;ci<classes.length;ci++){
   const normalIds=map.monster_ids.split(';'),normal=normalIds.map(id=>monsterById[id]).sort((a,b)=>Math.abs(num(a.level)-level)-Math.abs(num(b.level)-level))[0];
   const boss=monsterById[map.boss_id];assert.ok(normal&&boss,'map must provide normal monster and boss at level '+level);
   for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
-   const result=simulate({classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length});
-   assert.ok(result.turns<=300,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
-   assert.ok(Number.isFinite(result.damageDone),'simulator must produce finite damage');
-   results.push({...result,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
+   const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length};
+   const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
+   assert.ok(survival.turns<=250&&offense.turns<=250,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
+   assert.ok(Number.isFinite(survival.damageDone)&&Number.isFinite(offense.damageDone),'simulator must produce finite damage');
+   results.push({...offense,survivalDied:survival.died,survivalTurns:survival.turns,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
   }
  }
 }
-const completed=results.filter(r=>r.ttkMs!==null),deaths=results.filter(r=>r.died),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.ttkMs<90000||r.ttkMs>180000):(r.gearQuality==='rare'?(r.ttkMs<8000||r.ttkMs>15000):(r.ttkMs<5000||r.ttkMs>10000)));
-console.log('Combat balance simulator: '+results.length+' scenarios; '+completed.length+' defeated; '+deaths.length+' player defeats; '+outliers.length+' TTK outliers.');
-console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:r.ttkMs===null?null:Number((r.ttkMs/1000).toFixed(1)),died:r.died,skills:r.skillUses,chains:r.chainUses}))));
+const completed=results.filter(r=>r.ttkMs!==null),deaths=results.filter(r=>r.survivalDied),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.ttkMs<90000||r.ttkMs>180000):(r.gearQuality==='rare'?(r.ttkMs<8000||r.ttkMs>15000):(r.ttkMs<5000||r.ttkMs>10000)));
+console.log('Combat balance simulator: '+results.length+' scenarios; '+completed.length+' offense TTK results; '+deaths.length+' survival failures; '+outliers.length+' offense TTK outliers.');
+for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.ttkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
+console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:r.ttkMs===null?null:Number((r.ttkMs/1000).toFixed(1)),died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length>0,'at least some benchmark encounters must be completed');
