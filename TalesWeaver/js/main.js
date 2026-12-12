@@ -41,10 +41,11 @@
         }
         return result;
       }
-      const [classRows, skillTreeRows, characterTalentRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, skillTreeRows, characterTalentRows, skillEffectRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('skill_tree.csv'),
         loadCSV('character_talents.csv'),
+        loadCSV('skill_effects.csv'),
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -65,6 +66,9 @@
       const skillTreeSystem = window.TalesWeaverSkillTreeSystem.create({
         classes: classRows, nodes: skillTreeRows, talents: characterTalentRows,
         characterIds: Object.keys(characters)
+      });
+      const skillEffectSystem = window.TalesWeaverSkillEffectSystem.create({
+        effects: skillEffectRows, skillTreeSystem
       });
       const monsterAffixGenerator = window.TalesWeaverMonsterAffixSystem.create({
         affixes: monsterAffixRows,
@@ -555,7 +559,7 @@
       function getEquipmentInstance(id){return state.equipmentInstances.find(x=>x.instanceId===id)||null;}
       function getEquipmentDefinition(inst){return inst?itemDefinitions[inst.equipmentId]||null:null;}
       function equipmentInstanceStats(inst){const item=getEquipmentDefinition(inst);return item?equipmentSystem.calculateStats({...item.stats},inst):{};}
-      function equipmentBonuses(){const bonuses={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};equipmentSlots.forEach(([slot])=>{const inst=getEquipmentInstance(state.equipment[slot]);if(!inst||inst.durability<=0)return;Object.entries(equipmentInstanceStats(inst)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});});return bonuses;}
+      function equipmentBonuses(){const bonuses={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};equipmentSlots.forEach(([slot])=>{const inst=getEquipmentInstance(state.equipment[slot]);if(!inst||inst.durability<=0)return;Object.entries(equipmentInstanceStats(inst)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});});const progress=state.skillProgressByCharacter&&state.skillProgressByCharacter[state.character];Object.entries(skillEffectSystem.getBonuses(progress)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});return bonuses;}
       function effectiveStat(key) {
         const bonus = equipmentBonuses()[key] || 0;
         return (state.stats[key] || 0) + bonus;
