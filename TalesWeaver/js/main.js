@@ -602,7 +602,8 @@
       function expNeeded() { return Progression.expRequired(state.level); }
       function attackInterval() {
         const haste = Math.min(.7, (effectiveStat('agi') + effectiveStat('dex') * .5) * .015);
-        return Math.max(850, 2500 * (1 - haste));
+        const slow = playerStatusMagnitude('slow');
+        return Math.max(850, 2500 * (1 - haste) * (1 + slow));
       }
       function save() {
         const savedAt = Date.now();
@@ -1071,6 +1072,7 @@
         const skill = skillsById[state.skill] || skillsById.slash;
         if (playerStatusMagnitude('freeze') > 0) {
           if (!suppressLog) pushLog('你受到凍結影響，無法完成本次行動。');
+          enemyRetaliates(currentFoe);
           return;
         }
         const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
@@ -1115,9 +1117,8 @@
       function simulate(ms) {
         if (!Number.isFinite(ms) || ms <= 0) return 0;
         if (!state.autoBattle) { advanceResources(ms); return 0; }
-        const interval = attackInterval();
         let remaining = ms;
-        let untilNext = Math.max(0, interval - attackRemainder);
+        const untilNext = Math.max(0, attackInterval() - attackRemainder);
         if (remaining < untilNext) {
           advanceResources(remaining);
           attackRemainder += remaining;
@@ -1132,9 +1133,10 @@
             suppressLog = wasSuppressing || completed >= 3;
             performSelectedSkill(false);
             completed += 1;
-            if (remaining < interval) break;
-            advanceResources(interval);
-            remaining -= interval;
+            const nextInterval = attackInterval();
+            if (remaining < nextInterval) break;
+            advanceResources(nextInterval);
+            remaining -= nextInterval;
           }
         } finally {
           suppressLog = wasSuppressing;
