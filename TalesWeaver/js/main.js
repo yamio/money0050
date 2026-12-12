@@ -1285,7 +1285,7 @@
         entries.forEach(([itemId,count])=>{const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};const row=document.createElement('div');row.className='inventory-item';
           const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;
           const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
-          const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'sell-one';btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':'出售 1 個';btn.disabled=itemId==='health_potion'?(count<1||currentHp>=maxHp()):(!item.sellable||count<1);actions.append(btn);row.append(info,actions);root.append(row);
+          const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':(item.equipSlot?'convert-equipment':'sell-one');btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':(item.equipSlot?'轉換為裝備個體':'出售 1 個');btn.disabled=itemId==='health_potion'?(count<1||currentHp>=maxHp()):(item.equipSlot?state.equipmentInstances.length>=5000:(!item.sellable||count<1));actions.append(btn);row.append(info,actions);root.append(row);
         });
         const equipped=new Set(Object.values(state.equipment).filter(Boolean));
         state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{const item=getEquipmentDefinition(inst);if(!item)return;const row=document.createElement('div');row.className='inventory-item';
@@ -1508,6 +1508,10 @@
         const itemId = button.dataset.itemId;
         if (action === 'equip') {
           if (equipItem(itemId)) { save(); render(); }
+          return;
+        }
+        if (action === 'convert-equipment') {
+          if (safeInt(state.inventory[itemId],0,0,1000000)>0 && addInventoryItem(itemId,1)) { state.inventory[itemId]--; if(!state.inventory[itemId])delete state.inventory[itemId]; save(); render(); }
           return;
         }
         if (action === 'use-potion' && itemId === 'health_potion') {
