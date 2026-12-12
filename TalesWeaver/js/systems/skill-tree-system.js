@@ -222,6 +222,29 @@
           groups.add(node.exclusiveGroup);
         }
       }
+      if (!Array.isArray(data.builds) || data.builds.length !== 2 ||
+          !['build_1', 'build_2'].every(id => data.builds.some(build => build && build.buildId === id)) ||
+          !data.builds.some(build => build && build.buildId === data.activeBuildId)) {
+        return '職業 Build 配置結構無效：' + classId;
+      }
+      for (const build of data.builds) {
+        if (typeof build.name !== 'string' || typeof build.activeSkillsConfigured !== 'boolean' ||
+            !Array.isArray(build.activeSkills) || !Array.isArray(build.passiveSkills)) {
+          return '職業 Build 欄位格式無效：' + classId + '/' + build.buildId;
+        }
+        if (new Set(build.activeSkills).size !== build.activeSkills.length ||
+            build.activeSkills.some(skillId => typeof skillId !== 'string' ||
+              !Object.values(nodes).some(node => node.classId === classId && node.skillId === skillId &&
+                integer(ranks[node.id]) > 0 && ['active', 'chain', 'ultimate'].includes(node.type)))) {
+          return 'Build 包含重複、未解鎖或不屬於該職業的主動技能：' + classId + '/' + build.buildId;
+        }
+        if (new Set(build.passiveSkills).size !== build.passiveSkills.length ||
+            build.passiveSkills.some(nodeId => typeof nodeId !== 'string' ||
+              !nodes[nodeId] || nodes[nodeId].classId !== classId || nodes[nodeId].type !== 'passive' ||
+              integer(ranks[nodeId]) < 1)) {
+          return 'Build 包含無效或未解鎖的被動技能：' + classId + '/' + build.buildId;
+        }
+      }
       return true;
     }
 
