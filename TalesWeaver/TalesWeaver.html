@@ -149,6 +149,9 @@
     .boss-button:hover:not(:disabled) { background: #ffebe4; border-color: #bd6a5e; }
     .exp-penalty { color: #9b6231; font-size: 9px; margin-top: 5px; min-height: 15px; }
     .achievement-done { color: #477b58; }
+    .achievement-tabs { display: flex; gap: 6px; margin: 8px 0; }
+    .achievement-tabs button { flex: 1 1 0; padding: 7px 10px; font-size: 10px; color: var(--muted); background: #f8faf6; border-color: #d4dfd7; }
+    .achievement-tabs button.active { color: #fff; background: #548d86; border-color: #548d86; font-weight: 800; }
     .feature-empty { color: var(--muted); font-size: 10px; }
     .inventory-list { display: grid; gap: 7px; min-height: 25px; }
     .equipment-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -371,6 +374,10 @@
         <section class="panel">
           <details class="fold-list">
             <summary>冒險成就</summary>
+            <div class="achievement-tabs" id="achievementTabs" role="group" aria-label="成就狀態">
+              <button type="button" id="achievementIncompleteTab" data-achievement-tab="incomplete" class="active" aria-pressed="true">未完成</button>
+              <button type="button" id="achievementCompleteTab" data-achievement-tab="complete" aria-pressed="false">完成</button>
+            </div>
             <div class="feature-list" id="achievementList"></div>
           </details>
         </section>
