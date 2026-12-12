@@ -79,6 +79,9 @@ assert.ok(rewardSource.includes('grantClassMasteryExp(Math.max(1,Math.floor(expA
 assert.ok(htmlSource.includes('href="#classSkillPanel"'),'HTML must provide a visible jump link to class selection');
 assert.ok(htmlSource.includes('id="classSkillPanel"'),'class skill panel must be available');
 assert.ok(uiControllerSource.includes('masteryExpRequired(data.masteryLevel)'),'skill UI must show mastery EXP progress');
+assert.ok(uiControllerSource.includes('state.level >= 200'),'character level UI must use the level 200 cap');
+assert.ok(!uiControllerSource.includes('state.level >= 99'),'character level UI must not display MAX at level 99');
+assert.ok(htmlSource.indexOf('id="classSkillPanel"') < htmlSource.indexOf('summary>角色狀態'),'class selection panel must precede character status in the left column');
 
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
