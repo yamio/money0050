@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, '..');
 const mainSource = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
+const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
 function read(name) { return fs.readFileSync(path.join(root, 'database', name), 'utf8').replace(/^\uFEFF/, ''); }
 function csv(name) {
   const source = read(name).trim(), rows = [];
@@ -64,7 +65,7 @@ for (const row of stock) assert.ok(npcIds.has(row.npc_id) && itemIds.has(row.ite
 const metrics = new Set(['kills','level','maps_visited','crafted_count','boss_kills','boss_clears','completed_quests']);
 const bossIds = [...new Set(maps.map(row => row.boss_id).filter(Boolean))];
 assert.match(questSource, /if\s*\(q\.rewardItemId\)/, 'quest item rewards must be granted');
-assert.match(mainSource, /state\.bossCooldowns\[foe\.id\] = Date\.now\(\) \+ 24 \* 60 \* 60 \* 1000/, 'boss win starts 24h cooldown');
+assert.match(rewardSource, /state\.bossCooldowns\[foe\.id\]=Date\.now\(\)\+24\*60\*60\*1000/, 'boss win starts 24h cooldown');
 assert.match(questSource, /q\.target==='any_boss'/, 'repeatable bounty supports any boss');
 assert.match(questSource, /timeZone:'Asia\/Taipei'/, 'daily quests reset in Taiwan timezone');
 assert.match(questSource, /state\.dailyQuestCompletions\[q\.id\]/, 'daily completion counts persist');
