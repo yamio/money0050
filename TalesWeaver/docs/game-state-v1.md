@@ -407,3 +407,30 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 
 **測試限制：**
 - 需要完成語法、資料生成、存檔欄位與公式單元測試；尚未完成瀏覽器、手機及實際戰鬥平衡測試。
+
+
+## 10. 裝備系統第一階段：資料基礎與純規則模組
+
+**本階段已建立：**
+- `database/equipment_quality.csv`：Common、Uncommon、Rare、Epic、Legendary、Mythic 六階品質，定義基礎素質倍率及詞綴數量區間。
+- `database/equipment_affixes.csv`：建立 23 種裝備詞綴，涵蓋攻擊、防禦、生命、角色能力及戰鬥次級屬性。
+- `database/upgrade_rates.csv`：建立 +1 至 +30 強化成功率與失敗破壞率，依 v1.2 已確認分段數值。
+- `database/upgrade_protection.csv`：普通保護符可防止裝備破壞，但不保證強化等級保留。
+- `database/durability.csv`：基礎耐久 100；耐久歸零時裝備失效但不消失；Boss 戰敗每件已裝備物品 -5 耐久。
+- `js/systems/equipment-system.js`：純規則模組，提供裝備個體建立、個體驗證、品質與詞綴素質計算、強化判定及修理函式。
+- `data-loader.js` 已將五份裝備資料納入本地資料夾必要 CSV；HTML 已載入 equipment-system 模組。
+
+**個體資料欄位：**
+`schemaVersion`、`instanceId`、`equipmentId`、`upgradeLevel`、`durability`、`maxDurability`、`quality`、`affixes`、`gems`、`createdAt`。
+
+**強化規則：**
+- 強化上限 +30。
+- 成功率：+1～+5 95%；+6～+10 85%；+11～+15 70%；+16～+20 55%；+21～+25 40%；+26～+30 25%。
+- 失敗後破壞率依階段為 0%、1%、3%、5%、8%、12%；實際破壞機率為「失敗率 × 失敗後破壞率」。
+- 普通保護符阻止破壞，但失敗仍可能降級；不承諾保留強化等級。
+
+**尚未完成：**
+- 本階段是資料與純規則模組建置，尚未把舊背包及裝備欄轉換成 Equipment Instance。
+- 尚未接入掉落、穿脫、屬性計算、裝備 UI、強化消耗、修理費用及材料扣除。
+- 尚未建立裝備個體存檔遷移；SAVE_VERSION 維持 3，舊存檔尚未變更。
+- 裝備詞綴的抽選池、各品質掉落權重、強化金幣／素材成本、修理成本尚待後續平衡。
