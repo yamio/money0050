@@ -646,7 +646,7 @@
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
       function attackPower() { return Math.max(1, (6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + characters[state.character].bonus + equipmentBonuses().atk) * (1 - playerStatusMagnitude('weaken_atk'))); }
-      function magicAttackPower(intScaling = 4) { return 8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk; }
+      function magicAttackPower(intScaling = 4) { return (8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk) * (1 - playerStatusMagnitude('weaken_atk')); }
       function defense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('def') / 3) + equipmentBonuses().def) * (1 - playerStatusMagnitude('weaken_def')))); }
       function magicDefense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef) * (1 - playerStatusMagnitude('weaken_def')))); }
       function applyPlayerStatus(type, durationMs, magnitude = 0) {
@@ -1060,6 +1060,15 @@
           }
         } else {
           const targetStats = effectiveFoeStats(target);
+          const timewarp = monsterEffectValue(target, 'proc_haste_window');
+          if (timewarp > 0) {
+            const turn = monsterFlagValue('timewarp_turn', 'value', 0) + 1;
+            setMonsterRuntimeFlag('timewarp_turn', { value: turn });
+            if (turn % 4 === 0) {
+              setMonsterRuntimeFlag('haste_window', { active: true, remaining: 2 });
+              if (!suppressLog) pushLog('魔物「' + target.name + '」進入時序扭曲，高速行動！');
+            }
+          }
           const enemyHit = CombatRules.enemyAccuracy(Number(targetStats.dex) || 0, effectiveStat('agi'),
             Number(targetStats.accuracyPct) || 0) * (1 - Math.min(.75, equipmentBonuses().evasionPct));
           if (!CombatRules.hit(enemyHit)) {
@@ -1174,7 +1183,10 @@
       }
       function enemyBonusAttacks(target) {
         if (!target || target.isBoss || playerDefeatedThisAction || !currentMonsterInstance || currentMonsterInstance.monsterId !== target.id) return;
-        const speedBonus = Math.max(0, Math.min(2, Number(effectiveFoeStats(target).attackSpeedPct) || 0));
+        const hasteWindow = monsterRuntimeFlag('haste_window');
+        const hasteBonus = hasteWindow && Number(hasteWindow.remaining) > 0
+          ? Math.min(.75, monsterEffectValue(target, 'proc_haste_window')) : 0;
+        const speedBonus = Math.max(0, Math.min(2, (Number(effectiveFoeStats(target).attackSpeedPct) || 0) + hasteBonus));
         if (speedBonus <= 0 || currentHp <= 0 || enemyHp <= 0) return;
         const savedCarry = monsterRuntimeFlag('attack_speed_carry');
         let carry = Math.max(0, Math.min(2.99, Number(savedCarry && savedCarry.value) || 0)) + speedBonus;
@@ -1185,6 +1197,10 @@
           extraAttacks += 1;
         }
         setMonsterRuntimeFlag('attack_speed_carry', { value: carry });
+        if (hasteWindow && Number(hasteWindow.remaining) > 0) {
+          hasteWindow.remaining -= 1;
+          if (hasteWindow.remaining <= 0) hasteWindow.active = false;
+        }
       }
       function performSelectedSkill(showFeedback) {
         playerDefeatedThisAction = false;
