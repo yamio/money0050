@@ -16,6 +16,7 @@ const characterIds=Object.keys(characters);
 const tree=TalesWeaverSkillTreeSystem.create({
  classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),
  talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),
+ talentProgression:parse(read('character_talent_progression.csv')),
  characterIds
 });
 const safeInt=(value,fallback,min,max)=>Number.isSafeInteger(Number(value))?Math.max(min,Math.min(max,Number(value))):fallback;
@@ -49,7 +50,7 @@ invested=tree.investNode(invested.progress,'swordsman','sw_core_02');assert.equa
 invested=tree.investNode(invested.progress,'swordsman','sw_core_03');assert.equal(invested.ok,true);
 const classData=invested.progress.classProgress.swordsman;
 classData.builds[0].activeSkills=['cs_sw_core_03'];classData.builds[0].activeSkillsConfigured=true;
-invested.progress.characterTalentProgress.points=3;
+invested.progress.characterTalentProgress.points=3;invested.progress.characterTalentProgress.earnedPoints=3;
 invested.progress.characterTalentProgress.nodeRanks.boris_talent_a_01=1;
 assert.equal(tree.validateProgress(invested.progress),true);
 const original={
