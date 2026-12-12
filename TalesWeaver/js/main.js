@@ -680,6 +680,7 @@
       function checkAchievements() { achievementSystem.check(); }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
       function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
+      const equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create();
       const combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
         offlineBossTick: (ms) => {
@@ -719,7 +720,8 @@
         getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
         getCurrentMp: () => currentMp, setCurrentMp: value => { currentMp = value; },
         setBattleStatus: message => { $('battleStatus').textContent = message; },
-        triggerEquipmentAffixes: (event,context) => equipmentAffixEffectSystem.trigger(event,context)
+        triggerEquipmentAffixes: (event,context) => equipmentAffixEffectSystem.trigger(event,context),
+        equipmentAffixTargetStatusSystem
       });
       function simulate(ms, options = {}) { return combatSystem.simulate(ms, options); }
       const challengeBoss = mapId => worldSystem.challengeBoss(mapId);
