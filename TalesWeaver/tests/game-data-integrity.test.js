@@ -15,7 +15,7 @@ assert.match(uiControllerSource, /activeInventoryTab='all'/, 'inventory must def
 assert.match(uiControllerSource, /categories=\[\{id:'all',label:'全部'\},\{id:'gear',label:'裝備'\},\{id:'consumable',label:'消耗品'\},\{id:'material',label:'素材'\},\{id:'other',label:'其他'\}\]/, 'inventory must provide all five categories');
 assert.match(uiControllerSource, /entry\.category===activeInventoryTab/, 'inventory tab selection must filter displayed entries');
 assert.match(uiControllerSource, /data-inventory-tab/,'inventory category buttons must be wired to click handling');
-assert.match(uiControllerSource,/data-map-band/,'map explorer must expose 20-level range tabs');
+assert.match(uiControllerSource,/data-map-band/,'map explorer must expose custom level-page tabs');
 assert.match(uiControllerSource,/const MAP_BANDS=\[/,'map explorer must use explicit level-page definitions');
 assert.match(uiControllerSource,/selectedBand\.mapIds\.includes\(map\.id\)/,'each map page must render only its assigned three maps');
 assert.match(uiControllerSource,/地圖分佈：.*map\.foes\.map\(foe=>foe\.name\+' Lv\.'\+foe\.level\)/,'map cards must list each monster name and level');
