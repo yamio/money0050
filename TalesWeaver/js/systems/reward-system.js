@@ -2,7 +2,7 @@
 const {state,Progression,economyConfig,skillsById,itemDefinitions,equipmentDropPools,isRecord,safeInt,
 getCurrentHp,setCurrentHp,maxHp,getCurrentFoe,setCurrentFoe,getCurrentMonsterInstance,setCurrentMonsterInstance,
 getEnemyHp,setEnemyHp,foeMaxHp,currentMap,pickFoe,createMonsterInstance,effectiveFoeStats,currentMonsterRewardGold,currentMonsterDropMultiplier,
-addEquipmentInstance,addInventoryStack,onInventoryChange,onProgressChange,pushLog,toast,getSuppressLog,setDropLine,trackQuestKill,checkAchievements}=d;
+addEquipmentInstance,addInventoryStack,onInventoryChange,onProgressChange,pushLog,toast,getSuppressLog,setDropLine,trackQuestKill,checkAchievements,grantClassMasteryExp}=d;
 function expMultiplierFor(foeLevel){return Progression.expMultiplier(state.level,foeLevel);}
 function expPenaltyLabel(foe){const rate=expMultiplierFor(foe.level);return rate===0?'等級差距過大：無法獲得一般經驗值。':'等級差距經驗倍率：'+Math.round(rate*100)+'%';}
 function gainExp(amount){
@@ -29,7 +29,7 @@ function rollEquipmentDrop(foe){
 function defeatBoss(foe){
  const map=currentMap(),expRate=expMultiplierFor(foe.level),focusSkill=skillsById.focus,expBonus=state.focusKillsRemaining>0&&expRate>0?1+Math.max(0,focusSkill&&focusSkill.effectType==='exp_bonus'?focusSkill.effectValue:.2):1,expAward=Math.floor(foe.exp*expRate*expBonus);
  if(expRate>0&&state.focusKillsRemaining>0)state.focusKillsRemaining--;
- state.gold=Math.min(1000000000000,state.gold+foe.gold);const battleFee=Math.min(state.gold,Math.ceil(foe.gold*economyConfig.battle_fee_rate));state.gold-=battleFee;onProgressChange();if(expAward>0)gainExp(expAward);
+ state.gold=Math.min(1000000000000,state.gold+foe.gold);const battleFee=Math.min(state.gold,Math.ceil(foe.gold*economyConfig.battle_fee_rate));state.gold-=battleFee;onProgressChange();if(expAward>0){gainExp(expAward);if(typeof grantClassMasteryExp==='function')grantClassMasteryExp(Math.max(1,Math.floor(expAward*.025)),foe);}
  state.bossKills++;if(!state.bossClears.includes(foe.id))state.bossClears.push(foe.id);
  state.bossCooldowns=isRecord(state.bossCooldowns)?state.bossCooldowns:{};state.bossCooldowns[foe.id]=Date.now()+24*60*60*1000;
  state.equipmentInstances.forEach(instance=>{if(Object.values(state.equipment).includes(instance.instanceId))instance.durability=Math.max(0,instance.durability-5);});
@@ -43,7 +43,7 @@ function defeatEnemy(foe){
  const expRate=expMultiplierFor(foe.level),focusSkill=skillsById.focus,expBonus=state.focusKillsRemaining>0&&expRate>0?1+Math.max(0,focusSkill&&focusSkill.effectType==='exp_bonus'?focusSkill.effectValue:.2):1;
  if(expRate>0&&state.focusKillsRemaining>0)state.focusKillsRemaining--;
  const foeStats=effectiveFoeStats(foe),expAward=Math.floor((Number(foeStats.exp)||0)*expRate*expBonus);
- if(expAward>0)gainExp(expAward);else if(!getSuppressLog())toast('等級差距過大，沒有獲得經驗值。');
+ if(expAward>0){gainExp(expAward);if(typeof grantClassMasteryExp==='function')grantClassMasteryExp(Math.max(1,Math.floor(expAward*.05)),foe);}else if(!getSuppressLog())toast('等級差距過大，沒有獲得經驗值。');
  awardMonsterDrops(foe);rollEquipmentDrop(foe);trackQuestKill(foe);checkAchievements();
  const next=pickFoe(map);setCurrentFoe(next);setCurrentMonsterInstance(createMonsterInstance(next));setEnemyHp(foeMaxHp(next));return expAward;
 }
