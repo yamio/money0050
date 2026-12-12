@@ -485,7 +485,8 @@
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
-        state.foeIndex = currentFoe.isBoss ? null : Math.max(0, currentMap().foes.findIndex(foe => foe.id === currentFoe.id));
+        const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
+        state.foeIndex = currentFoeIndex >= 0 ? currentFoeIndex : null;
         state.enemyHp = Number.isFinite(enemyHp) ? Math.max(1, Math.min(currentFoe.hp, enemyHp)) : currentFoe.hp;
         if (!currentFoe.isBoss && currentMonsterInstance && currentMonsterInstance.monsterId === currentFoe.id) {
           window.TalesWeaverMonsterInstance.setCurrentHp(currentMonsterInstance, enemyHp);
