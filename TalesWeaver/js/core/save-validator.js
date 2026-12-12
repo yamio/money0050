@@ -51,7 +51,7 @@
       return 'equipment 裝備欄必須保存裝備個體 ID。';
     }
     if (value.playerStatusEffects !== undefined &&
-        (!Array.isArray(value.playerStatusEffects) || value.playerStatusEffects.length > 5 ||
+        (!Array.isArray(value.playerStatusEffects) || value.playerStatusEffects.length > 6 ||
          value.playerStatusEffects.some(effect => !isPlainRecord(effect) ||
            !['poison','slow','freeze','weaken_atk','weaken_def','silence'].includes(effect.type) ||
            !Number.isFinite(effect.remainingMs) || effect.remainingMs <= 0 || effect.remainingMs > 60000 ||
