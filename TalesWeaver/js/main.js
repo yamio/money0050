@@ -600,7 +600,6 @@
         onUnlock: () => { achievementNeedsRender = true; craftingNeedsRender = true; }
       });
       let achievementNeedsRender = true;
-      let activeAchievementTab = 'incomplete';
       let toastTimer;
       let suppressLog = true;
       let lastResourceFallbackMessage = '';
@@ -1047,137 +1046,31 @@
       function dailyQuestCount(id) { return questSystem.dailyQuestCount(id); }
       function acceptQuest(id) { questSystem.acceptQuest(id); }
       function renderShop() { shopController.renderShop(); }
-      function renderCrafting() {
-        const root = $('craftingList'); root.replaceChildren();
-        craftingRecipes.forEach((recipe) => {
-          const item = itemDefinitions[recipe.output];
-          const card = document.createElement('div'); card.className = 'feature-card';
-          const title = document.createElement('div'); title.className = 'feature-title';
-          const name = document.createElement('span'); name.textContent = item.name;
-          const level = document.createElement('span'); level.textContent = 'Lv.' + recipe.level;
-          title.append(name, level);
-          const meta = document.createElement('div'); meta.className = 'feature-meta';
-          const materialText = Object.entries(recipe.ingredients).map(([id, need]) => {
-            const have = safeInt(state.inventory[id], 0, 0, 1_000_000);
-            return itemDefinitions[id].name + ' ' + have + '/' + need;
-          }).join('、');
-          meta.textContent = materialText + '；製作費 ' + recipe.gold + ' G；' + formatEquipmentStats(item.stats);
-          const actions = document.createElement('div'); actions.className = 'feature-actions';
-          const button = document.createElement('button'); button.textContent = '製作';
-          const enough = state.level >= recipe.level && state.gold >= recipe.gold && Object.entries(recipe.ingredients).every(([id, need]) => safeInt(state.inventory[id], 0, 0, 1_000_000) >= need);
-          button.disabled = !enough; button.dataset.craftId = recipe.id;
-          actions.append(button); card.append(title, meta, actions); root.append(card);
-        });
-      }
-      function renderQuests() {
-        const root = $('questList'); root.replaceChildren();
-        if (state.activeQuestId) {
-          const active = questDefinitions.find((q) => q.id === state.activeQuestId);
-          if (active) {
-            const card = document.createElement('div'); card.className = 'feature-card';
-            const title = document.createElement('div'); title.className = 'feature-title'; title.textContent = '進行中｜' + active.name;
-            const meta = document.createElement('div'); meta.className = 'feature-meta'; meta.textContent = active.description + ' 進度：' + state.questProgress + '/' + active.amount + '；獎勵 ' + active.exp + ' EXP、' + active.gold + ' G。';
-            card.append(title, meta); root.append(card);
-          }
-        }
-        refreshDailyQuestDay();
-        questDefinitions.forEach((quest) => {
-          const card = document.createElement('div'); card.className = 'feature-card';
-          const title = document.createElement('div'); title.className = 'feature-title'; title.textContent = quest.name;
-          const meta = document.createElement('div'); meta.className = 'feature-meta'; meta.textContent = quest.description + ' 獎勵：' + quest.exp + ' EXP、' + quest.gold + ' G。';
-          const actions = document.createElement('div'); actions.className = 'feature-actions';
-          const button = document.createElement('button');
-          const complete = !quest.repeatable && state.completedQuestIds.includes(quest.id);
-          const dailyDone = quest.repeatable ? dailyQuestCount(quest.id) : 0;
-          const exhausted = quest.repeatable && dailyDone >= quest.dailyLimit;
-          meta.textContent += quest.repeatable ? ' 今日完成：' + dailyDone + '/' + quest.dailyLimit + '（台灣時間每日重置）' : '';
-          button.textContent = complete ? '已完成' : (exhausted ? '今日已完成' : (state.activeQuestId === quest.id ? '進行中' : (quest.repeatable ? '接受委託' : '接受任務')));
-          button.disabled = complete || exhausted || Boolean(state.activeQuestId) || state.level < (quest.requiredLevel || 1);
-          button.dataset.questId = quest.id;
-          actions.append(button); card.append(title, meta, actions); root.append(card);
-        });
-      }
-      function renderAchievements() {
-        const root = $('achievementList'); root.replaceChildren();
-        const unlocked = new Set(state.achievementsUnlocked);
-        const completedCount = achievementDefinitions.filter(a => unlocked.has(a.id)).length;
-        const incompleteCount = achievementDefinitions.length - completedCount;
-        $('achievementIncompleteTab').textContent = '未完成 (' + incompleteCount + ')';
-        $('achievementCompleteTab').textContent = '完成 (' + completedCount + ')';
-        $('achievementIncompleteTab').classList.toggle('active', activeAchievementTab === 'incomplete');
-        $('achievementCompleteTab').classList.toggle('active', activeAchievementTab === 'complete');
-        $('achievementIncompleteTab').setAttribute('aria-pressed', String(activeAchievementTab === 'incomplete'));
-        $('achievementCompleteTab').setAttribute('aria-pressed', String(activeAchievementTab === 'complete'));
-        const visible = achievementDefinitions.filter(a => unlocked.has(a.id) === (activeAchievementTab === 'complete'));
-        if (!visible.length) {
-          const empty = document.createElement('div'); empty.className = 'feature-empty';
-          empty.textContent = activeAchievementTab === 'complete' ? '尚未完成任何成就。' : '所有成就均已完成。';
-          root.append(empty); return;
-        }
-        visible.forEach(achievement => {
-          const done = unlocked.has(achievement.id);
-          const card = document.createElement('div'); card.className = 'feature-card';
-          const title = document.createElement('div'); title.className = 'feature-title' + (done ? ' achievement-done' : '');
-          title.textContent = (done ? '✓ ' : '◇ ') + achievement.name;
-          const meta = document.createElement('div'); meta.className = 'feature-meta'; meta.textContent = achievement.description + ' 獎勵：' + achievement.reward + ' G' + (done ? '｜已領取' : '｜尚未解鎖');
-          card.append(title, meta); root.append(card);
-        });
-      }
-      function updateBossButton() {
-        const map = currentMap();
-        const button = $('bossButton');
-        const boss = map.boss;
-        const inBossFight = Boolean(currentFoe && currentFoe.isBoss && currentFoe.id === (boss && boss.id));
-        const cooldownUntil = boss ? safeInt(state.bossCooldowns && state.bossCooldowns[boss.id], 0, 0, Number.MAX_SAFE_INTEGER) : 0;
-        const cooling = cooldownUntil > Date.now();
-        button.disabled = !boss || state.level < map.requirement || cooling || inBossFight;
-        button.textContent = !boss ? '此區域沒有首領' : (cooling ? '首領冷卻中｜' + Math.ceil((cooldownUntil - Date.now()) / 3600000) + ' 小時' : (inBossFight ? '首領戰進行中' : '挑戰首領｜' + boss.name + ' Lv.' + boss.level));
-      }
-      function renderMaps() {
-        const root = $('mapList');
-        root.replaceChildren();
-        maps.forEach((map) => {
-          const locked = state.level < map.requirement;
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.dataset.mapId = map.id;
-          button.className = 'map-option' + (state.map === map.id ? ' selected' : '');
-          button.disabled = locked;
-          const title = document.createElement('span');
-          title.className = 'map-title';
-          const name = document.createElement('b'); name.textContent = map.name;
-          const tag = document.createElement('span'); tag.className = 'map-status' + (locked ? ' lock' : '');
-          tag.textContent = locked ? 'Lv.' + map.requirement + ' 開放' : '可探索';
-          title.append(name, tag);
-          const meta = document.createElement('div'); meta.className = 'map-meta';
-          const levels = map.foes.map((foe) => foe.level);
-          meta.textContent = map.foes.length + ' 種魔物 · Lv.' + Math.min(...levels) + '–' + Math.max(...levels);
-          button.append(title, meta);
-          button.addEventListener('click', () => changeMap(map.id));
-          root.append(button);
-        });
-      }
-      function updateMapListState() {
-        $('mapList').querySelectorAll('[data-map-id]').forEach((button) => {
-          const map = maps.find((item) => item.id === button.dataset.mapId);
-          if (!map) return;
-          const locked = state.level < map.requirement;
-          button.disabled = locked;
-          button.classList.toggle('selected', state.map === map.id);
-          const tag = button.querySelector('.map-status');
-          if (tag) {
-            tag.textContent = locked ? 'Lv.' + map.requirement + ' 開放' : '可探索';
-            tag.classList.toggle('lock', locked);
-          }
-        });
-      }
+      function renderCrafting() { uiController.renderCrafting(); }
+      function renderQuests() { uiController.renderQuests(); }
+      function renderAchievements() { uiController.renderAchievements(); }
+      function renderMaps() { uiController.renderMaps(); }
+      function updateMapListState() { uiController.updateMapListState(); }
+      function updateBossButton() { uiController.updateBossButton(); }
       const uiController = window.TalesWeaverUIController.create({
-        document, equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'), state, equipmentSlots,
-        getEquipmentInstance, getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
-        formatEquipmentStats, equipmentInstanceStats, itemDefinitions,
+        document, equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'),
+        craftingRoot: $('craftingList'), questRoot: $('questList'), questTabs: $('questTabs'),
+        achievementRoot: $('achievementList'), achievementTabs: $('achievementTabs'),
+        mapRoot: $('mapList'), bossButton: $('bossButton'),
+        state, equipmentSlots, getEquipmentInstance, getEquipmentDefinition, equipmentQualityName,
+        equipmentAffixDefinitions, formatEquipmentStats, equipmentInstanceStats, itemDefinitions,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
         safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
-        setInventoryNeedsRender: value => { inventoryNeedsRender = value; }
+        setInventoryNeedsRender: value => { inventoryNeedsRender = value; },
+        craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
+        currentFoe: () => currentFoe, changeMap, craftItem, acceptQuest,
+        refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
+        updateBossButtonText: (boss, inBossFight) => {
+          const cooldownUntil = boss ? safeInt(state.bossCooldowns && state.bossCooldowns[boss.id], 0, 0, Number.MAX_SAFE_INTEGER) : 0;
+          const cooling = cooldownUntil > Date.now();
+          bossButton.disabled = !boss || state.level < currentMap().requirement || cooling || inBossFight;
+          bossButton.textContent = !boss ? '此區域沒有首領' : (cooling ? '首領冷卻中｜' + Math.ceil((cooldownUntil - Date.now()) / 3600000) + ' 小時' : (inBossFight ? '首領戰進行中' : '挑戰首領｜' + boss.name + ' Lv.' + boss.level));
+        }
       });
       uiController.bindEvents();
       function renderEquipment() { uiController.renderEquipment(); }
@@ -1383,12 +1276,6 @@
       });
       $('toggleBattle').addEventListener('click', () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); });
       $('manualAttack').addEventListener('click', attackNow);
-      $('achievementTabs').addEventListener('click', event => {
-        const button = event.target.closest('button[data-achievement-tab]');
-        if (!button) return;
-        activeAchievementTab = button.dataset.achievementTab;
-        renderAchievements();
-      });
       $('characterSelect').addEventListener('change', (event) => { applyBuild(event.target.value, 0); attackRemainder = 0; pushLog('角色記錄已切換為 ' + characters[state.character].name + '。'); save(); render(); });
       $('skillSelect').addEventListener('change', (event) => { state.skill = event.target.value; attackRemainder = 0; pushLog('自動技能設定已更新。'); save(); render(); });
       document.querySelectorAll('[data-stat]').forEach((button) => button.addEventListener('click', () => {
