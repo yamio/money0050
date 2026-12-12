@@ -34,7 +34,7 @@ const combat=TalesWeaverCombatSystem.create({
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>{},
- strike:(_multiplier,_isMagic)=>{throw new Error('combat strike callback should not be used');},
+ strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
