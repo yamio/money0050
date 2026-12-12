@@ -6,7 +6,7 @@ const {
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
- craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,changeMap,craftItem,acceptQuest,
+ craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,changeMapHandler,craftItem,acceptQuest,
  refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level,
  startFor,maxSp,maxMp,expNeeded,equipmentBonuses,effectiveStat,magicDefense,attackPower,defense,
  getCurrentSp,getCurrentMp,getCurrentFoe,getEnemyHp,foeMaxHp,monsterAffixDisplayData,monsterRuntimeFlag,expPenaltyLabel
@@ -245,7 +245,7 @@ function bindEvents(){
  questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
  achievementTabs.addEventListener('click',event=>{const button=event.target.closest('[data-achievement-tab]');if(!button)return;activeAchievementTab=button.dataset.achievementTab;renderAchievements();});
  craftingRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-craft-id]');if(button&&!button.disabled)craftItem(button.dataset.craftId);});
- mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMap(button.dataset.mapId);});
+ mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
  document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
