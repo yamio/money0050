@@ -1550,7 +1550,7 @@
       $('equipmentList').addEventListener('click', (event) => {
         const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;
         const slot=button.dataset.slot,id=state.equipment[slot],action=button.dataset.equipAction;
-        if(action==='unequip')unequipItem(slot);else if(action==='upgrade')upgradeEquipment(id);else if(action==='repair')repairEquipment(id);
+        if(action==='unequip')unequipItem(slot);else if(action==='upgrade')upgradeEquipment(id);else if(action==='upgrade-protected')upgradeEquipment(id,true);else if(action==='repair')repairEquipment(id);
         save();render();
       });
 
