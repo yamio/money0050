@@ -257,8 +257,8 @@
 
     <section class="layout">
       <div class="left-col">
-        <section class="panel">
-          <h2>角色狀態</h2>
+        <details class="panel fold-list">
+          <summary>角色狀態</summary>
           <div class="hero"><div class="avatar" id="avatar"><img id="characterImage" src="assets/portrait-boris.jpg" alt="波里斯"></div><div><div class="hero-name" id="heroName">波里斯</div><div class="hero-class" id="heroClass">冒險者 · Lv. 1</div></div></div>
           <div class="bars">
             <div><div class="bar-head"><span>生命 HP</span><span id="hpText">200 / 200</span></div><div class="bar"><i id="hpFill" style="width:100%"></i></div></div>
@@ -293,15 +293,15 @@
             <button class="gold" id="upgradeButton">強化武器 +0</button>
             <button id="potionButton">補給藥水 ×5</button>
           </div>
-        </section>
-        <details class="panel fold-list" open>
+        </details>
+        <details class="panel fold-list">
           <summary>裝備欄</summary>
           <div class="fold-content">
             <div class="equipment-list" id="equipmentList" aria-label="角色裝備欄"></div>
             <div class="equipment-note">裝備提供額外素質加成；角色起始武器型態及原有強化等級會保留。</div>
           </div>
         </details>
-        <details class="panel fold-list" open>
+        <details class="panel fold-list">
           <summary>冒險設定</summary>
           <div class="fold-content">
             <div class="settings">
