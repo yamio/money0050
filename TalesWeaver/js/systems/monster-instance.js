@@ -37,6 +37,8 @@
       seed,
       stats: { ...stats, hp: baseHp },
       currentHp,
+      rewardGold: Math.max(0, Math.min(Math.max(0, finiteInt(stats.goldMax, finiteInt(definition.goldMax ?? definition.gold_max, 0))),
+        finiteInt(options.rewardGold ?? generated.rewardGold, finiteInt(stats.goldMin, finiteInt(definition.goldMin ?? definition.gold_min, 0))))),
       runtimeEffects: Array.isArray(options.runtimeEffects) ? clone(options.runtimeEffects) : [],
       createdAt: finiteInt(options.createdAt, Date.now())
     };
@@ -59,6 +61,7 @@
       instanceId: saved.instanceId,
       seed: saved.seed,
       currentHp: saved.currentHp,
+      rewardGold: saved.rewardGold,
       runtimeEffects: saved.runtimeEffects,
       createdAt: saved.createdAt
     });
