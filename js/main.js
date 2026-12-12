@@ -6,48 +6,56 @@
       'use strict';
       const SAVE_KEY = 'talesweaver_idle_prototype_v1';
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
-      const characters = {
-        boris: { name: '波里斯', bonus: 1, portrait: 'portrait-boris.jpg', fullBody: 'fullbody-boris.gif', starts: [
-          { weapon: '太刀', type: '複合型', hp: 200, mp: 50, sp: 950, stab: 3, hack: 4, int: 1, def: 3, mr: 2, dex: 1, agi: 1 },
-          { weapon: '巨劍', type: '魔劍型', hp: 220, mp: 55, sp: 900, stab: 2, hack: 5, int: 1, def: 2, mr: 2, dex: 1, agi: 1 },
-          { weapon: '彎刀', type: '劈砍型', hp: 185, mp: 65, sp: 850, stab: 2, hack: 4, int: 2, def: 2, mr: 2, dex: 1, agi: 1 }
-        ] },
-        lucian: { name: '路西安', bonus: 1, portrait: 'portrait-lucian.jpg', fullBody: 'fullbody-lucian.gif', starts: [
-          { weapon: '長劍', type: '複合型', hp: 220, mp: 50, sp: 1100, stab: 4, hack: 3, int: 1, def: 2, mr: 1, dex: 2, agi: 2 },
-          { weapon: '彎刀', type: '劈砍型', hp: 240, mp: 55, sp: 900, stab: 3, hack: 4, int: 1, def: 2, mr: 1, dex: 2, agi: 1 },
-          { weapon: '細劍', type: '戳刺型', hp: 200, mp: 55, sp: 1000, stab: 4, hack: 3, int: 1, def: 3, mr: 1, dex: 1, agi: 3 }
-        ] },
-        mila: { name: '美拉', bonus: 1, portrait: 'portrait-mila.jpg', fullBody: 'fullbody-mila.gif', starts: [
-          { weapon: '鞭', type: '劈砍型', hp: 210, mp: 35, sp: 1000, stab: 2, hack: 4, int: 1, def: 1, mr: 2, dex: 3, agi: 2 },
-          { weapon: '鏈錘', type: '複合型', hp: 190, mp: 40, sp: 1100, stab: 4, hack: 4, int: 1, def: 1, mr: 1, dex: 2, agi: 2 },
-          { weapon: '鞭', type: '戳刺型', hp: 170, mp: 35, sp: 1200, stab: 4, hack: 2, int: 1, def: 1, mr: 2, dex: 3, agi: 2 }
-        ] },
-        tichiel: { name: '蒂琪愛兒', bonus: 1, portrait: 'portrait-tichiel.jpg', fullBody: 'fullbody-tichiel.gif', starts: [
-          { weapon: '法杖', type: '攻擊型', hp: 160, mp: 80, sp: 800, stab: 1, hack: 2, int: 4, def: 1, mr: 3, dex: 2, agi: 2 },
-          { weapon: '權杖', type: '輔助型', hp: 170, mp: 90, sp: 900, stab: 1, hack: 2, int: 2, def: 2, mr: 3, dex: 2, agi: 3 },
-          { weapon: '釘錘', type: '戰鬥型', hp: 180, mp: 70, sp: 1100, stab: 1, hack: 3, int: 1, def: 3, mr: 2, dex: 2, agi: 3 }
-        ] },
-        maximin: { name: '麥克斯明', bonus: 1, portrait: 'portrait-maximin.jpg', fullBody: 'fullbody-maximin.gif', starts: [
-          { weapon: '太刀', type: '複合型', hp: 190, mp: 50, sp: 950, stab: 4, hack: 4, int: 1, def: 1, mr: 1, dex: 2, agi: 1 },
-          { weapon: '彎刀', type: '劈砍型', hp: 210, mp: 55, sp: 900, stab: 3, hack: 5, int: 1, def: 1, mr: 1, dex: 2, agi: 1 },
-          { weapon: '巨劍', type: '魔劍型', hp: 175, mp: 65, sp: 850, stab: 2, hack: 4, int: 2, def: 1, mr: 2, dex: 2, agi: 1 }
-        ] },
-        ispin: { name: '伊絲萍', bonus: 1, portrait: 'portrait-ispin.jpg', fullBody: 'fullbody-ispin.gif', starts: [
-          { weapon: '細劍', type: '戳刺型', hp: 190, mp: 45, sp: 1200, stab: 4, hack: 2, int: 1, def: 2, mr: 1, dex: 3, agi: 2 },
-          { weapon: '長劍', type: '複合型', hp: 210, mp: 50, sp: 1100, stab: 4, hack: 3, int: 1, def: 2, mr: 1, dex: 2, agi: 2 },
-          { weapon: '彎刀', type: '劈砍型', hp: 200, mp: 55, sp: 1000, stab: 2, hack: 4, int: 1, def: 2, mr: 1, dex: 2, agi: 2 }
-        ] },
-        sivelin: { name: '希培林', bonus: 1, portrait: 'portrait-sivelin.jpg', fullBody: 'fullbody-sivelin.gif', starts: [
-          { weapon: '槍', type: 'STAB型', hp: 220, mp: 45, sp: 1300, stab: 5, hack: 2, int: 1, def: 2, mr: 1, dex: 2, agi: 1 },
-          { weapon: '棍', type: '物理型', hp: 240, mp: 40, sp: 1200, stab: 4, hack: 4, int: 1, def: 2, mr: 1, dex: 1, agi: 1 },
-          { weapon: '體術', type: 'HACK型', hp: 260, mp: 40, sp: 1100, stab: 2, hack: 5, int: 1, def: 3, mr: 1, dex: 1, agi: 1 }
-        ] },
-        naya: { name: '娜雅', bonus: 1, portrait: 'portrait-naya.jpg', fullBody: 'fullbody-nayatrei.gif', starts: [
-          { weapon: '短劍', type: 'STAB型', hp: 185, mp: 40, sp: 1400, stab: 4, hack: 2, int: 1, def: 1, mr: 1, dex: 4, agi: 3 },
-          { weapon: '短刀', type: 'HACK型', hp: 205, mp: 45, sp: 1300, stab: 4, hack: 3, int: 1, def: 1, mr: 1, dex: 3, agi: 2 },
-          { weapon: '斧頭', type: 'STAB型', hp: 225, mp: 50, sp: 1200, stab: 2, hack: 4, int: 1, def: 1, mr: 1, dex: 4, agi: 2 }
-        ] }
-      };
+      // CSV 共用解析器：支援雙引號欄位、欄位內逗號與 BOM。
+      function parseCSV(text) {
+        const input = String(text || '').replace(/^\\uFEFF/, '');
+        const rows = [];
+        let row = [], field = '', quoted = false;
+        for (let i = 0; i < input.length; i++) {
+          const ch = input[i];
+          if (quoted) {
+            if (ch === '"' && input[i + 1] === '"') { field += '"'; i++; }
+            else if (ch === '"') quoted = false;
+            else field += ch;
+          } else if (ch === '"' && field === '') quoted = true;
+          else if (ch === ',') { row.push(field); field = ''; }
+          else if (ch === '\\n') { row.push(field.replace(/\\r$/, '')); if (row.some(value => value !== '')) rows.push(row); row = []; field = ''; }
+          else field += ch;
+        }
+        if (field !== '' || row.length) { row.push(field.replace(/\\r$/, '')); if (row.some(value => value !== '')) rows.push(row); }
+        if (rows.length < 2) throw new Error('CSV 沒有資料列');
+        const headers = rows.shift().map(value => value.trim());
+        return rows.map(values => Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
+      }
+      async function loadCharacters() {
+        const response = await fetch('./database/characters.csv', { cache: 'no-cache' });
+        if (!response.ok) throw new Error('characters.csv 載入失敗：HTTP ' + response.status);
+        const rows = parseCSV(await response.text());
+        const result = {};
+        rows.forEach(row => {
+          const id = String(row.character_id || '').trim();
+          if (!id) return;
+          if (!result[id]) result[id] = {
+            name: row.name,
+            bonus: Number(row.bonus) || 0,
+            portrait: row.portrait,
+            fullBody: row.full_body,
+            starts: []
+          };
+          result[id].starts.push({
+            weapon: row.weapon,
+            type: row.type,
+            hp: Number(row.hp), mp: Number(row.mp), sp: Number(row.sp),
+            stab: Number(row.stab), hack: Number(row.hack), int: Number(row.int),
+            def: Number(row.def), mr: Number(row.mr), dex: Number(row.dex), agi: Number(row.agi)
+          });
+        });
+        if (Object.keys(result).length !== 8 || Object.values(result).some(character => character.starts.length !== 3)) {
+          throw new Error('characters.csv 資料驗證失敗：預期 8 名角色、每名角色 3 種型態');
+        }
+        return result;
+      }
+      const characters = await loadCharacters();
       const maps = [
         { id: 'crandia1', name: '克蘭迪平原1', image: 'crandia-plain-1.gif', requirement: 1, foes: [
           { name: '果凍雞', level: 1, hp: 110, dex: 1, agi: 1, atk: 2, exp: 10, gold: 4, drop: '果凍', image: 'jelly-chicken.gif' },
@@ -428,7 +436,7 @@
         currentMp = Math.max(0, Math.min(maxMp(), maxMp() * mpRatio));
       }
       function equipmentBonuses() {
-        const bonuses = { stab: 0, hack: 0, dex: 0, agi: 0, int: 0, mr: 0, def: 0, hp: 0, mp: 0, sp: 0 };
+        const bonuses = { stab: 0, hack: 0, dex: 0, agi: 0, int: 0, mr: 0, def: 0, hp: 0, mp: 0, sp: 0, atk: 0, matk: 0, mdef: 0 };
         equipmentSlots.forEach(([slot]) => {
           const item = itemDefinitions[state.equipment && state.equipment[slot]];
           if (!item || !item.stats) return;
@@ -444,8 +452,9 @@
       }
       function currentMap() { return maps.find((m) => m.id === state.map) || maps[0]; }
       function pickFoe(map) {
-        const candidates = map.foes.filter((foe) => foe.level <= state.level + 3);
-        const pool = candidates.length ? candidates : map.foes;
+        const inRange = map.foes.filter((foe) => foe.level >= (map.minLevel || 1) && foe.level <= (map.maxLevel || 99));
+        const candidates = inRange.filter((foe) => foe.level <= state.level + 3);
+        const pool = candidates.length ? candidates : (inRange.length ? inRange : map.foes);
         return pool[Math.floor(Math.random() * pool.length)];
       }
       function expMultiplierFor(foeLevel) {
@@ -465,10 +474,10 @@
       function maxHp() { return startFor(state.character, state.startingType).hp + (state.level - 1) * 10 + effectiveStat('def') * 4 + equipmentBonuses().hp; }
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
-      function attackPower() { return 6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus; }
-      function magicAttackPower() { return 8 + state.level * 2 + effectiveStat('int') * 4; }
-      function defense() { return 1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2); }
-      function magicDefense() { return 1 + Math.floor(effectiveStat('mr') / 3); }
+      function attackPower() { return 6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk; }
+      function magicAttackPower() { return 8 + state.level * 2 + effectiveStat('int') * 4 + equipmentBonuses().matk; }
+      function defense() { return 1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def; }
+      function magicDefense() { return 1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef; }
       function advanceResources(ms) {
         if (!Number.isFinite(ms) || ms <= 0) return;
         const seconds = ms / 1000;
@@ -601,7 +610,7 @@
         return true;
       }
       function formatEquipmentStats(stats) {
-        const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP' };
+        const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF' };
         return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
           .map(([key, value]) => labels[key] + ' +' + value).join('／');
       }
@@ -671,7 +680,7 @@
         if (!quest) { state.activeQuestId = null; state.questProgress = 0; return; }
         let matched = false;
         if (quest.type === 'kill_any' && !foe.isBoss) matched = true;
-        if (quest.type === 'kill_name' && !foe.isBoss && foe.name === quest.target) matched = true;
+        if (quest.type === 'kill_name' && !foe.isBoss && (foe.id === quest.target || foe.name === quest.target)) matched = true;
         if (quest.type === 'boss' && foe.isBoss && foe.id === quest.target) matched = true;
         if (!matched) return;
         state.questProgress = Math.min(quest.amount, state.questProgress + 1);
@@ -726,7 +735,7 @@
         if (foe.isBoss) return defeatBoss(foe);
         const map = currentMap();
         state.kills += 1;
-        state.gold += foe.gold;
+        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
         craftingNeedsRender = true;
         const expRate = expMultiplierFor(foe.level);
         const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1.2 : 1;
@@ -746,7 +755,7 @@
         }
         if (state.kills % 5 === 0) {
           const coin = 10 + Math.floor(Math.random() * 16);
-          state.gold += coin;
+          state.gold = Math.min(1_000_000_000_000, state.gold + coin);
           craftingNeedsRender = true;
           pushLog('發現銀幣袋，額外獲得 ' + coin + ' G。');
         }
@@ -934,6 +943,7 @@
       function acceptQuest(questId) {
         const quest = questDefinitions.find((entry) => entry.id === questId);
         if (!quest || state.activeQuestId || state.completedQuestIds.includes(questId)) return;
+        if (state.level < (quest.requiredLevel || 1)) { toast('需要 Lv.' + quest.requiredLevel + ' 才能接受此任務。'); return; }
         state.activeQuestId = questId;
         state.questProgress = 0; questNeedsRender = true;
         pushLog('接受任務：「' + quest.name + '」。');
@@ -981,7 +991,7 @@
           const button = document.createElement('button');
           const complete = state.completedQuestIds.includes(quest.id);
           button.textContent = complete ? '已完成' : (state.activeQuestId === quest.id ? '進行中' : '接受任務');
-          button.disabled = complete || Boolean(state.activeQuestId);
+          button.disabled = complete || Boolean(state.activeQuestId) || state.level < (quest.requiredLevel || 1);
           button.dataset.questId = quest.id;
           actions.append(button); card.append(title, meta, actions); root.append(card);
         });
