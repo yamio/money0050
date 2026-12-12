@@ -4,6 +4,8 @@ function sell(npcId,itemId,action){const item=itemDefinitions[itemId];if(!item||
 function sellEquipment(npcId,instanceId){const inst=state.equipmentInstances.find(x=>x.instanceId===instanceId);if(!inst)return false;const item=itemDefinitions[inst.equipmentId];if(!item||!item.equipSlot||!item.sellable){toast('此裝備不可出售。');return false;}if(Object.values(state.equipment).includes(instanceId)){toast('請先卸下裝備，再交給素材收購商。');return false;}const price=shopSystem.sellPrice(npcId,inst.equipmentId);if(price<=0||state.gold+price>1e12)return false;const index=state.equipmentInstances.findIndex(x=>x.instanceId===instanceId);if(index<0)return false;state.equipmentInstances.splice(index,1);state.gold+=price;return finishSale('出售 '+item.name+' +'+inst.upgradeLevel+'（'+equipmentQualityName(inst.quality)+'），獲得 '+price.toLocaleString()+' G。','向素材收購商出售裝備 '+item.name+' +'+inst.upgradeLevel+'。');}
 const SLOT_LABELS={weapon:'武器',head:'頭部',body:'身體',hands:'手部',feet:'腳部',accessory:'飾品'};
 const MATERIAL_CATEGORIES=['魔物素材','植物素材','礦物素材','魔力素材','遺跡素材','首領素材'];
+const EQUIPMENT_STAT_LABELS={atk:'物攻',matk:'魔攻',def:'物防',mdef:'魔防',hp:'HP',sp:'SP',mp:'MP'};
+const REQUIREMENT_LABELS={stab:'STAB',hack:'HACK',int:'INT',def:'DEF',agi:'AGI',dex:'DEX',mr:'MR'};
 function renderCategoryTabs(catalog,categories,entries,getCategory){
  const tabs=document.createElement('div');tabs.className='shop-category-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','商品分類');
  if(!categories.some(row=>row.id===activeShopCategory))activeShopCategory='all';
@@ -23,9 +25,21 @@ function renderShop(){
  const intro=document.createElement('div');intro.className='feature-meta shop-intro';intro.textContent=npc.description;catalog.append(intro);
  if(state.level<npc.requiredLevel){const locked=document.createElement('div');locked.className='feature-empty';locked.textContent='需要 Lv.'+npc.requiredLevel+' 才能使用此 NPC 服務。';catalog.append(locked);return;}
  if(npc.role==='merchant'){
-  const stock=shopSystem.listStock(npc.id,state.level),categories=[{id:'all',label:'全部'},...['武器','頭部','身體','手部','腳部','飾品'].map(label=>({id:label,label}))];
-  renderCategoryTabs(catalog,categories,stock,entry=>entry.item.category);
-  stock.filter(entry=>activeShopCategory==='all'||entry.item.category===activeShopCategory).forEach(entry=>{const item=entry.item,card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title';const name=document.createElement('span');name.textContent=item.name;const price=document.createElement('span');price.textContent=entry.buyPrice.toLocaleString()+' G';title.append(name,price);const meta=document.createElement('div');meta.className='feature-meta';meta.textContent=item.category+'｜'+item.description+(item.equipSlot?'｜需求 Lv.'+item.requiredLevel:'');const actions=document.createElement('div');actions.className='feature-actions';[1,5].forEach(quantity=>{const button=document.createElement('button');button.type='button';button.dataset.shopBuy=entry.itemId;button.dataset.quantity=String(quantity);button.textContent='購買 ×'+quantity;const owned=item.equipSlot?state.equipmentInstances.length:(entry.itemId==='health_potion'?state.potions:safeInt(state.inventory[entry.itemId],0,0,1000000));const cap=item.equipSlot?5000:(entry.itemId==='health_potion'?99:item.maxStack);button.disabled=state.gold<entry.buyPrice*quantity||owned+quantity>cap;actions.append(button);});card.append(title,meta,actions);catalog.append(card);});
+  const stock=shopSystem.listStock(npc.id,state.level),isGeneral=npc.id==='general_merchant';
+  const categories=isGeneral?[{id:'all',label:'全部'},{id:'potion',label:'藥水'}]:[{id:'all',label:'全部'},...['武器','頭部','身體','手部','腳部','飾品'].map(label=>({id:label,label}))];
+  renderCategoryTabs(catalog,categories,stock,entry=>isGeneral?(entry.item.healPercent>0?'potion':'other'):entry.item.category);
+  stock.filter(entry=>activeShopCategory==='all'||(isGeneral?activeShopCategory==='potion'&&entry.item.healPercent>0:entry.item.category===activeShopCategory)).forEach(entry=>{
+   const item=entry.item,card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title';const name=document.createElement('span');name.textContent=item.name;const price=document.createElement('span');price.textContent=entry.buyPrice.toLocaleString()+' G';title.append(name,price);
+   const meta=document.createElement('div');meta.className='feature-meta';
+   if(isGeneral){meta.textContent=(item.healPercent>0?'恢復最大 HP '+item.healPercent+'%':'補給品')+'｜'+item.description;}
+   else{
+    const stats=Object.entries(item.stats||{}).filter(([,value])=>Number(value)>0).map(([key,value])=>(EQUIPMENT_STAT_LABELS[key]||key)+' +'+value);
+    const requirements=Object.entries(item.requiredStats||{}).filter(([,value])=>Number(value)>0).map(([key,value])=>(REQUIREMENT_LABELS[key]||key)+' '+value);
+    const details=[item.category,'需求 Lv.'+item.requiredLevel,stats.length?'裝備數值：'+stats.join('、'):'裝備數值：無額外加成',requirements.length?'能力需求：'+requirements.join('、'):''].filter(Boolean);
+    meta.textContent=details.join('｜')+'｜'+item.description;
+   }
+   const actions=document.createElement('div');actions.className='feature-actions';[1,5].forEach(quantity=>{const button=document.createElement('button');button.type='button';button.dataset.shopBuy=entry.itemId;button.dataset.quantity=String(quantity);button.textContent='購買 ×'+quantity;const owned=entry.itemId==='health_potion'?state.potions:safeInt(state.inventory[entry.itemId],0,0,1000000);const cap=entry.itemId==='health_potion'?99:item.maxStack;button.disabled=state.gold<entry.buyPrice*quantity||owned+quantity>cap;actions.append(button);});card.append(title,meta,actions);catalog.append(card);
+  });
   if(!stock.length){const empty=document.createElement('div');empty.className='feature-empty';empty.textContent='目前等級沒有可購買的商品。';catalog.append(empty);}
  }else if(npc.role==='buyer'){
   const materialEntries=Object.entries(itemDefinitions).filter(([id,item])=>item.sellable&&!item.equipSlot&&safeInt(state.inventory[id],0,0,1000000)>0).map(([id,item])=>({id,item}));
