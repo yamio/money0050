@@ -49,6 +49,43 @@
       };
     }
 
+    function generateInstance(definition, options = {}) {
+      const random = typeof options.random === 'function' ? options.random : Math.random;
+      const qualityWeights = [
+        ['common', 62], ['uncommon', 22], ['rare', 10],
+        ['epic', 4.5], ['legendary', 1.3], ['mythic', .2]
+      ].filter(([qualityId]) => qualities[qualityId]);
+      const total = qualityWeights.reduce((sum, row) => sum + row[1], 0);
+      let roll = clamp(num(random()), 0, .999999999) * total;
+      let qualityId = 'common';
+      for (const [candidate, weight] of qualityWeights) {
+        roll -= weight;
+        if (roll < 0) { qualityId = candidate; break; }
+      }
+      const quality = qualities[qualityId] || qualities.common;
+      const min = Math.max(0, Math.floor(num(quality.affix_min)));
+      const max = Math.max(min, Math.floor(num(quality.affix_max)));
+      const eligible = Object.values(affixes).filter(affix =>
+        num(affix.min_level, 1) <= num(options.level, 1) &&
+        num(affix.max_level, 200) >= num(options.level, 1));
+      const selected = [];
+      const pool = eligible.slice();
+      const count = min + Math.floor(clamp(num(random()), 0, .999999999) * (max - min + 1));
+      while (selected.length < count && pool.length) {
+        const weightTotal = pool.reduce((sum, affix) => sum + Math.max(0, num(affix.weight, 1)), 0);
+        let pick = clamp(num(random()), 0, .999999999) * Math.max(1, weightTotal);
+        let chosen = pool[0];
+        for (const affix of pool) {
+          pick -= Math.max(0, num(affix.weight, 1));
+          if (pick < 0) { chosen = affix; break; }
+        }
+        selected.push(id(chosen.affix_id));
+        pool.splice(pool.indexOf(chosen), 1);
+      }
+      const unique = options.instanceId || ('eq-' + Date.now().toString(36) + '-' + Math.floor(clamp(num(random()), 0, .999999999) * 0x7fffffff).toString(36));
+      return createInstance(definition, { ...options, instanceId: unique, quality: qualityId, affixes: selected });
+    }
+
     function validateInstance(instance, definitions) {
       if (!isRecord(instance) || instance.schemaVersion !== 1 ||
           !id(instance.instanceId) || !id(instance.equipmentId) ||
@@ -116,7 +153,7 @@
     }
 
     return Object.freeze({
-      createInstance, validateInstance, calculateStats, attemptUpgrade, repair,
+      createInstance, generateInstance, validateInstance, calculateStats, attemptUpgrade, repair,
       get maxUpgrade() { return maxUpgrade; },
       getQuality: qualityId => qualities[id(qualityId)] || null,
       getAffix: affixId => affixes[id(affixId)] || null
