@@ -12,7 +12,16 @@
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
+      return { ...defaults, stats: { ...defaults.stats }, combatStats: { ...(defaults.combatStats || {}) }, currentCombatStats: { ...(defaults.currentCombatStats || {}) }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
+    }
+
+    function normalizeCombatStats(value) {
+      const source = isRecord(value) ? value : {};
+      return {
+        damageDealt: safeInt(source.damageDealt, 0, 0, Number.MAX_SAFE_INTEGER),
+        damageTaken: safeInt(source.damageTaken, 0, 0, Number.MAX_SAFE_INTEGER),
+        healing: safeInt(source.healing, 0, 0, Number.MAX_SAFE_INTEGER)
+      };
     }
 
     function normalize(saved) {
@@ -157,6 +166,8 @@
             classSkillTurn: safeInt(saved.classSkillTurn, 0, 0, Number.MAX_SAFE_INTEGER),
             classGuardTurns: safeInt(saved.classGuardTurns, 0, 0, 1),
             classGuardRate: Math.max(0, Math.min(.8, Number.isFinite(saved.classGuardRate) ? saved.classGuardRate : 0)),
+            combatStats: normalizeCombatStats(saved.combatStats),
+            currentCombatStats: normalizeCombatStats(saved.currentCombatStats),
             lastSeen,
             currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
             currentSp: typeof saved.currentSp === 'number' && Number.isFinite(saved.currentSp) ? saved.currentSp : null,
