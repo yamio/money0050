@@ -122,7 +122,9 @@ assert.match(uiControllerSource, /dataset\.nodeInvest/, 'skill tree UI must expo
 assert.match(uiControllerSource, /invest\.disabled=rank>=node\.maxRank/, 'investment controls must remain clickable when requirements are unmet so the user receives a reason');
 assert.match(uiControllerSource, /invest\.addEventListener\('click'/, 'skill investment must use a direct button click handler');
 assert.match(uiControllerSource, /investClassNode\(node\.id\)/, 'direct investment handler must invoke the investment callback');
-assert.match(uiControllerSource, /if\(target\.dataset\.nodeInvest\)h\.investClassNode\(target\.dataset\.nodeInvest\)/, 'investment clicks must reach the validation handler and report unmet requirements');
+assert.match(uiControllerSource, /invest\.addEventListener\('click'/, 'investment clicks must be bound directly to each investment button');
+assert.match(uiControllerSource, /investClassNode\(node\.id\)/, 'investment buttons must invoke the class node investment callback');
+assert.doesNotMatch(uiControllerSource, /target\.dataset\.nodeInvest/, 'investment must not depend on the removed delegated click handler');
 assert.match(uiControllerSource, /function createSkillDetail\(/, 'skill tree must provide expandable detailed descriptions for every node');
 assert.match(uiControllerSource, /dataset\.skillDetail=node\.id/, 'every skill node must expose a details control');
 assert.match(uiControllerSource, /data-skill-detail-panel/, 'skill details must be rendered in an accessible expandable panel');
