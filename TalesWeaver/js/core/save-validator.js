@@ -97,6 +97,8 @@
       }
     }
 
+    if (value.bossCooldowns !== undefined && (!isPlainRecord(value.bossCooldowns) || Object.values(value.bossCooldowns).some(until => typeof until !== 'number' || !Number.isFinite(until) || until < 0))) return 'bossCooldowns 格式無效。';
+    if (value.dailyQuestCompletions !== undefined && (!isPlainRecord(value.dailyQuestCompletions) || Object.values(value.dailyQuestCompletions).some(count => !Number.isInteger(count) || count < 0 || count > 10))) return 'dailyQuestCompletions 格式無效。';
     if (value.autoBattle !== undefined && typeof value.autoBattle !== 'boolean') {
       return 'autoBattle 必須是布林值。';
     }
