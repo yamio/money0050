@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   const folderFiles = new Map();
+  const requiredFiles = ['characters.csv','items.csv','equipment.csv','monsters.csv','maps.csv','recipes.csv','skills.csv','quests.csv','achievements.csv','economy.csv'];
   let resolveFolderSelection;
   const folderSelection = new Promise(resolve => { resolveFolderSelection = resolve; });
   const folderInput = document.getElementById('csvFolderInput');
@@ -46,10 +47,15 @@
       Array.from(folderInput.files || []).forEach(file => {
         if (file.name.toLowerCase().endsWith('.csv')) folderFiles.set(file.name, file);
       });
-      if (folderFiles.size) {
-        if (folderOverlay) folderOverlay.hidden = true;
-        resolveFolderSelection();
+      const missing = requiredFiles.filter(name => !folderFiles.has(name));
+      if (missing.length) {
+        const message = folderOverlay && folderOverlay.querySelector('div:nth-child(2)');
+        if (message) message.textContent = '資料夾缺少必要檔案：' + missing.join('、') + '。請重新選取完整 database 資料夾。';
+        if (folderOverlay) folderOverlay.hidden = false;
+        return;
       }
+      if (folderOverlay) folderOverlay.hidden = true;
+      resolveFolderSelection();
     });
   }
 
