@@ -1,0 +1,127 @@
+// Equipment instance, quality, affix, upgrade and durability rules.
+(function (root) {
+  'use strict';
+
+  const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const id = value => String(value == null ? '' : value).trim();
+  const num = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+  function index(rows, key, label) {
+    if (!Array.isArray(rows) || !rows.length) throw new Error(label + ' 不可空白。');
+    const result = {};
+    rows.forEach(row => {
+      const keyValue = id(row && row[key]);
+      if (!keyValue || result[keyValue]) throw new Error(label + ' 有空白或重複 ID：' + keyValue);
+      result[keyValue] = row;
+    });
+    return result;
+  }
+
+  function create(config) {
+    if (!isRecord(config)) throw new TypeError('EquipmentSystem 缺少設定。');
+    const qualities = index(config.qualities, 'quality_id', 'equipment_quality.csv');
+    const affixes = index(config.affixes, 'affix_id', 'equipment_affixes.csv');
+    const upgrades = index(config.upgrades, 'upgrade_level', 'upgrade_rates.csv');
+    const protection = index(config.protection, 'protection_id', 'upgrade_protection.csv');
+    const durability = index(config.durability, 'durability_id', 'durability.csv');
+    const maxUpgrade = Math.max(...Object.keys(upgrades).map(Number));
+    const standardDurability = durability.standard || Object.values(durability)[0];
+
+    function createInstance(definition, options = {}) {
+      if (!isRecord(definition) || !id(definition.item_id)) throw new TypeError('裝備定義無效。');
+      const qualityId = qualities[id(options.quality)] ? id(options.quality) : 'common';
+      const quality = qualities[qualityId];
+      const affixIds = Array.isArray(options.affixes) ? options.affixes.map(id).filter(a => affixes[a]) : [];
+      const maxAffixes = Math.max(0, Math.floor(num(quality.affix_max)));
+      if (affixIds.length > maxAffixes) throw new Error('詞綴數量超過品質上限。');
+      return {
+        schemaVersion: 1,
+        instanceId: id(options.instanceId),
+        equipmentId: id(definition.item_id),
+        upgradeLevel: clamp(Math.floor(num(options.upgradeLevel)), 0, maxUpgrade),
+        durability: clamp(Math.floor(num(options.durability, num(standardDurability.base_max_durability, 100))), 0, num(standardDurability.base_max_durability, 100)),
+        maxDurability: Math.max(1, Math.floor(num(options.maxDurability, num(standardDurability.base_max_durability, 100)))),
+        quality: qualityId,
+        affixes: [...new Set(affixIds)],
+        gems: Array.isArray(options.gems) ? options.gems.filter(g => typeof g === 'string').slice(0, 6) : [],
+        createdAt: Math.max(0, Math.floor(num(options.createdAt, Date.now())))
+      };
+    }
+
+    function validateInstance(instance, definitions) {
+      if (!isRecord(instance) || instance.schemaVersion !== 1 ||
+          !id(instance.instanceId) || !id(instance.equipmentId) ||
+          !isRecord(definitions) || !definitions[instance.equipmentId] ||
+          !qualities[id(instance.quality)] ||
+          !Number.isInteger(instance.upgradeLevel) || instance.upgradeLevel < 0 || instance.upgradeLevel > maxUpgrade ||
+          !Number.isFinite(instance.durability) || !Number.isFinite(instance.maxDurability) ||
+          instance.maxDurability < 1 || instance.durability < 0 || instance.durability > instance.maxDurability ||
+          !Array.isArray(instance.affixes) || instance.affixes.length > 5 ||
+          instance.affixes.some(a => !affixes[id(a)]) ||
+          !Array.isArray(instance.gems) || instance.gems.length > 6) return false;
+      return true;
+    }
+
+    function calculateStats(definition, instance) {
+      if (!isRecord(definition) || !isRecord(instance)) throw new TypeError('計算裝備素質需要定義與個體。');
+      const quality = qualities[id(instance.quality)] || qualities.common;
+      const multiplier = Math.max(0, num(quality.stat_multiplier, 1));
+      const stats = {};
+      ['atk','matk','def','mdef','hp','sp','mp','stab','hack','int','dex','agi','mr'].forEach(key => {
+        const value = num(definition[key]);
+        if (value) stats[key] = Math.floor(value * multiplier * (1 + Math.max(0, instance.upgradeLevel) * 0.05));
+      });
+      if (instance.durability <= 0) return {};
+      instance.affixes.forEach(affixId => {
+        const affix = affixes[id(affixId)];
+        if (!affix) return;
+        const key = id(affix.stat), value = num(affix.value);
+        if (!key) return;
+        if (id(affix.operation) === 'pct') stats[key] = num(stats[key]) + value;
+        else stats[key] = num(stats[key]) + value;
+      });
+      return stats;
+    }
+
+    function attemptUpgrade(instance, options = {}) {
+      if (!isRecord(instance) || instance.upgradeLevel >= maxUpgrade) return { success: false, reason: 'max_level', instance };
+      if (instance.durability <= 0) return { success: false, reason: 'broken', instance };
+      const nextLevel = instance.upgradeLevel + 1;
+      const rate = upgrades[String(nextLevel)];
+      if (!rate) return { success: false, reason: 'missing_rate', instance };
+      const random = typeof options.random === 'function' ? options.random : Math.random;
+      const roll = clamp(num(random()), 0, 0.999999999);
+      const protectedBy = protection[id(options.protectionId)] || null;
+      if (roll < clamp(num(rate.success_rate), 0, 1)) {
+        return { success: true, destroyed: false, instance: { ...instance, upgradeLevel: nextLevel }, reason: 'success' };
+      }
+      const destroyChance = (1 - clamp(num(rate.success_rate), 0, 1)) * clamp(num(rate.failure_destroy_rate), 0, 1);
+      const destroyRoll = clamp(num(random()), 0, 0.999999999);
+      if (destroyRoll < destroyChance && !(protectedBy && String(protectedBy.prevents_destroy).toLowerCase() === 'true')) {
+        return { success: false, destroyed: true, instance: null, reason: 'destroyed' };
+      }
+      return {
+        success: false,
+        destroyed: false,
+        reason: protectedBy ? 'protected_failure' : 'downgrade',
+        instance: { ...instance, upgradeLevel: Math.max(0, instance.upgradeLevel - 1) }
+      };
+    }
+
+    function repair(instance, amount = null) {
+      if (!isRecord(instance)) throw new TypeError('裝備個體無效。');
+      const restored = amount == null ? instance.maxDurability : Math.max(0, Math.floor(num(amount)));
+      return { ...instance, durability: Math.min(instance.maxDurability, instance.durability + restored) };
+    }
+
+    return Object.freeze({
+      createInstance, validateInstance, calculateStats, attemptUpgrade, repair,
+      get maxUpgrade() { return maxUpgrade; },
+      getQuality: qualityId => qualities[id(qualityId)] || null,
+      getAffix: affixId => affixes[id(affixId)] || null
+    });
+  }
+
+  root.TalesWeaverEquipmentSystem = Object.freeze({ create });
+})(window);
