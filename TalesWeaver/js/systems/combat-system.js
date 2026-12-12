@@ -94,16 +94,7 @@ function enemyRetaliatesAction(target) {
           }
           const silence = monsterEffectValue(target, 'proc_silence');
           if (silence > 0 && Math.random() < Math.min(.75, silence)) applyPlayerStatus('silence', 3500, .5);
-          const slow = monsterEffectValue(target, 'proc_slow');
-          if (slow > 0 && Math.random() < Math.min(.75, slow)) applyPlayerStatus('slow', 4000, .25);
-          const weakenAtk = monsterEffectValue(target, 'proc_weaken_atk');
-          if (weakenAtk > 0 && Math.random() < Math.min(.75, weakenAtk)) applyPlayerStatus('weaken_atk', 6000, Math.min(.5, weakenAtk));
-          const weakenDef = monsterEffectValue(target, 'proc_weaken_def');
-          if (weakenDef > 0 && Math.random() < Math.min(.75, weakenDef)) applyPlayerStatus('weaken_def', 6000, Math.min(.5, weakenDef));
-          const poison = monsterEffectValue(target, 'proc_poison');
-          if (poison > 0 && Math.random() < Math.min(.75, poison)) applyPlayerStatus('poison', 5000, Math.min(.05, Math.max(.01, poison)));
-          const stagger = monsterEffectValue(target, 'proc_stagger');
-          if (stagger > 0 && Math.random() < Math.min(.75, stagger)) applyPlayerStatus('freeze', 1000, .25);
+
           const dread = monsterEffectValue(target, 'proc_dread_aura');
           if (dread > 0) {
             const turn = monsterFlagValue('dread_turn', 'value', 0) + 1;
