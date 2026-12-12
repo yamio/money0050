@@ -765,6 +765,29 @@
           pushLog('已重置職業技能樹，返還 ' + result.refunded + ' 點技能點。');
           save(); render(); uiController.renderSkillTree();
         },
+        restoreClassProgress: () => {
+          const current = state.skillProgressByCharacter[state.character];
+          const result = skillTreeSystem.restoreRecovery(current, state.character);
+          if (!result.ok) { toast(result.reason); return; }
+          const classId = result.progress.activeClassId;
+          const className = classId && skillTreeSystem.classes[classId] ? skillTreeSystem.classes[classId].name : '未選擇職業';
+          const mastery = classId ? result.progress.classProgress[classId].masteryLevel : 1;
+          if (!window.confirm('已通過完整資料驗證。確定還原「' + className + '」職業進度（熟練度 Lv.' + mastery + '）？目前安全進度將由這份原始進度取代。')) return;
+          state.skillProgressByCharacter[state.character] = result.progress;
+          state.classSkillCooldowns = {};
+          pushLog('已成功還原職業進度：' + className + '。');
+          save(); render(); uiController.renderSkillTree();
+        },
+        discardClassRecovery: () => {
+          const current = state.skillProgressByCharacter[state.character];
+          if (!current || !current.recovery) return;
+          if (!window.confirm('確定永久放棄這份異常職業存檔的復原資料？此操作無法復原。')) return;
+          const result = skillTreeSystem.discardRecovery(current);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          pushLog('已放棄異常職業存檔的復原資料。');
+          save(); render(); uiController.renderSkillTree();
+        },
         toggleBuildSkill: skillId => {
           const current = state.skillProgressByCharacter[state.character], classId = current.activeClassId;
           if (!classId) return;
