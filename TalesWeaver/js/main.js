@@ -407,6 +407,105 @@
         if (existing) Object.assign(existing, values);
         else if (currentMonsterInstance.runtimeEffects.length < 20) currentMonsterInstance.runtimeEffects.push({ type, ...values });
       }
+      function monsterEffectValue(foe, code, fallback = 0) {
+        const effect = monsterAffixEffect(foe, code);
+        const value = effect ? Number(effect.effect_value) : fallback;
+        return Number.isFinite(value) ? Math.max(0, value) : fallback;
+      }
+      function monsterFlagValue(type, key, fallback = 0) {
+        const flag = monsterRuntimeFlag(type);
+        const value = flag && Number(flag[key]);
+        return Number.isFinite(value) ? value : fallback;
+      }
+      function triggerMonsterThresholdEffects(foe) {
+        if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id || enemyHp <= 0) return;
+        const ratio = enemyHp / foeMaxHp(foe);
+        if (ratio <= .7 && !monsterRuntimeFlag('summons_triggered')) {
+          const single = monsterEffectValue(foe, 'proc_summon_minion');
+          const apocalypse = monsterEffectValue(foe, 'proc_apocalypse_summon');
+          const count = Math.min(3, Math.max(single > 0 ? 1 : 0, Math.floor(apocalypse)));
+          if (count > 0) {
+            setMonsterRuntimeFlag('summons_triggered', { count, turn: 0 });
+            pushLog('魔物「' + foe.name + '」召喚 ' + count + ' 隻支援單位！');
+          }
+        }
+        if (ratio <= .5 && !monsterRuntimeFlag('mirror_triggered')) {
+          const mirror = monsterEffectValue(foe, 'proc_mirror_clone');
+          if (mirror > 0) {
+            const shield = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.8, mirror)));
+            setMonsterRuntimeFlag('mirror_triggered', { active: true, shield, maxShield: shield });
+            pushLog('魔物「' + foe.name + '」召喚鏡像分身，形成額外防護！');
+          }
+        }
+        if (ratio <= .5 && !monsterRuntimeFlag('phase_cataclysm')) {
+          if (monsterEffectValue(foe, 'proc_phase_cataclysm') > 0) {
+            setMonsterRuntimeFlag('phase_cataclysm', { active: true });
+            pushLog('魔物「' + foe.name + '」進入災厄階段，攻擊大幅提升！');
+          }
+        }
+        if (ratio <= .5 && !monsterRuntimeFlag('phase_eternal')) {
+          if (monsterEffectValue(foe, 'proc_phase_eternal') > 0) {
+            setMonsterRuntimeFlag('phase_eternal', { active: true });
+            const healed = Math.max(1, Math.floor(foeMaxHp(foe) * .2));
+            enemyHp = Math.min(foeMaxHp(foe), enemyHp + healed);
+            pushLog('魔物「' + foe.name + '」進入永恆階段，恢復 ' + healed + ' HP 並獲得再生！');
+          }
+        }
+      }
+      function applyMonsterDefenses(foe, rawDamage) {
+        if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id) return rawDamage;
+        const count = monsterFlagValue('player_hit_counter', 'value', 0) + 1;
+        setMonsterRuntimeFlag('player_hit_counter', { value: count });
+        const periodic = monsterEffectValue(foe, 'proc_shield_periodic');
+        if (periodic > 0 && count % 4 === 0 && !monsterRuntimeFlag('periodic_shield')?.shield) {
+          const shield = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.8, periodic)));
+          setMonsterRuntimeFlag('periodic_shield', { shield });
+          pushLog('魔物「' + foe.name + '」啟動週期護盾（' + shield + '）。');
+        }
+        const lowShield = monsterEffectValue(foe, 'proc_shield_low_hp');
+        if (lowShield > 0 && enemyHp <= foeMaxHp(foe) * .3 && !monsterRuntimeFlag('low_hp_shield_used')) {
+          const shield = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.8, lowShield)));
+          setMonsterRuntimeFlag('low_hp_shield', { shield });
+          setMonsterRuntimeFlag('low_hp_shield_used', { used: true });
+          pushLog('魔物「' + foe.name + '」觸發低血量護盾（' + shield + '）。');
+        }
+        const worldGuard = monsterEffectValue(foe, 'proc_world_guard');
+        let damage = Math.max(0, Math.floor(rawDamage));
+        if (worldGuard > 0 && count % 5 === 0) {
+          const reduced = Math.floor(damage * Math.min(.85, worldGuard + .35));
+          const reflected = Math.max(0, Math.floor((damage - reduced) * .5));
+          damage = reduced;
+          if (reflected > 0) {
+            currentHp -= reflected;
+            pushLog('魔物「' + foe.name + '」展開世界守護，減免傷害並反擊 ' + reflected + ' 點。');
+            handlePlayerDefeat();
+          }
+        }
+        const shields = ['low_hp_shield', 'periodic_shield', 'mirror_triggered'];
+        for (const type of shields) {
+          const flag = monsterRuntimeFlag(type);
+          const available = flag ? Math.max(0, Number(flag.shield) || 0) : 0;
+          if (available <= 0 || damage <= 0) continue;
+          const absorbed = Math.min(available, damage);
+          flag.shield = available - absorbed;
+          damage -= absorbed;
+          if (absorbed > 0) pushLog('魔物防護吸收 ' + absorbed + ' 點傷害。');
+        }
+        const mirror = monsterRuntimeFlag('mirror_triggered');
+        if (mirror && mirror.shield <= 0) mirror.active = false;
+        return damage;
+      }
+      function tryMonsterSplit(foe) {
+        if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id || enemyHp > 0) return false;
+        const split = monsterEffectValue(foe, 'proc_split_on_death');
+        const used = monsterFlagValue('split_phase', 'count', 0);
+        if (split <= 0 || used >= 2) return false;
+        const cloneHp = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.6, Math.max(.15, split))));
+        setMonsterRuntimeFlag('split_phase', { count: used + 1, active: true });
+        enemyHp = cloneHp;
+        pushLog('魔物「' + foe.name + '」分裂成較弱個體（' + (used + 1) + '/2），還剩 ' + cloneHp + ' HP！');
+        return true;
+      }
       function handlePlayerDefeat() {
         if (currentHp > 0) return false;
         playerDefeatedThisAction = true;
@@ -551,7 +650,7 @@
       function defense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('def') / 3) + equipmentBonuses().def) * (1 - playerStatusMagnitude('weaken_def')))); }
       function magicDefense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef) * (1 - playerStatusMagnitude('weaken_def')))); }
       function applyPlayerStatus(type, durationMs, magnitude = 0) {
-        const allowed = ['poison', 'slow', 'freeze', 'weaken_atk', 'weaken_def'];
+        const allowed = ['poison', 'slow', 'freeze', 'weaken_atk', 'weaken_def', 'silence'];
         if (!allowed.includes(type)) return;
         if (!Array.isArray(state.playerStatusEffects)) state.playerStatusEffects = [];
         const existing = state.playerStatusEffects.find(effect => effect && effect.type === type);
@@ -561,7 +660,7 @@
         } else if (state.playerStatusEffects.length < 5) {
           state.playerStatusEffects.push({ type, remainingMs: durationMs, magnitude, carryMs: 0 });
         }
-        pushLog('你受到狀態效果：' + ({ poison: '中毒', slow: '緩速', freeze: '凍結', weaken_atk: '攻擊弱化', weaken_def: '防禦弱化' }[type]) + '。');
+        pushLog('你受到狀態效果：' + ({ poison: '中毒', slow: '緩速', freeze: '凍結', weaken_atk: '攻擊弱化', weaken_def: '防禦弱化', silence: '沉默（無法施放技能）' }[type]) + '。');
       }
       function playerStatusMagnitude(type) {
         const effect = (state.playerStatusEffects || []).find(entry => entry && entry.type === type && entry.remainingMs > 0);
@@ -597,8 +696,9 @@
         currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
         currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
         const regen = state.autoBattle ? monsterAffixEffect(currentFoe, 'proc_regen_per_second') : null;
-        if (regen && enemyHp > 0) {
-          const rate = Math.max(0, Math.min(.05, Number(regen.effect_value) || 0));
+        const eternalRegen = state.autoBattle && monsterRuntimeFlag('phase_eternal') ? .02 : 0;
+        if ((regen || eternalRegen > 0) && enemyHp > 0) {
+          const rate = Math.max(eternalRegen, Math.min(.05, Number(regen && regen.effect_value) || 0));
           const runtime = monsterRuntimeFlag('regen');
           const carry = runtime && Number.isFinite(runtime.carry) ? runtime.carry : 0;
           const total = carry + foeMaxHp() * rate * seconds;
@@ -868,8 +968,10 @@
       function strike(multiplier, isMagic, intScaling = 4) {
         const foe = currentFoe;
         const foeStats = effectiveFoeStats(foe);
-        const accuracy = Math.min(.99, CombatRules.playerAccuracy(effectiveStat('dex'), state.level,
+        let accuracy = Math.min(.99, CombatRules.playerAccuracy(effectiveStat('dex'), state.level,
           Number(foeStats.agi) || 0, Number(foeStats.evasionPct) || 0) * (1 + equipmentBonuses().accuracyPct));
+        const mirrorState = monsterRuntimeFlag('mirror_triggered');
+        if (mirrorState && mirrorState.active && mirrorState.shield > 0) accuracy *= .6;
         if (!CombatRules.hit(accuracy)) {
           if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
           return { defeated: false, target: foe, missed: true, damage: 0 };
@@ -894,7 +996,10 @@
         if (guard && enemyHp <= foeMaxHp(foe) * .3) {
           damage = Math.max(1, Math.floor(damage * (1 - Math.min(.8, Math.max(0, Number(guard.effect_value) || 0)))));
         }
+        triggerMonsterThresholdEffects(foe);
+        damage = applyMonsterDefenses(foe, damage);
         enemyHp -= damage;
+        triggerMonsterThresholdEffects(foe);
         const unyielding = monsterAffixEffect(foe, 'proc_survive_lethal');
         if (enemyHp <= 0 && unyielding && !monsterRuntimeFlag('unyielding_used')) {
           enemyHp = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.5, Math.max(.01, Number(unyielding.effect_value) || .15))));
@@ -907,6 +1012,9 @@
           if (!suppressLog) toast('首領進入第二階段！');
         }
         if (!suppressLog) $('battleStatus').textContent = (critical ? '暴擊！' : '') + '你對 ' + foe.name + ' 造成 ' + damage + ' 點' + (isMagic ? '魔法' : '物理') + '傷害。';
+        if (enemyHp <= 0 && tryMonsterSplit(foe)) {
+          return { defeated: false, target: foe, damage, split: true };
+        }
         if (enemyHp <= 0) {
           const rewardGold = currentMonsterRewardGold(foe);
           const expAward = defeatEnemy(foe);
@@ -962,9 +1070,13 @@
           const damageMultiplier = 1 + Math.max(0, Number(targetStats.damagePct) || 0);
           const critical = CombatRules.hit(CombatRules.enemyCriticalChance(Number(targetStats.critPct) || 0));
           const criticalMultiplier = critical ? 1.5 : 1;
+          const phaseMultiplier = monsterRuntimeFlag('phase_cataclysm') ? 1.5 : 1;
+          const splitMultiplier = monsterRuntimeFlag('split_phase') ? .75 : 1;
           incoming = Number.isFinite(targetStats.matk) && targetStats.matk > 0
-            ? CombatRules.incomingDamage(targetStats.matk, magicDefense(), armorPen, damageMultiplier, criticalMultiplier)
-            : CombatRules.incomingDamage(targetStats.atk, defense(), armorPen, damageMultiplier, criticalMultiplier);
+            ? CombatRules.incomingDamage(targetStats.matk * phaseMultiplier * splitMultiplier, magicDefense(), armorPen, damageMultiplier, criticalMultiplier)
+            : CombatRules.incomingDamage(targetStats.atk * phaseMultiplier * splitMultiplier, defense(), armorPen, damageMultiplier, criticalMultiplier);
+          const executioner = monsterEffectValue(target, 'proc_execute_player');
+          if (executioner > 0 && currentHp <= maxHp() * .3) incoming = Math.floor(incoming * (1 + Math.min(.75, executioner)));
           if (critical && !suppressLog) pushLog('魔物「' + target.name + '」發動暴擊！');
           const firstStrike = monsterAffixEffect(target, 'proc_first_strike');
           if (firstStrike && !monsterRuntimeFlag('first_strike_used')) {
@@ -979,6 +1091,51 @@
           const bonus = Math.max(1, Math.floor(incoming * .15));
           incoming += bonus;
           if (!suppressLog) pushLog('魔物火焰追加 ' + bonus + ' 點傷害。');
+        }
+        if (!target.isBoss && currentMonsterInstance && currentMonsterInstance.monsterId === target.id) {
+          const lightning = monsterEffectValue(target, 'proc_element_lightning');
+          const storm = monsterEffectValue(target, 'proc_element_surge');
+          const primal = monsterEffectValue(target, 'proc_primal_elements');
+          if (lightning > 0 && Math.random() < Math.min(.75, lightning)) {
+            const bonus = Math.max(1, Math.floor(incoming * .25)); incoming += bonus;
+            if (!suppressLog) pushLog('雷擊追加 ' + bonus + ' 點傷害。');
+          }
+          if (storm > 0 && Math.random() < Math.min(.75, storm)) {
+            const element = Math.floor(Math.random() * 3);
+            if (element === 0) { const bonus = Math.max(1, Math.floor(incoming * .2)); incoming += bonus; pushLog('元素風暴：火焰爆發，追加 ' + bonus + ' 點傷害。'); }
+            else if (element === 1) { applyPlayerStatus('slow', 3500, .2); pushLog('元素風暴：寒冰減緩你的行動。'); }
+            else { const bonus = Math.max(1, Math.floor(incoming * .25)); incoming += bonus; pushLog('元素風暴：雷電追加 ' + bonus + ' 點傷害。'); }
+          }
+          if (primal > 0 && Math.random() < Math.min(.75, primal)) {
+            const cycle = monsterFlagValue('primal_cycle', 'value', 0) % 3;
+            setMonsterRuntimeFlag('primal_cycle', { value: cycle + 1 });
+            const bonus = Math.max(1, Math.floor(incoming * Math.min(.75, primal)));
+            incoming += bonus;
+            if (cycle === 0) applyPlayerStatus('weaken_def', 4000, .15);
+            else if (cycle === 1) applyPlayerStatus('slow', 3500, .2);
+            pushLog('原初元素釋放 ' + ['烈焰','寒霜','雷霆'][cycle] + '力量，追加 ' + bonus + ' 點傷害。');
+          }
+          const silence = monsterEffectValue(target, 'proc_silence');
+          if (silence > 0 && Math.random() < Math.min(.75, silence)) applyPlayerStatus('silence', 3500, .5);
+          const dread = monsterEffectValue(target, 'proc_dread_aura');
+          if (dread > 0) {
+            const turn = monsterFlagValue('dread_turn', 'value', 0) + 1;
+            setMonsterRuntimeFlag('dread_turn', { value: turn });
+            if (turn % 4 === 0) {
+              applyPlayerStatus('weaken_atk', 4000, Math.min(.5, dread));
+              applyPlayerStatus('weaken_def', 4000, Math.min(.5, dread));
+              pushLog('恐懼領域壓制你的攻擊與防禦。');
+            }
+          }
+          const summons = monsterRuntimeFlag('summons_triggered');
+          if (summons && summons.count > 0) {
+            summons.turn = (Number(summons.turn) || 0) + 1;
+            if (summons.turn % 3 === 0) {
+              const minionDamage = Math.max(1, Math.floor((Number(targetStats.atk) || 1) * .08 * summons.count));
+              incoming += minionDamage;
+              pushLog('召喚單位協同攻擊，追加 ' + minionDamage + ' 點傷害。');
+            }
+          }
         }
         currentHp -= incoming;
         if (!target.isBoss && currentHp > 0) {
@@ -1041,7 +1198,10 @@
           basic();
         };
         const skill = skillsById[state.skill] || skillsById.slash;
-        if (playerStatusMagnitude('freeze') > 0) {
+        if (playerStatusMagnitude('silence') > 0) {
+          if (!suppressLog) pushLog('你受到沉默影響，無法施放技能，改以普通攻擊應戰。');
+          basic();
+        } else if (playerStatusMagnitude('freeze') > 0) {
           if (!suppressLog) pushLog('你受到凍結影響，無法完成本次行動。');
           enemyRetaliates(currentFoe);
           enemyBonusAttacks(currentFoe);
