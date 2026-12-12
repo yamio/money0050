@@ -28,7 +28,7 @@
      case 'gold_bonus': result.goldMultiplier=Math.min(.5,result.goldMultiplier+value);break;
      case 'drop_bonus': result.dropMultiplier=Math.min(.5,result.dropMultiplier+value);break;
      case 'revive': result.revive=true;result.healing=Math.max(result.healing,Math.floor(getMaxHp()*Math.max(.1,value)));break;
-     case 'bleed_dot': case 'burn_dot': case 'poison_dot': case 'stun': case 'bind': case 'silence': case 'fear': result.statusEffects.push({type:code,magnitude:value,duration:3});break;
+     case 'bleed_dot': case 'burn_dot': case 'poison_dot': case 'stun': case 'bind': case 'silence': case 'fear': {const duration=code==='stun'?1:(['bind','silence','fear'].includes(code)?2:3);result.statusEffects.push({type:code,magnitude:value,duration});break;}
     }
     result.procs.push(affix.name||affix.affix_id);
    }
