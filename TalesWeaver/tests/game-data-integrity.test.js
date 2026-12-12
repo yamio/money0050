@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, '..');
 const mainSource = fs.readFileSync(path.join(root, 'js/main.js'), 'utf8');
 const loaderSource = fs.readFileSync(path.join(root, 'js/data-loader.js'), 'utf8');
 const uiControllerSource = fs.readFileSync(path.join(root, 'js/systems/ui-controller.js'), 'utf8');
+const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
 const questSource = fs.readFileSync(path.join(root, 'js/systems/quest-system.js'), 'utf8');
 const achievementSource = fs.readFileSync(path.join(root, 'js/systems/achievement-system.js'), 'utf8');
 const rewardSource = fs.readFileSync(path.join(root, 'js/systems/reward-system.js'), 'utf8');
@@ -14,6 +15,11 @@ assert.match(mainSource, /skillSelectElement:\s*\$\('skillSelect'\)/, 'UI contro
 assert.doesNotMatch(uiControllerSource, /\bskillSelect\b/, 'UI controller must not retain the ambiguous skillSelect binding');
 assert.match(uiControllerSource, /skillSelectElement\.addEventListener\('change'/, 'UI controller must bind events to the injected skill selector element');
 assert.doesNotMatch(uiControllerSource, /getElementById\('skillSelectElement'\)/, 'skillSelectElement is a JavaScript binding, not a DOM id');
+assert.match(uiControllerSource, /skillSelectElement\.value\s*=\s*state\.skill/, 'renderGame must use the injected skill selector element');
+const htmlIds = new Set([...htmlSource.matchAll(/\\bid=[\"']([^\"']+)[\"']/g)].map(match => match[1]));
+for (const match of uiControllerSource.matchAll(/\\$\\([\"']([^\"']+)[\"']\\)/g)) {
+  assert.ok(htmlIds.has(match[1]), `UI controller references missing HTML element #${match[1]}`);
+}
 assert.doesNotMatch(mainSource, /\bconst\s+changeMap\b/, 'main must not retain a lexical changeMap binding');
 assert.match(mainSource, /changeMapHandler:\s*id\s*=>\s*worldSystem\.changeMap\(id\)/, 'map change handler is passed without a TDZ-prone binding');
 assert.doesNotMatch(uiControllerSource, /\bchangeMap\b/, 'UI controller must use the uniquely named map handler');
