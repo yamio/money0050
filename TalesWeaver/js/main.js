@@ -40,7 +40,7 @@
         }
         return result;
       }
-      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows] = await Promise.all([
+      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -55,7 +55,7 @@
         loadCSV('monster_affixes.csv'),
         loadCSV('monster_affix_effects.csv'),
         loadCSV('monster_affix_rules.csv'),
-        loadCSV('monster_affix_compatibility.csv')
+        loadCSV('monster_affix_compatibility.csv'), loadCSV('equipment_quality.csv'), loadCSV('equipment_affixes.csv'), loadCSV('upgrade_rates.csv'), loadCSV('upgrade_protection.csv'), loadCSV('durability.csv'), loadCSV('equipment_upgrade_costs.csv'), loadCSV('equipment_repair.csv')
       ]);
       Progression.loadTable(levelProgressionRows);
       const monsterAffixGenerator = window.TalesWeaverMonsterAffixSystem.create({
@@ -313,10 +313,14 @@
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
-        inventory: {}, equipment: emptyEquipment(), focusKillsRemaining: 0, playerStatusEffects: [], lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
+        inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         bossClears: [], mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], craftedCount: 0, bossKills: 0, achievementsUnlocked: []
       };
+      const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
+      const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
+      const equipmentRepairConfig=equipmentRepairRows.find(row=>row.repair_id==='standard')||equipmentRepairRows[0];
+      const equipmentAffixDefinitions=Object.fromEntries(equipmentAffixRows.map(row=>[row.affix_id,row]));
       const $ = (id) => document.getElementById(id);
       const saveManager = window.TalesWeaverSaveManager.createSaveManager(localStorage, SAVE_KEY, SAVE_BACKUP_KEY);
       let attemptedBackupRestore = false;
@@ -328,7 +332,11 @@
         monsterAffixRuleDefinitions: Object.fromEntries(monsterAffixRuleRows.map(row => [String(row.rank_id).trim(), row]))
       });
       const stateStore = window.TalesWeaverGameState.createStore(loadState());
-      let state = stateStore.getState();
+      let state=stateStore.getState(),equipmentInstanceSequence=0;
+      function newEquipmentInstanceId(){return 'gear-'+Date.now().toString(36)+'-'+(++equipmentInstanceSequence).toString(36)+'-'+Math.floor(Math.random()*0x7fffffff).toString(36);}
+      function makeEquipmentInstance(itemId,legacy=false){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:state.level});}
+      if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;for(let i=0;i<safeInt(count,0,0,100000);i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}delete state.inventory[id];});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
+      else{state.equipmentInstances=state.equipmentInstances.filter(inst=>equipmentSystem.validateInstance(inst,itemDefinitions));equipmentSlots.forEach(([slot])=>{const id=state.equipment[slot];if(id&&!state.equipmentInstances.some(inst=>inst.instanceId===id))state.equipment[slot]=null;});}
       let pendingCharacter = state.character;
       let pendingType = state.startingType;
       let gameStarted = false;
@@ -505,17 +513,10 @@
         currentSp = Math.max(0, Math.min(maxSp(), maxSp() * spRatio));
         currentMp = Math.max(0, Math.min(maxMp(), maxMp() * mpRatio));
       }
-      function equipmentBonuses() {
-        const bonuses = { stab: 0, hack: 0, dex: 0, agi: 0, int: 0, mr: 0, def: 0, hp: 0, mp: 0, sp: 0, atk: 0, matk: 0, mdef: 0 };
-        equipmentSlots.forEach(([slot]) => {
-          const item = itemDefinitions[state.equipment && state.equipment[slot]];
-          if (!item || !item.stats) return;
-          Object.entries(item.stats).forEach(([key, value]) => {
-            if (Object.prototype.hasOwnProperty.call(bonuses, key) && Number.isFinite(value)) bonuses[key] += value;
-          });
-        });
-        return bonuses;
-      }
+      function getEquipmentInstance(id){return state.equipmentInstances.find(x=>x.instanceId===id)||null;}
+      function getEquipmentDefinition(inst){return inst?itemDefinitions[inst.equipmentId]||null:null;}
+      function equipmentInstanceStats(inst){const item=getEquipmentDefinition(inst);return item?equipmentSystem.calculateStats({...item.stats},inst):{};}
+      function equipmentBonuses(){const bonuses={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};equipmentSlots.forEach(([slot])=>{const inst=getEquipmentInstance(state.equipment[slot]);if(!inst||inst.durability<=0)return;Object.entries(equipmentInstanceStats(inst)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});});return bonuses;}
       function effectiveStat(key) {
         const bonus = equipmentBonuses()[key] || 0;
         return (state.stats[key] || 0) + bonus;
@@ -723,17 +724,7 @@
       function itemIdForDrop(name) {
         return itemIdByName[name] || 'legacy:' + String(name).slice(0, 60);
       }
-      function addInventoryItem(itemId, quantity) {
-        const item = itemDefinitions[itemId];
-        if (!item || !Number.isInteger(quantity) || quantity < 1) return false;
-        const owned = safeInt(state.inventory[itemId], 0, 0, 1_000_000);
-        const maxStack = Number.isInteger(item.maxStack) ? item.maxStack : 1_000_000;
-        if (owned + quantity > maxStack) return false;
-        state.inventory[itemId] = owned + quantity;
-        inventoryNeedsRender = true;
-        craftingNeedsRender = true;
-        return true;
-      }
+      function addInventoryItem(itemId,quantity){const item=itemDefinitions[itemId];if(!item||!Number.isInteger(quantity)||quantity<1)return false;if(item.equipSlot){if(state.equipmentInstances.length+quantity>500)return false;for(let i=0;i<quantity;i++){const inst=makeEquipmentInstance(itemId);if(!inst)return false;state.equipmentInstances.push(inst);}}else{const owned=safeInt(state.inventory[itemId],0,0,1000000),max=Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;}inventoryNeedsRender=true;craftingNeedsRender=true;equipmentNeedsRender=true;return true;}
       function formatEquipmentStats(stats) {
         const labels = { stab: 'STAB', hack: 'HACK', dex: 'DEX', agi: 'AGI', int: 'INT', mr: 'MR', def: 'DEF', hp: 'HP', mp: 'MP', sp: 'SP', atk: 'ATK', matk: 'MATK', mdef: 'MDEF' };
         return Object.entries(stats || {}).filter(([, value]) => Number.isFinite(value) && value !== 0)
@@ -750,63 +741,11 @@
         currentSp = Math.max(0, Math.min(maxSp(), maxSp() * ratios.sp));
         currentMp = Math.max(0, Math.min(maxMp(), maxMp() * ratios.mp));
       }
-      function equipItem(itemId) {
-        const item = itemDefinitions[itemId];
-        const quantity = safeInt(state.inventory[itemId], 0, 0, 1_000_000);
-        if (!item || !item.equipSlot || quantity < 1) return false;
-        if (state.level < item.requiredLevel) {
-          toast('需要 Lv.' + item.requiredLevel + ' 才能裝備「' + item.name + '」。');
-          return false;
-        }
-        const unmetRequirement = Object.entries(item.requiredStats || {})
-          .find(([stat, required]) => required > 0 && (state.stats[stat] || 0) < required);
-        if (unmetRequirement) {
-          const labels = { stab: 'STAB', hack: 'HACK', int: 'INT', def: 'DEF', agi: 'AGI', dex: 'DEX', mr: 'MR' };
-          toast('裝備需求：' + (labels[unmetRequirement[0]] || unmetRequirement[0]) + ' ' + unmetRequirement[1] + '。');
-          return false;
-        }
-        const slot = item.equipSlot;
-        const previousId = state.equipment[slot];
-        if (previousId === itemId) { toast('這件裝備已經穿戴。'); return false; }
-        if (previousId && !addInventoryItem(previousId, 1)) {
-          toast('背包堆疊已滿，無法替換裝備。');
-          return false;
-        }
-        state.inventory[itemId] = quantity - 1;
-        if (state.inventory[itemId] <= 0) delete state.inventory[itemId];
-        preserveResources(() => { state.equipment[slot] = itemId; });
-        inventoryNeedsRender = true;
-        equipmentNeedsRender = true;
-        const statText = formatEquipmentStats(item.stats);
-        toast('已裝備「' + item.name + '」。');
-        pushLog('裝備「' + item.name + '」' + (statText ? '（' + statText + '）。' : '。'));
-        return true;
-      }
-      function unequipItem(slot) {
-        if (!equipmentSlots.some(([validSlot]) => validSlot === slot)) return false;
-        const itemId = state.equipment[slot];
-        if (!itemId) return false;
-        if (!addInventoryItem(itemId, 1)) { toast('背包堆疊已滿，無法卸下裝備。'); return false; }
-        preserveResources(() => { state.equipment[slot] = null; });
-        inventoryNeedsRender = true;
-        equipmentNeedsRender = true;
-        const item = itemDefinitions[itemId];
-        toast('已卸下「' + (item ? item.name : itemId) + '」。');
-        pushLog('卸下裝備「' + (item ? item.name : itemId) + '」。');
-        return true;
-      }
-      function rollEquipmentDrop(foe) {
-        const guaranteed = state.kills % 100 === 0;
-        const baseChance = foe.level >= 13 ? .015 : (foe.level >= 8 ? .01 : .005);
-        const chance = Math.min(1, baseChance * currentMonsterDropMultiplier(foe));
-        if (!guaranteed && Math.random() >= chance) return;
-        const pool = equipmentDropPools.find((entry) => foe.level <= entry.maxFoeLevel) || equipmentDropPools[equipmentDropPools.length - 1];
-        const itemId = pool.ids[Math.floor(Math.random() * pool.ids.length)];
-        const item = itemDefinitions[itemId];
-        if (!addInventoryItem(itemId, 1)) return;
-        $('dropLine').textContent = '取得裝備：「' + item.name + '」';
-        pushLog('取得裝備：' + item.name + '（' + formatEquipmentStats(item.stats) + '）。');
-      }
+      function equipItem(id){const inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst);if(!inst||!item||!item.equipSlot||inst.durability<=0)return false;if(state.level<item.requiredLevel){toast('需要 Lv.'+item.requiredLevel+' 才能裝備。');return false;}const unmet=Object.entries(item.requiredStats||{}).find(([k,n])=>n>0&&(state.stats[k]||0)<n);if(unmet){toast('裝備需求不足：'+unmet[0].toUpperCase()+' '+unmet[1]);return false;}preserveResources(()=>{state.equipment[item.equipSlot]=id;});inventoryNeedsRender=true;equipmentNeedsRender=true;toast('已裝備「'+item.name+'」。');return true;}
+      function unequipItem(slot){if(!equipmentSlots.some(([s])=>s===slot)||!state.equipment[slot])return false;preserveResources(()=>{state.equipment[slot]=null;});inventoryNeedsRender=true;equipmentNeedsRender=true;return true;}
+      function upgradeEquipment(id){const inst=getEquipmentInstance(id);if(!inst)return false;const row=equipmentUpgradeCosts[String(inst.upgradeLevel+1)];if(!row){toast('已達強化上限。');return false;}const mat=row.material_id,n=safeInt(row.material_count,0,0,999),gold=safeInt(row.gold_cost,0,0,1e9);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('強化所需銀幣或素材不足。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];const result=equipmentSystem.attemptUpgrade(inst);const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);if(result.destroyed){state.equipmentInstances.splice(ix,1);for(const [slot] of equipmentSlots)if(state.equipment[slot]===id)state.equipment[slot]=null;}else state.equipmentInstances[ix]=result.instance;toast(result.success?'強化成功：+'+result.instance.upgradeLevel:(result.destroyed?'強化失敗，裝備破壞。':'強化失敗。'));inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
+      function repairEquipment(id){const inst=getEquipmentInstance(id);if(!inst||inst.durability>=inst.maxDurability)return false;const missing=inst.maxDurability-inst.durability,gold=Math.ceil(Number(equipmentRepairConfig.gold_base)+missing*Number(equipmentRepairConfig.gold_per_missing_durability)),mat=equipmentRepairConfig.material_id,n=Math.ceil(missing/20)*Number(equipmentRepairConfig.material_per_20_missing);if(state.gold<gold||safeInt(state.inventory[mat],0,0,1e6)<n){toast('修理所需銀幣或素材不足。');return false;}state.gold-=gold;state.inventory[mat]-=n;if(!state.inventory[mat])delete state.inventory[mat];const ix=state.equipmentInstances.findIndex(x=>x.instanceId===id);state.equipmentInstances[ix]=equipmentSystem.repair(inst);toast('裝備已修復。');inventoryNeedsRender=true;equipmentNeedsRender=true;save();render();return true;}
+      function rollEquipmentDrop(foe){const guaranteed=state.kills%100===0,base=foe.level>=13?.015:(foe.level>=8?.01:.005);if(!guaranteed&&Math.random()>=Math.min(1,base*currentMonsterDropMultiplier(foe)))return;const pool=equipmentDropPools.find(x=>foe.level<=x.maxFoeLevel)||equipmentDropPools[equipmentDropPools.length-1],id=pool.ids[Math.floor(Math.random()*pool.ids.length)],item=itemDefinitions[id];if(addInventoryItem(id,1)){const inst=state.equipmentInstances[state.equipmentInstances.length-1];$('dropLine').textContent='取得裝備：「'+item.name+'」';pushLog('取得裝備：'+item.name+'（'+inst.quality+'）。');}}
       function trackQuestKill(foe) {
         if (!state.activeQuestId) return;
         const quest = questDefinitions.find((q) => q.id === state.activeQuestId);
