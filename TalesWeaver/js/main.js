@@ -835,6 +835,26 @@
           if (index >= 0) build.activeSkills.splice(index, 1); else build.activeSkills.push(skillId);
           save(); render(); uiController.renderSkillTree();
         },
+        switchBuild: buildId => {
+          const current = state.skillProgressByCharacter[state.character], classId = current && current.activeClassId;
+          if (!classId) return;
+          const result = skillTreeSystem.setActiveBuild(current, classId, buildId);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          state.classSkillCooldowns = {};
+          pushLog('已切換至職業配置：' + (result.progress.classProgress[classId].builds.find(item => item.buildId === buildId)?.name || buildId) + '。');
+          save(); render(); uiController.renderSkillTree();
+        },
+        toggleBuildPassive: nodeId => {
+          const current = state.skillProgressByCharacter[state.character], classId = current && current.activeClassId;
+          if (!classId) return;
+          const result = skillTreeSystem.toggleBuildPassive(current, classId, nodeId);
+          if (!result.ok) { toast(result.reason); return; }
+          state.skillProgressByCharacter[state.character] = result.progress;
+          const node = skillTreeSystem.nodes[nodeId];
+          pushLog((result.enabled ? '啟用' : '停用') + '被動技能：' + (node ? node.name : nodeId) + '。');
+          save(); render(); uiController.renderSkillTree();
+        },
         moveBuildSkill: (skillId, direction) => {
           const current = state.skillProgressByCharacter[state.character], classId = current.activeClassId;
           if (!classId) return;
