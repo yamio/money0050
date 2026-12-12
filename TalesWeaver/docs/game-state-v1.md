@@ -253,8 +253,8 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - `main.js` 載入四份怪物詞綴 CSV，建立共用 `MonsterAffixSystem`。
 - 一般怪物首次進入遭遇時建立 Monster Instance；擊敗怪物、切換地圖或離開 Boss 戰後產生下一隻一般怪物時，建立新的個體。
 - Boss 不建立一般怪物個體，`monsterInstance` 保持 `null`。
-- 存檔增加可選欄位 `monsterInstance`，包含完整 snapshot：schemaVersion、instanceId、monsterId、rankId、affixIds、seed、生成後 stats、currentHp、runtimeEffects、createdAt。
-- 每次保存時同步目前怪物 HP 至個體 snapshot；讀檔時先確認怪物 ID、rank ID、詞綴 ID、數值範圍及目前 HP，再還原個體。
+- 存檔增加可選欄位 `monsterInstance`，包含完整 snapshot：schemaVersion、instanceId、monsterId、rankId、affixIds、seed、生成後 stats、currentHp、rewardGold、runtimeEffects、createdAt。
+- 每次保存時同步目前怪物 HP 至個體 snapshot，並保存本次遭遇已抽出的金幣值 rewardGold；讀檔時先確認怪物 ID、rank ID、詞綴 ID、數值範圍及目前 HP，再還原個體與金幣值，避免重新載入時重抽本次遭遇的金幣。
 - 舊版 v3 存檔沒有 `monsterInstance` 時仍可載入；首次建立新個體後，在正常存檔時寫入新欄位。SAVE_VERSION 維持 3，未強迫玩家遷移或重開。
 - 匯入存檔驗證器增加個體 snapshot 結構檢查；Normalizer 會依目前地圖與 CSV 定義再次驗證引用，無效個體資料會被忽略並重新建立，不會因此丟棄玩家其他進度。
 - 修正一般怪物保存索引：使用怪物 ID 對應地圖配置索引，避免因遭遇物件是複製物件而無法正確取得陣列索引。
