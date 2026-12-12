@@ -168,6 +168,8 @@
             classGuardRate: Math.max(0, Math.min(.8, Number.isFinite(saved.classGuardRate) ? saved.classGuardRate : 0)),
             combatStats: normalizeCombatStats(saved.combatStats),
             currentCombatStats: normalizeCombatStats(saved.currentCombatStats),
+            combatEncounterSerial: safeInt(saved.combatEncounterSerial, 0, 0, Number.MAX_SAFE_INTEGER),
+            currentCombatTargetKey: typeof saved.currentCombatTargetKey === 'string' && saved.currentCombatTargetKey.length <= 250 ? saved.currentCombatTargetKey : null,
             lastSeen,
             currentHp: typeof saved.currentHp === 'number' && Number.isFinite(saved.currentHp) ? saved.currentHp : null,
             currentSp: typeof saved.currentSp === 'number' && Number.isFinite(saved.currentSp) ? saved.currentSp : null,
