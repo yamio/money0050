@@ -70,6 +70,7 @@ assert.match(shopControllerSource, /MATERIAL_CATEGORIES=\['魔物素材','植物
 assert.match(shopControllerSource, /SLOT_LABELS=\{weapon:'武器',head:'頭部',body:'身體',hands:'手部',feet:'腳部',accessory:'飾品'\}/, 'blacksmith must categorize by equipment slot');
 const equipmentAffixRows=csv('equipment_affixes.csv'),equipmentAffixPools=csv('equipment_affix_pools.csv');
 assert.equal(new Set(equipmentAffixRows.map(row=>row.family_id)).size,250,'equipment affix database must contain 250 base families');
+assert.equal(new Set(equipmentAffixRows.map(row=>row.name.replace(/ (I|II|III|IV|V)$/,''))).size,250,'all 250 affix family names must be unique');
 assert.equal(new Set(equipmentAffixRows.filter(row=>row.family_id.startsWith('legacy_')).map(row=>row.family_id)).size,23,'all legacy affix families must remain distinct');
 assert.equal(equipmentAffixRows.length,1212,'equipment affix catalog must contain 77 legacy rows and 227 five-tier families');
 for(const family of new Set(equipmentAffixRows.map(row=>row.family_id).filter(id=>!id.startsWith('legacy_'))))assert.equal(equipmentAffixRows.filter(row=>row.family_id===family).length,5,'new affix family must have exactly five tiers: '+family);
