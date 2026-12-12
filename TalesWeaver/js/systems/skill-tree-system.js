@@ -306,6 +306,33 @@
       return fresh;
     }
 
+    function restoreRecovery(progress, characterId) {
+      const recovery = progress && progress.recovery;
+      const original = recovery && recovery.originalProgress;
+      if (!original || typeof original !== 'object' || Array.isArray(original)) {
+        return { ok: false, reason: '找不到可復原的原始職業進度。' };
+      }
+      if (original.characterId !== characterId || !characterIds.has(characterId)) {
+        return { ok: false, reason: '原始存檔角色與目前角色不符，不能復原。' };
+      }
+      const validation = validateProgress(original);
+      if (validation !== true) {
+        return { ok: false, reason: '原始職業進度仍未通過驗證：' + validation };
+      }
+      const restored = cloneProgress(original);
+      delete restored.recovery;
+      return { ok: true, progress: restored };
+    }
+
+    function discardRecovery(progress) {
+      if (!progress || typeof progress !== 'object' || !progress.recovery) {
+        return { ok: false, reason: '目前沒有待處理的復原資料。' };
+      }
+      const next = cloneProgress(progress);
+      delete next.recovery;
+      return { ok: true, progress: next };
+    }
+
     function setActiveClass(progress, classId) {
       if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
       if (!progress || !classes[progress.activeClassId] && progress.activeClassId !== null) {
@@ -419,7 +446,7 @@
     return Object.freeze({
       classes: Object.freeze(classes), nodes: Object.freeze(nodes), talents: Object.freeze(talents),
       nodesByClass: Object.freeze(nodesByClass), talentsByCharacter: Object.freeze(talentsByCharacter),
-      createProgress, normalizeProgress, validateProgress, validateClassProgress, setActiveClass, grantMasteryLevel,
+      createProgress, normalizeProgress, validateProgress, validateClassProgress, restoreRecovery, discardRecovery, setActiveClass, grantMasteryLevel,
       masteryExpRequired, applyMasteryExperience, masteryProgression: Object.freeze(masteryProgression),
       canInvest, investNode, resetClassTree, investTalent, investedCost
     });
