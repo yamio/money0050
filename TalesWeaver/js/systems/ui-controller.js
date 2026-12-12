@@ -2,7 +2,7 @@
 'use strict';
 function create(d){
 const {
- document,$,skillSelect,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
+ document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -29,7 +29,7 @@ function renderCharacterChoices(selectedCharacter,selectedType,onSelect){
 }
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
-        Array.from(skillSelect.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
+        Array.from(skillSelectElement.options).forEach(option => { const skill = skillsById[option.value]; option.disabled = !skill || state.level < skill.requiredLevel; });
         const character = characters[state.character] || characters.boris;
         const map = currentMap();
         const hp = maxHp();
@@ -121,7 +121,7 @@ function renderGame(){
         $('toggleBattle').textContent = state.autoBattle ? '暫停冒險' : '繼續冒險';
         $('battleStatus').style.opacity = state.autoBattle ? '1' : '.65';
         $('characterSelect').value = state.character;
-        $('skillSelect').value = state.skill;
+        $('skillSelectElement').value = state.skill;
         updateMapListState();
         $('expPenalty').textContent = expPenaltyLabel(currentFoe);
         updateBossButton();
@@ -258,7 +258,7 @@ function bindGameEvents(h){
  document.getElementById('toggleBattle').addEventListener('click',h.toggleBattle);
  document.getElementById('manualAttack').addEventListener('click',h.manualAttack);
  document.getElementById('characterSelect').addEventListener('change',event=>h.characterChange(event.target.value));
- document.getElementById('skillSelect').addEventListener('change',event=>h.skillChange(event.target.value));
+ document.getElementById('skillSelectElement').addEventListener('change',event=>h.skillChange(event.target.value));
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
 }
 return Object.freeze({showScreen,renderCharacterChoices,renderStartingPreview,renderGame,renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents,bindGameEvents});
