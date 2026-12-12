@@ -1396,8 +1396,11 @@
         document, equipmentRoot: $('equipmentList'), inventoryRoot: $('inventoryList'), state, equipmentSlots,
         getEquipmentInstance, getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
         formatEquipmentStats, equipmentInstanceStats, itemDefinitions,
-        getCurrentHp: () => currentHp, maxHp
+        getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
+        safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
+        setInventoryNeedsRender: value => { inventoryNeedsRender = value; }
       });
+      uiController.bindEvents();
       function renderEquipment() { uiController.renderEquipment(); }
       function renderInventory() { uiController.renderInventory(); }
       function render() {
@@ -1616,50 +1619,6 @@
         if (stat === 'def') currentHp = Math.min(maxHp(), currentHp + 4);
         pushLog('將 1 點素質分配至 ' + stat.toUpperCase() + '。'); save(); render();
       }));
-      $('inventoryList').addEventListener('click', (event) => {
-        const gear = event.target.closest('button[data-gear-action]');
-        if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}
-        const button = event.target.closest('button[data-action]');
-        if (!button || button.disabled) return;
-        const action = button.dataset.action;
-        const itemId = button.dataset.itemId;
-        if (action === 'equip') {
-          if (equipItem(itemId)) { save(); render(); }
-          return;
-        }
-        if (action === 'convert-equipment') {
-          if (safeInt(state.inventory[itemId],0,0,1000000)>0 && addInventoryItem(itemId,1)) { state.inventory[itemId]--; if(!state.inventory[itemId])delete state.inventory[itemId]; save(); render(); }
-          return;
-        }
-        if (action === 'use-potion' && itemId === 'health_potion') {
-          if (state.potions < 1) { toast('沒有生命藥水。'); return; }
-          if (currentHp >= maxHp()) { toast('HP 已滿，無須使用藥水。'); return; }
-          const recovery = Math.max(1, Math.round(maxHp() * .35));
-          const actual = Math.min(recovery, maxHp() - currentHp);
-          currentHp += actual;
-          state.potions -= 1;
-          inventoryNeedsRender = true;
-          toast('生命藥水生效，恢復 ' + Math.floor(actual) + ' HP。');
-          pushLog('使用生命藥水，恢復 ' + Math.floor(actual) + ' HP。');
-        }
-        save(); render();
-      });
-
-      $('bossButton').addEventListener('click', () => challengeBoss(state.map));
-      $('craftingList').addEventListener('click', (event) => {
-        const button = event.target.closest('button[data-craft-id]');
-        if (button && !button.disabled) craftItem(button.dataset.craftId);
-      });
-      $('questList').addEventListener('click', (event) => {
-        const button = event.target.closest('button[data-quest-id]');
-        if (button && !button.disabled) acceptQuest(button.dataset.questId);
-      });
-      $('equipmentList').addEventListener('click', (event) => {
-        const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;
-        if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);
-        save();render();
-      });
-
       // 離線期間以同一套戰鬥規則結算，最多累積八小時。
       const now = Date.now();
       const lastSeen = Number.isFinite(state.lastSeen) ? state.lastSeen : now;
