@@ -344,7 +344,7 @@
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
-        combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
+        combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, combatEncounterSerial: 0, currentCombatTargetKey: null, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
       const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,pools:equipmentAffixPoolRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
@@ -377,6 +377,8 @@
         if(!combatMetricKeys.includes(key))return;
         const value=safeInt(Math.floor(Number(amount)||0),0,0,Number.MAX_SAFE_INTEGER);
         if(!value)return;
+        const targetKey=String(state.combatEncounterSerial||0)+'|'+String(state.map||'')+'|'+String(currentFoe&&currentFoe.id||'');
+        if(state.currentCombatTargetKey!==targetKey){resetCurrentCombatStats();state.currentCombatTargetKey=targetKey;}
         state.combatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.combatStats[key]+value);
         state.currentCombatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.currentCombatStats[key]+value);
       }
@@ -425,7 +427,7 @@
         ? Math.max(0, Math.min(maxMp(), state.currentMp))
         : maxMp();
       const worldSystem = window.TalesWeaverWorldSystem.create({
-        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(currentFoe&&value&&currentFoe.id!==value.id)resetCurrentCombatStats(); currentFoe = value; },
+        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
         setCurrentMonsterInstance: value => { currentMonsterInstance = value; }, setEnemyHp: value => { enemyHp = value; },
         foeMaxHp: (...args) => monsterRuntimeSystem.foeMaxHp(...args),
         createMonsterInstance: (...args) => monsterRuntimeSystem.createInstance(...args),
@@ -490,7 +492,7 @@
       const rewardSystem = window.TalesWeaverRewardSystem.create({
         state, Progression, economyConfig, skillsById, itemDefinitions, equipmentDropPools, isRecord, safeInt,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
-        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(currentFoe&&value&&currentFoe.id!==value.id)resetCurrentCombatStats(); currentFoe = value; },
+        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
         effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
