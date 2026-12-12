@@ -59,17 +59,21 @@ const unique = (rows, key) => {
   assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
   return new Set(values);
 };
-const classMastery = csv('class_mastery.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv');
+const classMastery = csv('class_mastery.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), skillEffects = csv('skill_effects.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
-const talentIds = unique(characterTalents, 'talent_id');
+const talentIds = unique(characterTalents, 'talent_id'), effectIds = unique(skillEffects, 'effect_id');
 const characterIds = new Set(csv('characters.csv').map(row => row.character_id));
 assert.equal(classMastery.length, 8, 'expected eight class definitions');
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
-assert.ok(loaderSource.includes("'class_mastery.csv','skill_tree.csv','character_talents.csv'"), 'data loader must require class and talent tables');
+assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
+for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
+assert.ok(loaderSource.includes("'class_mastery.csv','skill_tree.csv','character_talents.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
-assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-8'), 'HTML must load skill tree system before main');
+assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-9'), 'HTML must load skill tree system before main');
 for (const row of skillTree) {
+  if (row.node_type === 'passive') assert.ok(effectIds.has(row.effect_id), 'passive node missing effect ' + row.node_id);
+  else assert.equal(row.effect_id, '', 'non-passive nodes must not apply passive stats ' + row.node_id);
   assert.ok(classIds.has(row.class_id), 'skill node references unknown class ' + row.node_id);
   assert.ok(['core','a','b'].includes(row.branch_id), 'invalid skill branch ' + row.node_id);
   assert.ok(['active','passive','chain','support','ultimate'].includes(row.node_type), 'invalid skill node type ' + row.node_id);
@@ -101,6 +105,7 @@ for (const classId of classIds) {
   assert.ok(ultimates[0].exclusive_group && ultimates[0].exclusive_group === ultimates[1].exclusive_group, 'ultimate nodes must share exclusive group ' + classId);
 }
 for (const row of characterTalents) {
+  assert.ok(effectIds.has(row.effect_id), 'character talent missing effect ' + row.talent_id);
   assert.ok(characterIds.has(row.character_id), 'talent references unknown character ' + row.talent_id);
   assert.ok(['a','b'].includes(row.branch_id), 'invalid talent branch ' + row.talent_id);
   if (row.prerequisite_talent_id) {
