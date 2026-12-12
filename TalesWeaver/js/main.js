@@ -313,7 +313,7 @@
         character: 'boris', startingType: 0, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
-        inventory: {}, equipment: emptyEquipment(), focusKillsRemaining: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
+        inventory: {}, equipment: emptyEquipment(), focusKillsRemaining: 0, playerStatusEffects: [], lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         bossClears: [], mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], craftedCount: 0, bossKills: 0, achievementsUnlocked: []
       };
@@ -538,12 +538,53 @@
       function maxSp() { return startFor(state.character, state.startingType).sp + effectiveStat('int') * 20 + equipmentBonuses().sp; }
       function maxMp() { return startFor(state.character, state.startingType).mp + effectiveStat('int') * 10 + equipmentBonuses().mp; }
       function weaponUpgradeCost() { return Math.floor(economyConfig.weapon_upgrade_base_cost * Math.pow(state.weapon + 1, economyConfig.weapon_upgrade_cost_exponent)); }
-      function attackPower() { return 6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk; }
+      function attackPower() { return Math.max(1, (6 + state.level * 2 + (effectiveStat('stab') + effectiveStat('hack')) * 2 + state.weapon * 3 + characters[state.character].bonus + equipmentBonuses().atk) * (1 - playerStatusMagnitude('weaken_atk'))); }
       function magicAttackPower(intScaling = 4) { return 8 + state.level * 2 + effectiveStat('int') * intScaling + equipmentBonuses().matk; }
-      function defense() { return 1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def; }
-      function magicDefense() { return 1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef; }
+      function defense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('def') / 3) + Math.floor(state.weapon / 2) + equipmentBonuses().def) * (1 - playerStatusMagnitude('weaken_def')))); }
+      function magicDefense() { return Math.max(0, Math.floor((1 + Math.floor(effectiveStat('mr') / 3) + equipmentBonuses().mdef) * (1 - playerStatusMagnitude('weaken_def')))); }
+      function applyPlayerStatus(type, durationMs, magnitude = 0) {
+        const allowed = ['poison', 'slow', 'freeze', 'weaken_atk', 'weaken_def'];
+        if (!allowed.includes(type)) return;
+        if (!Array.isArray(state.playerStatusEffects)) state.playerStatusEffects = [];
+        const existing = state.playerStatusEffects.find(effect => effect && effect.type === type);
+        if (existing) {
+          existing.remainingMs = Math.max(existing.remainingMs, durationMs);
+          existing.magnitude = Math.max(existing.magnitude, magnitude);
+        } else if (state.playerStatusEffects.length < 5) {
+          state.playerStatusEffects.push({ type, remainingMs: durationMs, magnitude, carryMs: 0 });
+        }
+        pushLog('你受到狀態效果：' + ({ poison: '中毒', slow: '緩速', freeze: '凍結', weaken_atk: '攻擊弱化', weaken_def: '防禦弱化' }[type]) + '。');
+      }
+      function playerStatusMagnitude(type) {
+        const effect = (state.playerStatusEffects || []).find(entry => entry && entry.type === type && entry.remainingMs > 0);
+        return effect ? Math.max(0, Math.min(.8, Number(effect.magnitude) || 0)) : 0;
+      }
+      function advancePlayerStatusEffects(ms) {
+        if (!Array.isArray(state.playerStatusEffects) || !state.playerStatusEffects.length) return;
+        const remaining = [];
+        for (const effect of state.playerStatusEffects) {
+          if (!effect || !Number.isFinite(effect.remainingMs) || effect.remainingMs <= 0) continue;
+          const elapsed = Math.min(ms, effect.remainingMs);
+          if (effect.type === 'poison') {
+            const total = Math.max(0, Number(effect.carryMs) || 0) + elapsed;
+            const ticks = Math.floor(total / 1000);
+            effect.carryMs = total % 1000;
+            if (ticks > 0 && currentHp > 0) {
+              const damage = Math.max(1, Math.floor(maxHp() * .01 * ticks));
+              currentHp = Math.max(0, currentHp - damage);
+              if (!suppressLog) pushLog('中毒持續造成 ' + damage + ' 點傷害。');
+              if (currentHp <= 0) handlePlayerDefeat();
+            }
+          }
+          effect.remainingMs -= elapsed;
+          if (effect.remainingMs > 0) remaining.push(effect);
+          else if (!suppressLog) pushLog('狀態效果已解除：' + effect.type + '。');
+        }
+        state.playerStatusEffects = remaining;
+      }
       function advanceResources(ms) {
         if (!Number.isFinite(ms) || ms <= 0) return;
+        advancePlayerStatusEffects(ms);
         const seconds = ms / 1000;
         currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
         currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
@@ -569,6 +610,7 @@
         state.currentHp = Number.isFinite(currentHp) ? Math.max(1, Math.min(maxHp(), currentHp)) : maxHp();
         state.currentSp = Number.isFinite(currentSp) ? Math.max(0, Math.min(maxSp(), currentSp)) : maxSp();
         state.currentMp = Number.isFinite(currentMp) ? Math.max(0, Math.min(maxMp(), currentMp)) : maxMp();
+        state.playerStatusEffects = Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects.slice(0, 5) : [];
         state.focusKillsRemaining = safeInt(state.focusKillsRemaining, 0, 0, Math.max(3, skillsById.focus ? skillsById.focus.duration : 3));
         const currentFoeIndex = currentFoe.isBoss ? -1 : currentMap().foes.findIndex(foe => foe.id === currentFoe.id);
         state.foeIndex = currentFoeIndex >= 0 ? currentFoeIndex : null;
@@ -881,7 +923,7 @@
           if (!suppressLog) $('battleStatus').textContent = '你未能命中 ' + foe.name + '。';
           return { defeated: false, target: foe, missed: true, damage: 0 };
         }
-        const basePower = isMagic ? magicAttackPower(intScaling) : attackPower();
+        const basePower = isMagic ? magicAttackPower(intScaling) * (1 - playerStatusMagnitude('weaken_atk')) : attackPower();
         const foeStats = effectiveFoeStats(foe);
         const targetDefense = isMagic ? (Number(foeStats.mdef) || 0) : (Number(foeStats.def) || 0);
         const critChance = CombatRules.playerCriticalChance(effectiveStat('dex'), effectiveStat('agi'));
@@ -974,7 +1016,27 @@
             if (!suppressLog) pushLog('魔物「' + target.name + '」發動先制重擊！');
           }
         }
+        const fire = monsterAffixEffect(target, 'proc_element_fire');
+        if (fire && Math.random() < Math.max(0, Math.min(.75, Number(fire.effect_value) || 0))) {
+          const bonus = Math.max(1, Math.floor(incoming * .15));
+          incoming += bonus;
+          if (!suppressLog) pushLog('魔物火焰追加 ' + bonus + ' 點傷害。');
+        }
         currentHp -= incoming;
+        if (!target.isBoss && currentHp > 0) {
+          const poison = monsterAffixEffect(target, 'proc_poison');
+          if (poison && Math.random() < Math.max(0, Math.min(.75, Number(poison.effect_value) || 0))) applyPlayerStatus('poison', 5000, .01);
+          const slow = monsterAffixEffect(target, 'proc_slow');
+          if (slow && Math.random() < Math.max(0, Math.min(.75, Number(slow.effect_value) || 0))) applyPlayerStatus('slow', 4000, .25);
+          const freeze = monsterAffixEffect(target, 'proc_freeze');
+          if (freeze && Math.random() < Math.max(0, Math.min(.75, Number(freeze.effect_value) || 0))) applyPlayerStatus('freeze', 2000, .5);
+          const weakenAtk = monsterAffixEffect(target, 'proc_weaken_atk');
+          if (weakenAtk && Math.random() < Math.max(0, Math.min(.75, Number(weakenAtk.effect_value) || 0))) applyPlayerStatus('weaken_atk', 6000, .2);
+          const weakenDef = monsterAffixEffect(target, 'proc_weaken_def');
+          if (weakenDef && Math.random() < Math.max(0, Math.min(.75, Number(weakenDef.effect_value) || 0))) applyPlayerStatus('weaken_def', 6000, .2);
+          const stagger = monsterAffixEffect(target, 'proc_stagger');
+          if (stagger && Math.random() < Math.max(0, Math.min(.75, Number(stagger.effect_value) || 0))) applyPlayerStatus('slow', 2000, .35);
+        }
         if (!target.isBoss) {
           const lifesteal = monsterAffixEffect(target, 'proc_lifesteal');
           if (lifesteal && incoming > 0 && enemyHp > 0) {
@@ -1007,6 +1069,10 @@
           basic();
         };
         const skill = skillsById[state.skill] || skillsById.slash;
+        if (playerStatusMagnitude('freeze') > 0) {
+          if (!suppressLog) pushLog('你受到凍結影響，無法完成本次行動。');
+          return;
+        }
         const resource = skill.resourceType === 'MP' ? currentMp : currentSp;
         const hasResource = resource >= skill.resourceCost;
         if (state.level < skill.requiredLevel) {
