@@ -407,6 +407,28 @@
       let equipmentNeedsRender = true;
       let craftingNeedsRender = true;
       let questNeedsRender = true;
+      const rewardSystem = window.TalesWeaverRewardSystem.create({
+        state, Progression, economyConfig, skillsById, itemDefinitions, equipmentDropPools, isRecord, safeInt,
+        getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
+        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { currentFoe = value; },
+        getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
+        getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
+        effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
+        addEquipmentInstance: itemId => { const inst = makeEquipmentInstance(itemId); if (!inst) return false; state.equipmentInstances.push(inst); return true; },
+        addInventoryStack: (itemId, quantity) => { const item = itemDefinitions[itemId],owned = safeInt(state.inventory[itemId],0,0,1000000),max = Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;return true; },
+        onInventoryChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; equipmentNeedsRender = true; },
+        onProgressChange: () => { craftingNeedsRender = true; },
+        pushLog, toast, getSuppressLog: () => suppressLog, setDropLine: value => { $('dropLine').textContent = value; },
+        trackQuestKill: foe => questSystem.trackKill(foe), checkAchievements: () => achievementSystem.check()
+      });
+      const expMultiplierFor = (...args) => rewardSystem.expMultiplierFor(...args);
+      const expPenaltyLabel = (...args) => rewardSystem.expPenaltyLabel(...args);
+      const gainExp = (...args) => rewardSystem.gainExp(...args);
+      const addInventoryItem = (...args) => rewardSystem.addInventoryItem(...args);
+      const awardMonsterDrops = (...args) => rewardSystem.awardMonsterDrops(...args);
+      const rollEquipmentDrop = (...args) => rewardSystem.rollEquipmentDrop(...args);
+      const defeatBoss = (...args) => rewardSystem.defeatBoss(...args);
+      const defeatEnemy = (...args) => rewardSystem.defeatEnemy(...args);
       const shopController = window.TalesWeaverShopController.create({
         state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
         getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions,
@@ -491,108 +513,8 @@
         const selected = pool[Math.floor(Math.random() * pool.length)];
         return { ...selected, gold: selected.goldMin + Math.floor(Math.random() * (selected.goldMax - selected.goldMin + 1)) };
       }
-      const rewardSystem = window.TalesWeaverRewardSystem.create({
-        state, Progression, economyConfig, skillsById, itemDefinitions, equipmentDropPools, isRecord, safeInt,
-        getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
-        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { currentFoe = value; },
-        getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
-        getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
-        effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
-        addEquipmentInstance: itemId => { const inst = makeEquipmentInstance(itemId); if (!inst) return false; state.equipmentInstances.push(inst); return true; },
-        addInventoryStack: (itemId, quantity) => { const item = itemDefinitions[itemId],owned = safeInt(state.inventory[itemId],0,0,1000000),max = Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;return true; },
-        onInventoryChange: () => { inventoryNeedsRender = true; craftingNeedsRender = true; equipmentNeedsRender = true; },
-        onProgressChange: () => { craftingNeedsRender = true; },
-        pushLog, toast, getSuppressLog: () => suppressLog, setDropLine: value => { $('dropLine').textContent = value; },
-        trackQuestKill: foe => questSystem.trackKill(foe), checkAchievements: () => achievementSystem.check()
-      });
-      const expMultiplierFor = (...args) => rewardSystem.expMultiplierFor(...args);
-      const expPenaltyLabel = (...args) => rewardSystem.expPenaltyLabel(...args);
-      const gainExp = (...args) => rewardSystem.gainExp(...args);
-      const addInventoryItem = (...args) => rewardSystem.addInventoryItem(...args);
-      const awardMonsterDrops = (...args) => rewardSystem.awardMonsterDrops(...args);
-      const rollEquipmentDrop = (...args) => rewardSystem.rollEquipmentDrop(...args);
-      const defeatBoss = (...args) => rewardSystem.defeatBoss(...args);
-      const defeatEnemy = (...args) => rewardSystem.defeatEnemy(...args);
       function trackQuestKill(foe) { questSystem.trackKill(foe); }
       function checkAchievements() { achievementSystem.check(); }
-      function awardMonsterDrops(foe) {
-        const ids = Array.isArray(foe.dropItemIds) ? foe.dropItemIds : (foe.dropItemId ? [foe.dropItemId] : []);
-        const rates = Array.isArray(foe.dropRates) ? foe.dropRates : [foe.dropRate || 0];
-        const acquired = [];
-        ids.forEach((itemId, index) => {
-          const baseRate = Math.max(0, Math.min(1, Number(rates[index] ?? rates[0]) || 0));
-          const rate = Math.min(1, baseRate * currentMonsterDropMultiplier(foe));
-          if (!itemId || Math.random() >= rate) return;
-          const itemMeta = itemDefinitions[itemId];
-          if (!itemMeta) {
-            pushLog('掉落資料錯誤：找不到物品 ' + itemId + '。');
-            return;
-          }
-          if (addInventoryItem(itemId, 1)) {
-            acquired.push(itemMeta.name);
-            $('dropLine').textContent = '拾獲了「' + itemMeta.name + '」';
-            pushLog('拾獲道具：' + itemMeta.name + '。');
-          } else {
-            pushLog('「' + itemMeta.name + '」已達堆疊上限，未能拾取。');
-          }
-        });
-        return acquired;
-      }
-      function defeatBoss(foe) {
-        const map = currentMap();
-        const expRate = expMultiplierFor(foe.level);
-        const focusSkill = skillsById.focus;
-        const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
-        const expAward = Math.floor(foe.exp * expRate * expBonus);
-        if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
-        state.gold = Math.min(1_000_000_000_000, state.gold + foe.gold);
-        const battleFee = Math.min(state.gold, Math.ceil(foe.gold * economyConfig.battle_fee_rate));
-        state.gold -= battleFee;
-        craftingNeedsRender = true;
-        if (expAward > 0) gainExp(expAward);
-        state.bossKills += 1;
-        if (!state.bossClears.includes(foe.id)) state.bossClears.push(foe.id);
-        state.bossCooldowns = isRecord(state.bossCooldowns) ? state.bossCooldowns : {};
-        state.bossCooldowns[foe.id] = Date.now() + 24 * 60 * 60 * 1000;
-        state.equipmentInstances.forEach(instance => { if (Object.values(state.equipment).includes(instance.instanceId)) instance.durability = Math.max(0, instance.durability - 5); });
-        const bossDrops = awardMonsterDrops(foe);
-        state.gold = Math.min(1_000_000_000_000, state.gold + economyConfig.boss_clear_bonus);
-        state.bossTurn = 0; state.bossPhase = 1; state.bossBleedTurns = 0;
-        pushLog('首領「' + foe.name + '」已被擊敗，' + (bossDrops.length ? '取得 ' + bossDrops.join('、') : '未取得掉落物') + '，獲得首領獎勵 ' + economyConfig.boss_clear_bonus + ' G（戰鬥維護費 ' + battleFee + ' G）。');
-        toast('首領討伐成功！');
-        trackQuestKill(foe);
-        checkAchievements();
-        currentFoe = pickFoe(map);
-        currentMonsterInstance = createMonsterInstance(currentFoe);
-        enemyHp = foeMaxHp(currentFoe);
-        return expAward;
-      }
-      function defeatEnemy(foe) {
-        if (foe.isBoss) return defeatBoss(foe);
-        const map = currentMap();
-        state.kills += 1;
-        const rewardGold = currentMonsterRewardGold(foe);
-        state.gold = Math.min(1_000_000_000_000, state.gold + rewardGold);
-        const battleFee = Math.min(state.gold, Math.ceil(rewardGold * economyConfig.battle_fee_rate));
-        state.gold -= battleFee;
-        craftingNeedsRender = true;
-        const expRate = expMultiplierFor(foe.level);
-        const focusSkill = skillsById.focus;
-        const expBonus = state.focusKillsRemaining > 0 && expRate > 0 ? 1 + Math.max(0, focusSkill && focusSkill.effectType === 'exp_bonus' ? focusSkill.effectValue : .2) : 1;
-        if (expRate > 0 && state.focusKillsRemaining > 0) state.focusKillsRemaining -= 1;
-        const foeStats = effectiveFoeStats(foe);
-        const expAward = Math.floor((Number(foeStats.exp) || 0) * expRate * expBonus);
-        if (expAward > 0) gainExp(expAward);
-        else if (!suppressLog) toast('等級差距過大，沒有獲得經驗值。');
-        awardMonsterDrops(foe);
-        rollEquipmentDrop(foe);
-        trackQuestKill(foe);
-        checkAchievements();
-        currentFoe = pickFoe(map);
-        currentMonsterInstance = createMonsterInstance(currentFoe);
-        enemyHp = foeMaxHp(currentFoe);
-        return expAward;
-      }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
       function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
       const combatSystem = window.TalesWeaverCombatSystem.create({
