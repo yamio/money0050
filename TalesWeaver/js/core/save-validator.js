@@ -31,6 +31,12 @@
         return key + ' 必須是物件。';
       }
     }
+    if (value.skillProgressByCharacter !== undefined &&
+        (!isPlainRecord(value.skillProgressByCharacter) ||
+         Object.keys(value.skillProgressByCharacter).length > 8 ||
+         Object.values(value.skillProgressByCharacter).some(progress => !isPlainRecord(progress)))) {
+      return 'skillProgressByCharacter 格式無效。';
+    }
     if (value.equipmentInstances !== undefined && value.equipmentInstances !== null &&
         (!Array.isArray(value.equipmentInstances) || value.equipmentInstances.length > 5000 ||
          value.equipmentInstances.some(instance => !isPlainRecord(instance) ||
