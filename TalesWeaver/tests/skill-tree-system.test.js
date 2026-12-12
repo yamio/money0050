@@ -14,8 +14,9 @@ const read = name => fs.readFileSync(path.join(root, 'database', name), 'utf8');
 const classes = parseCSV(read('class_mastery.csv'));
 const nodes = parseCSV(read('skill_tree.csv'));
 const talents = parseCSV(read('character_talents.csv'));
+const masteryProgression = parseCSV(read('class_mastery_progression.csv'));
 const system = context.window.TalesWeaverSkillTreeSystem.create({
-  classes, nodes, talents,
+  classes, nodes, talents, masteryProgression,
   characterIds: ['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']
 });
 
@@ -29,6 +30,19 @@ let progress = system.createProgress('boris');
 assert.equal(system.validateProgress(progress), true);
 assert.equal(progress.classProgress.swordsman.masteryLevel, 1);
 assert.equal(progress.classProgress.swordsman.skillPoints, 0);
+assert.equal(system.masteryExpRequired(1), 20);
+assert.equal(system.masteryExpRequired(100), 0);
+const firstMastery = system.applyMasteryExperience(progress, 'swordsman', 19);
+assert.equal(firstMastery.ok, true);
+assert.equal(firstMastery.progress.classProgress.swordsman.masteryLevel, 1);
+assert.equal(firstMastery.progress.classProgress.swordsman.masteryExp, 19);
+const secondMastery = system.applyMasteryExperience(firstMastery.progress, 'swordsman', 1);
+assert.equal(secondMastery.progress.classProgress.swordsman.masteryLevel, 2);
+assert.equal(secondMastery.progress.classProgress.swordsman.skillPoints, 1);
+assert.equal(system.validateProgress(secondMastery.progress), true);
+const multiMastery = system.applyMasteryExperience(progress, 'swordsman', 1000);
+assert.ok(multiMastery.levelsGained > 1, 'large valid awards can advance multiple mastery levels');
+assert.equal(system.validateProgress(multiMastery.progress), true);
 assert.equal(progress.activeClassId, null, 'a new character must not be assigned a class without player choice');
 assert.equal(system.validateProgress(system.normalizeProgress(progress, 'boris')), true);
 assert.equal(system.normalizeProgress({ ...progress, characterId: 'lucian' }, 'boris').characterId, 'boris');
@@ -109,7 +123,7 @@ assert.equal(capped.ok, false);
 
 const badNodes = nodes.concat([{ ...nodes[0], node_id: nodes[0].node_id }]);
 assert.throws(() => context.window.TalesWeaverSkillTreeSystem.create({
-  classes, nodes: badNodes, talents,
+  classes, nodes: badNodes, talents, masteryProgression,
   characterIds: ['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']
 }), /無效或重複/);
 
