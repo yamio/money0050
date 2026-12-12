@@ -10,6 +10,8 @@
       const MAX_OFFLINE_MS = 8 * 60 * 60 * 1000;
       const { parseCSV, loadCSV } = window.TalesWeaverData;
       const CombatRules = window.TalesWeaverCombatRules;
+      const { isRecord, safeInt } = window.TalesWeaverCore;
+      const { parseBossAbilities } = window.TalesWeaverDataParsers;
       async function loadCharacters() {
         const rows = await loadCSV('characters.csv');
         const result = {};
@@ -79,23 +81,6 @@
           requiredLevel: Math.max(1, number('required_level') || 1) }];
       }));
       if (!Object.keys(skillsById).length || new Set(skillRows.map(row => row.skill_id)).size !== skillRows.length) throw new Error('skills.csv 沒有技能或存在重複 skill_id');
-      function parseBossAbilities(source) {
-        const abilities = Object.create(null);
-        String(source || '').split(';').map(token => token.trim()).filter(Boolean).forEach(token => {
-          const [key, ...raw] = token.split(':');
-          const values = raw.map(Number);
-          const allowed = ['shield', 'heavy', 'bleed', 'enrage', 'counter', 'drain'];
-          if (!allowed.includes(key) || !values.length || values.some(value => !Number.isFinite(value))) throw new Error('Boss special_abilities 格式錯誤：' + token);
-          if ((key === 'shield' && (values[0] < 0 || values[0] > .8)) ||
-              (key === 'heavy' && (values[0] < 1 || values[0] > 5 || (values[1] !== undefined && values[1] < 1))) ||
-              (key === 'bleed' && (values[0] < 1 || values[0] > 10 || (values[1] !== undefined && (values[1] < 0 || values[1] > .2)))) ||
-              (key === 'enrage' && (values[0] <= 0 || values[0] >= 1 || (values[1] !== undefined && (values[1] < 1 || values[1] > 3)))) ||
-              (key === 'counter' && (values[0] < 0 || values[0] > .75 || (values[1] !== undefined && (values[1] < 0 || values[1] > 1)))) ||
-              (key === 'drain' && (values[0] < 0 || values[0] > .2))) throw new Error('Boss special_abilities 數值超出範圍：' + token);
-          abilities[key] = values;
-        });
-        return abilities;
-      }
       const monsterIdSet = new Set(monsterRows.map(row => String(row.monster_id || '').trim()).filter(Boolean));
       if (monsterIdSet.size !== monsterRows.length) throw new Error('monsters.csv 存在空白或重複 monster_id');
       const monstersById = Object.fromEntries(monsterRows.map(row => {
@@ -354,14 +339,6 @@
 
       function cloneDefaults() {
         return { ...defaults, stats: { ...defaults.stats }, inventory: {}, equipment: emptyEquipment() };
-      }
-      function isRecord(value) {
-        return value !== null && typeof value === 'object' && !Array.isArray(value);
-      }
-      function safeInt(value, fallback, min, max) {
-        const number = Number(value);
-        if (!Number.isFinite(number)) return fallback;
-        return Math.max(min, Math.min(max, Math.trunc(number)));
       }
       let attemptedBackupRestore = false;
       function loadState() {
