@@ -59,6 +59,15 @@ for (const row of recipes) {
 for (const row of compatibility) assert.ok(affixIds.has(row.affix_a_id) && affixIds.has(row.affix_b_id), 'invalid compatibility ' + row.rule_id);
 for (const row of stock) assert.ok(npcIds.has(row.npc_id) && itemIds.has(row.item_id), 'invalid shop stock ' + row.npc_id + ':' + row.item_id);
 const metrics = new Set(['kills','level','maps_visited','crafted_count','boss_kills','boss_clears','completed_quests']);
+const bossIds = [...new Set(maps.map(row => row.boss_id).filter(Boolean))];
+for (const row of quests) {
+  if (row.target_type === 'boss') {
+    assert.ok(monsterIds.has(row.target_id), 'quest missing boss target ' + row.quest_id);
+    assert.ok(monsters.some(m => m.monster_id === row.target_id && String(m.monster_type).toUpperCase() === 'BOSS'), 'quest target is not a boss ' + row.quest_id);
+  } else if (row.target_type === 'kill_name') {
+    assert.ok(monsterIds.has(row.target_id), 'quest missing monster target ' + row.quest_id);
+  }
+}
 for (const row of achievements) {
   assert.ok(metrics.has(row.condition_type), 'unsupported achievement metric ' + row.condition_type);
   assert.ok(Number.isFinite(Number(row.condition_value)), 'invalid achievement threshold ' + row.achievement_id);
@@ -66,6 +75,8 @@ for (const row of achievements) {
 }
 const bossKillAchievements = achievements.filter(a => ['boss_first_clear','boss_5','boss_20'].includes(a.achievement_id));
 assert.ok(bossKillAchievements.every(a => a.condition_type === 'boss_kills'), 'repeat boss achievements must count kills');
+const allBosses = achievements.find(a => a.achievement_id === 'boss_all');
+assert.ok(Number(allBosses.condition_value) <= bossIds.length, 'unique boss achievement is unreachable');
 assert.equal(progression.length, 200);
 assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200}, (_,i)=>i+1));
 console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
