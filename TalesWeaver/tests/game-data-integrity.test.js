@@ -225,6 +225,7 @@ const allBosses = achievements.find(a => a.achievement_id === 'boss_all');
 assert.ok(Number(allBosses.condition_value) <= bossIds.length, 'unique boss achievement is unreachable');
 assert.match(rewardSource, /Progression\.applyExperience\(state\.level,state\.exp,amount,Progression\.TABLE_MAX_LEVEL\)/, 'gameplay EXP must use the level 200 cap');
 const normalizerSource = fs.readFileSync(path.join(root, 'js/core/save-normalizer.js'), 'utf8');
+assert.match(normalizerSource, /characterSelectionLocked:\s*saved\.characterSelectionLocked\s*===\s*true/,'save normalization must persist the one-time character selection lock');
 assert.match(normalizerSource, /safeInt\(saved\.level, defaults\.level, 1, 200\)/, 'save normalization must preserve levels through 200');
 assert.match(normalizerSource, /normalizedLevel >= 200 \? 0 :/, 'only level 200 should clear remaining EXP');
 assert.equal((combatSource.match(/monsterAffixEffect\(target, 'proc_poison'\)/g) || []).length, 1, 'poison proc must be evaluated once per enemy attack');
