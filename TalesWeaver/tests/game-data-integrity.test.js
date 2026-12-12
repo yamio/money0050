@@ -25,7 +25,8 @@ assert.match(uiControllerSource,/getEnemyStatusEffects/,'battle UI must receive 
 assert.match(shopControllerSource,/shop-equipment-comparison/,'merchant equipment cards must preview base stat differences');
 assert.match(mainSource,/combatStats: \{ damageDealt: 0, damageTaken: 0, healing: 0 \}/,'save defaults must include lifetime combat metrics');
 assert.match(mainSource,/function recordCombatMetric\(key,amount\)/,'main must persist combat metric updates');
-assert.match(mainSource,/resetCurrentCombatStats\(\); currentFoe = value/,'encounter metrics must reset when the target changes');
+assert.match(mainSource,/state\.combatEncounterSerial=safeInt\(state\.combatEncounterSerial/,'each new encounter must receive a distinct statistics identity');
+assert.match(mainSource,/state\.currentCombatTargetKey!==targetKey/,'single-encounter metrics reset on the first event for a new target');
 assert.match(mainSource,/targetMonsterId:/,'quest definitions must preserve target monster identifiers');
 assert.match(mainSource,/currentValue: metric/,'achievement definitions must expose current progress values');
 
