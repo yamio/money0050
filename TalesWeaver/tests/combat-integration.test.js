@@ -27,7 +27,7 @@ const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
  getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&source.id==='test_source'?nextChain:null,
- recordClassSkillUse:skill=>{turn++;if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:()=>foe.stats,
+ recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:()=>foe.stats,
  effectiveStat,equipmentBonuses:bonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
  monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
@@ -64,7 +64,7 @@ try{
  enemyHp=10000;sp=100;turn=0;chainTriggered=0;
  combat.performSelectedSkill(false);
  assert.equal(chainTriggered,1,'a successful prerequisite skill hit must trigger its chain skill in the same action');
- assert.equal(turn,2,'the chain skill must consume its own skill turn and cooldown event');
+ assert.equal(turn,1,'a chain follow-up must not advance the global skill turn twice');
 
 }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
