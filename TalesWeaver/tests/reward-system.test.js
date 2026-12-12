@@ -23,7 +23,7 @@ const reward=context.window.TalesWeaverRewardSystem.create({
 });
 assert.equal(reward.addInventoryItem('ore',2),true);assert.equal(state.inventory.ore,2);assert.equal(inventoryChanges,1);
 assert.equal(reward.addInventoryItem('sword',1),true);assert.equal(state.equipmentInstances.length,2);assert.equal(inventoryChanges,2);
-const originalRandom=Math.random;
+const originalRandom=Math.random,originalKills=state.kills;
 try{
  state.kills=1;Math.random=()=>0.003;const beforeDrop=state.equipmentInstances.length;
  reward.rollEquipmentDrop({level:1});
@@ -34,7 +34,7 @@ try{
  state.kills=200;Math.random=()=>0.999;
  reward.rollEquipmentDrop({level:20});
  assert.equal(state.equipmentInstances.length,beforeDrop+2,'equipment pity drop must trigger at 200 kills');
-}finally{Math.random=originalRandom;}
+}finally{Math.random=originalRandom;state.kills=originalKills;}
 reward.gainExp(10);assert.equal(state.exp,10);assert.equal(progressChanges,1);assert.equal(appliedMaxLevel,200);
 grantNextLevel=true;reward.gainExp(100);assert.equal(state.level,20);assert.equal(state.statPoints,3);assert.deepEqual(talentAwards,[20],'character level milestone must grant character talent points exactly once');
 const exp=reward.defeatEnemy({id:'rat',name:'史萊姆',level:10,hp:20,exp:5,gold:20,dropItemIds:[],dropRates:[],isBoss:false});
