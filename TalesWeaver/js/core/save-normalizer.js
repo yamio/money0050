@@ -133,6 +133,7 @@
             saveVersion: SAVE_VERSION,
             character,
             startingType,
+            characterSelectionLocked: saved.characterSelectionLocked === true,
             level: normalizedLevel,
             exp,
             gold: safeInt(saved.gold, defaults.gold, 0, 1_000_000_000_000),
