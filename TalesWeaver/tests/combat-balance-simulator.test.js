@@ -38,9 +38,12 @@ function buildProgress(characterId,classId,branch){
  data.masteryLevel=100;data.masteryExp=0;data.skillPoints=Math.max(0,99-spent);data.nodeRanks=ranks;
  const skillById=Object.fromEntries(classSkills.map(s=>[s.skill_id,s]));
  assert.ok(selectedNodes.some(n=>n.skillId&&n.type==='active'),'Build must unlock active skills for '+classId+'/'+branch);
- const activeSkills=selectedNodes.filter(n=>n.skillId&&['active','ultimate','chain'].includes(n.type)).map(n=>n.skillId).sort((a,b)=>num(skillById[a].priority)-num(skillById[b].priority));
+ const chainNodes=selectedNodes.filter(n=>n.type==='chain');
+ const chainSources=chainNodes.map(n=>{let parent=tree.nodes[n.prerequisiteNodeId];while(parent&&!parent.skillId&&parent.prerequisiteNodeId)parent=tree.nodes[parent.prerequisiteNodeId];return parent&&parent.skillId;}).filter(Boolean);
+ const activeOrder=selectedNodes.filter(n=>n.skillId&&['active','ultimate'].includes(n.type)).map(n=>n.skillId).sort((a,b)=>num(skillById[b].priority)-num(skillById[a].priority));
+ const activeSkills=[...new Set([...chainSources,...activeOrder,...chainNodes.map(n=>n.skillId).filter(Boolean)])];
  const passiveSkills=selectedNodes.filter(n=>n.type==='passive').map(n=>n.id);
- data.builds[0]={buildId:'build_1',name:'模擬配置',activeSkills,activeSkillsConfigured:false,passiveSkills};
+ data.builds[0]={buildId:'build_1',name:'模擬配置',activeSkills,activeSkillsConfigured:true,passiveSkills};
  data.activeBuildId='build_1';
  return progress;
 }
@@ -248,3 +251,4 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
 console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length>0,'at least some benchmark encounters must be completed');
+assert.ok(results.some(r=>r.chainUses>0),'at least one simulated Build must exercise its unlocked chain skill');
