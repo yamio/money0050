@@ -35,7 +35,7 @@ function renderSkillTree(){
  if(!progress||!classSkillPanel)return;
  classList.replaceChildren();
  Object.values(skillTreeSystem.classes).forEach(cls=>{
-  const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
+  const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;button.addEventListener('click',()=>selectClass(cls.id));
   const name=document.createElement('strong');name.textContent=cls.name;
   const role=document.createElement('span');role.textContent=cls.role;
   button.append(name,role);classList.append(button);
@@ -315,6 +315,8 @@ function bindEvents(){
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
+  const skillNavLink=document.querySelector('.skill-nav-link');
+  if(skillNavLink)skillNavLink.addEventListener('click',event=>{event.preventDefault();classSkillPanel.open=true;classSkillPanel.scrollIntoView({behavior:'smooth',block:'start'});});
  document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
  document.getElementById('backToStart').addEventListener('click',h.backToStart);
  document.getElementById('startingTypeChoice').addEventListener('change',event=>h.startingTypeChange(Number(event.target.value)));
@@ -329,8 +331,7 @@ function bindGameEvents(h){
  document.querySelectorAll('[data-stat]').forEach(button=>button.addEventListener('click',()=>h.allocateStat(button.dataset.stat)));
  classSkillPanel.addEventListener('click',event=>{
   const target=event.target.closest('button');if(!target)return;
-  if(target.dataset.classId)h.selectClass(target.dataset.classId);
-  else if(target.dataset.skillReset)h.resetClassTree();
+  if(target.dataset.skillReset)h.resetClassTree();
   else if(target.dataset.nodeInvest)h.investClassNode(target.dataset.nodeInvest);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
