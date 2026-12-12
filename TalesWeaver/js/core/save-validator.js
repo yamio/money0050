@@ -21,7 +21,7 @@
     if (typeof value.character !== 'string' || !value.character.trim()) {
       return '存檔缺少有效角色 ID。';
     }
-    if (!Number.isFinite(Number(value.level)) || Number(value.level) < 1 ||
+    if (!Number.isInteger(Number(value.level)) || Number(value.level) < 1 || Number(value.level) > 200 ||
         !Number.isFinite(Number(value.gold)) || Number(value.gold) < 0) {
       return '角色等級或金幣數值無效。';
     }
