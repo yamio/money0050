@@ -1,0 +1,28 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+global.window = global;
+require('../js/systems/progression-system.js');
+const csv = fs.readFileSync(path.join(__dirname, '../database/level_progression.csv'), 'utf8').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n/);
+const headers = csv.shift().split(',');
+const rows = csv.map(line => {
+  const cells = line.split(',');
+  return Object.fromEntries(headers.map((key, index) => [key, cells[index] || '']));
+});
+assert.equal(TalesWeaverProgression.loadTable(rows), true);
+assert.equal(TalesWeaverProgression.TABLE_MAX_LEVEL, 200);
+assert.equal(TalesWeaverProgression.expRequired(200), 0);
+const to100 = TalesWeaverProgression.applyExperience(99, TalesWeaverProgression.expRequired(99) - 1, 1);
+assert.equal(to100.level, 100, 'default progression ceiling must not stop at level 99');
+assert.equal(to100.levelsGained, 1);
+const to200 = TalesWeaverProgression.applyExperience(199, TalesWeaverProgression.expRequired(199) - 1, 1);
+assert.equal(to200.level, 200);
+assert.equal(to200.exp, 0);
+const excess = TalesWeaverProgression.applyExperience(10, 0, TalesWeaverProgression.expRequired(10) + 75);
+assert.equal(excess.level, 11);
+assert.equal(excess.exp, 75);
+const maxed = TalesWeaverProgression.applyExperience(200, 0, 999999);
+assert.equal(maxed.level, 200);
+assert.equal(maxed.exp, 0);
+console.log('Progression system level 200 tests passed.');
