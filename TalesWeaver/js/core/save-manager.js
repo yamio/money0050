@@ -22,14 +22,21 @@
       restoreBackup() {
         const backup = storage.getItem(backupKey);
         if (!backup) return null;
-        // Reject malformed backup content before restoring it as the primary save.
-        JSON.parse(backup);
+        // Reject malformed or non-object backup content before restoring it.
+        const parsed = JSON.parse(backup);
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new TypeError('備份存檔格式無效。');
+        }
         storage.setItem(saveKey, backup);
         return backup;
       },
       write(payload) {
         if (typeof payload !== 'string') {
           throw new TypeError('存檔內容必須是字串。');
+        }
+        const parsed = JSON.parse(payload);
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new TypeError('存檔內容必須是 JSON 物件。');
         }
         const previous = storage.getItem(saveKey);
         if (previous) {
