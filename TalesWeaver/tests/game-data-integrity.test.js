@@ -59,12 +59,27 @@ const unique = (rows, key) => {
   assert.equal(new Set(values).size, values.length, key + ' contains duplicate IDs');
   return new Set(values);
 };
-const classMastery = csv('class_mastery.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), skillEffects = csv('skill_effects.csv');
+const classMastery = csv('class_mastery.csv'), masteryProgression = csv('class_mastery_progression.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), skillEffects = csv('skill_effects.csv');
 const classSkills = csv('class_skills.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
 const talentIds = unique(characterTalents, 'talent_id'), effectIds = unique(skillEffects, 'effect_id'), classSkillIds = unique(classSkills, 'skill_id');
 const characterIds = new Set(csv('characters.csv').map(row => row.character_id));
 assert.equal(classMastery.length, 8, 'expected eight class definitions');
+assert.equal(masteryProgression.length, 100, 'expected 100 class mastery progression rows');
+assert.equal(Number(masteryProgression[0].exp_required), 20);
+assert.equal(Number(masteryProgression[99].exp_required), 0);
+let masteryCumulative = 0;
+masteryProgression.forEach((row,index)=>{assert.equal(Number(row.mastery_level),index+1);assert.equal(Number(row.cumulative_exp),masteryCumulative);masteryCumulative+=Number(row.exp_required);});
+assert.equal(masteryCumulative,26235,'class mastery curve cumulative EXP must match its data table');
+assert.ok(loaderSource.includes("'class_mastery_progression.csv'"),'loader must require class mastery progression data');
+assert.ok(mainSource.includes("loadCSV('class_mastery_progression.csv')"),'main must load class mastery progression');
+assert.ok(mainSource.includes('masteryProgression: masteryProgressionRows'),'main must inject class mastery progression');
+assert.ok(rewardSource.includes('grantClassMasteryExp(Math.max(1,Math.floor(expAward*.05)),foe)'),'normal monster kills must award class mastery EXP');
+assert.ok(rewardSource.includes('grantClassMasteryExp(Math.max(1,Math.floor(expAward*.025)),foe)'),'boss kills must award reduced class mastery EXP');
+assert.ok(htmlSource.includes('href="#classSkillPanel"'),'HTML must provide a visible jump link to class selection');
+assert.ok(htmlSource.includes('id="classSkillPanel"'),'class skill panel must be available');
+assert.ok(uiControllerSource.includes('masteryExpRequired(data.masteryLevel)'),'skill UI must show mastery EXP progress');
+
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
@@ -75,14 +90,14 @@ for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].inclu
 assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
-assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-11'), 'HTML must load class skill runtime');
+assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261212-12'), 'HTML must load class skill runtime');
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','skill_tree.csv','character_talents.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
 assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must initialize skill effect system');
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
-assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-11'), 'HTML must load skill effect system before main');
-assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-11'), 'HTML must load skill tree system before main');
+assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261212-12'), 'HTML must load skill effect system before main');
+assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261212-12'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
 assert.match(uiControllerSource, /dataset\.nodeInvest/, 'skill tree UI must expose node investment actions');
