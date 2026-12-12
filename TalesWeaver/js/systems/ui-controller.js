@@ -1,5 +1,137 @@
-(function(g){'use strict';function create(d){const {document,equipmentRoot,inventoryRoot,state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender}=d;
-function renderEquipment(){equipmentRoot.replaceChildren();equipmentSlots.forEach(([slot,label])=>{const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');row.className='equipment-slot';const header=document.createElement('div');header.className='equipment-slot-header';const sl=document.createElement('div');sl.className='equipment-slot-label';sl.textContent=label;header.append(sl);if(item){const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction='unequip';btn.dataset.slot=slot;btn.textContent='卸下';header.append(btn);}const info=document.createElement('div');info.className='equipment-slot-info';const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+equipmentQualityName(inst.quality)+']':'尚未裝備';info.append(nm);if(item){const meta=document.createElement('div');meta.className='equipment-slot-bonus';meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');info.append(meta);}row.append(header,info);equipmentRoot.append(row);});}
-function renderInventory(){inventoryRoot.replaceChildren();const entries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([,n])=>n>0)];entries.forEach(([itemId,count])=>{const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};const row=document.createElement('div');row.className='inventory-item';const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);const actions=document.createElement('div');actions.className='item-actions';if(itemId==='health_potion'||item.equipSlot){const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':'轉換為裝備個體';btn.disabled=itemId==='health_potion'?(count<1||getCurrentHp()>=maxHp()):state.equipmentInstances.length>=5000;actions.append(btn);}row.append(info);if(actions.children.length)row.append(actions);inventoryRoot.append(row);});const equipped=new Set(Object.values(state.equipment).filter(Boolean));state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{const item=getEquipmentDefinition(inst);if(!item)return;const row=document.createElement('div');row.className='inventory-item';const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction='equip';btn.dataset.instanceId=inst.instanceId;btn.textContent='裝備';btn.disabled=inst.durability<=0;actions.append(btn);row.append(info,actions);inventoryRoot.append(row);});if(!inventoryRoot.children.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='尚無物品。';inventoryRoot.append(empty);}}
-function bindEvents(){inventoryRoot.addEventListener('click',event=>{const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='equip'){if(equipItem(itemId)){save();render();}return;}if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'&&itemId==='health_potion'){if(state.potions<1){toast('沒有生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const recovery=Math.max(1,Math.round(maximum*.35)),actual=Math.min(recovery,maximum-hp);setCurrentHp(hp+actual);state.potions--;setInventoryNeedsRender(true);toast('生命藥水生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用生命藥水，恢復 '+Math.floor(actual)+' HP。');}save();render();});equipmentRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);save();render();});}
-return Object.freeze({renderEquipment,renderInventory,bindEvents});}g.TalesWeaverUIController=Object.freeze({create});})(window);
+(function(g){
+'use strict';
+function create(d){
+const {
+ document,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
+ state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
+ formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
+ unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
+ craftingRecipes,questDefinitions,achievementDefinitions,maps,currentMap,currentFoe,changeMap,craftItem,acceptQuest,
+ refreshDailyQuestDay,dailyQuestCount,updateBossButtonText,level
+}=d;
+let activeQuestTab='inProgress';
+let activeAchievementTab='incomplete';
+function renderEquipment(){
+ equipmentRoot.replaceChildren();
+ equipmentSlots.forEach(([slot,label])=>{
+  const id=state.equipment[slot],inst=getEquipmentInstance(id),item=getEquipmentDefinition(inst),row=document.createElement('div');
+  row.className='equipment-slot';
+  const header=document.createElement('div'),sl=document.createElement('div');
+  header.className='equipment-slot-header';sl.className='equipment-slot-label';sl.textContent=label;header.append(sl);
+  const info=document.createElement('div');info.className='equipment-slot-info';
+  const nm=document.createElement('div');nm.className='equipment-slot-name';nm.textContent=item?item.name+' +'+inst.upgradeLevel+' ['+equipmentQualityName(inst.quality)+']':'尚未裝備';info.append(nm);
+  if(item){
+   const meta=document.createElement('div');meta.className='equipment-slot-bonus';
+   meta.textContent=inst.durability+'/'+inst.maxDurability+' 耐久｜'+(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜'+(formatEquipmentStats(equipmentInstanceStats(inst))||'無加成')+(inst.durability<=0?'｜已損壞':'');
+   info.append(meta);
+  }
+  row.append(header,info);
+  if(item){const actions=document.createElement('div');actions.className='equipment-slot-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.equipAction='unequip';btn.dataset.slot=slot;btn.textContent='卸下裝備';actions.append(btn);row.append(actions);}
+  equipmentRoot.append(row);
+ });
+}
+function renderInventory(){
+ inventoryRoot.replaceChildren();
+ const entries=[['health_potion',state.potions],...Object.entries(state.inventory).filter(([,n])=>n>0)];
+ entries.forEach(([itemId,count])=>{
+  const item=itemDefinitions[itemId]||{name:itemId,category:'物品',description:'',sellable:false};
+  const row=document.createElement('div');row.className='inventory-item';
+  const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' ×'+count;
+  const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
+  const actions=document.createElement('div');actions.className='item-actions';
+  if(itemId==='health_potion'||item.equipSlot){const btn=document.createElement('button');btn.type='button';btn.dataset.action=itemId==='health_potion'?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;btn.textContent=itemId==='health_potion'?'使用':'轉換為裝備個體';btn.disabled=itemId==='health_potion'?(count<1||getCurrentHp()>=maxHp()):state.equipmentInstances.length>=5000;actions.append(btn);}
+  row.append(info);if(actions.children.length)row.append(actions);inventoryRoot.append(row);
+ });
+ const equipped=new Set(Object.values(state.equipment).filter(Boolean));
+ state.equipmentInstances.filter(inst=>!equipped.has(inst.instanceId)).forEach(inst=>{
+  const item=getEquipmentDefinition(inst);if(!item)return;
+  const row=document.createElement('div');row.className='inventory-item';
+  const info=document.createElement('div'),name=document.createElement('div');name.className='item-name';name.textContent=item.name+' +'+inst.upgradeLevel+'｜'+equipmentQualityName(inst.quality);
+  const meta=document.createElement('div');meta.className='item-meta';meta.textContent=(inst.affixes.map(id=>equipmentAffixDefinitions[id]?.name||id).join('、')||'無詞綴')+'｜耐久 '+inst.durability+'/'+inst.maxDurability+'｜'+formatEquipmentStats(equipmentInstanceStats(inst))+(inst.durability<=0?'｜已損壞':'');info.append(name,meta);
+  const actions=document.createElement('div');actions.className='item-actions';const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction='equip';btn.dataset.instanceId=inst.instanceId;btn.textContent='裝備';btn.disabled=inst.durability<=0;actions.append(btn);row.append(info,actions);inventoryRoot.append(row);
+ });
+ if(!inventoryRoot.children.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='尚無物品。';inventoryRoot.append(empty);}
+}
+function renderCrafting(){
+ craftingRoot.replaceChildren();
+ craftingRecipes.forEach(recipe=>{
+  const item=itemDefinitions[recipe.output];if(!item)return;
+  const card=document.createElement('div');card.className='feature-card';
+  const title=document.createElement('div');title.className='feature-title';
+  const name=document.createElement('span');name.textContent=item.name;const lv=document.createElement('span');lv.textContent='Lv.'+recipe.level;title.append(name,lv);
+  const meta=document.createElement('div');meta.className='feature-meta';
+  const materialText=Object.entries(recipe.ingredients).map(([id,need])=>itemDefinitions[id].name+' '+safeInt(state.inventory[id],0,0,1000000)+'/'+need).join('、');
+  meta.textContent=materialText+'；製作費 '+recipe.gold+' G；'+formatEquipmentStats(item.stats);
+  const actions=document.createElement('div');actions.className='feature-actions';const button=document.createElement('button');button.type='button';button.textContent='製作';
+  const enough=level()>=recipe.level&&state.gold>=recipe.gold&&Object.entries(recipe.ingredients).every(([id,need])=>safeInt(state.inventory[id],0,0,1000000)>=need);
+  button.disabled=!enough;button.dataset.craftId=recipe.id;actions.append(button);card.append(title,meta,actions);craftingRoot.append(card);
+ });
+}
+function renderQuests(){
+ refreshDailyQuestDay();questRoot.replaceChildren();
+ const completed=questDefinitions.filter(q=>q.repeatable?dailyQuestCount(q.id)>=q.dailyLimit:state.completedQuestIds.includes(q.id));
+ const active=questDefinitions.find(q=>q.id===state.activeQuestId);
+ const available=questDefinitions.filter(q=>!(q.repeatable?dailyQuestCount(q.id)>=q.dailyLimit:state.completedQuestIds.includes(q.id)));
+ const inProgressCount=available.length;
+ const completeCount=completed.length;
+ const inTab=questTabs.querySelector('[data-quest-tab="inProgress"]'),doneTab=questTabs.querySelector('[data-quest-tab="complete"]');
+ inTab.textContent='進行中 ('+inProgressCount+')';doneTab.textContent='完成 ('+completeCount+')';
+ inTab.classList.toggle('active',activeQuestTab==='inProgress');doneTab.classList.toggle('active',activeQuestTab==='complete');
+ inTab.setAttribute('aria-pressed',String(activeQuestTab==='inProgress'));doneTab.setAttribute('aria-pressed',String(activeQuestTab==='complete'));
+ const visible=activeQuestTab==='complete'?completed:available;
+ if(activeQuestTab==='inProgress'&&active){
+  const card=document.createElement('div');card.className='feature-card quest-active-card';
+  const title=document.createElement('div');title.className='feature-title';title.textContent='目前進行｜'+active.name;
+  const meta=document.createElement('div');meta.className='feature-meta';meta.textContent=active.description+' 進度：'+state.questProgress+'/'+active.amount+'；獎勵 '+active.exp+' EXP、'+active.gold+' G。';
+  card.append(title,meta);questRoot.append(card);
+ }
+ if(!visible.length){const empty=document.createElement('div');empty.className='feature-empty';empty.textContent=activeQuestTab==='complete'?'尚無已完成或今日額度已用盡的任務。':'目前沒有可接受的任務。';questRoot.append(empty);return;}
+ visible.forEach(quest=>{
+  if(activeQuestTab==='inProgress'&&active&&quest.id===active.id)return;
+  const card=document.createElement('div');card.className='feature-card';
+  const title=document.createElement('div');title.className='feature-title';title.textContent=quest.name;
+  const meta=document.createElement('div');meta.className='feature-meta';
+  const daily=quest.repeatable?dailyQuestCount(quest.id):0;
+  meta.textContent=quest.description+' 獎勵：'+quest.exp+' EXP、'+quest.gold+' G。'+(quest.repeatable?' 今日完成：'+daily+'/'+quest.dailyLimit+'（台灣時間每日重置）':'');
+  const actions=document.createElement('div');actions.className='feature-actions';const button=document.createElement('button');button.type='button';button.dataset.questId=quest.id;
+  if(activeQuestTab==='complete'){button.textContent=quest.repeatable?'今日額度已用盡':'已完成';button.disabled=true;}
+  else {button.textContent=state.activeQuestId?'先完成目前任務':(quest.repeatable?'接受委託':'接受任務');button.disabled=Boolean(state.activeQuestId)||level()<(quest.requiredLevel||1);if(level()<(quest.requiredLevel||1)){button.textContent='需要 Lv.'+quest.requiredLevel;}}
+  actions.append(button);card.append(title,meta,actions);questRoot.append(card);
+ });
+}
+function renderAchievements(){
+ achievementRoot.replaceChildren();const unlocked=new Set(state.achievementsUnlocked);
+ const completedCount=achievementDefinitions.filter(a=>unlocked.has(a.id)).length,incompleteCount=achievementDefinitions.length-completedCount;
+ const incomplete=achievementTabs.querySelector('[data-achievement-tab="incomplete"]'),complete=achievementTabs.querySelector('[data-achievement-tab="complete"]');
+ incomplete.textContent='未完成 ('+incompleteCount+')';complete.textContent='完成 ('+completedCount+')';
+ incomplete.classList.toggle('active',activeAchievementTab==='incomplete');complete.classList.toggle('active',activeAchievementTab==='complete');
+ incomplete.setAttribute('aria-pressed',String(activeAchievementTab==='incomplete'));complete.setAttribute('aria-pressed',String(activeAchievementTab==='complete'));
+ const visible=achievementDefinitions.filter(a=>unlocked.has(a.id)===(activeAchievementTab==='complete'));
+ if(!visible.length){const empty=document.createElement('div');empty.className='feature-empty';empty.textContent=activeAchievementTab==='complete'?'尚未完成任何成就。':'所有成就均已完成。';achievementRoot.append(empty);return;}
+ visible.forEach(a=>{const done=unlocked.has(a.id),card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title'+(done?' achievement-done':'');title.textContent=(done?'✓ ':'◇ ')+a.name;const meta=document.createElement('div');meta.className='feature-meta';meta.textContent=a.description+' 獎勵：'+a.reward+' G'+(done?'｜已領取':'｜尚未解鎖');card.append(title,meta);achievementRoot.append(card);});
+}
+function renderMaps(){
+ mapRoot.replaceChildren();
+ maps.forEach(map=>{
+  const locked=level()<map.requirement,button=document.createElement('button');button.type='button';button.dataset.mapId=map.id;button.className='map-option'+(state.map===map.id?' selected':'');button.disabled=locked;
+  const title=document.createElement('span');title.className='map-title';const name=document.createElement('b');name.textContent=map.name;const tag=document.createElement('span');tag.className='map-status'+(locked?' lock':'');tag.textContent=locked?'Lv.'+map.requirement+' 開放':'可探索';title.append(name,tag);
+  const meta=document.createElement('div');meta.className='map-meta';const levels=map.foes.map(foe=>foe.level);meta.textContent=map.foes.length+' 種魔物 · Lv.'+Math.min(...levels)+'–'+Math.max(...levels);button.append(title,meta);mapRoot.append(button);
+ });
+}
+function updateMapListState(){
+ mapRoot.querySelectorAll('[data-map-id]').forEach(button=>{const map=maps.find(item=>item.id===button.dataset.mapId);if(!map)return;const locked=level()<map.requirement;button.disabled=locked;button.classList.toggle('selected',state.map===map.id);const tag=button.querySelector('.map-status');if(tag){tag.textContent=locked?'Lv.'+map.requirement+' 開放':'可探索';tag.classList.toggle('lock',locked);}});
+}
+function updateBossButton(){const map=currentMap(),boss=map.boss,inBossFight=Boolean(currentFoe()&&currentFoe().isBoss&&currentFoe().id===(boss&&boss.id));updateBossButtonText(boss,inBossFight);}
+function bindEvents(){
+ inventoryRoot.addEventListener('click',event=>{const gear=event.target.closest('button[data-gear-action]');if(gear&&!gear.disabled){if(gear.dataset.gearAction==='equip')equipItem(gear.dataset.instanceId);save();render();return;}const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;const action=button.dataset.action,itemId=button.dataset.itemId;if(action==='convert-equipment'){if(safeInt(state.inventory[itemId],0,0,1000000)>0&&addInventoryItem(itemId,1)){state.inventory[itemId]--;if(!state.inventory[itemId])delete state.inventory[itemId];save();render();}return;}if(action==='use-potion'&&itemId==='health_potion'){if(state.potions<1){toast('沒有生命藥水。');return;}const hp=getCurrentHp(),maximum=maxHp();if(hp>=maximum){toast('HP 已滿，無須使用藥水。');return;}const actual=Math.min(Math.max(1,Math.round(maximum*.35)),maximum-hp);setCurrentHp(hp+actual);state.potions--;setInventoryNeedsRender(true);toast('生命藥水生效，恢復 '+Math.floor(actual)+' HP。');pushLog('使用生命藥水，恢復 '+Math.floor(actual)+' HP。');}save();render();});
+ equipmentRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-equip-action]');if(!button||button.disabled)return;if(button.dataset.equipAction==='unequip')unequipItem(button.dataset.slot);save();render();});
+ questTabs.addEventListener('click',event=>{const button=event.target.closest('[data-quest-tab]');if(!button)return;activeQuestTab=button.dataset.questTab;renderQuests();});
+ questRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-quest-id]');if(button&&!button.disabled)acceptQuest(button.dataset.questId);});
+ achievementTabs.addEventListener('click',event=>{const button=event.target.closest('[data-achievement-tab]');if(!button)return;activeAchievementTab=button.dataset.achievementTab;renderAchievements();});
+ craftingRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-craft-id]');if(button&&!button.disabled)craftItem(button.dataset.craftId);});
+ mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMap(button.dataset.mapId);});
+}
+return Object.freeze({renderEquipment,renderInventory,renderCrafting,renderQuests,renderAchievements,renderMaps,updateMapListState,updateBossButton,bindEvents});
+}
+g.TalesWeaverUIController=Object.freeze({create});
+})(window);
