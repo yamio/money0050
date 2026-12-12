@@ -295,3 +295,37 @@ instanceId 必須唯一。裝備耐久歸零時裝備失效但不消失；修理
 - Monster Instance 生成後保存完整有效素質；重新載入不重新抽詞綴或重算已保存素質。
 - 舊 v3 存檔沒有個體 snapshot 時，首次載入會建立新個體；這是既有相容行為，舊存檔第一次升級此功能時，遭遇可能會生成詞綴。
 - 已完成 JavaScript 語法檢查與模組層測試；尚未完成真實瀏覽器、手機、長時間離線及實際戰鬥回歸測試。
+
+
+### 9.6 怪物特殊戰鬥效果（第三階段第二批；第一組已實裝）
+
+本批將一般怪物詞綴的部分事件效果接入 `main.js`，並使用 Monster Instance 的 `runtimeEffects` 保存一次性觸發狀態。Boss 不讀取一般怪物詞綴效果。
+
+**已實裝效果：**
+
+| Effect Code | 效果 | 執行規則 |
+|---|---|---|
+| `proc_regen_per_second` | 再生 | 每秒依最大 HP × effect_value 回復；以累積小數餘額處理短 tick，最高每秒 5% 最大 HP。 |
+| `proc_lifesteal` | 吸血 | 怪物成功命中玩家後，依本次實際傷害 × effect_value 回復 HP，不超過最大 HP。 |
+| `proc_reflect` | 反射 | 玩家命中怪物時，依本次傷害 × effect_value 反射給玩家。 |
+| `proc_first_strike` | 先制重擊 | 怪物首次成功攻擊額外增加 effect_value 比例傷害；同一個體只觸發一次。 |
+| `proc_guard_low_hp` | 低血量守勢 | 怪物 HP 不高於 30% 時，玩家造成的傷害依 effect_value 比例降低。 |
+| `proc_survive_lethal` | 不屈 | 首次受到致命傷害時，以最大 HP × effect_value 保留生命；同一個體只觸發一次。 |
+
+**持久化與離線：**
+
+- `runtimeEffects` 保存 `regen` 的小數累積值，以及 `first_strike_used`、`unyielding_used` 等一次性狀態；既有 v3 normalizer 與 validator 已接受有限數量的純物件狀態。
+- 再生透過共用 `advanceResources(ms)` 執行；線上計時與離線模擬都呼叫同一函式，因此不會因模式不同而採用不同再生公式。
+- 反射造成玩家死亡時，使用共用戰敗處理，避免只扣 HP 卻未執行恢復與費用規則。
+- 這些效果只作用於一般怪物；Boss 使用原本獨立能力。
+
+**尚未實裝：**
+
+- 中毒、冰凍、緩速、沉默、弱化、元素追加傷害、召喚、分裂、鏡像、週期護盾及高階階段技能。
+- 怪物攻速、命中、閃避、暴擊及玩家護甲穿透等純數值／戰鬥公式效果。
+- EXP、金幣及物品掉落倍率；仍保留既有獎勵結算，避免本批同時改變經濟平衡。
+
+**驗證範圍：**
+
+- JavaScript 語法編譯、effect code 與 CSV 對應、runtimeEffects 存檔欄位相容性及共用線上／離線函式路徑已檢查。
+- 尚未完成真實瀏覽器與手機遊玩、長時間離線及各詞綴組合的平衡測試；effect_value 的遊戲平衡仍需實際測試調整。
