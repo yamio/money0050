@@ -13,6 +13,7 @@
       const { isRecord, safeInt } = window.TalesWeaverCore;
       const { parseBossAbilities } = window.TalesWeaverDataParsers;
       const { validateImport } = window.TalesWeaverSaveValidator;
+      const Progression = window.TalesWeaverProgression;
       async function loadCharacters() {
         const rows = await loadCSV('characters.csv');
         const result = {};
@@ -39,7 +40,7 @@
         }
         return result;
       }
-      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows] = await Promise.all([
+      const [characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, levelProgressionRows] = await Promise.all([
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -49,8 +50,10 @@
         loadCSV('recipes.csv'),
         loadCSV('achievements.csv'),
         loadCSV('items.csv'),
-        loadCSV('equipment.csv')
+        loadCSV('equipment.csv'),
+        loadCSV('level_progression.csv')
       ]);
+      Progression.loadTable(levelProgressionRows);
       const economyConfig = Object.fromEntries(economyRows.map(row => [String(row.parameter || '').trim(), Number(row.value)]));
       const economyDefaults = { battle_fee_rate: .08, recovery_fee_rate: .015, boss_clear_bonus: 0, weapon_upgrade_cap: 30, weapon_upgrade_base_cost: 45, weapon_upgrade_cost_exponent: 1.45 };
       Object.entries(economyDefaults).forEach(([key, fallback]) => {
@@ -431,7 +434,6 @@
         currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
         currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
       }
-      const Progression = window.TalesWeaverProgression;
       function expNeeded() { return Progression.expRequired(state.level); }
       function attackInterval() {
         const haste = Math.min(.7, (effectiveStat('agi') + effectiveStat('dex') * .5) * .015);
