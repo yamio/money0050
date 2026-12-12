@@ -9,7 +9,7 @@ const chars=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya
 const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),characterIds:chars});
 const effects=context.window.TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
 let p=tree.createProgress('boris');assert.equal(Object.keys(effects.getBonuses(p)).length,0);
-p=tree.setActiveClass(p,'swordsman').progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
+p=tree.setActiveClass(p,'swordsman').progress;p=tree.grantMasteryLevel(p,'swordsman').progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
 assert.ok(effects.getBonuses(p).atk>0||effects.getBonuses(p).stab>0);
 p=tree.setActiveClass(p,'guardian').progress;assert.equal(Object.keys(effects.getBonuses(p)).length,0);
 let t=tree.createProgress('boris');t.characterTalentProgress.points=1;t=tree.investTalent(t,1,'boris_talent_a_01').progress;
