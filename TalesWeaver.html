@@ -111,6 +111,13 @@
     .battle-actions { display: flex; gap: 7px; margin-top: 11px; }
     .battle-actions button { flex: 1; }
     .drop-line { color: var(--gold); font-size: 10px; min-height: 18px; margin-top: 7px; }
+    .fold-list > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--cyan); cursor: pointer; list-style: none; font-size: 13px; letter-spacing: .1em; font-weight: 700; }
+    .fold-list > summary::-webkit-details-marker { display: none; }
+    .fold-list > summary:before { content: "▸ "; color: var(--gold); }
+    .fold-list[open] > summary:before { content: "▾ "; }
+    .fold-list > summary:after { content: "展開"; color: var(--muted); font-size: 9px; letter-spacing: 0; font-weight: 400; }
+    .fold-list[open] > summary:after { content: "收合"; }
+    .fold-list > .map-list, .fold-list > .inventory-list, .fold-list > .feature-list { margin-top: 12px; }
     .map-list { display: grid; gap: 7px; }
     .map-option { text-align: left; padding: 8px 9px; background: #fbfaf5; }
     .map-option.selected { border-color: var(--cyan); box-shadow: inset 3px 0 var(--cyan); background: #eef5f0; }
@@ -317,28 +324,38 @@
 
       <div class="right-col">
         <section class="panel">
-          <h2>探索地圖</h2>
-          <div class="map-list" id="mapList"></div>
+          <details class="fold-list">
+            <summary>探索地圖｜選擇目的地</summary>
+            <div class="map-list" id="mapList"></div>
+          </details>
           <div class="map-preview"><img id="mapImage" src="assets/crandia-plain-1.gif" alt="克蘭迪平原1地圖"></div>
           <div class="map-caption" id="mapCaption">地圖導覽｜克蘭迪平原1</div>
           <div class="exp-penalty" id="expPenalty"></div>
           <button class="boss-button" id="bossButton" disabled>挑戰區域首領</button>
         </section>
         <section class="panel inventory">
-          <h2>冒險行囊</h2>
-          <div class="inventory-list" id="inventoryList"><span class="empty">還沒有拾獲物品。</span></div>
+          <details class="fold-list">
+            <summary>冒險行囊｜物品清單</summary>
+            <div class="inventory-list" id="inventoryList"><span class="empty">還沒有拾獲物品。</span></div>
+          </details>
         </section>
         <section class="panel">
-          <h2>裝備製作</h2>
-          <div class="feature-list" id="craftingList"></div>
+          <details class="fold-list">
+            <summary>裝備製作</summary>
+            <div class="feature-list" id="craftingList"></div>
+          </details>
         </section>
         <section class="panel">
-          <h2>冒險任務</h2>
-          <div class="feature-list" id="questList"></div>
+          <details class="fold-list">
+            <summary>冒險任務</summary>
+            <div class="feature-list" id="questList"></div>
+          </details>
         </section>
         <section class="panel">
-          <h2>冒險成就</h2>
-          <div class="feature-list" id="achievementList"></div>
+          <details class="fold-list">
+            <summary>冒險成就</summary>
+            <div class="feature-list" id="achievementList"></div>
+          </details>
         </section>
       </div>
     </section>
