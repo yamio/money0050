@@ -323,7 +323,8 @@
         SAVE_VERSION, defaults, characters, statsFromStart, safeInt, isRecord,
         maps, itemDefinitions, itemIdByName, equipmentSlots, emptyEquipment,
         economyConfig, skillsById, questDefinitions, achievementDefinitions,
-        monsterDefinitions: monstersById, monsterAffixDefinitions
+        monsterDefinitions: monstersById, monsterAffixDefinitions,
+        monsterAffixRuleDefinitions: Object.fromEntries(monsterAffixRuleRows.map(row => [String(row.rank_id).trim(), row]))
       });
       const stateStore = window.TalesWeaverGameState.createStore(loadState());
       let state = stateStore.getState();
