@@ -84,17 +84,6 @@ function renderSkillTree(){
  const classList=$('classChoiceList'),summary=$('classMasterySummary'),tabs=$('skillBranchTabs'),nodesRoot=$('skillNodeList'),buildSummary=$('skillBuildSummary'),talentSummary=$('characterTalentSummary');
  if(!progress||!classSkillPanel)return;
  classList.replaceChildren();
- const recovery=progress.recovery;
- if(recovery){
-  const notice=document.createElement('div');notice.className='skill-note';notice.dataset.saveRecoveryNotice='true';
-  const title=document.createElement('strong');title.textContent='偵測到異常職業存檔，原始資料已保留。';
-  const reason=document.createElement('div');reason.textContent='原因：'+String(recovery.reason||'資料驗證未通過。');
-  const restore=document.createElement('button');restore.type='button';restore.dataset.saveRecovery='restore';restore.textContent='驗證並還原原始職業進度';
-  const discard=document.createElement('button');discard.type='button';discard.dataset.saveRecovery='discard';discard.textContent='放棄這份復原資料';
-  notice.append(title,reason,restore,discard);summary.replaceChildren(notice);
- }else{
-  summary.querySelector('[data-save-recovery-notice]')?.remove();
- }
  Object.values(skillTreeSystem.classes).filter(cls=>!progress.activeClassId||cls.id===progress.activeClassId).forEach(cls=>{
   const button=document.createElement('button');button.type='button';button.className='class-choice'+(progress.activeClassId===cls.id?' active':'');button.dataset.classId=cls.id;
   button.disabled=Boolean(progress.activeClassId);
@@ -157,6 +146,14 @@ function renderSkillTree(){
    }
    card.append(actions);nodesRoot.append(card);
   });
+ }
+ if(progress.recovery){
+  const notice=document.createElement('div');notice.className='skill-note';notice.dataset.saveRecoveryNotice='true';
+  const title=document.createElement('strong');title.textContent='偵測到異常職業存檔，原始資料已保留。';
+  const reason=document.createElement('div');reason.textContent='原因：'+String(progress.recovery.reason||'資料驗證未通過。');
+  const restore=document.createElement('button');restore.type='button';restore.dataset.saveRecovery='restore';restore.textContent='驗證並還原原始職業進度';
+  const discard=document.createElement('button');discard.type='button';discard.dataset.saveRecovery='discard';discard.textContent='放棄這份復原資料';
+  notice.append(title,reason,restore,discard);summary.append(notice);
  }
  const talent=progress.characterTalentProgress||{points:0};
  talentSummary.textContent='角色專屬天賦點：'+(Number(talent.points)||0)+'｜天賦點取得來源尚未定案，暫不開放投資。';
