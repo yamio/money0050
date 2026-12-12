@@ -14,6 +14,7 @@
     const classRows = Array.isArray(config.classes) ? config.classes : [];
     const nodeRows = Array.isArray(config.nodes) ? config.nodes : [];
     const talentRows = Array.isArray(config.talents) ? config.talents : [];
+    const masteryRows = Array.isArray(config.masteryProgression) ? config.masteryProgression : [];
     const characterIds = new Set(Array.isArray(config.characterIds) ? config.characterIds : []);
     const classes = Object.create(null), nodes = Object.create(null), talents = Object.create(null);
     const nodesByClass = Object.create(null), talentsByCharacter = Object.create(null);
@@ -33,6 +34,22 @@
       nodesByClass[id] = [];
     }
     if (Object.keys(classes).length !== 8) throw new Error('class_mastery.csv 必須定義 8 個職業');
+
+    if (masteryRows.length !== 100) throw new Error('class_mastery_progression.csv 必須包含 100 筆資料。');
+    const masteryProgression = Object.create(null);
+    let expectedMasteryCumulative = 0;
+    masteryRows.forEach((row, index) => {
+      const level = integer(row.mastery_level, -1);
+      const required = integer(row.exp_required, -1);
+      const cumulative = integer(row.cumulative_exp, -1);
+      if (level !== index + 1 || required < 0 || cumulative !== expectedMasteryCumulative ||
+          (level < 100 && required < 1) || (level === 100 && required !== 0)) {
+        throw new Error('class_mastery_progression.csv 資料錯誤：Lv.' + (index + 1));
+      }
+      masteryProgression[level] = Object.freeze({ expRequired: required, cumulativeExp: cumulative });
+      expectedMasteryCumulative += required;
+      if (!Number.isSafeInteger(expectedMasteryCumulative)) throw new Error('職業熟練度累積經驗超出安全整數範圍。');
+    });
 
     for (const row of nodeRows) {
       const id = String(row.node_id || '').trim();
@@ -182,8 +199,9 @@
     function validateClassProgress(classId, data) {
       if (!classes[classId] || !data || typeof data !== 'object' || Array.isArray(data)) return '職業進度格式無效：' + classId;
       const level = integer(data.masteryLevel, -1), exp = integer(data.masteryExp, -1), points = integer(data.skillPoints, -1);
-      if (level < 1 || level > classes[classId].masteryCap || exp < 0 || points < 0 ||
-          points + investedCost(classId, data.nodeRanks || {}) !== (level - 1) * classes[classId].skillPointsPerLevel) {
+      if (level < 1 || level > classes[classId].masteryCap || exp < 0 ||
+          (level === classes[classId].masteryCap ? exp !== 0 : exp >= masteryProgression[level].expRequired) ||
+          points < 0 || points + investedCost(classId, data.nodeRanks || {}) !== (level - 1) * classes[classId].skillPointsPerLevel) {
         return '職業熟練度或技能點總量不一致：' + classId;
       }
       const ranks = data.nodeRanks || {};
@@ -247,11 +265,47 @@
       return { ok: true, progress: next };
     }
 
+    function masteryExpRequired(level) {
+      if (!Number.isInteger(level) || level < 1 || level > 100) return 0;
+      return masteryProgression[level].expRequired;
+    }
+
+    function applyMasteryExperience(progress, classId, amount) {
+      if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
+      if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, reason: '熟練度經驗必須是正整數。' };
+      const next = cloneProgress(progress), data = next.classProgress[classId];
+      if (!data || data.masteryLevel >= classes[classId].masteryCap) {
+        return { ok: false, reason: '職業熟練度已達上限。' };
+      }
+      let remaining = amount, levelsGained = 0;
+      while (remaining > 0 && data.masteryLevel < classes[classId].masteryCap) {
+        const required = masteryExpRequired(data.masteryLevel);
+        const total = data.masteryExp + remaining;
+        if (total < required) {
+          data.masteryExp = total;
+          remaining = 0;
+        } else {
+          remaining = total - required;
+          data.masteryExp = 0;
+          data.masteryLevel += 1;
+          data.skillPoints += classes[classId].skillPointsPerLevel;
+          levelsGained += 1;
+        }
+      }
+      if (data.masteryLevel >= classes[classId].masteryCap) data.masteryExp = 0;
+      return {
+        ok: true, progress: next, expGained: amount, levelsGained,
+        masteryLevel: data.masteryLevel, masteryExp: data.masteryExp,
+        expRequired: masteryExpRequired(data.masteryLevel), skillPoints: data.skillPoints
+      };
+    }
+
     function grantMasteryLevel(progress, classId) {
       if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
       const next = cloneProgress(progress), data = next.classProgress[classId];
       if (data.masteryLevel >= classes[classId].masteryCap) return { ok: false, reason: '職業熟練度已達上限。' };
       data.masteryLevel += 1;
+      data.masteryExp = 0;
       data.skillPoints += classes[classId].skillPointsPerLevel;
       return { ok: true, progress: next, masteryLevel: data.masteryLevel, skillPoints: data.skillPoints };
     }
@@ -312,6 +366,7 @@
       classes: Object.freeze(classes), nodes: Object.freeze(nodes), talents: Object.freeze(talents),
       nodesByClass: Object.freeze(nodesByClass), talentsByCharacter: Object.freeze(talentsByCharacter),
       createProgress, normalizeProgress, validateProgress, validateClassProgress, setActiveClass, grantMasteryLevel,
+      masteryExpRequired, applyMasteryExperience, masteryProgression: Object.freeze(masteryProgression),
       canInvest, investNode, resetClassTree, investTalent, investedCost
     });
   }
