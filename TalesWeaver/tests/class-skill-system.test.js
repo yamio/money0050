@@ -11,6 +11,8 @@ assert.equal(Object.keys(system.skills).length,96);
 let p=tree.createProgress('boris','swordsman');
 assert.equal(system.select(p,{},0),null,'uninvested skills are not available');
 for(let i=0;i<9;i++)p=tree.grantMasteryLevel(p,'swordsman').progress;
+p=tree.investNode(p,'swordsman','sw_core_01').progress;
+p=tree.investNode(p,'swordsman','sw_core_02').progress;
 p=tree.investNode(p,'swordsman','sw_core_03').progress;
 let skill=system.select(p,{},0);
 assert.equal(skill.id,'cs_sw_core_03');
