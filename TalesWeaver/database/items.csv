@@ -70,3 +70,4 @@ gear_frost_boots,霜行長靴,腳部,以寒霜毛皮與冰晶製成的輕靴。,
 gear_ancient_staff,古代符文杖,武器,能引導古代符文能量的法杖。,90,0,999999,True,True,assets/gear-ancient-staff.png
 gear_rift_gauntlets,裂隙護手,手部,以裂隙核心穩定空間能量的護手。,145,0,999999,True,True,assets/gear-rift-gauntlets.png
 gear_dragon_circlet,終焉龍冠,頭部,以龍鱗與首領核心打造的終階頭冠。,260,0,999999,True,True,assets/gear-dragon-circlet.png
+basic_protection_seal,普通保護符,消耗品,強化失敗時防止裝備破壞，但不保證保留強化等級。,0,0,99,False,False,assets/item-protection-seal.png
