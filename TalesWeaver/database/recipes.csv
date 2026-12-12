@@ -6,3 +6,4 @@ frost_boots,gear_frost_boots,frost_pelt,6,ice_dust,8,ice_core,2,520,48
 ancient_staff,gear_ancient_staff,ancient_fragment,8,rune_stone,6,ancient_gear,4,850,60
 rift_gauntlets,gear_rift_gauntlets,rift_essence,8,chaos_crystal,6,void_core,3,1300,75
 dragon_circlet,gear_dragon_circlet,dragon_scale,10,end_rune,6,boss_core,3,2400,88
+basic_protection_seal,basic_protection_seal,seal_ink,2,ancient_fragment,1,boss_core,0,500,30
