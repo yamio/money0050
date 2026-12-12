@@ -374,6 +374,43 @@
           ? currentMonsterInstance.stats
           : foe;
       }
+      function monsterAffixEffect(foe, effectCode) {
+        if (!foe || foe.isBoss || !currentMonsterInstance || currentMonsterInstance.monsterId !== foe.id) return null;
+        for (const affixId of currentMonsterInstance.affixIds) {
+          const effect = monsterAffixEffectRows.find(row => row.affix_id === affixId && row.effect_code === effectCode);
+          if (effect) return effect;
+        }
+        return null;
+      }
+      function monsterRuntimeFlag(type) {
+        if (!currentMonsterInstance) return null;
+        return currentMonsterInstance.runtimeEffects.find(effect => effect && effect.type === type) || null;
+      }
+      function setMonsterRuntimeFlag(type, values = {}) {
+        if (!currentMonsterInstance) return;
+        const existing = monsterRuntimeFlag(type);
+        if (existing) Object.assign(existing, values);
+        else if (currentMonsterInstance.runtimeEffects.length < 20) currentMonsterInstance.runtimeEffects.push({ type, ...values });
+      }
+      function handlePlayerDefeat() {
+        if (currentHp > 0) return;
+        const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * economyConfig.recovery_fee_rate)));
+        state.gold -= recoveryFee;
+        currentHp = maxHp();
+        if (recoveryFee > 0) {
+          craftingNeedsRender = true;
+          pushLog('戰敗後支付 ' + recoveryFee + ' G 作為恢復費用。');
+        }
+        if (currentFoe.isBoss) {
+          state.bossPhase = enemyHp <= foeMaxHp(currentFoe) * .5 ? 2 : 1;
+        } else {
+          enemyHp = foeMaxHp(currentFoe);
+          state.bossPhase = 1;
+        }
+        state.bossTurn = 0; state.bossBleedTurns = 0;
+        pushLog(currentFoe.isBoss ? '你暫時撤退並恢復 HP；首領已受傷勢仍保留。' : '你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
+        if (!suppressLog) $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
+      }
       function foeMaxHp(foe = currentFoe) {
         return Math.max(1, Number(effectiveFoeStats(foe).hp) || Number(foe && foe.hp) || 1);
       }
@@ -485,6 +522,16 @@
         const seconds = ms / 1000;
         currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
         currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
+        const regen = monsterAffixEffect(currentFoe, 'proc_regen_per_second');
+        if (regen && enemyHp > 0) {
+          const rate = Math.max(0, Math.min(.05, Number(regen.effect_value) || 0));
+          const runtime = monsterRuntimeFlag('regen');
+          const carry = runtime && Number.isFinite(runtime.carry) ? runtime.carry : 0;
+          const total = carry + foeMaxHp() * rate * seconds;
+          const restored = Math.floor(total);
+          setMonsterRuntimeFlag('regen', { carry: total - restored });
+          if (restored > 0) enemyHp = Math.min(foeMaxHp(), enemyHp + restored);
+        }
       }
       function expNeeded() { return Progression.expRequired(state.level); }
       function attackInterval() {
@@ -822,7 +869,26 @@
           currentHp -= reflected;
           if (!suppressLog) pushLog('首領反擊，造成 ' + reflected + ' 點反射傷害。');
         }
+        const guard = monsterAffixEffect(foe, 'proc_guard_low_hp');
+        if (guard && enemyHp <= foeMaxHp(foe) * .3) {
+          damage = Math.max(1, Math.floor(damage * (1 - Math.min(.8, Math.max(0, Number(guard.effect_value) || 0)))));
+        }
         enemyHp -= damage;
+        const unyielding = monsterAffixEffect(foe, 'proc_survive_lethal');
+        if (enemyHp <= 0 && unyielding && !monsterRuntimeFlag('unyielding_used')) {
+          enemyHp = Math.max(1, Math.floor(foeMaxHp(foe) * Math.min(.5, Math.max(.01, Number(unyielding.effect_value) || .15))));
+          setMonsterRuntimeFlag('unyielding_used', { used: true });
+          pushLog('魔物「' + foe.name + '」觸發不屈效果，保留 ' + enemyHp + ' HP！');
+        }
+        const reflect = monsterAffixEffect(foe, 'proc_reflect');
+        if (reflect && damage > 0) {
+          const reflected = Math.max(0, Math.floor(damage * Math.min(.5, Math.max(0, Number(reflect.effect_value) || 0))));
+          if (reflected > 0) {
+            currentHp -= reflected;
+            if (!suppressLog) pushLog('魔物「' + foe.name + '」的荊棘甲反射 ' + reflected + ' 點傷害。');
+            handlePlayerDefeat();
+          }
+        }
         if (foe.isBoss && state.bossPhase === 1 && enemyHp <= foeMaxHp(foe) * ((foe.specialAbilities.enrage && foe.specialAbilities.enrage[0]) || .5)) {
           state.bossPhase = 2;
           pushLog('首領「' + foe.name + '」進入狂暴階段！攻擊力提升。');
@@ -872,8 +938,24 @@
           incoming = Number.isFinite(targetStats.matk) && targetStats.matk > 0
             ? CombatRules.incomingDamage(targetStats.matk, magicDefense())
             : CombatRules.incomingDamage(targetStats.atk, defense());
+          const firstStrike = monsterAffixEffect(target, 'proc_first_strike');
+          if (firstStrike && !monsterRuntimeFlag('first_strike_used')) {
+            incoming = Math.max(1, Math.floor(incoming * (1 + Math.min(2, Math.max(0, Number(firstStrike.effect_value) || 0)))));
+            setMonsterRuntimeFlag('first_strike_used', { used: true });
+            if (!suppressLog) pushLog('魔物「' + target.name + '」發動先制重擊！');
+          }
         }
         currentHp -= incoming;
+        if (!target.isBoss) {
+          const lifesteal = monsterAffixEffect(target, 'proc_lifesteal');
+          if (lifesteal && incoming > 0 && enemyHp > 0) {
+            const healed = Math.floor(incoming * Math.min(.5, Math.max(0, Number(lifesteal.effect_value) || 0)));
+            if (healed > 0) {
+              enemyHp = Math.min(foeMaxHp(target), enemyHp + healed);
+              if (!suppressLog) pushLog('魔物「' + target.name + '」吸取生命，恢復 ' + healed + ' HP。');
+            }
+          }
+        }
         if (target.isBoss && target.specialAbilities && target.specialAbilities.drain) {
           const drainRate = Math.max(0, Math.min(.2, target.specialAbilities.drain[0]));
           const healed = Math.floor(target.hp * drainRate);
@@ -882,25 +964,7 @@
             if (!suppressLog) pushLog('首領吸收能量，恢復 ' + healed + ' HP。');
           }
         }
-        if (currentHp <= 0) {
-          const recoveryFee = Math.min(state.gold, Math.max(Math.ceil(state.level * .5), Math.floor(state.gold * economyConfig.recovery_fee_rate)));
-          state.gold -= recoveryFee;
-          currentHp = maxHp();
-          if (recoveryFee > 0) {
-            craftingNeedsRender = true;
-            pushLog('戰敗後支付 ' + recoveryFee + ' G 作為恢復費用。');
-          }
-          if (currentFoe.isBoss) {
-            // 首領戰保留已造成的傷害，避免死亡後首領完全重置而形成無法通關的循環。
-            state.bossPhase = enemyHp <= foeMaxHp(currentFoe) * .5 ? 2 : 1;
-          } else {
-            enemyHp = foeMaxHp(currentFoe);
-            state.bossPhase = 1;
-          }
-          state.bossTurn = 0; state.bossBleedTurns = 0;
-          pushLog(currentFoe.isBoss ? '你暫時撤退並恢復 HP；首領已受傷勢仍保留。' : '你在戰鬥中暫時退開，整理好狀態後再次迎戰。');
-          if (!suppressLog) $('battleStatus').textContent = '稍作休息後，你重新回到戰場。';
-        }
+        handlePlayerDefeat();
       }
       function performSelectedSkill(showFeedback) {
         let retaliationTarget = currentFoe;
