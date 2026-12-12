@@ -127,6 +127,13 @@ assert.match(uiControllerSource, /investClassNode\(node\.id\)/, 'investment butt
 assert.match(uiControllerSource, /classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,/, 'UI controller must receive the reset callback');
 assert.match(uiControllerSource, /else if\(target\.dataset\.skillReset\)resetClassTree\(\)/, 'reset button must invoke the injected reset callback directly');
 assert.doesNotMatch(uiControllerSource, /h\.resetClassTree\(\)/, 'reset button must not call a callback absent from the event-handler object');
+assert.match(uiControllerSource, /restoreClassProgress,discardClassRecovery/, 'UI controller must receive both recovery callbacks');
+assert.match(uiControllerSource, /data-save-recovery-notice/, 'skill UI must display preserved save recovery information');
+assert.match(uiControllerSource, /data\.dataset\.saveRecovery==='restore'/, 'recovery restore control must invoke the validated restore callback');
+assert.match(uiControllerSource, /data\.dataset\.saveRecovery==='discard'/, 'recovery discard control must invoke the discard callback');
+assert.match(mainSource, /skillTreeSystem\.restoreRecovery\(current, state\.character\)/, 'main must validate original progress before restoring it');
+assert.match(mainSource, /skillTreeSystem\.discardRecovery\(current\)/, 'main must use the recovery discard API');
+
 assert.doesNotMatch(uiControllerSource, /target\.dataset\.nodeInvest/, 'investment must not depend on the removed delegated click handler');
 assert.match(uiControllerSource, /function createSkillDetail\(/, 'skill tree must provide expandable detailed descriptions for every node');
 assert.match(uiControllerSource, /dataset\.skillDetail=node\.id/, 'every skill node must expose a details control');
