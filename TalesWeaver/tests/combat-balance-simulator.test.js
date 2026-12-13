@@ -28,6 +28,17 @@ const CombatRules=TalesWeaverCombatRules;
 const TARGET_LEVELS=[96,110,129,144,159,174,189,200];
 const GEAR_SETS=[{quality:'rare',upgrade:5},{quality:'epic',upgrade:15},{quality:'mythic',upgrade:30}];
 const CLASS_STATS={swordsman:{stab:2,hack:1},guardian:{stab:1,hack:1,def:1},berserker:{stab:2,hack:1},duelist:{stab:2,hack:1},martial_artist:{stab:2,hack:1},scout:{stab:1,hack:1,dex:1},elementalist:{int:3},cleric:{int:2,mr:1}};
+function diminishingPoints(value){
+ const x=Math.max(0,num(value));
+ return x<=100?x:x<=250?100+(x-100)*.7:x<=450?205+(x-250)*.45:295+(x-450)*.25;
+}
+function allocationFor(classId,mode){
+ const magical=['elementalist','cleric'].includes(classId);
+ if(mode==='offense')return magical?{int:3}:{stab:2,hack:1};
+ if(mode==='balanced')return magical?{int:2,mr:1}:{stab:1,hack:1,def:1};
+ if(mode==='survival')return magical?{int:1,mr:2}:{stab:1,hack:1,def:2};
+ return CLASS_STATS[classId]||{};
+}
 function seeded(seed){let x=(seed>>>0)||1;return()=>{x=(x+0x6D2B79F5)|0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function num(v,f=0){const n=Number(v);return Number.isFinite(n)?n:f;}
 function buildProgress(characterId,classId,branch,characterLevel=200){
@@ -99,10 +110,10 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class'}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
- const allocation=CLASS_STATS[classId]||{},points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+amount;assigned+=amount;});
+ const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+diminishingPoints(amount);assigned+=amount;});
  Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const gear=gearFor(level,gearSet,random,stats);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
@@ -127,8 +138,8 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  function status(type){const x=playerStatuses[type];return x&&x.remaining>0?x.magnitude:0;}
  function attackPower(){return Math.max(1,(6+level*2+(stats.stab+stats.hack)*2+num(character.bonus)+bonus('atk'))*(1-status('weaken_atk')));}
  function magicPower(scaling=4){return(8+level*2+stats.int*scaling+bonus('matk'))*(1-status('weaken_atk'));}
- function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3)+bonus('def'))*(1-status('weaken_def'))));}
- function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3)+bonus('mdef'))*(1-status('weaken_def'))));}
+ function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3))*(1-status('weaken_def'))));}
+ function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3))*(1-status('weaken_def'))));}
  function interval(){const haste=Math.min(.7,(stats.agi+stats.dex*.5)*.015+Math.max(0,bonus('attackSpeedPct')));return Math.max(850,2500*(1-haste)*(1+status('slow')));}
  function finishDamage(raw){
   let damage=Math.max(0,Math.floor(raw));runtime.hitCount++;
@@ -293,11 +304,12 @@ for(let mi=0;mi<maps.length;mi++){
  const low=Math.max(1,num(map.min_level,1)),high=Math.max(low,num(map.max_level,low)),level=Math.floor((low+high)/2);
  for(let trial=0;trial<100;trial++){
   const target=pool[trial%pool.length],ci=(mi*100+trial)%classes.length,cls=classes[ci],character=characters[ci%characters.length],branch=trial%2?'a':'b';
-  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial,disableSkills:true};
+  const allocationMode=['offense','balanced','survival'][trial%3];
+  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial,disableSkills:true,allocationMode};
   const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
   const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
   const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
-  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,classId:cls.class_id,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed});
+  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,classId:cls.class_id,allocationMode,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed});
  }
 }
 const pct=(values,p)=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]||0;};
@@ -306,7 +318,7 @@ console.log('REGIONAL NORMAL-ATTACK 100x summary: '+JSON.stringify(maps.map(map=
  return{map:map.map_id,name:map.name||map.map_id,n:g.length,exactKills:exact.length,deaths,deathRate:Number((deaths/g.length*100).toFixed(1)),medianSec:ttk.length?Number((pct(ttk,.5)/1000).toFixed(1)):null,p90Sec:ttk.length?Number((pct(ttk,.9)/1000).toFixed(1)):null,maxExactSec:ttk.length?Number((Math.max(...ttk)/1000).toFixed(1)):null,notKilled:g.filter(r=>!r.exact).length};
 })));
 console.log('REGIONAL NORMAL-ATTACK total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length}));
-console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,15).map(r=>({map:r.mapId,target:r.targetId,class:r.classId,level:r.level,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))));
+console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,15).map(r=>({map:r.mapId,target:r.targetId,class:r.classId,build:r.allocationMode,level:r.level,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))));
 
 
 
