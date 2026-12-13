@@ -566,7 +566,7 @@ console.log('LEVEL-MATCHED REGIONAL TOTAL: '+JSON.stringify({encounters:levelMat
 
 // IsPin-focused cross-check: preserve all three playable weapon/type rows rather than
 // collapsing characters by character_id. Cross each IsPin type with all 8 classes,
-// 3 allocation profiles, 10 seeds, 12 regional monsters and both gear tiers.
+// 3 allocation profiles, 10 seeds, 18 regional monsters across three maps and both gear tiers.
 const ispinVariants=characterRows.filter(r=>r.character_id==='ispin');
 assert.equal(ispinVariants.length,3,'IsPin audit must include all three weapon/type configurations');
 const ispinResults=[];
@@ -574,14 +574,14 @@ for(const mapId of ['crystalcave','emberwastes']){
  const map=maps.find(m=>m.map_id===mapId);
  const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
  for(const target of pool)for(const gearSet of [{quality:'rare',upgrade:5},{quality:'epic',upgrade:15}])for(const character of ispinVariants)for(const cls of classes)for(const allocationMode of ['offense','balanced','survival'])for(let trial=0;trial<10;trial++){
-  const seed=202612190000+['crystalcave','emberwastes'].indexOf(mapId)*100000000+pool.indexOf(target)*1000000+['rare','epic'].indexOf(gearSet.quality)*100000+ispinVariants.indexOf(character)*10000+classes.indexOf(cls)*1000+['offense','balanced','survival'].indexOf(allocationMode)*100+trial;
+  const seed=202612190000+['crystalcave','emberwastes','frostvalley'].indexOf(mapId)*100000000+pool.indexOf(target)*1000000+['rare','epic'].indexOf(gearSet.quality)*100000+ispinVariants.indexOf(character)*10000+classes.indexOf(cls)*1000+['offense','balanced','survival'].indexOf(allocationMode)*100+trial;
   const scenario={classId:cls.class_id,character,level:num(target.level),branch:trial%2?'a':'b',gearSet,target,mapLevel:num(map.min_level),seed,allocationMode,potionStock:5,potionRestore:.35,mpPotionStock:0,spPotionStock:0};
   const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
   ispinResults.push({mapId,targetId:target.monster_id,targetLevel:num(target.level),characterType:character.type,classId:cls.class_id,allocationMode,gear:gearSet.quality+'+'+gearSet.upgrade,trial,ttkMs:offense.ttkMs,exact:offense.ttkMs!==null,died:survival.died,killed:survival.killed,hpPotions:survival.hpPotionsUsed});
  }
 }
 const ispinSummary=[];
-for(const mapId of ['crystalcave','emberwastes'])for(const character of ispinVariants)for(const gear of ['rare+5','epic+15'])for(const allocationMode of ['offense','balanced','survival']){
+for(const mapId of ['crystalcave','emberwastes','frostvalley'])for(const character of ispinVariants)for(const gear of ['rare+5','epic+15'])for(const allocationMode of ['offense','balanced','survival']){
  const g=ispinResults.filter(r=>r.mapId===mapId&&r.characterType===character.type&&r.gear===gear&&r.allocationMode===allocationMode),exact=g.filter(r=>r.exact);
  ispinSummary.push({map:mapId,characterType:character.type,gear,build:allocationMode,n:g.length,exact:exact.length,notKilled:g.length-exact.length,deaths:g.filter(r=>r.died).length,medianSec:exact.length?Number((levelMatchedPct(exact.map(r=>r.ttkMs),.5)/1000).toFixed(1)):null,p90Sec:exact.length?Number((levelMatchedPct(exact.map(r=>r.ttkMs),.9)/1000).toFixed(1)):null,meanHpPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/Math.max(1,g.length)).toFixed(2))});
 }
