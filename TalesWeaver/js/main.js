@@ -390,7 +390,7 @@
         combatMetricKeys.forEach(key=>{state[bucket][key]=safeInt(state[bucket][key],0,0,Number.MAX_SAFE_INTEGER);});
       }
       function recordCombatMetric(key,amount){
-        if(!combatMetricKeys.includes(key))return;
+        if(!combatMetricKeys.includes(key)||(currentFoe&&currentFoe.isBoss))return;
         const value=safeInt(Math.floor(Number(amount)||0),0,0,Number.MAX_SAFE_INTEGER);
         if(!value)return;
         const targetKey=String(state.combatEncounterSerial||0)+'|'+String(state.map||'')+'|'+String(currentFoe&&currentFoe.id||'');
