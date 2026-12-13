@@ -523,7 +523,7 @@
           const current = state.skillProgressByCharacter && state.skillProgressByCharacter[state.character];
           const classId = current && current.activeClassId;
           if (!classId) return 0;
-          const result = skillTreeSystem.applyMasteryExperience(current, classId, amount);
+          const result = skillTreeSystem.applyMasteryExperience(current, classId, amount, state.level);
           if (!result.ok) return 0;
           state.skillProgressByCharacter[state.character] = result.progress;
           if (result.levelsGained > 0) {
