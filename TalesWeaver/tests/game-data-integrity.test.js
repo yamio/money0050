@@ -115,6 +115,9 @@ assert.match(mainSource, /healPercent: Math.max/, 'main must load potion healing
 assert.match(uiControllerSource, /btn\.dataset\.action=item\.potionType\?'use-potion'/, 'inventory must allow HP, MP and SP potions to be used');
 assert.match(mainSource,/afterAction: autoUsePotions/,'combat action completion must trigger automatic potion checks');
 assert.match(mainSource,/potionSettings/,'potion thresholds must persist in save data');
+assert.match(mainSource,/townTravelButton/,'towns must expose an explicit safe-hub entry/exit action');
+assert.match(mainSource,/if\(state\.inTown\)\{toast\('城鎮內無法戰鬥/,'manual combat must be blocked while in town');
+assert.match(uiControllerSource,/state\.inTown \? '安全城鎮：'/,'town UI must distinguish safe hubs from nearby settlements');
 assert.match(mainSource,/towns: townRows/,'shop system must load town definitions');
 assert.match(shopControllerSource, /data-shop-category/, 'NPC shop must expose category tab controls');
 assert.match(shopControllerSource, /MATERIAL_CATEGORIES=\['魔物素材','植物素材','礦物素材','魔力素材','遺跡素材','首領素材'\]/, 'material buyer must provide all explicit material categories');
