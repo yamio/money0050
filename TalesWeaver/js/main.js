@@ -941,7 +941,9 @@
           if (!result.ok) { toast(result.reason); return; }
           state.skillProgressByCharacter[state.character] = result.progress;
           const node = skillTreeSystem.nodes[nodeId];
-          pushLog((result.enabled ? '啟用' : '停用') + '被動技能：' + (node ? node.name : nodeId) + '。');
+          const passiveName=node?node.name:nodeId;
+          pushLog((result.enabled ? '啟用' : '停用') + '被動技能：' + passiveName + '。');
+          toast((result.enabled ? '已啟動：' : '已停用：') + passiveName);
           save(); render(); uiController.renderSkillTree();
         },
         moveBuildSkill: (skillId, direction) => {
