@@ -133,7 +133,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
- const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0;
+ const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0,enemyAttackCalls=0,enemySuccessfulHits=0;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
  const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
  const playerStatuses={};
@@ -184,7 +184,8 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   return total;
  }
  function enemyAttack(){
-  if(boss){
+  enemyAttackCalls++;
+  if(boss){enemySuccessfulHits++;
    bossTurn++;const enrage=abilities.enrage&&enemyHp<=enemyMaxHp*abilities.enrage[0]?(abilities.enrage[1]||1.3):1;
    const heavy=abilities.heavy||[1.65,3],heavyEvery=Math.max(1,Math.floor(heavy[1]||3)),isHeavy=bossTurn%heavyEvery===0;
    if(isHeavy)bleedTurns=Math.max(bleedTurns,Math.floor((abilities.bleed||[3,.025])[0]||3));
@@ -197,6 +198,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   }else{
    const accuracy=CombatRules.enemyAccuracy(enemyStats.dex,stats.agi,enemyStats.accuracyPct);
    if(CombatRules.hit(accuracy,random())){
+    enemySuccessfulHits++;
     const armorPen=num(enemyStats.armorPenPct),damageMultiplier=1+Math.max(0,num(enemyStats.damagePct)),critical=CombatRules.hit(CombatRules.enemyCriticalChance(enemyStats.critPct),random());
     let incoming=CombatRules.incomingDamage(enemyStats.matk>0?enemyStats.matk:enemyStats.atk,enemyStats.matk>0?magicDefense():defense(),armorPen,damageMultiplier,critical?1.5:1);incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
     if(effectValue('proc_first_strike')>0&&!runtime.firstStrike){incoming=Math.max(1,Math.floor(incoming*(1+Math.min(2,effectValue('proc_first_strike')))));runtime.firstStrike=true;}
@@ -263,7 +265,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,enemyAttackCalls,enemySuccessfulHits,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -539,6 +541,30 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
   console.log('HIGH LEVEL MDEF GROWTH SUMMARY '+model+': '+JSON.stringify({groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((s,r)=>s+r.hpPotionsUsed,0),physicalDamage:group.reduce((s,r)=>s+r.physicalDamage,0),magicDamage:group.reduce((s,r)=>s+r.magicDamage,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
   console.log('HIGH LEVEL MDEF BY CLASS '+model+': '+JSON.stringify(group));
  }
+
+// Turn-by-turn pressure diagnosis for Lv.160-200 on the merged HP+DEF baseline.
+// 8 classes x 3 levels x 100 sequential encounters; same potion stock, gear, seeds and balanced allocation.
+const turnPressureResults=[];
+for(let ci=0;ci<classes.length;ci++){
+ const cls=classes[ci],character=characters[ci%characters.length];
+ for(const level of [160,180,200]){
+  const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+  const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+  let hp=null,mp=null,sp=null,hpPotions=50,attempts=0,kills=0,deaths=0,stalled=false;
+  let turns=0,outgoing=0,physical=0,magic=0,enemyCalls=0,enemyHits=0,skills=0,chains=0,potions=0;
+  for(let attempt=0;attempt<100;attempt++){
+   const target=normalPool[(attempt+ci+level)%normalPool.length];
+   const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612190000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B'});
+   attempts++;turns+=result.turns;outgoing+=result.damageDone;physical+=result.receivedPhysicalDamage;magic+=result.receivedMagicDamage;
+   enemyCalls+=result.enemyAttackCalls;enemyHits+=result.enemySuccessfulHits;skills+=result.skillUses;chains+=result.chainUses;potions+=result.hpPotionsUsed;
+   hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+   if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+  }
+  turnPressureResults.push({classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),stalled,avgTurnsPerEncounter:Number((turns/Math.max(1,attempts)).toFixed(2)),avgPlayerDamagePerTurn:Number((outgoing/Math.max(1,turns)).toFixed(2)),avgEnemyAttackAttemptsPerTurn:Number((enemyCalls/Math.max(1,turns)).toFixed(3)),avgEnemyHitsPerTurn:Number((enemyHits/Math.max(1,turns)).toFixed(3)),avgIncomingPhysicalPerTurn:Number((physical/Math.max(1,turns)).toFixed(2)),avgIncomingMagicPerTurn:Number((magic/Math.max(1,turns)).toFixed(2)),avgSkillUsesPerEncounter:Number((skills/Math.max(1,attempts)).toFixed(2)),avgChainUsesPerEncounter:Number((chains/Math.max(1,attempts)).toFixed(2)),hpPotionsUsed:potions});
+ }
+}
+console.log('TURN PRESSURE DIAGNOSTIC SUMMARY: '+JSON.stringify({groups:turnPressureResults.length,attempts:turnPressureResults.reduce((s,r)=>s+r.attempts,0),deaths:turnPressureResults.reduce((s,r)=>s+r.deaths,0),stalledGroups:turnPressureResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+console.log('TURN PRESSURE DIAGNOSTIC BY CLASS: '+JSON.stringify(turnPressureResults));
 
  assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
