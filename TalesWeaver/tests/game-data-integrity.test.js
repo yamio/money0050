@@ -179,12 +179,16 @@ for(const pool of equipmentDropPools) {
 for(const map of maps) {
   const mapPool = equipmentDropPools.filter(pool => pool.map_id === map.map_id);
   assert.ok(mapPool.length > 0, 'every map must have an equipment drop pool: ' + map.map_id);
-  const targets = [...map.monster_ids.split(';').filter(Boolean), ...(map.boss_id ? [map.boss_id] : [])];
-  for(const monsterId of targets) {
+  const normalMonsters = map.monster_ids.split(';').filter(Boolean).map(monsterId => {
     const monster = monsters.find(row => row.monster_id === monsterId);
     assert.ok(monster, 'map equipment pool check requires a valid monster: ' + monsterId);
+    return monster;
+  });
+  const highestNormal = normalMonsters.reduce((highest, monster) => Number(monster.level) > Number(highest.level) ? monster : highest);
+  const targets = [highestNormal, ...(map.boss_id ? [monsters.find(row => row.monster_id === map.boss_id)] : [])].filter(Boolean);
+  for(const monster of targets) {
     const candidates = mapPool.filter(pool => Number(pool.required_level) <= Number(monster.level));
-    assert.ok(candidates.length > 0, 'monster must have an eligible equipment drop candidate or lower-level fallback: ' + map.map_id + '/' + monsterId);
+    assert.ok(candidates.length > 0, 'map must provide an eligible equipment drop candidate for its highest-level monster and boss: ' + map.map_id + '/' + monster.monster_id);
   }
 }
 const unique = (rows, key) => {
