@@ -190,7 +190,7 @@ function renderSkillTree(){
    if(node.type==='passive'&&rank>0){
     const enabled=Boolean(build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id));
     const togglePassive=document.createElement('button');togglePassive.type='button';togglePassive.dataset.buildPassive=node.id;
-    togglePassive.textContent=enabled?'OFF':'ON';
+    togglePassive.textContent=enabled?'ON':'OFF';
     togglePassive.classList.toggle('active',enabled);
     togglePassive.setAttribute('aria-pressed',String(enabled));
     togglePassive.title=enabled?'目前配置已啟用；點擊可停用':'目前配置尚未啟用；點擊可啟用';
