@@ -396,7 +396,7 @@
         const targetKey=String(state.combatEncounterSerial||0)+'|'+String(state.map||'')+'|'+String(currentFoe&&currentFoe.id||'');
         if(state.currentCombatTargetKey!==targetKey){resetCurrentCombatStats();state.currentCombatTargetKey=targetKey;}
         state.combatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.combatStats[key]+value);
-        state.currentCombatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.currentCombatStats[key]+value);if(key==='damageDealt')state.combatStats.dpsDamageDealt=Math.min(Number.MAX_SAFE_INTEGER,state.combatStats.dpsDamageDealt+value);
+        state.currentCombatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.currentCombatStats[key]+value);if(key==='damageDealt'){state.combatStats.dpsDamageDealt=Math.min(Number.MAX_SAFE_INTEGER,state.combatStats.dpsDamageDealt+value);state.currentCombatStats.dpsDamageDealt=Math.min(Number.MAX_SAFE_INTEGER,state.currentCombatStats.dpsDamageDealt+value);}
       }
       function resetCurrentCombatStats(){state.currentCombatStats=Object.fromEntries(combatMetricKeys.map(key=>[key,0]));}
       function recordCombatReward(values={}){Object.entries(values).forEach(([key,value])=>{if(combatMetricKeys.includes(key))recordCombatMetric(key,value);});}
