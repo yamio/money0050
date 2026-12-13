@@ -151,6 +151,7 @@
             stats,
             weapon: safeInt(saved.weapon, defaults.weapon, 0, economyConfig.weapon_upgrade_cap),
             potions: savedPotionCount,
+            potionSettings: (() => { const p=isRecord(saved.potionSettings)?saved.potionSettings:{}; const norm=(key,enabled,threshold)=>({enabled:typeof p[key]?.enabled==='boolean'?p[key].enabled:enabled,threshold:safeInt(p[key]?.threshold,threshold,1,99)}); return {hp:norm('hp',true,50),mp:norm('mp',true,30),sp:norm('sp',true,30)}; })(),
             map: map.id,
             skill: Object.prototype.hasOwnProperty.call(skillsById, saved.skill) ? saved.skill : defaults.skill,
             autoBattle: typeof saved.autoBattle === 'boolean' ? saved.autoBattle : defaults.autoBattle,
