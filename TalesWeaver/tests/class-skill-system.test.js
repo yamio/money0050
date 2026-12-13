@@ -26,7 +26,7 @@ assert.equal(system.selectChain(p,parentNode.skillId,{},0),null,'custom Build ca
 chainBuild.activeSkills.push(chainNode.skillId);
 assert.equal(system.selectChain(p,parentNode.skillId,{},0).nodeId,chainNode.id,'custom Build can enable its chain skill');
 p=tree.createProgress('boris','swordsman');
-for(let i=0;i<9;i++)p=tree.grantMasteryLevel(p,'swordsman').progress;
+for(let i=0;i<9;i++)p=tree.grantMasteryLevel(p,'swordsman',10).progress;
 p=tree.investNode(p,'swordsman','sw_core_01').progress;
 p=tree.investNode(p,'swordsman','sw_core_02').progress;
 p=tree.investNode(p,'swordsman','sw_core_03').progress;
@@ -42,7 +42,7 @@ assert.equal(system.select(p,{},0).id,skill.id,'configured Build rotation allows
 const cooldowns=system.commit(skill,{},0);
 assert.equal(system.select(p,cooldowns,1),null,'cooldown blocks repeated use when no other skill is unlocked');
 assert.equal(system.select(p,cooldowns,2).id,'cs_sw_core_03','skill becomes available at its ready turn');
-for(let i=0;i<31;i++)p=tree.grantMasteryLevel(p,'swordsman').progress;
+for(let i=0;i<31;i++)p=tree.grantMasteryLevel(p,'swordsman',50).progress;
 p=tree.investNode(p,'swordsman','sw_core_03').progress;
 skill=system.select(p,{},0);
 assert.equal(skill.rank,2);
