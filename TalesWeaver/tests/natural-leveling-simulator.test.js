@@ -13,6 +13,7 @@ require('../js/systems/equipment-affix-effect-system.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),csv=TalesWeaverData.parseCSV;
 const rows=name=>csv(read(name));
+TalesWeaverProgression.loadTable(rows('level_progression.csv'));
 const classes=rows('class_mastery.csv'),nodes=rows('skill_tree.csv'),talents=rows('character_talents.csv');
 const mastery=rows('class_mastery_progression.csv'),talentProgression=rows('character_talent_progression.csv');
 const characterRows=rows('characters.csv'),characters=[...new Map(characterRows.map(r=>[r.character_id,r])).values()];
