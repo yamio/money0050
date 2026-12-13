@@ -308,7 +308,7 @@ function naturalGearDrop(map,foe,kills,level,loadout,random){
 }
 function runNaturalJourney(character,classId,seedIndex){
  const random=seeded(610000+seedIndex*7919+classId.length*97),branch='a';
- let level=1,exp=0,masteryExp=0,gold=50,hp=null,mp=null,sp=null,hpPotions=5,kills=0,deaths=0,attempts=0,usedPotions=0,notKilled=0,streak=0,maxStreak=0,elapsedMs=0,totalExp=0,totalGoldFees=0,stalled=false;
+ let level=1,exp=0,masteryExp=0,gold=50,hp=null,mp=null,sp=null,hpPotions=5,kills=0,deaths=0,attempts=0,usedPotions=0,notKilled=0,streak=0,maxStreak=0,elapsedMs=0,totalExp=0,totalGoldFees=0,totalRecoveryFees=0,stalled=false;
  const loadout={},mapStats={},levelEvents=[],loot=[];const maxAttempts=12000;let currentFoe=null,shopTrips=0,potionsPurchased=0,potionCosts=0;
  while(level<60&&attempts<maxAttempts){
   const map=naturalMap(level);if(!map){stalled=true;break;}
