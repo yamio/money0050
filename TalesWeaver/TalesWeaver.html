@@ -350,7 +350,7 @@
 
     <section class="layout">
       <div class="left-col">
-        <details class="panel fold-list">
+        <details class="panel fold-list" open>
           <summary>角色狀態</summary>
           <div class="hero"><div class="avatar" id="avatar"><img id="characterImage" src="assets/portrait-boris.jpg" alt="波里斯"></div><div><div class="hero-name" id="heroName">波里斯</div><div class="hero-class" id="heroClass">冒險者 · Lv. 1</div></div></div>
           <div class="bars">
@@ -359,6 +359,9 @@
             <div><div class="bar-head"><span>魔法 MP</span><span id="mpText">60 / 60</span></div><div class="bar"><i id="mpFill" style="width:100%"></i></div></div>
           </div>
           <div class="status-badges" id="playerStatusBadges" aria-label="角色異常狀態"></div>
+          <details class="fold-list stat-details">
+            <summary>基本素質與戰鬥數值</summary>
+            <div class="fold-content">
           <div class="stats">
             <div class="stat"><span>STAB</span><span class="stat-value"><b id="stabValue">3</b><button type="button" class="stat-allocate" data-stat="stab" aria-label="增加 1 點 STAB" title="投入 1 點 STAB">＋</button></span></div>
             <div class="stat"><span>HACK</span><span class="stat-value"><b id="hackValue">4</b><button type="button" class="stat-allocate" data-stat="hack" aria-label="增加 1 點 HACK" title="投入 1 點 HACK">＋</button></span></div>
@@ -373,6 +376,8 @@
             <div class="stat"><span>MDEF</span><b id="mdefValue">1</b></div>
             <div class="stat"><span>ATK</span><b id="atkValue">18</b></div>
           </div><div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
+            </div>
+          </details>
         </details>
         <details class="panel fold-list" id="classSkillPanel">
           <summary>職業&技能樹</summary>
