@@ -113,7 +113,7 @@ assert.match(shopControllerSource, /EQUIPMENT_STAT_LABELS/, 'weapon merchant mus
 assert.match(shopControllerSource, /npc.id==='general_merchant'/, 'general merchant must use potion-only category tabs');
 assert.match(mainSource, /healPercent: Math.max/, 'main must load potion healing percentages');
 assert.match(uiControllerSource, /btn\.dataset\.action=item\.potionType\?'use-potion'/, 'inventory must allow HP, MP and SP potions to be used');
-assert.match(mainSource,/afterAction: autoUsePotions/,'combat action completion must trigger automatic potion checks');
+assert.match(mainSource,/beforeRetaliation: autoUsePotions/,'combat action completion must trigger automatic potion checks');
 assert.match(mainSource,/potionSettings/,'potion thresholds must persist in save data');
 assert.match(mainSource,/townTravelButton/,'towns must expose an explicit safe-hub entry/exit action');
 assert.match(mainSource,/if\(state\.inTown\)\{toast\('城鎮內無法戰鬥/,'manual combat must be blocked while in town');
