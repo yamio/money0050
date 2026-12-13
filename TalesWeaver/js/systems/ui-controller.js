@@ -195,11 +195,6 @@ function renderSkillTree(){
     togglePassive.classList.toggle('active',enabled);
     togglePassive.setAttribute('aria-pressed',String(enabled));
     togglePassive.title=enabled?'目前配置已啟用；點擊可停用':'目前配置尚未啟用；點擊可啟用';
-    togglePassive.addEventListener('click',event=>{
-     event.preventDefault();event.stopPropagation();
-     if(typeof passiveToggleHandler==='function')passiveToggleHandler(node.id);
-     else toast('被動配置尚未完成初始化，請重新整理頁面。');
-    });
     actions.append(togglePassive);
    }
    if(skill&&rank>0){
