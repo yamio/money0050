@@ -23,7 +23,7 @@ assert.match(uiControllerSource,/data-inventory-sort/,'inventory must expose sor
 assert.match(uiControllerSource,/equipment-comparison/,'inventory gear entries must compare stats against equipped gear');
 assert.match(uiControllerSource,/achievement-progress-bar/,'achievements must display progress bars');
 assert.match(uiControllerSource,/questLocationLabel/,'targeted quests must display their destination map');
-assert.match(uiControllerSource,/目前 Build 生效加成/,'Build summary must show active passive and talent bonuses');
+assert.match(uiControllerSource,/實際生效的額外加成/,'Build summary must show active passive and talent bonuses');
 assert.match(uiControllerSource,/renderStatusBadges/,'battle UI must render player and enemy status badges');
 assert.match(uiControllerSource,/getEnemyStatusEffects/,'battle UI must receive active enemy status effects');
 assert.match(shopControllerSource,/shop-equipment-comparison/,'merchant equipment cards must preview base stat differences');
