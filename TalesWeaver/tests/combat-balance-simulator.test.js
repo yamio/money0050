@@ -342,47 +342,52 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
 
 
 
-// 連續作戰耐久測試：每職業 1,800 次戰鬥嘗試，HP 與紅色藥水跨戰鬥保留。
- // 選用 Lv.200、Epic +15、平衡配點，在永劫天塔輪替普通魔物，每擊殺 99 隻後挑戰一次首領。
+// 連續作戰耐久測試：每 20 等一個級距（Lv.20～200），每個職業、每個級距各 100 次戰鬥嘗試。
+ // 每組測試獨立配置 50 瓶紅色藥水；HP/MP/SP 與剩餘藥水在該組 100 次嘗試間延續。
+ // 裝備維持 Epic +15、平衡配點；依角色等級選擇對應地圖與魔物。
  // 死亡依遊戲規則回滿 HP、保留藥水與 MP/SP，並重試同一隻重置 HP 的魔物。
- const continuousMap=maps.find(m=>m.map_id==='eternal_spire');
- assert.ok(continuousMap,'continuous endurance test requires eternal_spire map');
- const continuousNormalPool=String(continuousMap.monster_ids).split(';').map(id=>monsterById[id]).filter(Boolean);
- const continuousBoss=monsterById[continuousMap.boss_id];
- assert.ok(continuousNormalPool.length&&continuousBoss,'continuous endurance test requires normal monsters and its boss');
+ const enduranceLevels=Array.from({length:10},(_,i)=>(i+1)*20);
  const redPotion=rows('items.csv').find(item=>item.item_id==='health_potion');
  assert.ok(redPotion,'continuous test requires the configured red health potion');
  assert.equal(num(redPotion.restore_percent),35,'red health potion must restore 35% of maximum HP');
  const redPotionRestore=num(redPotion.restore_percent)/100;
  const continuousResults=[];
  for(let ci=0;ci<classes.length;ci++){
-  const cls=classes[ci],character=characters[ci%characters.length],level=200;
-  let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0;
-  for(let attempt=0;attempt<1800;attempt++){
-   const target=(kills>0&&kills%100===99)?continuousBoss:continuousNormalPool[(kills+ci)%continuousNormalPool.length];
-   const result=simulate({
-    classId:cls.class_id,character,level,branch:kills%2?'a':'b',
-    gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(continuousMap.min_level),
-    seed:202612130000+ci*100000+attempt,potionStock:50,potionRestore:redPotionRestore,
-    initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
-    mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
-   });
-   completedAttempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;
-   hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
-   if(result.died){
-    deaths++;currentStreak=0;hp=result.maxHp; // 死亡後回滿 HP，紅色藥水不補充；同一隻魔物下次重新挑戰。
-   }else if(result.killed){
-    kills++;currentStreak++;maxStreak=Math.max(maxStreak,currentStreak);hp=result.finalHp;
-   }else{
-    stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該職業連戰，避免跳過存活中的魔物。
+  const cls=classes[ci],character=characters[ci%characters.length];
+  for(const level of enduranceLevels){
+   const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level)
+    .sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+   assert.ok(map,'continuous endurance test requires a map for Lv.'+level);
+   const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+   const boss=monsterById[map.boss_id];
+   assert.ok(normalPool.length&&boss,'continuous endurance test requires normal monsters and a boss at Lv.'+level);
+   let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0;
+   for(let attempt=0;attempt<100;attempt++){
+    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length];
+    const result=simulate({
+     classId:cls.class_id,character,level,branch:kills%2?'a':'b',
+     gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
+     seed:202612130000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
+     initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
+     mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
+    });
+    completedAttempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;
+    hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+    if(result.died){
+     deaths++;currentStreak=0;hp=result.maxHp; // 死亡後回滿 HP，紅色藥水不補充；同一隻魔物下次重新挑戰。
+    }else if(result.killed){
+     kills++;currentStreak++;maxStreak=Math.max(maxStreak,currentStreak);hp=result.finalHp;
+    }else{
+     stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
+    }
    }
+   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
   }
-  continuousResults.push({classId:cls.class_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
  }
- console.log('CONTINUOUS 1800-FIGHT TEST (50 red potions, 35% max HP, HP <= 50%): '+JSON.stringify(continuousResults));
- console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledClasses:continuousResults.filter(r=>r.stalled).map(r=>r.classId)}));
- assert.equal(continuousResults.length,classes.length,'continuous test must cover all eight classes');
- assert.ok(continuousResults.every(r=>r.attempts<=1800&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'continuous test must conserve the shared 50-potion inventory');
+ console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
+ console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+ assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
+ assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
 
  assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
