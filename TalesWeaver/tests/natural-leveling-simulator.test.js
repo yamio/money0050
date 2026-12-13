@@ -308,28 +308,33 @@ function naturalGearDrop(map,foe,kills,level,loadout,random){
 function runNaturalJourney(character,classId,seedIndex){
  const random=seeded(610000+seedIndex*7919+classId.length*97),branch='a';
  let level=1,exp=0,masteryExp=0,gold=50,hp=null,mp=null,sp=null,hpPotions=5,kills=0,deaths=0,attempts=0,usedPotions=0,notKilled=0,streak=0,maxStreak=0,elapsedMs=0,totalExp=0,totalGoldFees=0,stalled=false;
- const loadout={},mapStats={},levelEvents=[],loot=[];const maxAttempts=12000;
+ const loadout={},mapStats={},levelEvents=[],loot=[];const maxAttempts=12000;let currentFoe=null,shopTrips=0,potionsPurchased=0,potionCosts=0;
  while(level<60&&attempts<maxAttempts){
   const map=naturalMap(level);if(!map){stalled=true;break;}
+  if(hpPotions===0){
+   const npcs=rows('npcs.csv'),stock=rows('shop_inventory.csv');
+   const merchant=npcs.find(n=>n.town_id===map.town_id&&n.role==='merchant'&&stock.some(x=>x.npc_id===n.npc_id&&x.item_id==='health_potion'&&num(x.required_level)<=level));
+   if(merchant&&gold>=25){const quantity=Math.min(5,Math.floor(gold/25));gold-=quantity*25;hpPotions+=quantity;potionsPurchased+=quantity;potionCosts+=quantity*25;shopTrips++;}
+  }
   const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);if(!pool.length){stalled=true;break;}
-  const foe=pool[Math.floor(random()*pool.length)],masteryLevel=naturalMasteryLevel(masteryExp),gearSet={quality:'natural',upgrade:0,loadout};
+  const foe=currentFoe||pool[Math.floor(random()*pool.length)];currentFoe=foe;const masteryLevel=naturalMasteryLevel(masteryExp),gearSet={quality:'natural',upgrade:0,loadout};
   const result=simulate({classId,character,level,branch,gearSet,target:foe,mapLevel:num(map.min_level),seed:Math.floor(random()*0x7fffffff),potionStock:hpPotions,potionRestore:.35,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',masteryLevel,naturalProgressMode:true});
   attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
   const bucket=mapStats[map.map_id]||(mapStats[map.map_id]={map:map.name,attempts:0,kills:0,deaths:0,ttk:[],potions:0,exp:0});
   bucket.attempts++;bucket.potions+=result.hpPotionsUsed;
-  if(result.died){deaths++;bucket.deaths++;const fee=Math.min(gold,Math.ceil(gold*.015));gold-=fee;totalRecoveryFees+=fee;hp=result.maxHp;streak=0;}
+  if(result.died){deaths++;bucket.deaths++;const fee=Math.min(gold,Math.max(Math.ceil(level*.5),Math.floor(gold*.015)));gold-=fee;totalRecoveryFees+=fee;hp=result.maxHp;streak=0;}
   else if(result.killed){
    kills++;bucket.kills++;streak++;maxStreak=Math.max(maxStreak,streak);hp=result.finalHp;
    const rate=TalesWeaverProgression.expMultiplier(level,num(foe.level)),award=Math.floor(num(foe.exp)*rate);totalExp+=award;bucket.exp+=award;exp+=award;masteryExp+=award>0?Math.max(1,Math.floor(award*.05)):0;
    const before=level;if(level<60&&exp>=TalesWeaverProgression.expRequired(level)){exp-=TalesWeaverProgression.expRequired(level);level++;hp=null;}
    if(level>before)levelEvents.push({level,kills,totalExp});
-   const drop=naturalGearDrop(map,foe,kills,level,loadout,random);if(drop)loot.push({...drop,atLevel:level});
-   const gross=Math.floor((num(foe.gold_min)+num(foe.gold_max))/2),fee=Math.ceil(gross*.20);gold+=Math.max(0,gross-fee);totalGoldFees+=fee;
+   const drop=naturalGearDrop(map,foe,kills,level,loadout,random);if(drop)loot.push({...drop,atLevel:level});currentFoe=null;
+   const gross=Math.floor(num(foe.gold_min)+(num(foe.gold_max)-num(foe.gold_min))*random()),fee=Math.ceil(gross*.20);gold+=Math.max(0,gross-fee);totalGoldFees+=fee;
    bucket.ttk.push(result.ttkMs===null?result.elapsedMs:result.ttkMs);
   }else{notKilled++;stalled=true;break;}
  }
  const mapRows=Object.entries(mapStats).map(([mapId,v])=>{const sorted=v.ttk.slice().sort((a,b)=>a-b);return{mapId,...v,medianTtkSec:sorted.length?Number((sorted[Math.floor(sorted.length/2)]/1000).toFixed(1)):null,p90TtkSec:sorted.length?Number((sorted[Math.floor(sorted.length*.9)]/1000).toFixed(1)):null};});
- return{character:character.name,classId,weaponType:character.type,level,exp,masteryLevel:naturalMasteryLevel(masteryExp),masteryExp,gold,hpPotions,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),usedPotions,maxConsecutiveKills:maxStreak,notKilled,stalled:stalled||level<60,elapsedMinutes:Number((elapsedMs/60000).toFixed(1)),totalExp,totalGoldFees,totalRecoveryFees,loadout,loot,levelEvents,maps:mapRows};
+ return{character:character.name,classId,weaponType:character.type,level,exp,masteryLevel:naturalMasteryLevel(masteryExp),masteryExp,gold,hpPotions,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),usedPotions,maxConsecutiveKills:maxStreak,notKilled,stalled:stalled||level<60,elapsedMinutes:Number((elapsedMs/60000).toFixed(1)),totalExp,totalGoldFees,totalRecoveryFees,shopTrips,potionsPurchased,potionCosts,loadout,loot,levelEvents,maps:mapRows};
 }
 const ispinNatural=characterRows.filter(r=>r.character_id==='ispin'),naturalJourneys=[];
 for(const cls of classes)for(const row of ispinNatural)naturalJourneys.push(runNaturalJourney(row,cls.class_id,naturalJourneys.length));
