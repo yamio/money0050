@@ -253,14 +253,23 @@
         dropWeight: Math.max(0, Number(row.drop_weight) || 0)
       }));
       const equipmentPoolItemIds = new Set(equipmentDropPools.map(pool => pool.itemId));
-      if (equipmentDropPools.length !== equipmentRows.length || equipmentPoolItemIds.size !== equipmentRows.length ||
+      const equipmentPoolPairs = new Set();
+      let hasDuplicateEquipmentPoolPair = false;
+      equipmentDropPools.forEach(pool => {
+        const pair = pool.mapId + ':' + pool.itemId;
+        if (equipmentPoolPairs.has(pair)) hasDuplicateEquipmentPoolPair = true;
+        equipmentPoolPairs.add(pair);
+      });
+      if (equipmentPoolItemIds.size !== equipmentRows.length ||
+          equipmentRows.some(row => !equipmentPoolItemIds.has(row.itemId)) ||
+          hasDuplicateEquipmentPoolPair ||
           equipmentDropPools.some(pool => {
             const item = itemDefinitions[pool.itemId], map = maps.find(entry => entry.id === pool.mapId);
             return !pool.itemId || !item || !item.equipSlot || !map || pool.requiredLevel !== item.requiredLevel ||
               pool.requiredLevel < 1 || pool.requiredLevel > 200 || pool.dropWeight <= 0 ||
               pool.requiredLevel < map.minLevel - 9 || pool.requiredLevel > map.maxLevel;
           })) {
-        throw new Error('equipment_drop_pools.csv 必須為全部裝備提供唯一且有效的地圖掉落配置');
+        throw new Error('equipment_drop_pools.csv 必須讓每件裝備至少有一筆有效配置，且地圖／裝備組合不可重複');
       }
       const craftingRecipes = recipeRows.map(row => {
         const ingredients = {};
