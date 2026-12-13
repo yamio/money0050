@@ -514,6 +514,32 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
   console.log('HIGH LEVEL ENDURANCE BY CLASS '+profile+': '+JSON.stringify(group));
  }
 
+ // Isolate the marginal effect of high-level MDEF growth on top of the merged HP+physical DEF curves.
+ // B = current merged HP+physical DEF; D = same plus level-scaled MDEF.
+ const highLevelMdefResults=[];
+ for(const defenseGrowthModel of ['B','D']){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci],character=characters[ci%characters.length];
+   for(const level of [160,180,200]){
+    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+    let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0,magicDamage=0;
+    for(let attempt=0;attempt<100;attempt++){
+     const target=normalPool[(attempt+ci+level)%normalPool.length];
+     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612180000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel});
+     attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;physicalDamage+=result.receivedPhysicalDamage;magicDamage+=result.receivedMagicDamage;
+     if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+    }
+    highLevelMdefResults.push({model:defenseGrowthModel,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,magicDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+   }
+  }
+ }
+ for(const model of ['B','D']){
+  const group=highLevelMdefResults.filter(r=>r.model===model),attempts=group.reduce((s,r)=>s+r.attempts,0),deaths=group.reduce((s,r)=>s+r.deaths,0);
+  console.log('HIGH LEVEL MDEF GROWTH SUMMARY '+model+': '+JSON.stringify({groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((s,r)=>s+r.hpPotionsUsed,0),physicalDamage:group.reduce((s,r)=>s+r.physicalDamage,0),magicDamage:group.reduce((s,r)=>s+r.magicDamage,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+  console.log('HIGH LEVEL MDEF BY CLASS '+model+': '+JSON.stringify(group));
+ }
+
  assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
