@@ -287,7 +287,7 @@ function renderGame(){
         renderStatusBadges($('playerStatusBadges'),state.playerStatusEffects||[],'player');
         renderStatusBadges($('enemyStatusBadges'),getEnemyStatusEffects()||[],'enemy');
         renderCombatStats();
-        $('locationName').textContent = map.name;
+        $('locationName').textContent = map.name + (map.townName ? '｜' + map.townName : '');
         $('enemyName').textContent = currentFoe.name;
         $('enemyLevel').textContent = (currentFoe.isBoss ? '階段 ' + state.bossPhase + ' · ' : 'Lv. ') + (currentFoe.isBoss ? '' : currentFoe.level + ' · ') + 'HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
         const affixDisplay = monsterAffixDisplayData();
