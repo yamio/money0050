@@ -124,11 +124,10 @@ function enemyRetaliatesAction(target) {
         }
         const affixDefense=triggerEquipmentAffixes('on_damage_taken',{foe:target,damage:incoming});incoming=Math.max(0,Math.floor(incoming*(1-(Number(affixDefense.damageReduction)||0))));
         setCurrentHp(getCurrentHp() - incoming);
-        if (!getSuppressLog()) {
-          const isMagicAttack = !target.isBoss && Number(effectiveFoeStats(target).matk) > 0;
-          setBattleStatus((target.isBoss ? '首領「' + target.name + '」' : '魔物「' + target.name + '」') +
-            (critical ? ' 發動暴擊，' : ' ') + '對你造成 ' + incoming + ' 點' + (isMagicAttack ? '魔法' : '物理') + '傷害。');
-        }
+        // 即時戰鬥狀態不受戰鬥紀錄抑制影響，確保自動戰鬥時仍顯示最新承傷。
+        const isMagicAttack = !target.isBoss && Number(effectiveFoeStats(target).matk) > 0;
+        setBattleStatus((target.isBoss ? '首領「' + target.name + '」' : '魔物「' + target.name + '」') +
+          (critical ? ' 發動暴擊，' : ' ') + '對你造成 ' + incoming + ' 點' + (isMagicAttack ? '魔法' : '物理') + '傷害。');
         if (!target.isBoss && getCurrentHp() > 0) {
           const poison = monsterAffixEffect(target, 'proc_poison');
           if (poison && Math.random() < Math.max(0, Math.min(.75, Number(poison.effect_value) || 0))) applyPlayerStatus('poison', 5000, .01);
