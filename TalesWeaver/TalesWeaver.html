@@ -397,6 +397,13 @@
               <label>戰鬥技能模式<span>依職業 Build 自動施放</span></label>
               <select id="skillSelect" aria-label="職業技能自動施放模式" hidden><option value="class_auto">職業技能自動施放</option></select>
             </div>
+            <div class="subtitle" style="margin-top:10px;font-weight:700">自動使用恢復藥水</div>
+            <div class="settings potion-settings">
+              <label><span><input id="autoHpPotionEnabled" type="checkbox"> HP 低於門檻時使用</span><input id="autoHpPotionThreshold" type="number" min="1" max="99" value="50"> %</label>
+              <label><span><input id="autoMpPotionEnabled" type="checkbox"> MP 低於門檻時使用</span><input id="autoMpPotionThreshold" type="number" min="1" max="99" value="30"> %</label>
+              <label><span><input id="autoSpPotionEnabled" type="checkbox"> SP 低於門檻時使用</span><input id="autoSpPotionThreshold" type="number" min="1" max="99" value="30"> %</label>
+            </div>
+            <div class="subtitle">每種資源每次戰鬥行動最多自動使用 1 瓶；優先使用恢復量較小的藥水。設定會隨存檔保留。</div>
             <div class="subtitle" style="margin-top:9px">每次升級獲得 3 點素質點數。</div>
             <div class="actions"><button id="exportSaveButton" type="button">匯出存檔</button><button id="importSaveButton" type="button">匯入存檔</button></div>
             <input id="importSaveInput" type="file" accept="application/json,.json" hidden>
@@ -489,36 +496,36 @@
   <div class="toast" id="toast" role="status"></div>
 
  
-   <script src="./js/data-loader.js?v=20261213-46" defer></script>
-   <script src="./js/combat-rules.js?v=20261213-46" defer></script>
-   <script src="./js/core/utils.js?v=20261213-46" defer></script>
-   <script src="./js/core/game-state.js?v=20261213-46" defer></script>
-   <script src="./js/core/save-manager.js?v=20261213-46" defer></script>
-   <script src="./js/core/save-validator.js?v=20261213-46" defer></script>
-   <script src="./js/core/save-normalizer.js?v=20261213-46" defer></script>
-   <script src="./js/systems/progression-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/skill-tree-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/skill-effect-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/class-skill-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/monster-affix-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/monster-instance.js?v=20261213-46" defer></script>
-   <script src="./js/systems/monster-runtime-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/reward-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/crafting-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/world-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/character-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/equipment-controller.js?v=20261213-46" defer></script>
-   <script src="./js/systems/equipment-affix-effect-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/equipment-affix-target-status-system.js?v=20261213-53" defer></script>
-   <script src="./js/systems/equipment-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/shop-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/quest-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/achievement-system.js?v=20261213-46" defer></script>
-   <script src="./js/systems/combat-system.js?v=20261213-53" defer></script>
-   <script src="./js/systems/shop-controller.js?v=20261213-53" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261213-49" defer></script>
-   <script src="./js/data/boss-abilities.js?v=20261213-46" defer></script>
-   <script src="./js/main.js?v=20261213-53" defer></script>
+   <script src="./js/data-loader.js?v=20261213-54" defer></script>
+   <script src="./js/combat-rules.js?v=20261213-54" defer></script>
+   <script src="./js/core/utils.js?v=20261213-54" defer></script>
+   <script src="./js/core/game-state.js?v=20261213-54" defer></script>
+   <script src="./js/core/save-manager.js?v=20261213-54" defer></script>
+   <script src="./js/core/save-validator.js?v=20261213-54" defer></script>
+   <script src="./js/core/save-normalizer.js?v=20261213-54" defer></script>
+   <script src="./js/systems/progression-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/skill-tree-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/skill-effect-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/class-skill-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/monster-affix-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/monster-instance.js?v=20261213-54" defer></script>
+   <script src="./js/systems/monster-runtime-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/reward-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/crafting-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/world-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/character-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/equipment-controller.js?v=20261213-54" defer></script>
+   <script src="./js/systems/equipment-affix-effect-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/equipment-affix-target-status-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/equipment-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/shop-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/quest-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/achievement-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/combat-system.js?v=20261213-54" defer></script>
+   <script src="./js/systems/shop-controller.js?v=20261213-54" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261213-54" defer></script>
+   <script src="./js/data/boss-abilities.js?v=20261213-54" defer></script>
+   <script src="./js/main.js?v=20261213-54" defer></script>
 
 </body>
 </html>
