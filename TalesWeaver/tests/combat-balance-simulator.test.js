@@ -284,6 +284,30 @@ console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>(
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=results.filter(r=>r.targetType===type&&r.gearQuality===quality);console.log('Survival '+type+' '+quality+': '+group.filter(r=>r.survivalDied).length+'/'+group.length+' deaths; median turns '+group.map(r=>r.survivalTurns).sort((a,b)=>a-b)[Math.floor(group.length/2)]+'; median HP potions '+group.map(r=>r.survivalHpPotionsUsed).sort((a,b)=>a-b)[Math.floor(group.length/2)]);}
 console.log('Slowest TTK scenarios: '+JSON.stringify(results.slice().sort((a,b)=>b.estimatedTtkMs-a.estimatedTtkMs).slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetId,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,affixes:r.affixIds}))));
 for(const cls of classes){const group=results.filter(r=>r.classId===cls.class_id),slow=group.filter(r=>outliers.includes(r));if(slow.length)console.log('TTK outliers '+cls.class_id+': '+slow.length+'/'+group.length+'; slowest '+(Math.max(...slow.map(r=>r.estimatedTtkMs))/1000).toFixed(1)+'s');}
+
+// 每張地圖 100 次區域遭遇抽樣：從該地圖配置的一般魔物與首領中抽樣，輪替職業與技能分支。
+const regionalResults=[];
+for(let mi=0;mi<maps.length;mi++){
+ const map=maps[mi],ids=String(map.monster_ids||'').split(';').filter(Boolean),pool=ids.map(id=>monsterById[id]).filter(Boolean);
+ const regionalBoss=monsterById[map.boss_id];if(regionalBoss)pool.push(regionalBoss);
+ assert.ok(pool.length>0,'regional map has no encounter pool: '+map.map_id);
+ const low=Math.max(1,num(map.min_level,1)),high=Math.max(low,num(map.max_level,low)),level=Math.floor((low+high)/2);
+ for(let trial=0;trial<100;trial++){
+  const target=pool[trial%pool.length],ci=(mi*100+trial)%classes.length,cls=classes[ci],character=characters[ci%characters.length],branch=trial%2?'a':'b';
+  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial};
+  const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
+  const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
+  const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
+  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()==='BOSS'?'BOSS':'普通',classId:cls.class_id,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed});
+ }
+}
+const pct=(values,p)=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]||0;};
+console.log('REGIONAL 100x summary: '+JSON.stringify(maps.map(map=>{
+ const g=regionalResults.filter(r=>r.mapId===map.map_id),ttk=g.map(r=>r.ttkMs),deaths=g.filter(r=>r.died).length;
+ return{map:map.map_id,name:map.name||map.map_id,n:g.length,deaths,deathRate:Number((deaths/g.length*100).toFixed(1)),medianSec:Number((pct(ttk,.5)/1000).toFixed(1)),p90Sec:Number((pct(ttk,.9)/1000).toFixed(1)),maxSec:Number((Math.max(...ttk)/1000).toFixed(1)),over15m:ttk.filter(v=>v>900000).length,notKilled:g.filter(r=>!r.exact).length};
+}))));
+console.log('REGIONAL total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length}));
+
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
 assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters must be defeated within the simulation turn cap');
