@@ -591,13 +591,6 @@ function bindEvents(){
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
-  const skillNodeRoot=document.getElementById('skillNodeList');
-  if(skillNodeRoot)skillNodeRoot.addEventListener('click',event=>{
-   const button=event.target.closest('button[data-build-passive]');
-   if(!button||!skillNodeRoot.contains(button))return;
-   event.preventDefault();event.stopPropagation();
-   h.toggleBuildPassive(button.dataset.buildPassive);
-  });
   const skillNavLink=document.querySelector('.skill-nav-link');
   if(skillNavLink)skillNavLink.addEventListener('click',event=>{event.preventDefault();classSkillPanel.open=true;classSkillPanel.scrollIntoView({behavior:'smooth',block:'start'});});
  document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
@@ -618,6 +611,7 @@ function bindGameEvents(h){
   else if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)resetClassTree();
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
+  else if(target.dataset.buildPassive)h.toggleBuildPassive(target.dataset.buildPassive);
   else if(target.dataset.buildSelect)h.switchBuild(target.dataset.buildSelect);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
