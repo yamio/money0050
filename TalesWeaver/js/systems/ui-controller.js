@@ -237,14 +237,43 @@ function renderStatusBadges(root,effects,kind){
  });
  if(!root.children.length){const empty=document.createElement('span');empty.className='status-empty';empty.textContent='無異常狀態';root.append(empty);}
 }
+let combatStatTabsBound=false;
 function renderCombatStats(){
  const stats=getCombatStats()||{},current=stats.current||{},total=stats.total||{};
- const format=value=>Math.max(0,Number(value)||0).toLocaleString('zh-TW');
- ['damageDealt','damageTaken','healing'].forEach(key=>{
-  const currentNode=$('combatCurrent-'+key),totalNode=$('combatTotal-'+key);
-  if(currentNode)currentNode.textContent=format(current[key]);
-  if(totalNode)totalNode.textContent=format(total[key]);
- });
+ const number=value=>Math.max(0,Number(value)||0);
+ const format=value=>Math.floor(number(value)).toLocaleString('zh-TW');
+ const rate=(value,ms)=>ms>0?Math.round(number(value)/(number(ms)/60000)):0;
+ const dps=(value,ms)=>ms>0?(number(value)/(number(ms)/1000)).toFixed(1):'0';
+ const duration=ms=>{const seconds=Math.floor(number(ms)/1000),hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),remain=seconds%60;return hours>0?hours+':'+String(minutes).padStart(2,'0')+':'+String(remain).padStart(2,'0'):String(minutes).padStart(2,'0')+':'+String(remain).padStart(2,'0');};
+ const set=(id,value)=>{const node=$(id);if(node)node.textContent=value;};
+ const fill=(prefix,data)=>{
+  const net=number(data.goldEarned)-number(data.goldFees),time=number(data.combatTimeMs);
+  set(prefix+'-damageDealt',format(data.damageDealt));
+  set(prefix+'-damageTaken',format(data.damageTaken));
+  set(prefix+'-healing',format(data.healing));
+  set(prefix+'-time',duration(time));
+  set(prefix+'-dps',dps(data.damageDealt,time));
+  set(prefix+'-goldEarned',format(data.goldEarned)+' G');
+  set(prefix+'-goldFees',format(data.goldFees)+' G');
+  set(prefix+'-netGold',format(net)+' G');
+  set(prefix+'-expGained',format(data.expGained));
+  set(prefix+'-lootItems',format(data.lootItems)+' 件');
+  set(prefix+'-kills',format(data.kills));
+  set(prefix+'-potionsUsed',format(data.potionsUsed));
+  set(prefix+'-goldPerMinute',format(rate(net,time))+' G/min');
+  set(prefix+'-expPerMinute',format(rate(data.expGained,time))+' EXP/min');
+  set(prefix+'-averageKillTime',number(data.kills)>0?duration(time/number(data.kills)):'00:00');
+ };
+ fill('combatCurrent',current);
+ fill('combatTotal',total);
+ if(!combatStatTabsBound){
+  document.querySelectorAll('[data-combat-tab]').forEach(button=>button.addEventListener('click',()=>{
+   const selected=button.getAttribute('data-combat-tab');
+   document.querySelectorAll('[data-combat-tab]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',active?'true':'false');});
+   document.querySelectorAll('[data-combat-panel]').forEach(panel=>{panel.hidden=panel.getAttribute('data-combat-panel')!==selected;});
+  }));
+  combatStatTabsBound=true;
+ }
 }
 function renderGame(){
  const currentFoe=getCurrentFoe(),enemyHp=getEnemyHp(),currentHp=getCurrentHp(),currentSp=getCurrentSp(),currentMp=getCurrentMp();
