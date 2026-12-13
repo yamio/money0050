@@ -16,6 +16,8 @@ const rows=name=>csv(read(name));
 const classes=rows('class_mastery.csv'),nodes=rows('skill_tree.csv'),talents=rows('character_talents.csv');
 const mastery=rows('class_mastery_progression.csv'),talentProgression=rows('character_talent_progression.csv');
 const characterRows=rows('characters.csv'),characters=[...new Map(characterRows.map(r=>[r.character_id,r])).values()];
+const ispinVariants=characterRows.filter(r=>r.character_id==='ispin');
+assert.equal(ispinVariants.length,3,'IsPin endurance audit must include all three weapon/type configurations');
 const tree=TalesWeaverSkillTreeSystem.create({classes,nodes,talents,masteryProgression:mastery,talentProgression,characterIds:characters.map(r=>r.character_id)});
 const skillEffects=rows('skill_effects.csv'),skillEffectSystem=TalesWeaverSkillEffectSystem.create({effects:skillEffects,skillTreeSystem:tree});
 const classSkills=rows('class_skills.csv'),classSkillSystem=TalesWeaverClassSkillSystem.create({skills:classSkills,skillTreeSystem:tree});
@@ -356,14 +358,16 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  // 裝備維持 Epic +15、平衡配點；依角色等級選擇對應地圖與魔物。
  // 死亡依遊戲規則回滿 HP、保留藥水與 MP/SP，並重試同一隻重置 HP 的魔物。
  const enduranceLevels=Array.from({length:10},(_,i)=>(i+1)*20);
+ const continuousLevels=[20,40,50,54,60,80,100,120,140,160,180,200];
  const redPotion=rows('items.csv').find(item=>item.item_id==='health_potion');
  assert.ok(redPotion,'continuous test requires the configured red health potion');
  assert.equal(num(redPotion.restore_percent),35,'red health potion must restore 35% of maximum HP');
  const redPotionRestore=num(redPotion.restore_percent)/100;
  const continuousResults=[];
  for(let ci=0;ci<classes.length;ci++){
-  const cls=classes[ci],character=characters[ci%characters.length];
-  for(const level of enduranceLevels){
+  const cls=classes[ci];
+  for(const character of ispinVariants){
+  for(const level of continuousLevels){
    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level)
     .sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
    assert.ok(map,'continuous endurance test requires a map for Lv.'+level);
@@ -376,7 +380,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     const result=simulate({
      classId:cls.class_id,character,level,branch:kills%2?'a':'b',
      gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
-     seed:202612130000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
+     seed:202612130000+ci*1000000+ispinVariants.indexOf(character)*100000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
      initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
      mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
     });
@@ -390,11 +394,12 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
     }
    }
-   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+   continuousResults.push({classId:cls.class_id,characterType:character.type,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
   }
  }
- console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
- console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+ }
+ console.log('ISPIN CROSS-CLASS CONTINUOUS CHECKPOINT TEST (12 levels; 3 weapon types x 8 classes; 100 attempts per class/type/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
+ console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,characterTypes:ispinVariants.map(r=>r.type),levels:continuousLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
  // HP growth curve comparison: A=current linear; B=segmented acceleration; C=smooth power acceleration.
  // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
  const hpCurveResults=[];
@@ -487,7 +492,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
 
 
 
- assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
+ assert.equal(continuousResults.length,classes.length*ispinVariants.length*continuousLevels.length,'continuous test must cover all IsPin weapon types, eight classes and all checkpoints');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
 
@@ -567,8 +572,7 @@ console.log('LEVEL-MATCHED REGIONAL TOTAL: '+JSON.stringify({encounters:levelMat
 // IsPin-focused cross-check: preserve all three playable weapon/type rows rather than
 // collapsing characters by character_id. Cross each IsPin type with all 8 classes,
 // 3 allocation profiles, 10 seeds, 18 regional monsters across three maps and both gear tiers.
-const ispinVariants=characterRows.filter(r=>r.character_id==='ispin');
-assert.equal(ispinVariants.length,3,'IsPin audit must include all three weapon/type configurations');
+// Reuse the three IsPin weapon/type rows declared above for the cross-class endurance audit.
 const ispinResults=[];
 for(const mapId of ['crystalcave','emberwastes','frostvalley']){
  const map=maps.find(m=>m.map_id===mapId);
