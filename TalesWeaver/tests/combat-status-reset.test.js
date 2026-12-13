@@ -15,7 +15,7 @@ assert.deepEqual(statuses.getActive(first),[],'changing targets must clear the p
 statuses.apply(second,[{type:'stun',duration:1,magnitude:0}]);
 assert.equal(statuses.tick(second,1000).skipTurn,true,'stun must suppress the target action');
 
-let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0;
+let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0,defeatCalls=0;
 const foe={id:'stunned_foe',name:'暈眩測試魔物',isBoss:false,stats:{atk:1,def:0,agi:0},specialAbilities:{}};
 const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
 targetStatuses.apply(foe,[{type:'stun',duration:2,magnitude:0}]);
@@ -30,7 +30,7 @@ combat=TalesWeaverCombatSystem.create({
  effectiveFoeStats:()=>({atk:1}),CombatRules:{},equipmentBonuses:()=>({}),defense:()=>0,magicDefense:()=>0,maxHp:()=>100,
  monsterAffixEffect:()=>null,monsterEffectValue:()=>0,monsterRuntimeFlag:()=>false,monsterFlagValue:()=>0,
  triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,tryMonsterSplit:()=>false,
- currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},safeInt:(v,d)=>Number.isSafeInteger(v)?v:d,
+ currentMonsterRewardGold:()=>0,defeatEnemy:()=>{defeatCalls++;return 0;},handlePlayerDefeat:()=>{},safeInt:(v,d)=>Number.isSafeInteger(v)?v:d,
  getCurrentMonsterInstance:()=>null,getPlayerDefeatedThisAction:()=>false,playerStatusMagnitude:()=>0,
  getCurrentSp:()=>0,setCurrentSp:()=>{},getCurrentMp:()=>0,setCurrentMp:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>1000,
@@ -44,7 +44,19 @@ assert.equal(retaliationCalls,1,'the enemy response should be evaluated once');
 assert.equal(bonusCalls,1,'the bonus-attack phase should be reached but suppressed by stun');
 assert.equal(strikeCalls,1,'the player should still perform their own attack');
 assert.equal(currentHp,100,'a stunned monster must not damage the player');
+
 assert.equal(targetStatuses.getActive(foe).length,1,'stun duration should tick once for the whole response, not once per bonus hit');
+
+// A damage-over-time status must resolve inside the real enemy-response path.
+// A lethal burn must defeat the monster before it can retaliate and clear its transient statuses.
+targetStatuses.clear(foe);
+targetStatuses.apply(foe,[{type:'burn_dot',duration:2,magnitude:.5}]);
+enemyHp=20;defeatCalls=0;retaliationCalls=0;bonusCalls=0;
+combat.enemyRetaliates(foe);
+assert.equal(enemyHp,0,'lethal damage-over-time must reduce monster HP to zero');
+assert.equal(defeatCalls,1,'lethal damage-over-time must invoke the normal monster defeat/reward path');
+assert.deepEqual(targetStatuses.getActive(foe),[],'lethal damage-over-time must clear the defeated monster statuses');
+assert.equal(currentHp,100,'a monster defeated by damage-over-time must not retaliate');
 
 const root=path.resolve(__dirname,'..');
 const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
