@@ -12,7 +12,7 @@
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, stats: { ...defaults.stats }, combatStats: { ...(defaults.combatStats || {}) }, currentCombatStats: { ...(defaults.currentCombatStats || {}) }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
+      return { ...defaults, potionSettings: JSON.parse(JSON.stringify(defaults.potionSettings || {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}})), stats: { ...defaults.stats }, combatStats: { ...(defaults.combatStats || {}) }, currentCombatStats: { ...(defaults.currentCombatStats || {}) }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
     }
 
     function normalizeCombatStats(value) {
