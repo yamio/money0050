@@ -34,6 +34,8 @@ function allocationFor(classId,mode){
  const magical=['elementalist','cleric'].includes(classId);
  if(mode==='offense')return magical?{int:3}:{stab:2,hack:1};
  if(mode==='balanced')return magical?{int:2,mr:1}:{stab:1,hack:1,def:1};
+ if(mode==='magic_def_mr')return magical?{int:2,mr:1,def:1}:{stab:1,hack:1,def:1};
+ if(mode==='magic_def_only')return magical?{int:2,def:1}:{stab:1,hack:1,def:1};
  if(mode==='survival')return magical?{int:1,mr:2}:{stab:1,hack:1,def:2};
  return CLASS_STATS[classId]||{};
 }
@@ -133,7 +135,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
- const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0,enemyAttackCalls=0,enemySuccessfulHits=0;
+ const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0,enemyAttackCalls=0,enemySuccessfulHits=0,physicalHits=0,magicHits=0;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
  const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
  const playerStatuses={};
@@ -185,7 +187,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  }
  function enemyAttack(){
   enemyAttackCalls++;
-  if(boss){enemySuccessfulHits++;
+  if(boss){enemySuccessfulHits++;physicalHits++;
    bossTurn++;const enrage=abilities.enrage&&enemyHp<=enemyMaxHp*abilities.enrage[0]?(abilities.enrage[1]||1.3):1;
    const heavy=abilities.heavy||[1.65,3],heavyEvery=Math.max(1,Math.floor(heavy[1]||3)),isHeavy=bossTurn%heavyEvery===0;
    if(isHeavy)bleedTurns=Math.max(bleedTurns,Math.floor((abilities.bleed||[3,.025])[0]||3));
@@ -198,7 +200,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   }else{
    const accuracy=CombatRules.enemyAccuracy(enemyStats.dex,stats.agi,enemyStats.accuracyPct);
    if(CombatRules.hit(accuracy,random())){
-    enemySuccessfulHits++;
+    enemySuccessfulHits++;if(enemyStats.matk>0)magicHits++;else physicalHits++;
     const armorPen=num(enemyStats.armorPenPct),damageMultiplier=1+Math.max(0,num(enemyStats.damagePct)),critical=CombatRules.hit(CombatRules.enemyCriticalChance(enemyStats.critPct),random());
     let incoming=CombatRules.incomingDamage(enemyStats.matk>0?enemyStats.matk:enemyStats.atk,enemyStats.matk>0?magicDefense():defense(),armorPen,damageMultiplier,critical?1.5:1);incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
     if(effectValue('proc_first_strike')>0&&!runtime.firstStrike){incoming=Math.max(1,Math.floor(incoming*(1+Math.min(2,effectValue('proc_first_strike')))));runtime.firstStrike=true;}
@@ -265,7 +267,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,enemyAttackCalls,enemySuccessfulHits,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,enemyAttackCalls,enemySuccessfulHits,physicalHits,magicHits,playerDef:stats.def,playerMr:stats.mr,physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -589,6 +591,27 @@ for(const level of [160,180,200]){
  }
 }
 console.log('ELEMENTALIST CHAIN ISOLATION: '+JSON.stringify(elementalistChainIsolation));
+ 
+ // Elementalist defensive-allocation comparison: baseline vs two DEF allocations.
+ const elementalistDefenseAllocation=[];
+ for(const level of [160,180,200]){
+  const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+  const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+  for(const arm of [{id:'baseline_INT2_MR1',allocationMode:'balanced'},{id:'方案A_INT2_MR1_DEF1',allocationMode:'magic_def_mr'},{id:'方案B_INT2_DEF1',allocationMode:'magic_def_only'}]){
+   let hp=null,mp=null,sp=null,hpPotions=50,attempts=0,kills=0,deaths=0,stalled=false;
+   let turns=0,outgoing=0,physical=0,magic=0,enemyHits=0,physicalHitCount=0,magicHitCount=0,potions=0,defSum=0,mrSum=0,physicalDefenseSum=0,magicDefenseSum=0;
+   for(let attempt=0;attempt<100;attempt++){
+    const target=normalPool[(attempt+classes.indexOf(elementalist)+level)%normalPool.length];
+    const result=simulate({classId:'elementalist',character:elementalistCharacter,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612200000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:arm.allocationMode,hpGrowthModel:'B',defenseGrowthModel:'B'});
+    attempts++;turns+=result.turns;outgoing+=result.damageDone;physical+=result.receivedPhysicalDamage;magic+=result.receivedMagicDamage;enemyHits+=result.enemySuccessfulHits;physicalHitCount+=result.physicalHits;magicHitCount+=result.magicHits;potions+=result.hpPotionsUsed;defSum+=result.playerDef;mrSum+=result.playerMr;physicalDefenseSum+=result.physicalDefense;magicDefenseSum+=result.magicDefense;
+    hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+    if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+   }
+   elementalistDefenseAllocation.push({arm:arm.id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),stalled,avgTurnsPerEncounter:Number((turns/Math.max(1,attempts)).toFixed(2)),avgPlayerDamagePerTurn:Number((outgoing/Math.max(1,turns)).toFixed(2)),avgEnemyHitsPerTurn:Number((enemyHits/Math.max(1,turns)).toFixed(3)),avgIncomingPhysicalPerTurn:Number((physical/Math.max(1,turns)).toFixed(2)),avgIncomingMagicPerTurn:Number((magic/Math.max(1,turns)).toFixed(2)),avgPhysicalDamagePerHit:Number((physical/Math.max(1,physicalHitCount)).toFixed(2)),avgMagicDamagePerHit:Number((magic/Math.max(1,magicHitCount)).toFixed(2)),avgPlayerDef:Number((defSum/Math.max(1,attempts)).toFixed(2)),avgPlayerMr:Number((mrSum/Math.max(1,attempts)).toFixed(2)),avgPhysicalDefense:Number((physicalDefenseSum/Math.max(1,attempts)).toFixed(2)),avgMagicDefense:Number((magicDefenseSum/Math.max(1,attempts)).toFixed(2)),hpPotionsUsed:potions});
+  }
+ }
+ console.log('ELEMENTALIST DEFENSE ALLOCATION: '+JSON.stringify(elementalistDefenseAllocation));
+
 
 
  assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
