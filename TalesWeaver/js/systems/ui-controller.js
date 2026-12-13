@@ -126,11 +126,27 @@ function renderSkillTree(){
   const build=builds.find(item=>item&&item.buildId===data.activeBuildId);
   buildSummary.replaceChildren();
   const buildLabel=document.createElement('div');
-  buildLabel.textContent='目前配置：'+(build?.name||'配置一')+'｜'+(build?.activeSkillsConfigured?'自訂技能輪替（依下方順序）':'預設自動輪替（依技能優先序）')+'｜啟用被動 '+(build?.passiveSkills?.length||0)+' 項';
+  buildLabel.textContent='目前使用配置：'+(build?.name||'配置一')+'｜技能輪替：'+(build?.activeSkillsConfigured?'自訂順序':'依技能優先序自動施放');
   buildSummary.append(buildLabel);
+  const learnedPassiveCount=Object.entries(data.nodeRanks||{}).filter(([nodeId,rank])=>{
+   const node=skillTreeSystem.nodes[nodeId];
+   return node&&node.classId===cls.id&&node.type==='passive'&&Number(rank)>0;
+  }).length;
+  const enabledPassiveCount=build&&Array.isArray(build.passiveSkills)?build.passiveSkills.length:0;
+  const passiveSummary=document.createElement('div');passiveSummary.className='skill-note';
+  passiveSummary.textContent='職業被動：已學會 '+learnedPassiveCount+' 項｜目前配置啟用 '+enabledPassiveCount+' 項';
+  buildSummary.append(passiveSummary);
+  const talentProgress=progress.characterTalentProgress;
+  const investedTalentCount=talentProgress&&talentProgress.characterId===progress.characterId
+   ?Object.entries(talentProgress.nodeRanks||{}).filter(([nodeId,rank])=>skillTreeSystem.talents[nodeId]&&Number(rank)>0).length:0;
+  const talentSummaryLine=document.createElement('div');talentSummaryLine.className='skill-note';
+  talentSummaryLine.textContent='角色天賦：已投資 '+investedTalentCount+' 項（投資後自動生效，不需加入配置）';
+  buildSummary.append(talentSummaryLine);
   const bonuses=skillEffectSystem&&typeof skillEffectSystem.getBonuses==='function'?skillEffectSystem.getBonuses(progress):{};
   const bonusLines=Object.entries(bonuses).filter(([,value])=>Number(value)!==0).map(([key,value])=>(STAT_LABELS[key]||key)+' +'+formatEffectValue(key,value));
-  const bonusSummary=document.createElement('div');bonusSummary.className='skill-note';bonusSummary.textContent='目前 Build 生效加成：'+(bonusLines.length?bonusLines.join('、'):'無額外被動屬性加成')+'（包含已啟用職業被動與角色天賦）';buildSummary.append(bonusSummary);
+  const bonusSummary=document.createElement('div');bonusSummary.className='skill-note';
+  bonusSummary.textContent='實際生效的額外加成：'+(bonusLines.length?bonusLines.join('、'):'目前沒有額外加成')+'（職業被動＋角色天賦）';
+  buildSummary.append(bonusSummary);
   const buildSwitches=document.createElement('div');buildSwitches.className='skill-build-switches';
   builds.forEach(item=>{
    const button=document.createElement('button');button.type='button';button.dataset.buildSelect=item.buildId;
@@ -164,7 +180,7 @@ function renderSkillTree(){
    if(node.type==='passive'&&rank>0){
     const enabled=Boolean(build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id));
     const togglePassive=document.createElement('button');togglePassive.type='button';togglePassive.dataset.buildPassive=node.id;
-    togglePassive.textContent=enabled?'目前配置：已啟用被動':'加入目前配置的被動';actions.append(togglePassive);
+    togglePassive.textContent=enabled?'停用此被動（從目前配置移除）':'啟用此被動（加入目前配置）';actions.append(togglePassive);
    }
    if(skill&&rank>0){
     const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
