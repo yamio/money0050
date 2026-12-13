@@ -211,7 +211,7 @@ const highCraftedIds = new Set(recipes.filter(row => highEquipmentIds.has(row.re
 assert.equal(highCraftedIds.size, highEquipmentIds.size, 'every level 96-200 equipment item must have a crafting recipe');
 assert.match(shopControllerSource, /stab:'STAB',hack:'HACK',int:'INT',dex:'DEX',agi:'AGI',mr:'MR'/, 'NPC merchant must label all six primary equipment bonus stats');
 assert.match(shopControllerSource, /formatEquipmentStats\(equipmentInstanceStats\(inst\)\)/, 'NPC equipment service and buyback views must display complete calculated stats');
-unique(equipmentDropPools, 'item_id');
+assert.equal(equipmentPoolPairs.size, equipmentDropPools.length, 'map/item drop pool pairs must be unique');
 const classMastery = csv('class_mastery.csv'), masteryProgression = csv('class_mastery_progression.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), talentProgression = csv('character_talent_progression.csv'), skillEffects = csv('skill_effects.csv');
 const classSkills = csv('class_skills.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
