@@ -30,7 +30,7 @@ const GEAR_SETS=[{quality:'rare',upgrade:5},{quality:'epic',upgrade:15},{quality
 const CLASS_STATS={swordsman:{stab:2,hack:1},guardian:{stab:1,hack:1,def:1},berserker:{stab:2,hack:1},duelist:{stab:2,hack:1},martial_artist:{stab:2,hack:1},scout:{stab:1,hack:1,dex:1},elementalist:{int:3},cleric:{int:2,mr:1}};
 function seeded(seed){let x=(seed>>>0)||1;return()=>{x=(x+0x6D2B79F5)|0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function num(v,f=0){const n=Number(v);return Number.isFinite(n)?n:f;}
-function buildProgress(characterId,classId,branch){
+function buildProgress(characterId,classId,branch,characterLevel=200){
  const progress=tree.createProgress(characterId,classId),data=progress.classProgress[classId];
  const selectedNodes=Object.values(tree.nodes).filter(n=>n.classId===classId&&(n.branchId==='core'||n.branchId===branch));
  const ranks={};selectedNodes.forEach(n=>ranks[n.id]=n.type==='ultimate'?1:n.maxRank);
@@ -45,22 +45,33 @@ function buildProgress(characterId,classId,branch){
  const passiveSkills=selectedNodes.filter(n=>n.type==='passive').map(n=>n.id);
  data.builds[0]={buildId:'build_1',name:'模擬配置',activeSkills,activeSkillsConfigured:true,passiveSkills};
  data.activeBuildId='build_1';
+ // 角色天賦點依 character_talent_progression.csv 發放，依 Build 分支投資並遵守前置與等級條件。
+ const talentProgress=progress.characterTalentProgress,earned=num(talentProgression[Math.max(1,Math.min(200,characterLevel))-1]?.cumulative_points);
+ talentProgress.earnedPoints=earned;talentProgress.points=earned;
+ const talentNodes=Object.values(tree.talents).filter(t=>t.characterId===characterId&&t.branchId===branch).sort((a,b)=>a.sortOrder-b.sortOrder);
+ for(const talent of talentNodes){
+  if(characterLevel<talent.requiredCharacterLevel)continue;
+  if(talent.prerequisiteTalentId&&num(talentProgress.nodeRanks[talent.prerequisiteTalentId])<talent.prerequisiteRank)continue;
+  const rank=Math.min(talent.maxRank,Math.floor(talentProgress.points/talent.pointCost));
+  if(rank>0){talentProgress.nodeRanks[talent.id]=rank;talentProgress.points-=rank*talent.pointCost;}
+ }
  return progress;
 }
 const gearCache=new Map();
-const chainProbe=buildProgress('boris','swordsman','a');
+const chainProbe=buildProgress('boris','swordsman','a',200);
 const chainProbeNode=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.branchId==='a'&&n.type==='chain');
 let chainTrigger=chainProbeNode&&tree.nodes[chainProbeNode.prerequisiteNodeId];
 while(chainTrigger&&!chainTrigger.skillId&&chainTrigger.prerequisiteNodeId)chainTrigger=tree.nodes[chainTrigger.prerequisiteNodeId];
 assert.ok(chainProbeNode&&chainTrigger&&chainTrigger.skillId,'simulator Build must resolve a chain prerequisite skill');
 assert.ok(classSkillSystem.selectChain(chainProbe,chainTrigger.skillId,{},0),'simulator Build must make its chain skill selectable after the prerequisite');
-function gearFor(level,gearSet,random){
- const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
+function gearFor(level,gearSet,random,stats){
+ const statKey=['stab','hack','int','def','agi','dex','mr'].map(k=>Math.floor(num(stats[k]))).join(',');
+ const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade+'|'+statKey;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
  const gearRandom=seeded(level*100000+gearSet.upgrade*100+gearSet.quality.length),totals={},equippedAffixes=[];
  const quality=qualities.find(q=>q.quality_id===gearSet.quality);
  const slots=['weapon','head','body','hands','feet','accessory'];
  for(const slot of slots){
-  const candidates=equipmentRows.filter(r=>r.slot===slot&&num(r.required_level)<=level).sort((a,b)=>num(b.required_level)-num(a.required_level));
+  const candidates=equipmentRows.filter(r=>r.slot===slot&&num(r.required_level)<=level&&['stab','hack','int','def','agi','dex','mr'].every(k=>num(r['required_'+k])<=num(stats[k]))).sort((a,b)=>num(b.required_level)-num(a.required_level));
   const definition=candidates[0];if(!definition)continue;
   const slotPools={primary:equipmentPools.filter(p=>p.slot===slot&&p.pool_type==='primary'),general:equipmentPools.filter(p=>p.slot===slot&&p.pool_type==='general')};
   const eligible=pool=>pool.map(row=>equipmentAffixes.find(a=>a.affix_id===row.affix_id)).filter(a=>a&&num(a.min_level,1)<=level&&num(a.max_level,200)>=level);
@@ -89,10 +100,11 @@ function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
 function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false}){
- const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch),skillBonus=skillEffectSystem.getBonuses(progress),gear=gearFor(level,gearSet,random);
+ const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=CLASS_STATS[classId]||{},points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+amount;assigned+=amount;});
  Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
+ const gear=gearFor(level,gearSet,random,stats);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const bonus=key=>num(gear.totals[key])+num(skillBonus[key]);
  const maxHp=num(character.hp)+(level-1)*10+stats.def*4+bonus('hp');
