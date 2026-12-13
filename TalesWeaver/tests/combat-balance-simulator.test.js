@@ -276,6 +276,7 @@ for(let ci=0;ci<classes.length;ci++){
  }
 }
 // 高階首領額外驗證：自由配點採平衡／生存型，避免只用職業預設輸出配點判斷首領難度。
+const bossMedian=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)]||0;};
 const bossBuildResults=[];
 for(const cls of classes){
  const character=characters[classes.indexOf(cls)%characters.length];
@@ -288,8 +289,8 @@ for(const cls of classes){
   }
  }
 }
-console.log('BOSS BUILD PROFILE SUMMARY: '+JSON.stringify(['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.allocationMode===mode);return{mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:medianOf(g.map(r=>r.turns)),medianHpPotions:medianOf(g.map(r=>r.hpPotions))};})));
-console.log('BOSS BUILD PROFILE BY LEVEL: '+JSON.stringify([159,174,189,200].flatMap(level=>['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.level===level&&r.allocationMode===mode);return{level,mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:medianOf(g.map(r=>r.turns)),medianHpPotions:medianOf(g.map(r=>r.hpPotions))};}))));
+console.log('BOSS BUILD PROFILE SUMMARY: '+JSON.stringify(['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.allocationMode===mode);return{mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:bossMedian(g.map(r=>r.turns)),medianHpPotions:bossMedian(g.map(r=>r.hpPotions))};})));
+console.log('BOSS BUILD PROFILE BY LEVEL: '+JSON.stringify([159,174,189,200].flatMap(level=>['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.level===level&&r.allocationMode===mode);return{level,mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:bossMedian(g.map(r=>r.turns)),medianHpPotions:bossMedian(g.map(r=>r.hpPotions))};}))));
 const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied);
 const TTK_TARGETS={普通:{rare:[30000,120000],epic:[20000,90000],mythic:[15000,75000]},BOSS:{rare:[180000,600000],epic:[150000,540000],mythic:[90000,480000]}};
 const medianOf=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)];};
