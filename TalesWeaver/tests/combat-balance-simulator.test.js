@@ -309,19 +309,20 @@ for(let mi=0;mi<maps.length;mi++){
  for(let trial=0;trial<100;trial++){
   const target=pool[trial%pool.length],ci=(mi*100+trial)%classes.length,cls=classes[ci],character=characters[ci%characters.length],branch=trial%2?'a':'b';
   const allocationMode=['offense','balanced','survival'][trial%3];
-  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial,disableSkills:true,allocationMode};
+  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial,disableSkills:false,allocationMode};
   const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
   const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
   const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
-  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,classId:cls.class_id,allocationMode,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed});
+  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,classId:cls.class_id,allocationMode,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed,skillUses:survival.skillUses,chainUses:survival.chainUses});
  }
 }
 const pct=(values,p)=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]||0;};
-console.log('REGIONAL NORMAL-ATTACK 100x summary: '+JSON.stringify(maps.map(map=>{
+console.log('REGIONAL ACTIVE-SKILL 100x summary: '+JSON.stringify(maps.map(map=>{
  const g=regionalResults.filter(r=>r.mapId===map.map_id),exact=g.filter(r=>r.exact),ttk=exact.map(r=>r.ttkMs),deaths=g.filter(r=>r.died).length;
  return{map:map.map_id,name:map.name||map.map_id,n:g.length,exactKills:exact.length,deaths,deathRate:Number((deaths/g.length*100).toFixed(1)),medianSec:ttk.length?Number((pct(ttk,.5)/1000).toFixed(1)):null,p90Sec:ttk.length?Number((pct(ttk,.9)/1000).toFixed(1)):null,maxExactSec:ttk.length?Number((Math.max(...ttk)/1000).toFixed(1)):null,notKilled:g.filter(r=>!r.exact).length};
 })));
-console.log('REGIONAL NORMAL-ATTACK total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length}));
+console.log('REGIONAL ACTIVE-SKILL total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length,meanSkillUses:Number((regionalResults.reduce((s,r)=>s+r.skillUses,0)/regionalResults.length).toFixed(2)),meanChainUses:Number((regionalResults.reduce((s,r)=>s+r.chainUses,0)/regionalResults.length).toFixed(2))}));
+console.log('REGIONAL ACTIVE-SKILL BY BUILD: '+JSON.stringify(['offense','balanced','survival'].map(mode=>{const g=regionalResults.filter(r=>r.allocationMode===mode);return{mode,n:g.length,deaths:g.filter(r=>r.died).length,notKilled:g.filter(r=>!r.exact).length,medianTtkSec:Number((pct(g.map(r=>r.ttkMs),.5)/1000).toFixed(1)),p90TtkSec:Number((pct(g.map(r=>r.ttkMs),.9)/1000).toFixed(1)),meanHpPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/g.length).toFixed(1))};})));
 console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,15).map(r=>({map:r.mapId,target:r.targetId,class:r.classId,build:r.allocationMode,level:r.level,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))));
 
 
