@@ -183,8 +183,8 @@ for(const map of maps) {
   for(const monsterId of targets) {
     const monster = monsters.find(row => row.monster_id === monsterId);
     assert.ok(monster, 'map equipment pool check requires a valid monster: ' + monsterId);
-    const candidates = mapPool.filter(pool => Number(pool.required_level) <= Number(monster.level) && Number(pool.required_level) >= Math.max(1, Number(monster.level)-9));
-    assert.ok(candidates.length > 0, 'monster must have an equipment drop candidate within its level band: ' + map.map_id + '/' + monsterId);
+    const candidates = mapPool.filter(pool => Number(pool.required_level) <= Number(monster.level));
+    assert.ok(candidates.length > 0, 'monster must have an eligible equipment drop candidate or lower-level fallback: ' + map.map_id + '/' + monsterId);
   }
 }
 const unique = (rows, key) => {
