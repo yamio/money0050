@@ -252,7 +252,7 @@ function renderCombatStats(){
   set(prefix+'-damageTaken',format(data.damageTaken));
   set(prefix+'-healing',format(data.healing));
   set(prefix+'-time',duration(time));
-  set(prefix+'-dps',dps(data.damageDealt,time));
+  set(prefix+'-dps',dps(prefix==='combatTotal'?(data.dpsDamageDealt??0):data.damageDealt,time));
   set(prefix+'-goldEarned',format(data.goldEarned)+' G');
   set(prefix+'-goldFees',format(data.goldFees)+' G');
   set(prefix+'-netGold',format(net)+' G');
