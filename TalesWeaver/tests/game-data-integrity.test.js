@@ -80,7 +80,7 @@ for (const match of uiControllerSource.matchAll(/getElementById\('([^']+)'\)/g))
   assert.ok(htmlIds.has(match[1]), `UI controller directly references missing HTML element #${match[1]}`);
 }
 assert.doesNotMatch(mainSource, /\bconst\s+changeMap\b/, 'main must not retain a lexical changeMap binding');
-assert.match(mainSource, /changeMapHandler:\s*id\s*=>\s*\{shopNeedsRender=true;const result=worldSystem\.changeMap\(id\);renderShop\(\);return result;\}/, 'map change handler must refresh town-bound NPC services after travel');
+assert.match(mainSource, /changeMapHandler:\s*id\s*=>\s*\{state\.inTown=false;state\.autoBattle=true;shopNeedsRender=true;const result=worldSystem\.changeMap\(id\);renderShop\(\);save\(\);return result;\}/, 'map change handler must leave the old safe hub and refresh town-bound NPC services after travel');
 assert.doesNotMatch(uiControllerSource, /\bchangeMap\b/, 'UI controller must use the uniquely named map handler');
 assert.match(mainSource, /\$\('skillSelect'\)\.replaceChildren\(\)/, 'skill list is populated through a fresh DOM lookup');
 function read(name) { return fs.readFileSync(path.join(root, 'database', name), 'utf8').replace(/^\uFEFF/, ''); }
