@@ -122,7 +122,7 @@ ui.renderSkillTree();
 const passiveToggle=roots.skillNodeList.find(el=>el.dataset&&el.dataset.buildPassive===passiveNode.id);
 assert.ok(passiveToggle,'invested passive should expose active Build toggle');
 assert.equal(passiveToggle.textContent,'未啟用','inactive passive toggle must use the requested label');
-classSkillPanel.handlers.click.at(-1)({target:passiveToggle});
+passiveToggle.click();
 assert.deepEqual(calls.shift(),['toggleBuildPassive',passiveNode.id],'delegated passive button click must invoke its callback');
 progress.classProgress.swordsman.builds[0].passiveSkills.push(passiveNode.id);
 ui.renderSkillTree();
@@ -131,7 +131,7 @@ assert.equal(enabledPassiveToggle.textContent,'啟用','enabled passive toggle m
 const passiveSummary=roots.skillBuildSummary.children.find(el=>String(el.textContent).startsWith('職業被動：'));
 assert.ok(passiveSummary,'passive summary must render');
 assert.equal(passiveSummary.textContent,'職業被動：已學會 1 項｜目前配置啟用 1 項','passive summary must reflect enabled count for active Build');
-classSkillPanel.handlers.click.at(-1)({target:enabledPassiveToggle});
+enabledPassiveToggle.click();
 assert.deepEqual(calls.shift(),['toggleBuildPassive',passiveNode.id],'enabled passive button must remain switchable');
 const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
 assert.ok(resetButton,'reset control should render when invested ranks exist');
