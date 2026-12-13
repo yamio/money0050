@@ -425,7 +425,7 @@ function renderInventory(){
    const {itemId,count,item}=entry;
    name.textContent=item.name+' ×'+count;
    const meta=document.createElement('div');meta.className='item-meta';meta.textContent=item.category+'｜'+item.description;info.append(name,meta);
-   if(Boolean(item.potionType)||item.equipSlot){const btn=document.createElement('button');btn.type='button';btn.dataset.action=item.healPercent>0?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;btn.textContent=item.healPercent>0?'使用':'轉換為裝備個體';btn.disabled=item.healPercent>0?(count<1||getCurrentHp()>=maxHp()):state.equipmentInstances.length>=5000;actions.append(btn);}
+   if(Boolean(item.potionType)||item.equipSlot){const btn=document.createElement('button');btn.type='button';btn.dataset.action=item.potionType?'use-potion':'convert-equipment';btn.dataset.itemId=itemId;btn.textContent=item.potionType?'使用':'轉換為裝備個體';const resourceCurrent=item.potionType==='HP'?getCurrentHp():item.potionType==='MP'?getCurrentMp():getCurrentSp();const resourceMax=item.potionType==='HP'?maxHp():item.potionType==='MP'?maxMp():maxSp();btn.disabled=item.potionType?(count<1||resourceCurrent>=resourceMax):state.equipmentInstances.length>=5000;name.dataset.potionType=item.potionType||'';actions.append(btn);}
   }
   row.append(info);if(actions.children.length)row.append(actions);list.append(row);
  });
