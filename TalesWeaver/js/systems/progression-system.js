@@ -82,6 +82,15 @@
     };
   }
 
+  // Free attribute points use diminishing returns; starting stats and external bonuses are applied separately.
+  function effectiveAttributePoints(value) {
+    const points = Math.max(0, Number(value) || 0);
+    if (points <= 100) return points;
+    if (points <= 250) return 100 + (points - 100) * 0.7;
+    if (points <= 450) return 205 + (points - 250) * 0.45;
+    return 295 + (points - 450) * 0.25;
+  }
+
   function totalExpToReach(level) {
     return getLevelRow(level).cumulativeExp;
   }
@@ -94,6 +103,7 @@
     expRequired,
     expMultiplier,
     applyExperience,
+    effectiveAttributePoints,
     totalExpToReach
   });
 })(window);
