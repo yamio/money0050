@@ -26,9 +26,9 @@ mon_crystal_golem,晶化魔偶,28,14800,61,5,0,4,355,68,68,普通,automaton_gear
 mon_deep_crystal_beast,深層水晶獸,30,16500,66,5,0,4,390,75,75,普通,pure_crystal,0.25,1,,22,18,poison-scorpion.gif
 crystal_colossus,深層晶窟魔像,32,62000,120,10,0,4,1800,480,830,BOSS,boss_core,1.0,2,shield:0.4;heavy:1.8:3;counter:0.18:0.2;enrage:0.4:1.45,32,32,bubu.gif
 mon_scorch_lizard,焦土蜥蜴,35,22500,77,6,0,5,520,95,95,普通,ember_ore,0.25,1,,28,22,scorpion.gif
-mon_ash_hound,灰燼魔犬,37,24800,81,6,0,5,570,105,105,普通,ash_pelt,0.25,1,,31,34,black-cat.gif
-mon_molten_beetle,熔火甲蟲,39,31000,85,7,0,5,640,115,115,普通,molten_shell,0.25,1,,26,18,bubu.gif
-mon_volcano_giant,火山巨人,40,36000,88,7,0,6,690,125,125,普通,volcano_core,0.25,1,,20,14,rockbeak.gif
+mon_ash_hound,灰燼魔犬,37,22000,81,6,0,5,570,105,105,普通,ash_pelt,0.25,1,,31,34,black-cat.gif
+mon_molten_beetle,熔火甲蟲,39,26000,85,7,0,5,640,115,115,普通,molten_shell,0.25,1,,26,18,bubu.gif
+mon_volcano_giant,火山巨人,40,29000,88,7,0,6,690,125,125,普通,volcano_core,0.25,1,,20,14,rockbeak.gif
 ember_behemoth,熔核巨獸,42,135000,190,13,0,6,3800,850,1200,BOSS,boss_core,1.0,2,heavy:2:2;bleed:3:0.035;enrage:0.5:1.4,42,42,poison-scorpion.gif
 mon_snow_hound,雪原獵犬,48,40420,105,8,0,7,900,150,150,普通,frost_pelt,0.25,1,,40,44,black-cat.gif
 mon_ice_spirit,冰晶妖,50,42900,110,9,82,25,980,165,165,普通,ice_dust,0.25,1,,43,38,kuromino.gif
@@ -90,7 +90,7 @@ mon_mossback_treant,苔背樹靈,20,1800,20,3,17,6,185,40,40,普通,moss_spore,0
 mon_crystal_miner,晶脈礦蛛,26,10150,57,4,0,4,305,58,58,普通,crystal_shard,0.25,1,,23,23,scorpion.gif
 mon_prism_guard,稜鏡守衛,29,15650,63,5,0,4,373,72,72,普通,automaton_gear,0.25,1,,20,15,bubu.gif
 mon_ashwing_scorpion,灰翼火蠍,36,23650,79,6,0,5,545,100,100,普通,ember_ore,0.25,1,,30,28,scorpion.gif
-mon_cinder_golem,焦炭魔像,38,27900,83,7,0,5,605,110,110,普通,ash_pelt,0.25,1,,29,26,black-cat.gif
+mon_cinder_golem,焦炭魔像,38,24000,83,7,0,5,605,110,110,普通,ash_pelt,0.25,1,,29,26,black-cat.gif
 mon_frost_eagle,冰霜巨鷹,49,41704,107,9,41,16,940,158,158,普通,frost_pelt,0.25,1,,42,41,black-cat.gif
 mon_snowfang_ogre,霜牙雪怪,53,55620,116,9,0,8,1130,188,188,普通,frost_plate,0.25,1,,39,24,scorpion.gif
 mon_inscription_sentinel,銘文守衛,61,63779,134,11,0,9,1515,240,240,普通,ancient_fragment,0.25,1,,47,26,bubu.gif
