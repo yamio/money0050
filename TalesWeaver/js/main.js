@@ -166,7 +166,7 @@
         const levels = foes.map(foe => foe.level);
         return {
           id, name: String(row.name || id), description: String(row.description || ''),
-          townId: String(row.town_id || ''), townName: String((townsById[row.town_id] || {}).name || ''),
+          townId: String(row.town_id || ''), townName: String((townsById[row.town_id] || {}).name || ''), townDescription: String((townsById[row.town_id] || {}).description || ''),
           minLevel: Math.max(1, Number(row.min_level) || Math.min(...levels)),
           maxLevel: Math.max(1, Number(row.max_level) || Math.max(...levels)),
           requirement: Math.max(1, Number(row.required_level) || 1),
@@ -348,7 +348,7 @@
       const defaults = {
         character: 'boris', startingType: 0, characterSelectionLocked: false, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
-        weapon: 0, potions: 5, potionSettings: {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}}, map: 'crandia1', skill: 'slash', autoBattle: true,
+        weapon: 0, potions: 5, inTown: false, potionSettings: {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}}, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, combatEncounterSerial: 0, currentCombatTargetKey: null, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
@@ -820,7 +820,7 @@
         safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
         setInventoryNeedsRender: value => { inventoryNeedsRender = value; },
         craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
-        changeMapHandler: id => {shopNeedsRender=true;const result=worldSystem.changeMap(id);renderShop();return result;}, craftItem, acceptQuest,
+        changeMapHandler: id => {state.inTown=false;state.autoBattle=true;shopNeedsRender=true;const result=worldSystem.changeMap(id);renderShop();save();return result;}, craftItem, acceptQuest,
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
         startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
         getCurrentSp: () => currentSp, getCurrentMp: () => currentMp, setCurrentSp: value => {currentSp=value;}, setCurrentMp: value => {currentMp=value;},
@@ -952,6 +952,7 @@
         }
       });
       uiController.bindEvents();
+      $('townTravelButton').addEventListener('click',()=>{state.inTown=!state.inTown;state.autoBattle=!state.inTown;attackRemainder=0;pushLog(state.inTown?'抵達「'+currentMap().townName+'」，進入安全城鎮。':'離開「'+currentMap().townName+'」，重新踏上冒險。');save();render();});
       [['hp','autoHpPotionEnabled','autoHpPotionThreshold'],['mp','autoMpPotionEnabled','autoMpPotionThreshold'],['sp','autoSpPotionEnabled','autoSpPotionThreshold']].forEach(([key,toggleId,thresholdId])=>{
         const toggle=$(toggleId),threshold=$(thresholdId),cfg=state.potionSettings[key];
         toggle.checked=cfg.enabled;threshold.value=String(cfg.threshold);
@@ -970,6 +971,7 @@
         if (equipmentNeedsRender) { renderEquipment(); equipmentNeedsRender = false; }
       }
       function attackNow() {
+        if(state.inTown){toast('城鎮內無法戰鬥，請先離開城鎮。');return;}
         performSelectedSkill(true); autoUsePotions();
         save(); render();
       }
@@ -1019,7 +1021,7 @@
           };
           reader.onerror = () => toast('無法讀取存檔檔案。'); reader.readAsText(file);
         },
-        toggleBattle: () => { state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
+        toggleBattle: () => { if(state.inTown){toast('目前位於安全城鎮，請先離開城鎮再開始冒險。');return;} state.autoBattle = !state.autoBattle; attackRemainder = 0; pushLog(state.autoBattle ? '你繼續踏上旅途。' : '你在安全處稍作休息。'); save(); render(); },
         manualAttack: attackNow,
         skillChange: () => { state.skill = 'class_auto'; attackRemainder = 0; pushLog('已切換為職業技能自動施放。'); save(); render(); },
         allocateStat: stat => {
