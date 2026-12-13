@@ -108,7 +108,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A'}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -116,7 +116,11 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const gear=gearFor(level,gearSet,random,stats);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const bonus=key=>num(gear.totals[key])+num(skillBonus[key]);
- const maxHp=num(character.hp)+(level-1)*10+stats.def*4+bonus('hp');
+ const levelSteps=Math.max(0,level-1);
+ const segmentedGrowth=10*Math.min(levelSteps,39)+11*Math.max(0,Math.min(levelSteps-39,60))+12*Math.max(0,Math.min(levelSteps-99,60))+13*Math.max(0,levelSteps-159);
+ const powerGrowth=levelSteps<=39?levelSteps*10:390+1900*Math.pow(Math.max(0,Math.min(1,(levelSteps-39)/160)),1.35);
+ const hpLevelGrowth=hpGrowthModel==='B'?segmentedGrowth:hpGrowthModel==='C'?powerGrowth:levelSteps*10;
+ const maxHp=num(character.hp)+hpLevelGrowth+stats.def*4+bonus('hp');
  const maxSp=num(character.sp)+stats.int*20+bonus('sp'),maxMp=num(character.mp)+stats.int*10+bonus('mp');
  let playerHp=initialHp===null?maxHp:Math.max(0,Math.min(maxHp,num(initialHp))),sp=initialSp===null?maxSp:Math.max(0,Math.min(maxSp,num(initialSp))),mp=initialMp===null?maxMp:Math.max(0,Math.min(maxMp,num(initialMp))),enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
   // 各資源庫存可由外層連戰模擬器傳入；一般單場測試仍沿用原有預設值。
@@ -129,7 +133,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
- const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;
+ const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
  const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
  const playerStatuses={};
@@ -137,8 +141,11 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  function status(type){const x=playerStatuses[type];return x&&x.remaining>0?x.magnitude:0;}
  function attackPower(){return Math.max(1,(6+level*2+(stats.stab+stats.hack)*2+num(character.bonus)+bonus('atk'))*(1-status('weaken_atk')));}
  function magicPower(scaling=4){return(8+level*2+stats.int*scaling+bonus('matk'))*(1-status('weaken_atk'));}
- function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3))*(1-status('weaken_def'))));}
- function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3)+bonus('mdef'))*(1-status('weaken_def'))));}
+ const defenseGrowthScale=1+Math.max(0,level-1)/199*.25;
+ const physicalDefenseScale=['B','D'].includes(defenseGrowthModel)?defenseGrowthScale:1;
+ const magicDefenseScale=['C','D'].includes(defenseGrowthModel)?defenseGrowthScale:1;
+ function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3))*physicalDefenseScale*(1-status('weaken_def'))));}
+ function magicDefense(){return Math.max(0,Math.floor(((1+Math.floor(stats.mr/3))*magicDefenseScale+bonus('mdef'))*(1-status('weaken_def'))));}
  function interval(){const haste=Math.min(.7,(stats.agi+stats.dex*.5)*.015+Math.max(0,bonus('attackSpeedPct')));return Math.max(850,2500*(1-haste)*(1+status('slow')));}
  function finishDamage(raw){
   let damage=Math.max(0,Math.floor(raw));runtime.hitCount++;
@@ -184,6 +191,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
    if(bleedTurns>0){const bleed=abilities.bleed||[3,.025];incoming+=Math.max(1,Math.floor(maxHp*(bleed[1]||.025)));bleedTurns--;}
    const proc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
+   bossReceivedDamage+=incoming;receivedPhysicalDamage+=incoming;
    playerHp=Math.max(0,playerHp-incoming);
    if(abilities.drain&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.max(0,Math.min(.2,abilities.drain[0]))));
   }else{
@@ -203,6 +211,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
     const surge=effectValue('proc_element_surge');if(surge>0&&random()<Math.min(.75,surge)){const element=Math.floor(random()*3);if(element===0)incoming+=Math.max(1,Math.floor(enemyStats.atk*.2));else if(element===1)applyPlayerStatus('slow',3500,.2);else incoming+=Math.max(1,Math.floor(enemyStats.atk*.25));}
     const primal=effectValue('proc_primal_elements');if(primal>0&&random()<Math.min(.75,primal)){incoming+=Math.max(1,Math.floor(incoming*Math.min(.75,primal)));const cycle=runtime.dreadTurn++%3;if(cycle===0)applyPlayerStatus('weaken_def',4000,.15);else if(cycle===1)applyPlayerStatus('slow',3500,.2);}
     const damageProc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(damageProc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
+    if(enemyStats.matk>0)receivedMagicDamage+=incoming;else receivedPhysicalDamage+=incoming;
     playerHp=Math.max(0,playerHp-incoming);
     const steal=effectValue('proc_lifesteal');if(steal>0&&incoming>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.min(.5,steal)));
    }
@@ -254,7 +263,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -386,6 +395,98 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  }
  console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
  console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+ // HP growth curve comparison: A=current linear; B=segmented acceleration; C=smooth power acceleration.
+ // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
+ const hpCurveResults=[];
+ for(const hpGrowthModel of ['A','B','C']){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci],character=characters[ci%characters.length];
+   for(const level of enduranceLevels){
+    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+    let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0;
+    for(let attempt=0;attempt<100;attempt++){
+     const target=normalPool[(attempt+ci+level)%normalPool.length];
+     const result=simulate({classId:cls.class_id,character,level,branch:kills%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612140000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel});
+     attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+     if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+    }
+    hpCurveResults.push({model:hpGrowthModel,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+   }
+  }
+ }
+ for(const model of ['A','B','C']){
+  const group=hpCurveResults.filter(r=>r.model===model);
+  const attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0),kills=group.reduce((sum,r)=>sum+r.kills,0);
+  console.log('HP GROWTH MODEL SUMMARY: '+JSON.stringify({model,groups:group.length,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+  console.log('HP GROWTH MODEL BY LEVEL '+model+': '+JSON.stringify(enduranceLevels.map(level=>{const g=group.filter(r=>r.level===level);const a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0)};})));
+ }
+ console.log('HP GROWTH CURVE VALUES: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>{const n=level-1;const b=10*Math.min(n,39)+11*Math.max(0,Math.min(n-39,60))+12*Math.max(0,Math.min(n-99,60))+13*Math.max(0,n-159);const c=n<=39?n*10:390+1900*Math.pow(Math.max(0,Math.min(1,(n-39)/160)),1.35);return{level,A:n*10,B:Math.round(b),C:Math.round(c)};})));
+ // DEF/MDEF scaling comparison: A=current; B=physical DEF +0-25% by Lv.200;
+ // C=MDEF +0-25%; D=both. Equipment MDEF remains a flat bonus.
+ // Same seed, target order, branch, gear, HP curve and consumables across models.
+ const defenseGrowthResults=[];
+ for(const defenseGrowthModel of ['A','B','C','D']){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci],character=characters[ci%characters.length];
+   for(const level of enduranceLevels){
+    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+    let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0,magicDamage=0,bossDamage=0;
+    for(let attempt=0;attempt<100;attempt++){
+     const target=normalPool[(attempt+ci+level)%normalPool.length];
+     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'A',defenseGrowthModel});
+     attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+     physicalDamage+=result.receivedPhysicalDamage;magicDamage+=result.receivedMagicDamage;bossDamage+=result.bossReceivedDamage;
+     if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+    }
+    defenseGrowthResults.push({model:defenseGrowthModel,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,magicDamage,bossDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+   }
+  }
+ }
+ for(const model of ['A','B','C','D']){
+  const group=defenseGrowthResults.filter(r=>r.model===model),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
+  console.log('DEFENSE GROWTH MODEL SUMMARY: '+JSON.stringify({model,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),physicalDamage:group.reduce((sum,r)=>sum+r.physicalDamage,0),magicDamage:group.reduce((sum,r)=>sum+r.magicDamage,0),bossDamage:group.reduce((sum,r)=>sum+r.bossDamage,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+  console.log('DEFENSE GROWTH BY LEVEL '+model+': '+JSON.stringify(enduranceLevels.map(level=>{const g=group.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0)};})));
+ }
+ console.log('DEFENSE GROWTH SCALE: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>({level,physicalAndMagicMultiplier:Number((1+(level-1)/199*.25).toFixed(3))}))));
+
+ // Combined HP + physical DEF growth comparison.
+ // AA=current baseline; BA=DEF growth only; AB=HP growth only; BB=both.
+ // HP model B is the segmented curve; DEF model B scales physical DEF to +25% at Lv.200.
+ const combinedGrowthConfigs=[
+  {id:'AA',hpGrowthModel:'A',defenseGrowthModel:'A'},
+  {id:'BA',hpGrowthModel:'A',defenseGrowthModel:'B'},
+  {id:'AB',hpGrowthModel:'B',defenseGrowthModel:'A'},
+  {id:'BB',hpGrowthModel:'B',defenseGrowthModel:'B'}
+ ];
+ const combinedGrowthResults=[];
+ for(const config of combinedGrowthConfigs){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci],character=characters[ci%characters.length];
+   for(const level of enduranceLevels){
+    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+    let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0;
+    for(let attempt=0;attempt<100;attempt++){
+     const target=normalPool[(attempt+ci+level)%normalPool.length];
+     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612160000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:config.hpGrowthModel,defenseGrowthModel:config.defenseGrowthModel});
+     attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+     physicalDamage+=result.receivedPhysicalDamage;
+     if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+    }
+    combinedGrowthResults.push({model:config.id,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+   }
+  }
+ }
+ for(const config of combinedGrowthConfigs){
+  const group=combinedGrowthResults.filter(r=>r.model===config.id),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
+  console.log('COMBINED HP DEF GROWTH SUMMARY: '+JSON.stringify({model:config.id,hpGrowthModel:config.hpGrowthModel,defenseGrowthModel:config.defenseGrowthModel,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),physicalDamage:group.reduce((sum,r)=>sum+r.physicalDamage,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+  console.log('COMBINED HP DEF GROWTH BY LEVEL '+config.id+': '+JSON.stringify(enduranceLevels.map(level=>{const g=group.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0)};})));
+ }
+
+
+
  assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
