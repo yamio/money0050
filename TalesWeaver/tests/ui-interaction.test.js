@@ -58,14 +58,14 @@ vm.createContext(ctx);vm.runInContext(source,ctx);
 const ui=ctx.window.TalesWeaverUIController.create({
  document,$:id=>document.getElementById(id),skillSelectElement:new FakeElement(),skillsById:{},characters:{},equipmentRoot:new FakeElement(),inventoryRoot:new FakeElement(),craftingRoot:new FakeElement(),questRoot:new FakeElement(),questTabs:new FakeElement(),achievementRoot:new FakeElement(),achievementTabs:new FakeElement(),mapRoot:new FakeElement(),bossButton:new FakeElement(),
  classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,
- selectClass:id=>calls.push(['selectClass',id]),investClassNode:id=>calls.push(['invest',id]),resetClassTree:()=>calls.push(['reset']),
+ selectClass:id=>calls.push(['selectClass',id]),investClassNode:id=>calls.push(['invest',id]),toggleBuildPassive:id=>calls.push(['toggleBuildPassive',id]),resetClassTree:()=>calls.push(['reset']),
  restoreClassProgress:()=>calls.push(['restore']),discardClassRecovery:()=>calls.push(['discard']),investCharacterTalent:id=>calls.push(['talentInvest',id]),resetCharacterTalentTree:()=>calls.push(['talentReset']),
  state:{character:'boris',skillProgressByCharacter:{boris:progress}},
  equipmentSlots:[],getEquipmentInstance:()=>null,getEquipmentDefinition:()=>null,equipmentQualityName:x=>x,equipmentAffixDefinitions:{},formatEquipmentStats:()=>'',equipmentInstanceStats:()=>({}),itemDefinitions:{},getCurrentHp:()=>1,setCurrentHp:()=>{},maxHp:()=>1,safeInt:(v,d)=>d,equipItem:()=>false,unequipItem:()=>false,save:()=>{},render:()=>{},toast:reason=>calls.push(['toast',reason]),pushLog:()=>{},addInventoryItem:()=>false,setInventoryNeedsRender:()=>{},craftingRecipes:[],questDefinitions:[],achievementDefinitions:[],maps:[],currentMap:()=>({}),changeMapHandler:()=>{},craftItem:()=>{},acceptQuest:()=>{},refreshDailyQuestDay:()=>{},dailyQuestCount:()=>0,updateBossButtonText:()=>{},level:()=>1,startFor:()=>({}),maxSp:()=>1,maxMp:()=>1,expNeeded:()=>1,equipmentBonuses:()=>({}),effectiveStat:()=>1,magicDefense:()=>1,attackPower:()=>1,defense:()=>1,getCurrentSp:()=>1,getCurrentMp:()=>1,getCurrentFoe:()=>null,getEnemyHp:()=>1,foeMaxHp:()=>1,monsterAffixDisplayData:()=>[],monsterRuntimeFlag:()=>false,expPenaltyLabel:()=>''
 });
 
 ui.renderSkillTree();
-ui.bindGameEvents({toggleBuildSkill:id=>calls.push(['build',id]),switchBuild:id=>calls.push(['switchBuild',id]),toggleBuildPassive:id=>calls.push(['toggleBuildPassive',id]),moveBuildSkill:(id,direction)=>calls.push(['move',id,direction])});
+ui.bindGameEvents({toggleBuildSkill:id=>calls.push(['build',id]),switchBuild:id=>calls.push(['switchBuild',id]),moveBuildSkill:(id,direction)=>calls.push(['move',id,direction])});
 assert.equal(roots.classChoiceList.children.length,1,'unselected character should see class choices');
 const classButton=roots.classChoiceList.children[0];
 assert.equal(classButton.disabled,false,'class choice must be enabled before selection');
