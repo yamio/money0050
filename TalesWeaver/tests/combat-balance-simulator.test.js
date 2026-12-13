@@ -487,6 +487,33 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
 
 
 
+ // High-level endurance diagnosis: compare potion supply under the merged HP/DEF (BB) curves.
+ // Identical seeds, targets, gear and allocation across 0 / 50 / 999 potion inventories.
+ const highLevelDiagnostic=[];
+ for(const potionProfile of [{id:'none',stock:0},{id:'limited',stock:50},{id:'abundant',stock:999}]){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci],character=characters[ci%characters.length];
+   for(const level of [160,180,200]){
+    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+    let hp=null,mp=null,sp=null,hpPotions=potionProfile.stock,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,totalPhysical=0,totalMagic=0,maxStreak=0,currentStreak=0;
+    for(let attempt=0;attempt<100;attempt++){
+     const target=normalPool[(attempt+ci+level)%normalPool.length];
+     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612170000+ci*1000000+level*1000+attempt,potionStock:potionProfile.stock,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B'});
+     attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;totalPhysical+=result.receivedPhysicalDamage;totalMagic+=result.receivedMagicDamage;
+     if(result.died){deaths++;currentStreak=0;hp=result.maxHp;}else if(result.killed){kills++;currentStreak++;maxStreak=Math.max(maxStreak,currentStreak);hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+    }
+    highLevelDiagnostic.push({profile:potionProfile.id,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),physicalDamage:totalPhysical,magicDamage:totalMagic,stalled});
+   }
+  }
+ }
+ for(const profile of ['none','limited','abundant']){
+  const group=highLevelDiagnostic.filter(r=>r.profile===profile);
+  const attempts=group.reduce((s,r)=>s+r.attempts,0),deaths=group.reduce((s,r)=>s+r.deaths,0);
+  console.log('HIGH LEVEL ENDURANCE DIAGNOSTIC '+profile+': '+JSON.stringify({groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+  console.log('HIGH LEVEL ENDURANCE BY CLASS '+profile+': '+JSON.stringify(group));
+ }
+
  assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
