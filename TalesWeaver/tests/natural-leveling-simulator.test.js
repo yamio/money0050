@@ -530,11 +530,15 @@ function naturalProgress(characterId,classId,branch,characterLevel,masteryLevel)
  data.nodeRanks=ranks;data.skillPoints=points;
  const chainSources=selected.filter(n=>n.type==='chain').map(n=>{let p=tree.nodes[n.prerequisiteNodeId];while(p&&!p.skillId&&p.prerequisiteNodeId)p=tree.nodes[p.prerequisiteNodeId];return p&&p.skillId;}).filter(Boolean);
  data.builds[0]={buildId:'natural_build',name:'自然成長',activeSkills:[...new Set([...chainSources,...selected.filter(n=>n.skillId&&['active','ultimate'].includes(n.type)).map(n=>n.skillId)])],activeSkillsConfigured:true,passiveSkills:selected.filter(n=>n.type==='passive').map(n=>n.id)};
- data.activeBuildId='natural_build';return progress;
+ data.activeBuildId='natural_build';
+ const talentProgress=progress.characterTalentProgress,earned=num(talentProgression[Math.max(1,Math.min(200,characterLevel))-1]?.cumulative_points);talentProgress.earnedPoints=earned;talentProgress.points=earned;
+ const talentNodes=Object.values(tree.talents).filter(t=>t.characterId===characterId&&t.branchId===branch).sort((a,b)=>a.sortOrder-b.sortOrder);
+ for(const talent of talentNodes){if(characterLevel<talent.requiredCharacterLevel)continue;if(talent.prerequisiteTalentId&&num(talentProgress.nodeRanks[talent.prerequisiteTalentId])<talent.prerequisiteRank)continue;const rank=Math.min(talent.maxRank,Math.floor(talentProgress.points/talent.pointCost));if(rank>0){talentProgress.nodeRanks[talent.id]=rank;talentProgress.points-=rank*talent.pointCost;}}
+ return progress;
 }
 function naturalMap(level){return maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.required_level,num(m.min_level))<=level).sort((a,b)=>num(b.required_level,num(b.min_level))-num(a.required_level,num(a.min_level)))[0];}
 function naturalGearDrop(map,foe,kills,level,loadout,random){
- const rate=level>=13?.005:(level>=8?.0035:.0025);if(kills%200!==0&&random()>=rate)return null;
+ const foeLevel=num(foe.level),rate=foeLevel>=13?.005:(foeLevel>=8?.0035:.0025);if(kills%200!==0&&random()>=rate)return null;
  const candidates=rows('equipment_drop_pools.csv').filter(r=>r.map_id===map.map_id&&num(r.required_level)<=num(foe.level)&&num(r.required_level)>=Math.max(1,num(foe.level)-9));
  if(!candidates.length)return null;const total=candidates.reduce((s,r)=>s+Math.max(0,num(r.drop_weight,1)),0);let ticket=random()*Math.max(1,total);
  const chosen=candidates.find(r=>{ticket-=Math.max(0,num(r.drop_weight,1));return ticket<0;})||candidates[candidates.length-1],item=equipmentRows.find(r=>r.item_id===chosen.item_id);
@@ -548,7 +552,7 @@ function runNaturalJourney(character,classId,seedIndex){
   const map=naturalMap(level);if(!map){stalled=true;break;}
   const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);if(!pool.length){stalled=true;break;}
   const foe=pool[Math.floor(random()*pool.length)],masteryLevel=naturalMasteryLevel(masteryExp),gearSet={quality:'natural',upgrade:0,loadout};
-  const result=simulate({classId,character,level,branch,gearSet,target:foe,mapLevel:num(map.min_level),seed:Math.floor(random()*0x7fffffff),potionStock:hpPotions,potionRestore:.35,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',masteryLevel});
+  const result=simulate({classId,character,level,branch,gearSet,target:foe,mapLevel:num(map.min_level),seed:Math.floor(random()*0x7fffffff),potionStock:hpPotions,potionRestore:.35,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',masteryLevel,naturalProgressMode:true});
   attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
   const bucket=mapStats[map.map_id]||(mapStats[map.map_id]={map:map.name,attempts:0,kills:0,deaths:0,ttk:[],potions:0,exp:0});
   bucket.attempts++;bucket.potions+=result.hpPotionsUsed;
@@ -559,7 +563,7 @@ function runNaturalJourney(character,classId,seedIndex){
    const before=level;while(level<60&&exp>=TalesWeaverProgression.expRequired(level)){exp-=TalesWeaverProgression.expRequired(level);level++;hp=null;}
    if(level>before)levelEvents.push({level,kills,totalExp});
    const drop=naturalGearDrop(map,foe,kills,level,loadout,random);if(drop)loot.push({...drop,atLevel:level});
-   const gross=Math.floor((num(foe.gold_min)+num(foe.gold_max))/2),fee=Math.ceil(gross*.05);gold+=Math.max(0,gross-fee);totalGoldFees+=fee;
+   const gross=Math.floor((num(foe.gold_min)+num(foe.gold_max))/2),fee=Math.ceil(gross*.20);gold+=Math.max(0,gross-fee);totalGoldFees+=fee;
    bucket.ttk.push(result.ttkMs===null?result.elapsedMs:result.ttkMs);
   }else{notKilled++;stalled=true;break;}
  }
