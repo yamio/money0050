@@ -15,10 +15,10 @@ mon_kuromino,庫洛米濃,11,1560,9,1,0,1,48,17,17,普通,kuromino_fur,0.25,1,,9
 mon_mingkus,明庫斯,11,1200,9,1,0,1,48,17,17,普通,mingkus_fur,0.25,1,,9,18,mingkus.gif
 mon_rockbeak,羅克貝克,14,2015,11,2,0,2,62,21,21,普通,rockbeak_feather,0.25,1,,10,5,rockbeak.gif
 mon_poison_scorpion,毒蠍,17,2150,13,3,0,2,75,25,25,普通,poison_scorpion_tail,0.25,1,,10,5,poison-scorpion.gif
-mon_mist_wolf,霧林幼狼,18,5200,38,3,0,2,160,35,35,普通,forest_essence,0.25,1,,16,18,black-cat.gif
-mon_moss_shroom,苔甲菇怪,19,6100,42,3,0,2,175,38,38,普通,moss_spore,0.25,1,,14,12,green-poison-jelly-chicken.gif
-mon_moon_fairy,月影妖精,21,5700,45,3,33,10,195,42,42,普通,moon_dust,0.25,1,,22,24,kuromino.gif
-mon_vine_guard,古藤守衛,22,8200,48,3,0,3,220,48,48,普通,vine_core,0.25,1,,18,10,millennium-tree-spirit.gif
+mon_mist_wolf,霧林幼狼,18,1500,18,3,0,2,160,35,35,普通,forest_essence,0.25,1,,16,18,black-cat.gif
+mon_moss_shroom,苔甲菇怪,19,1700,19,3,0,2,175,38,38,普通,moss_spore,0.25,1,,14,12,green-poison-jelly-chicken.gif
+mon_moon_fairy,月影妖精,21,2000,21,3,33,10,195,42,42,普通,moon_dust,0.25,1,,22,24,kuromino.gif
+mon_vine_guard,古藤守衛,22,2200,22,3,0,3,220,48,48,普通,vine_core,0.25,1,,18,10,millennium-tree-spirit.gif
 mistwood_guardian,千年古樹守衛,24,24000,78,7,0,3,900,260,610,BOSS,boss_core,1.0,2,shield:0.25;heavy:1.5:3;bleed:3:0.02;enrage:0.5:1.3,24,24,millennium-tree-spirit.gif
 mon_crystal_bug,晶殼蟲,25,10500,55,4,0,3,290,55,55,普通,crystal_shard,0.25,1,,20,16,scorpion.gif
 mon_cave_bat,洞窟蝙蝠,27,9800,59,4,0,4,320,60,60,普通,bat_membrane,0.25,1,,25,29,black-cat.gif
@@ -85,8 +85,8 @@ mon_endwyrm_descendant,終末龍裔,192,263888,422,31,0,26,32153,2515,2515,普�
 mon_primordial_archmage,原初魔導師,196,283889,431,31,336,26,34803,2659,2659,普通,origin_ink,0.22,1,,153,141,mingkus.gif
 mon_spire_arbiter,天塔裁決者,200,305347,440,32,342,27,37672,2811,2811,普通,spire_alloy,0.2,1,,156,144,duck-warrior.gif
 eternal_core,永劫之核,200,1017822,288,51,265,41,226033,16868,16868,BOSS,eternal_core,1.0,2,shield:0.4;heavy:2:2;counter:0.12:0.12;bleed:4:0.025;drain:0.05;enrage:0.6:1.5,200,200,rockbeak.gif
-mon_mist_thorn_spider,霧棘獵蛛,20,5900,44,3,17,6,185,40,40,普通,moss_spore,0.25,1,,18,18,green-poison-jelly-chicken.gif
-mon_mossback_treant,苔背樹靈,20,5900,44,3,17,6,185,40,40,普通,moss_spore,0.25,1,,18,18,green-poison-jelly-chicken.gif
+mon_mist_thorn_spider,霧棘獵蛛,20,1800,20,3,17,6,185,40,40,普通,moss_spore,0.25,1,,18,18,green-poison-jelly-chicken.gif
+mon_mossback_treant,苔背樹靈,20,1800,20,3,17,6,185,40,40,普通,moss_spore,0.25,1,,18,18,green-poison-jelly-chicken.gif
 mon_crystal_miner,晶脈礦蛛,26,10150,57,4,0,4,305,58,58,普通,crystal_shard,0.25,1,,23,23,scorpion.gif
 mon_prism_guard,稜鏡守衛,29,15650,63,5,0,4,373,72,72,普通,automaton_gear,0.25,1,,20,15,bubu.gif
 mon_ashwing_scorpion,灰翼火蠍,36,23650,79,6,0,5,545,100,100,普通,ember_ore,0.25,1,,30,28,scorpion.gif
