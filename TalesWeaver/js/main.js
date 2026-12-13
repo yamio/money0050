@@ -261,7 +261,7 @@
         equipmentPoolPairs.add(pair);
       });
       if (equipmentPoolItemIds.size !== equipmentRows.length ||
-          equipmentRows.some(row => !equipmentPoolItemIds.has(row.itemId)) ||
+          equipmentRows.some(row => !equipmentPoolItemIds.has(String(row.item_id || '').trim())) ||
           hasDuplicateEquipmentPoolPair ||
           equipmentDropPools.some(pool => {
             const item = itemDefinitions[pool.itemId], map = maps.find(entry => entry.id === pool.mapId);
