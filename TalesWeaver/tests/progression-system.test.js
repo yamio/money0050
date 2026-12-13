@@ -12,6 +12,14 @@ const rows = csv.map(line => {
 });
 assert.equal(TalesWeaverProgression.loadTable(rows), true);
 assert.equal(TalesWeaverProgression.TABLE_MAX_LEVEL, 200);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(0), 0);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(100), 100);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(101), 100.7);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(250), 205);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(251), 205.45);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(450), 295);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(451), 295.25);
+assert.equal(TalesWeaverProgression.effectiveAttributePoints(597), 331.75);
 assert.equal(TalesWeaverProgression.expRequired(200), 0);
 const to100 = TalesWeaverProgression.applyExperience(99, TalesWeaverProgression.expRequired(99) - 1, 1);
 assert.equal(to100.level, 100, 'default progression ceiling must not stop at level 99');
