@@ -44,7 +44,7 @@ class MemoryStorage{
 const storage=new MemoryStorage(),manager=TalesWeaverSaveManager.createSaveManager(storage,'save','backup');
 const progress=tree.createProgress('boris');
 let selected=tree.setActiveClass(progress,'swordsman');assert.equal(selected.ok,true);
-let mastery=selected.progress;for(let i=0;i<9;i++){const result=tree.grantMasteryLevel(mastery,'swordsman');assert.equal(result.ok,true);mastery=result.progress;}
+let mastery=selected.progress;for(let i=0;i<9;i++){const result=tree.grantMasteryLevel(mastery,'swordsman',25);assert.equal(result.ok,true);mastery=result.progress;}
 let invested=tree.investNode(mastery,'swordsman','sw_core_01');assert.equal(invested.ok,true);
 invested=tree.investNode(invested.progress,'swordsman','sw_core_02');assert.equal(invested.ok,true);
 invested=tree.investNode(invested.progress,'swordsman','sw_core_03');assert.equal(invested.ok,true);
