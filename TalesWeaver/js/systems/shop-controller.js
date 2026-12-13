@@ -64,8 +64,15 @@ function renderShop(){
   const quote=getStatResetQuote(),preview=getStatResetPreview(),labels={stab:'STAB',hack:'HACK',dex:'DEX',agi:'AGI',int:'INT',mr:'MR',def:'DEF'};
   const summary=document.createElement('div');summary.className='feature-card';
   const title=document.createElement('div');title.className='feature-title';title.textContent='目前素質配置';summary.append(title);
-  const meta=document.createElement('div');meta.className='feature-meta';
-  meta.textContent=Object.keys(labels).map(key=>labels[key]+' '+(preview.currentStats[key]||0)+'（已分配 +'+(preview.allocations[key]||0)+'）').join('｜')+'。已分配 '+preview.totalAllocated+' 點；可用點數 '+preview.freePoints+' 點。';summary.append(meta);
+  const stats=document.createElement('div');stats.className='feature-meta stat-reset-breakdown';
+  Object.keys(labels).forEach(key=>{
+   const row=document.createElement('div');row.className='stat-reset-row';
+   row.textContent='｜'+labels[key]+' '+(preview.currentStats[key]||0)+'（已分配 +'+(preview.allocations[key]||0)+'）';
+   stats.append(row);
+  });
+  const allocationSummary=document.createElement('div');allocationSummary.className='feature-meta stat-reset-total';
+  allocationSummary.textContent='已分配 '+preview.totalAllocated+' 點；可用點數 '+preview.freePoints+' 點。';
+  summary.append(stats,allocationSummary);
   const cost=document.createElement('div');cost.className='feature-meta';
   cost.textContent='重置費用：'+quote.gold.toLocaleString()+' G｜'+Object.entries(quote.materials).map(([id,count])=>(itemDefinitions[id]?.name||id)+' ×'+count).join('、');summary.append(cost);
   const note=document.createElement('div');note.className='feature-meta';note.textContent='確認後將把七項素質恢復至角色起始值，返還全部已分配屬性點；等級、職業、技能、裝備與其他進度不變。';summary.append(note);
