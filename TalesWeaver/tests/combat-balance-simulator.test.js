@@ -90,8 +90,8 @@ function gearFor(level,gearSet,random,stats){
    if(choices.length)selected.push(choices[Math.floor(gearRandom()*choices.length)].affix_id);
   }
   const instance=equipmentSystem.createInstance(definition,{quality:gearSet.quality,upgradeLevel:gearSet.upgrade,affixes:selected,durability:100});
-  const stats=equipmentSystem.calculateStats(definition,instance);
-  Object.entries(stats).forEach(([k,v])=>totals[k]=(totals[k]||0)+num(v));
+  const itemStats=equipmentSystem.calculateStats(definition,instance);
+  Object.entries(itemStats).forEach(([k,v])=>totals[k]=(totals[k]||0)+num(v));
   selected.forEach(id=>{const affix=equipmentAffixes.find(a=>a.affix_id===id);if(affix&&affix.effect_type==='proc')equippedAffixes.push(affix);});
  }
  const result={totals,affixes:equippedAffixes};gearCache.set(cacheKey,result);return result;
