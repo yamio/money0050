@@ -9,7 +9,7 @@ const chars=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya
 const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds:chars});
 const effects=context.window.TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
 let p=tree.createProgress('boris');assert.equal(Object.keys(effects.getBonuses(p)).length,0);
-p=tree.setActiveClass(p,'swordsman').progress;p=tree.grantMasteryLevel(p,'swordsman').progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
+p=tree.setActiveClass(p,'swordsman').progress;p=tree.grantMasteryLevel(p,'swordsman',2).progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
 const passive=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.type==='passive');
 assert.ok(passive,'class must define passive nodes');
 p.classProgress.swordsman.nodeRanks[passive.id]=1;
