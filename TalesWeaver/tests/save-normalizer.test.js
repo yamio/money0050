@@ -7,7 +7,7 @@ const defaults = {
   statPoints: 0, stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
   weapon: 0, potions: 5, map: 'test_map', skill: 'slash', autoBattle: true,
   inventory: {}, equipment: { weapon: null }, equipmentInstances: null,
-  combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 },
+  combatStats: { damageDealt: 0, dpsDamageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0, kills: 0, goldEarned: 0, goldFees: 0, expGained: 0, lootItems: 0, potionsUsed: 0 }, currentCombatStats: { damageDealt: 0, dpsDamageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0, kills: 0, goldEarned: 0, goldFees: 0, expGained: 0, lootItems: 0, potionsUsed: 0 },
   focusKillsRemaining: 0, classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
   foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0,
   currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
