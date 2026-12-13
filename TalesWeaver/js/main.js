@@ -952,7 +952,7 @@
         }
       });
       uiController.bindEvents();
-      $('townTravelButton').addEventListener('click',()=>{state.inTown=!state.inTown;state.autoBattle=!state.inTown;attackRemainder=0;pushLog(state.inTown?'抵達「'+currentMap().townName+'」，進入安全城鎮。':'離開「'+currentMap().townName+'」，重新踏上冒險。');save();render();});
+      $('townTravelButton').addEventListener('click',()=>{state.inTown=!state.inTown;state.autoBattle=!state.inTown;attackRemainder=0;shopNeedsRender=true;pushLog(state.inTown?'抵達「'+currentMap().townName+'」，進入安全城鎮。':'離開「'+currentMap().townName+'」，重新踏上冒險。');save();render();});
       [['hp','autoHpPotionEnabled','autoHpPotionThreshold'],['mp','autoMpPotionEnabled','autoMpPotionThreshold'],['sp','autoSpPotionEnabled','autoSpPotionThreshold']].forEach(([key,toggleId,thresholdId])=>{
         const toggle=$(toggleId),threshold=$(thresholdId),cfg=state.potionSettings[key];
         toggle.checked=cfg.enabled;threshold.value=String(cfg.threshold);
