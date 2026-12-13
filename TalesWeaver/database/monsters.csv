@@ -32,8 +32,8 @@ mon_volcano_giant,火山巨人,40,29000,88,7,0,6,690,125,125,普通,volcano_core
 ember_behemoth,熔核巨獸,42,135000,190,13,0,6,3800,850,1200,BOSS,boss_core,1.0,2,heavy:2:2;bleed:3:0.035;enrage:0.5:1.4,42,42,poison-scorpion.gif
 mon_snow_hound,雪原獵犬,48,40420,105,8,0,7,900,150,150,普通,frost_pelt,0.25,1,,40,44,black-cat.gif
 mon_ice_spirit,冰晶妖,50,42900,110,9,82,25,980,165,165,普通,ice_dust,0.25,1,,43,38,kuromino.gif
-mon_frost_crab,霜甲巨蟹,52,53720,114,9,0,7,1080,180,180,普通,frost_plate,0.25,1,,35,20,scorpion.gif
-mon_frost_watcher,冰原守望者,54,57380,118,9,0,8,1180,195,195,普通,ice_core,0.25,1,,42,28,millennium-tree-spirit.gif
+mon_frost_crab,霜甲巨蟹,52,38000,106,9,0,7,1080,180,180,普通,frost_plate,0.25,1,,35,20,scorpion.gif
+mon_frost_watcher,冰原守望者,54,38000,108,9,0,8,1180,195,195,普通,ice_core,0.25,1,,42,28,millennium-tree-spirit.gif
 frost_queen,永霜女王,56,265000,285,17,213,28,6800,1350,1700,BOSS,boss_core,1.0,2,shield:0.3;heavy:1.55:3;bleed:2:0.03;enrage:0.5:1.35,56,56,kuromino.gif
 mon_ruin_statue,遺跡石像,60,59800,132,10,0,9,1450,230,230,普通,ancient_fragment,0.25,1,,45,20,bubu.gif
 mon_rune_guard,符文守衛,62,67725,136,11,0,9,1580,250,250,普通,rune_stone,0.25,1,,48,32,rockbeak.gif
@@ -92,7 +92,7 @@ mon_prism_guard,稜鏡守衛,29,15650,63,5,0,4,373,72,72,普通,automaton_gear,0
 mon_ashwing_scorpion,灰翼火蠍,36,23650,79,6,0,5,545,100,100,普通,ember_ore,0.25,1,,30,28,scorpion.gif
 mon_cinder_golem,焦炭魔像,38,24000,83,7,0,5,605,110,110,普通,ash_pelt,0.25,1,,29,26,black-cat.gif
 mon_frost_eagle,冰霜巨鷹,49,41704,107,9,41,16,940,158,158,普通,frost_pelt,0.25,1,,42,41,black-cat.gif
-mon_snowfang_ogre,霜牙雪怪,53,55620,116,9,0,8,1130,188,188,普通,frost_plate,0.25,1,,39,24,scorpion.gif
+mon_snowfang_ogre,霜牙雪怪,53,38000,106,9,0,8,1130,188,188,普通,frost_plate,0.25,1,,39,24,scorpion.gif
 mon_inscription_sentinel,銘文守衛,61,63779,134,11,0,9,1515,240,240,普通,ancient_fragment,0.25,1,,47,26,bubu.gif
 mon_ruin_oracle,遺跡神諭者,65,71081,143,11,51,21,1740,280,280,普通,seal_ink,0.25,1,,48,33,mingkus.gif
 mon_rift_chimera,裂界奇美拉,76,72285,167,13,0,11,1530,225,225,普通,rift_essence,0.25,1,,56,54,black-cat.gif
