@@ -668,7 +668,9 @@
       function equipmentBonuses(){const bonuses={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};equipmentSlots.forEach(([slot])=>{const inst=getEquipmentInstance(state.equipment[slot]);if(!inst||inst.durability<=0)return;Object.entries(equipmentInstanceStats(inst)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});});const progress=state.skillProgressByCharacter&&state.skillProgressByCharacter[state.character];Object.entries(skillEffectSystem.getBonuses(progress)).forEach(([key,value])=>{if(Object.prototype.hasOwnProperty.call(bonuses,key)&&Number.isFinite(value))bonuses[key]+=value;});return bonuses;}
       function effectiveStat(key) {
         const bonus = equipmentBonuses()[key] || 0;
-        return (state.stats[key] || 0) + bonus;
+        const base = statsFromStart(startFor(state.character, state.startingType))[key] || 0;
+        const invested = Math.max(0, (state.stats[key] || 0) - base);
+        return base + Progression.effectiveAttributePoints(invested) + bonus;
       }
       function save() {
         const savedAt = Date.now();

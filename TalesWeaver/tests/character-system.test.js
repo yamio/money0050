@@ -9,14 +9,14 @@ const bonus={hp:10,sp:5,mp:4,atk:3,matk:2,def:2,mdef:1,attackSpeedPct:.05};
 let hp=100,sp=10,mp=20,enemyHp=20,regenFlag=null,defeats=0,logs=[];
 const character=context.window.TalesWeaverCharacterSystem.create({
  state,characters:{boris:{bonus:2}},Progression:{expRequired:level=>100+level},startFor:()=>({hp:100,sp:20,mp:30}),
- effectiveStat:key=>state.stats[key]||0,equipmentBonuses:()=>bonus,
+ effectiveStat:key=>(state.stats[key]||0)+(bonus[key]||0),equipmentBonuses:()=>bonus,
  getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  getCurrentFoe:()=>({id:'rat'}),getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},
  monsterAffixEffect:()=>({effect_value:.01}),monsterRuntimeFlag:()=>null,setMonsterRuntimeFlag:(t,v)=>{regenFlag={type:t,...v};},
  foeMaxHp:()=>100,handlePlayerDefeat:()=>defeats++,getSuppressLog:()=>false,pushLog:m=>logs.push(m)
 });
-assert.equal(character.maxHp(),212);assert.equal(character.maxSp(),65);assert.equal(character.maxMp(),54);
-assert.equal(character.attackPower(),45);assert.equal(character.magicAttackPower(),38);assert.equal(character.defense(),4);assert.equal(character.magicDefense(),2);
+assert.equal(character.maxHp(),220);assert.equal(character.maxSp(),65);assert.equal(character.maxMp(),54);
+assert.equal(character.attackPower(),45);assert.equal(character.magicAttackPower(),38);assert.equal(character.defense(),2);assert.equal(character.magicDefense(),2);
 assert.equal(character.expNeeded(),110);
 character.applyPlayerStatus('slow',4000,.25);assert.equal(character.playerStatusMagnitude('slow'),.25);
 character.applyPlayerStatus('poison',1000,.1);

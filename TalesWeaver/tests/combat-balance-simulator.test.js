@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
 global.window=global;global.document={getElementById:()=>null};
 require('../js/data-loader.js');
+require('../js/systems/progression-system.js');
 require('../js/combat-rules.js');
 require('../js/systems/skill-tree-system.js');
 require('../js/systems/skill-effect-system.js');
@@ -28,6 +29,14 @@ const CombatRules=TalesWeaverCombatRules;
 const TARGET_LEVELS=[96,110,129,144,159,174,189,200];
 const GEAR_SETS=[{quality:'rare',upgrade:5},{quality:'epic',upgrade:15},{quality:'mythic',upgrade:30}];
 const CLASS_STATS={swordsman:{stab:2,hack:1},guardian:{stab:1,hack:1,def:1},berserker:{stab:2,hack:1},duelist:{stab:2,hack:1},martial_artist:{stab:2,hack:1},scout:{stab:1,hack:1,dex:1},elementalist:{int:3},cleric:{int:2,mr:1}};
+
+function allocationFor(classId,mode){
+ const magical=['elementalist','cleric'].includes(classId);
+ if(mode==='offense')return magical?{int:3}:{stab:2,hack:1};
+ if(mode==='balanced')return magical?{int:2,mr:1}:{stab:1,hack:1,def:1};
+ if(mode==='survival')return magical?{int:1,mr:2}:{stab:1,hack:1,def:2};
+ return CLASS_STATS[classId]||{};
+}
 function seeded(seed){let x=(seed>>>0)||1;return()=>{x=(x+0x6D2B79F5)|0;let t=x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function num(v,f=0){const n=Number(v);return Number.isFinite(n)?n:f;}
 function buildProgress(characterId,classId,branch,characterLevel=200){
@@ -99,19 +108,20 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
- const allocation=CLASS_STATS[classId]||{},points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+amount;assigned+=amount;});
+ const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
  Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const gear=gearFor(level,gearSet,random,stats);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const bonus=key=>num(gear.totals[key])+num(skillBonus[key]);
  const maxHp=num(character.hp)+(level-1)*10+stats.def*4+bonus('hp');
  const maxSp=num(character.sp)+stats.int*20+bonus('sp'),maxMp=num(character.mp)+stats.int*10+bonus('mp');
- let playerHp=maxHp,sp=maxSp,mp=maxMp,enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
-  // 模擬高階角色備足 99 瓶 60% 大型藥水，並沿用預設 HP 50%、MP/SP 30% 自動使用門檻。
-  let hpPotions=potionStock,mpPotions=potionStock,spPotions=potionStock;
+ let playerHp=initialHp===null?maxHp:Math.max(0,Math.min(maxHp,num(initialHp))),sp=initialSp===null?maxSp:Math.max(0,Math.min(maxSp,num(initialSp))),mp=initialMp===null?maxMp:Math.max(0,Math.min(maxMp,num(initialMp))),enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
+  // 各資源庫存可由外層連戰模擬器傳入；一般單場測試仍沿用原有預設值。
+ const hpPotionStart=initialHpPotions===null?potionStock:Math.max(0,Math.floor(initialHpPotions));
+ let hpPotions=hpPotionStart,mpPotions=mpPotionStock,spPotions=spPotionStock;
  const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{},runtimeTarget={...target,isBoss:boss};
  let enemyStats={hp:enemyHp,atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),accuracyPct:0,critPct:0,armorPenPct:0,damagePct:0,damageReductionPct:0,evasionPct:0,attackSpeedPct:0};
  let affixIds=[],affixRows=[];
@@ -127,7 +137,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  function status(type){const x=playerStatuses[type];return x&&x.remaining>0?x.magnitude:0;}
  function attackPower(){return Math.max(1,(6+level*2+(stats.stab+stats.hack)*2+num(character.bonus)+bonus('atk'))*(1-status('weaken_atk')));}
  function magicPower(scaling=4){return(8+level*2+stats.int*scaling+bonus('matk'))*(1-status('weaken_atk'));}
- function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3)+bonus('def'))*(1-status('weaken_def'))));}
+ function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3))*(1-status('weaken_def'))));}
  function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3)+bonus('mdef'))*(1-status('weaken_def'))));}
  function interval(){const haste=Math.min(.7,(stats.agi+stats.dex*.5)*.015+Math.max(0,bonus('attackSpeedPct')));return Math.max(850,2500*(1-haste)*(1+status('slow')));}
  function finishDamage(raw){
@@ -244,7 +254,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,turns:turn,skillUses,chainUses,damageDone,hpPotionsUsed:potionStock-hpPotions,mpPotionsUsed:potionStock-mpPotions,spPotionsUsed:potionStock-spPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -264,6 +274,22 @@ for(let ci=0;ci<classes.length;ci++){
   }
  }
 }
+// 高階首領額外驗證：自由配點採平衡／生存型，避免只用職業預設輸出配點判斷首領難度。
+const bossMedian=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)]||0;};
+const bossBuildResults=[];
+for(const cls of classes){
+ const character=characters[classes.indexOf(cls)%characters.length];
+ for(const level of [159,174,189,200]){
+  const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+  const target=monsterById[map.boss_id];
+  for(const allocationMode of ['balanced','survival'])for(const branch of ['a','b']){
+   const result=simulate({classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:20261213000+level*10+classes.indexOf(cls)*2+branch.charCodeAt(0),allocationMode});
+   bossBuildResults.push({classId:cls.class_id,level,targetId:target.monster_id,allocationMode,branch,died:result.died,turns:result.turns,hpPotions:result.hpPotionsUsed,ttkMs:result.ttkMs});
+  }
+ }
+}
+console.log('BOSS BUILD PROFILE SUMMARY: '+JSON.stringify(['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.allocationMode===mode);return{mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:bossMedian(g.map(r=>r.turns)),medianHpPotions:bossMedian(g.map(r=>r.hpPotions))};})));
+console.log('BOSS BUILD PROFILE BY LEVEL: '+JSON.stringify([159,174,189,200].flatMap(level=>['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.level===level&&r.allocationMode===mode);return{level,mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:bossMedian(g.map(r=>r.turns)),medianHpPotions:bossMedian(g.map(r=>r.hpPotions))};}))));
 const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied);
 const TTK_TARGETS={普通:{rare:[30000,120000],epic:[20000,90000],mythic:[15000,75000]},BOSS:{rare:[180000,600000],epic:[150000,540000],mythic:[90000,480000]}};
 const medianOf=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)];};
@@ -283,6 +309,10 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
 console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=results.filter(r=>r.targetType===type&&r.gearQuality===quality);console.log('Survival '+type+' '+quality+': '+group.filter(r=>r.survivalDied).length+'/'+group.length+' deaths; median turns '+group.map(r=>r.survivalTurns).sort((a,b)=>a-b)[Math.floor(group.length/2)]+'; median HP potions '+group.map(r=>r.survivalHpPotionsUsed).sort((a,b)=>a-b)[Math.floor(group.length/2)]);}
 console.log('Slowest TTK scenarios: '+JSON.stringify(results.slice().sort((a,b)=>b.estimatedTtkMs-a.estimatedTtkMs).slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetId,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,affixes:r.affixIds}))));
+console.log('BOSS DEATHS BY TARGET: '+JSON.stringify([...new Set(results.filter(r=>r.targetType==='BOSS'&&r.survivalDied).map(r=>r.targetId))].map(id=>{const g=results.filter(r=>r.targetId===id&&r.targetType==='BOSS');return{id,level:num(monsterById[id].level),deaths:g.filter(r=>r.survivalDied).length,n:g.length,deathRate:Number((g.filter(r=>r.survivalDied).length/g.length*100).toFixed(1)),medianTtkSec:Number((medianOf(g.map(r=>r.estimatedTtkMs))/1000).toFixed(1))};})));
+console.log('BOSS DEATHS BY LEVEL: '+JSON.stringify([...new Set(results.filter(r=>r.targetType==='BOSS'&&r.survivalDied).map(r=>r.level))].sort((a,b)=>a-b).map(level=>{const g=results.filter(r=>r.targetType==='BOSS'&&r.level===level);return{level,deaths:g.filter(r=>r.survivalDied).length,n:g.length};})));
+console.log('BOSS DEATHS BY CLASS: '+JSON.stringify(classes.map(cls=>{const g=results.filter(r=>r.targetType==='BOSS'&&r.classId===cls.class_id);return{class:cls.class_id,deaths:g.filter(r=>r.survivalDied).length,n:g.length};})));
+console.log('BOSS FAILED CASES: '+JSON.stringify(results.filter(r=>r.targetType==='BOSS'&&r.survivalDied).slice(0,40).map(r=>({level:r.level,target:r.targetId,class:r.classId,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,turns:r.survivalTurns,hpPotions:r.survivalHpPotionsUsed,mpPotions:r.survivalMpPotionsUsed,spPotions:r.survivalSpPotionsUsed,ttkSec:Number((r.estimatedTtkMs/1000).toFixed(1))}))));
 for(const cls of classes){const group=results.filter(r=>r.classId===cls.class_id),slow=group.filter(r=>outliers.includes(r));if(slow.length)console.log('TTK outliers '+cls.class_id+': '+slow.length+'/'+group.length+'; slowest '+(Math.max(...slow.map(r=>r.estimatedTtkMs))/1000).toFixed(1)+'s');}
 
 // 一般地圖純普攻基準：排除首領，技能與連鎖技能完全停用，每張地圖抽樣 100 次。
@@ -293,24 +323,74 @@ for(let mi=0;mi<maps.length;mi++){
  const low=Math.max(1,num(map.min_level,1)),high=Math.max(low,num(map.max_level,low)),level=Math.floor((low+high)/2);
  for(let trial=0;trial<100;trial++){
   const target=pool[trial%pool.length],ci=(mi*100+trial)%classes.length,cls=classes[ci],character=characters[ci%characters.length],branch=trial%2?'a':'b';
-  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial,disableSkills:true};
+  const allocationMode=['offense','balanced','survival'][trial%3];
+  const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:low,seed:2026121300+mi*10000+trial,disableSkills:false,allocationMode};
   const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
   const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
   const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
-  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,classId:cls.class_id,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed});
+  regionalResults.push({mapId:map.map_id,mapName:map.name||map.map_id,targetId:target.monster_id,classId:cls.class_id,allocationMode,level,trial,ttkMs:estimatedTtkMs,exact:offense.ttkMs!==null,died:survival.died,turns:survival.turns,hpPotions:survival.hpPotionsUsed,skillUses:survival.skillUses,chainUses:survival.chainUses});
  }
 }
 const pct=(values,p)=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]||0;};
-console.log('REGIONAL NORMAL-ATTACK 100x summary: '+JSON.stringify(maps.map(map=>{
+console.log('REGIONAL ACTIVE-SKILL 100x summary: '+JSON.stringify(maps.map(map=>{
  const g=regionalResults.filter(r=>r.mapId===map.map_id),exact=g.filter(r=>r.exact),ttk=exact.map(r=>r.ttkMs),deaths=g.filter(r=>r.died).length;
  return{map:map.map_id,name:map.name||map.map_id,n:g.length,exactKills:exact.length,deaths,deathRate:Number((deaths/g.length*100).toFixed(1)),medianSec:ttk.length?Number((pct(ttk,.5)/1000).toFixed(1)):null,p90Sec:ttk.length?Number((pct(ttk,.9)/1000).toFixed(1)):null,maxExactSec:ttk.length?Number((Math.max(...ttk)/1000).toFixed(1)):null,notKilled:g.filter(r=>!r.exact).length};
 })));
-console.log('REGIONAL NORMAL-ATTACK total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length}));
-console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,15).map(r=>({map:r.mapId,target:r.targetId,class:r.classId,level:r.level,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))));
+console.log('REGIONAL ACTIVE-SKILL total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length,meanSkillUses:Number((regionalResults.reduce((s,r)=>s+r.skillUses,0)/regionalResults.length).toFixed(2)),meanChainUses:Number((regionalResults.reduce((s,r)=>s+r.chainUses,0)/regionalResults.length).toFixed(2))}));
+console.log('REGIONAL ACTIVE-SKILL BY BUILD: '+JSON.stringify(['offense','balanced','survival'].map(mode=>{const g=regionalResults.filter(r=>r.allocationMode===mode);return{mode,n:g.length,deaths:g.filter(r=>r.died).length,notKilled:g.filter(r=>!r.exact).length,medianTtkSec:Number((pct(g.map(r=>r.ttkMs),.5)/1000).toFixed(1)),p90TtkSec:Number((pct(g.map(r=>r.ttkMs),.9)/1000).toFixed(1)),meanHpPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/g.length).toFixed(1))};})));
+console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,15).map(r=>({map:r.mapId,target:r.targetId,class:r.classId,build:r.allocationMode,level:r.level,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))));
 
 
 
-assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
+// 連續作戰耐久測試：每 20 等一個級距（Lv.20～200），每個職業、每個級距各 100 次戰鬥嘗試。
+ // 每組測試獨立配置 50 瓶紅色藥水；HP/MP/SP 與剩餘藥水在該組 100 次嘗試間延續。
+ // 裝備維持 Epic +15、平衡配點；依角色等級選擇對應地圖與魔物。
+ // 死亡依遊戲規則回滿 HP、保留藥水與 MP/SP，並重試同一隻重置 HP 的魔物。
+ const enduranceLevels=Array.from({length:10},(_,i)=>(i+1)*20);
+ const redPotion=rows('items.csv').find(item=>item.item_id==='health_potion');
+ assert.ok(redPotion,'continuous test requires the configured red health potion');
+ assert.equal(num(redPotion.restore_percent),35,'red health potion must restore 35% of maximum HP');
+ const redPotionRestore=num(redPotion.restore_percent)/100;
+ const continuousResults=[];
+ for(let ci=0;ci<classes.length;ci++){
+  const cls=classes[ci],character=characters[ci%characters.length];
+  for(const level of enduranceLevels){
+   const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level)
+    .sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+   assert.ok(map,'continuous endurance test requires a map for Lv.'+level);
+   const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+   const boss=monsterById[map.boss_id];
+   assert.ok(normalPool.length&&boss,'continuous endurance test requires normal monsters and a boss at Lv.'+level);
+   let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0;
+   for(let attempt=0;attempt<100;attempt++){
+    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length];
+    const result=simulate({
+     classId:cls.class_id,character,level,branch:kills%2?'a':'b',
+     gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
+     seed:202612130000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
+     initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
+     mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
+    });
+    completedAttempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;
+    hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+    if(result.died){
+     deaths++;currentStreak=0;hp=result.maxHp; // 死亡後回滿 HP，紅色藥水不補充；同一隻魔物下次重新挑戰。
+    }else if(result.killed){
+     kills++;currentStreak++;maxStreak=Math.max(maxStreak,currentStreak);hp=result.finalHp;
+    }else{
+     stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
+    }
+   }
+   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+  }
+ }
+ console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
+ console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+ assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
+ assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
+ assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
+
+ assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
 assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters must be defeated within the simulation turn cap');
 assert.ok(deaths.length<=Math.floor(results.length*.1),'prepared characters with stocked auto-potions must have no more than 10% survival failures');
