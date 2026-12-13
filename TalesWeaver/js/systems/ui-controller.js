@@ -129,6 +129,13 @@ function renderSkillTree(){
   const buildLabel=document.createElement('div');
   buildLabel.textContent='目前使用配置：'+(build?.name||'配置一')+'｜技能輪替：'+(build?.activeSkillsConfigured?'自訂順序':'依技能優先序自動施放');
   buildSummary.append(buildLabel);
+  const rotationSkills=build&&build.activeSkillsConfigured&&Array.isArray(build.activeSkills)
+   ?build.activeSkills.map(skillId=>classSkillSystem.skills[skillId]).filter(skill=>skill&&skill.classId===cls.id&&Number(data.nodeRanks[skill.nodeId])>0)
+   :Object.values(classSkillSystem.skills).filter(skill=>skill.classId===cls.id&&skill.type!=='chain'&&Number(data.nodeRanks[skill.nodeId])>0)
+    .sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
+  const rotationSummary=document.createElement('div');rotationSummary.className='skill-note';
+  rotationSummary.textContent='目前技能輪替：'+(rotationSkills.length?rotationSkills.map(skill=>(skill.type==='chain'?'[連鎖] ':'')+skill.name).join(' → '):'尚無已學習的可施放技能');
+  buildSummary.append(rotationSummary);
   const learnedPassiveCount=Object.entries(data.nodeRanks||{}).filter(([nodeId,rank])=>{
    const node=skillTreeSystem.nodes[nodeId];
    return node&&node.classId===cls.id&&node.type==='passive'&&Number(rank)>0;
@@ -199,7 +206,7 @@ function renderSkillTree(){
     const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
     const configured=Boolean(build&&build.activeSkillsConfigured),inRotation=activeSkills.includes(skill.id);
     const toggle=document.createElement('button');toggle.type='button';toggle.dataset.buildSkill=skill.id;
-    toggle.textContent=skill.type==='chain'?(inRotation?'移出連鎖配置':'加入連鎖配置'):(configured?(inRotation?'移出自動輪替':'加入自動輪替'):'加入自訂輪替');actions.append(toggle);
+    toggle.textContent=skill.type==='chain'?(inRotation?'移出連鎖配置':'加入連鎖配置'):(configured?(inRotation?'移出自動輪替':'加入自動輪替'):'加入技能輪替');actions.append(toggle);
     if(configured&&inRotation){
      const up=document.createElement('button');up.type='button';up.dataset.skillMove=skill.id;up.dataset.direction='up';up.textContent='↑';up.disabled=activeSkills.indexOf(skill.id)===0;actions.append(up);
      const down=document.createElement('button');down.type='button';down.dataset.skillMove=skill.id;down.dataset.direction='down';down.textContent='↓';down.disabled=activeSkills.indexOf(skill.id)===activeSkills.length-1;actions.append(down);
