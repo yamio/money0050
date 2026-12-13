@@ -288,6 +288,9 @@ function renderGame(){
         renderStatusBadges($('enemyStatusBadges'),getEnemyStatusEffects()||[],'enemy');
         renderCombatStats();
         $('locationName').textContent = map.name + (map.townName ? '｜' + map.townName : '');
+        $('townStatus').textContent = (state.inTown ? '安全城鎮：' : '最近城鎮：') + (map.townName || '未知') + '｜' + (state.inTown ? '戰鬥已暫停，可使用當地 NPC 服務。' : (map.townDescription || '可進入城鎮休整並使用當地 NPC 服務。'));
+        $('townTravelButton').textContent = state.inTown ? '離開城鎮｜返回冒險' : '進入城鎮｜' + (map.townName || '城鎮');
+        $('townTravelButton').setAttribute('aria-pressed',String(Boolean(state.inTown)));
         $('enemyName').textContent = currentFoe.name;
         $('enemyLevel').textContent = (currentFoe.isBoss ? '階段 ' + state.bossPhase + ' · ' : 'Lv. ') + (currentFoe.isBoss ? '' : currentFoe.level + ' · ') + 'HP ' + foeMaxHp() + (currentFoe.isBoss ? ' · 護盾／重擊機制' : ' · DEX ' + currentFoe.dex + ' / AGI ' + currentFoe.agi);
         const affixDisplay = monsterAffixDisplayData();
