@@ -49,7 +49,8 @@ const skillTreeSystem={
  masteryExpRequired:()=>100,
  canInvest:(p,c,n)=>({ok:true,reason:''}),canInvestTalent:(p,l,id)=>({ok:true,reason:''})
 };
-const classSkillSystem={byNode:{[node.id]:{id:'slash_1',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10}}};
+const testSkill={id:'slash_1',classId:'swordsman',nodeId:node.id,name:'基本斬擊',type:'active',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10};
+const classSkillSystem={skills:{slash_1:testSkill},byNode:{[node.id]:testSkill}};
 const skillEffectSystem={effects:{}};
 classSkillPanel.append(...Object.values(roots));
 const ctx={window:{},document,Math,Number,Object,String,Set};
