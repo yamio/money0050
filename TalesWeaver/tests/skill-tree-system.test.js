@@ -39,15 +39,15 @@ assert.equal(progress.classProgress.swordsman.masteryLevel, 1);
 assert.equal(progress.classProgress.swordsman.skillPoints, 0);
 assert.equal(system.masteryExpRequired(1), 20);
 assert.equal(system.masteryExpRequired(100), 0);
-const firstMastery = system.applyMasteryExperience(progress, 'swordsman', 19);
+const firstMastery = system.applyMasteryExperience(progress, 'swordsman', 19, 200);
 assert.equal(firstMastery.ok, true);
 assert.equal(firstMastery.progress.classProgress.swordsman.masteryLevel, 1);
 assert.equal(firstMastery.progress.classProgress.swordsman.masteryExp, 19);
-const secondMastery = system.applyMasteryExperience(firstMastery.progress, 'swordsman', 1);
+const secondMastery = system.applyMasteryExperience(firstMastery.progress, 'swordsman', 1, 200);
 assert.equal(secondMastery.progress.classProgress.swordsman.masteryLevel, 2);
 assert.equal(secondMastery.progress.classProgress.swordsman.skillPoints, 1);
 assert.equal(system.validateProgress(secondMastery.progress), true);
-const multiMastery = system.applyMasteryExperience(progress, 'swordsman', 1000);
+const multiMastery = system.applyMasteryExperience(progress, 'swordsman', 1000, 200);
 assert.ok(multiMastery.levelsGained > 1, 'large valid awards can advance multiple mastery levels');
 assert.equal(system.validateProgress(multiMastery.progress), true);
 assert.equal(progress.activeClassId, null, 'a new character must not be assigned a class without player choice');
@@ -61,7 +61,7 @@ const selected = system.setActiveClass(progress, 'swordsman');
 assert.equal(selected.ok, true);
 assert.equal(selected.progress.activeClassId, 'swordsman');
 
-const learnedOnce = system.grantMasteryLevel(selected.progress, 'swordsman');
+const learnedOnce = system.grantMasteryLevel(selected.progress, 'swordsman', 2);
 assert.equal(learnedOnce.ok, true);
 const investedOnce = system.investNode(learnedOnce.progress, 'swordsman', 'sw_core_01');
 assert.equal(investedOnce.ok, true);
@@ -132,7 +132,7 @@ assert.match(attemptedClassChange.reason, /無法更改/);
 assert.equal(system.setActiveClass(selected.progress, 'swordsman').ok, true, 'reselecting the locked class is harmless');
 
 for (let i = 0; i < 79; i++) {
-  const result = system.grantMasteryLevel(progress, 'swordsman');
+  const result = system.grantMasteryLevel(progress, 'swordsman', 80);
   assert.equal(result.ok, true);
   progress = result.progress;
 }
