@@ -135,6 +135,8 @@ const equipment = csv('equipment.csv'), recipes = csv('recipes.csv'), quests = c
 assert.ok(equipment.filter(row=>Number(row.required_level)>10).every(row=>['stab','hack','int','def','agi','dex','mr'].some(stat=>Number(row['required_'+stat])>0)),'progression equipment must have at least one stat requirement');
 const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv');
 const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
+const lifeRegenAffix=affixes.find(row=>row.affix_id==='life_regen'),lifeRegenEffect=effects.find(row=>row.affix_id==='life_regen');
+assert.ok(lifeRegenAffix&&lifeRegenEffect&&Number(lifeRegenAffix.effect_value)<=.0005&&Number(lifeRegenEffect.effect_value)<=.0005,'life regeneration affix must remain a slow recovery effect');
 const compatibility = csv('monster_affix_compatibility.csv'), progression = csv('level_progression.csv');
 const npcs = csv('npcs.csv'), stock = csv('shop_inventory.csv'), towns = csv('towns.csv');
 assert.equal(towns.length,10,'world must contain four main cities and six small towns');
