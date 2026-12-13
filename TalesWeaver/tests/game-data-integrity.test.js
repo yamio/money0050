@@ -164,14 +164,28 @@ endgameMaps.forEach((row,index)=> {
   if(index) assert.equal(Number(row.min_level), Number(endgameMaps[index-1].max_level)+1, 'endgame map level ranges must be continuous');
 });
 assert.equal(monsters.filter(row => Number(row.level) >= 96).length, 57, 'endgame must include expanded mainline rosters, the optional Shattered Rift and all bosses');
-assert.equal(equipmentDropPools.length, equipment.length, 'every equipment item must have one map-specific drop pool entry');
+assert.ok(equipment.every(item => equipmentDropPools.some(pool => pool.item_id === item.item_id)), 'every equipment item must have at least one map-specific drop pool entry');
 const equipmentById = new Map(equipment.map(row => [row.item_id,row]));
+const equipmentPoolPairs = new Set();
 for(const pool of equipmentDropPools) {
-  const map = maps.find(row => row.map_id === pool.map_id), item = equipmentById.get(pool.item_id);
+  const map = maps.find(row => row.map_id === pool.map_id), item = equipmentById.get(pool.item_id), pair = pool.map_id + ':' + pool.item_id;
   assert.ok(map && item, 'equipment drop pool must reference a valid map and equipment item');
+  assert.ok(!equipmentPoolPairs.has(pair), 'equipment drop pool must not duplicate a map/item pair: ' + pair);
+  equipmentPoolPairs.add(pair);
   assert.equal(Number(pool.required_level), Number(item.required_level), 'equipment drop level must match its equipment definition');
   assert.ok(Number(pool.drop_weight)>0, 'equipment drop weight must be positive');
   assert.ok(Number(pool.required_level)>=Number(map.min_level)-9 && Number(pool.required_level)<=Number(map.max_level), 'equipment must be assigned to a map whose monsters can drop it');
+}
+for(const map of maps) {
+  const mapPool = equipmentDropPools.filter(pool => pool.map_id === map.map_id);
+  assert.ok(mapPool.length > 0, 'every map must have an equipment drop pool: ' + map.map_id);
+  const targets = [...map.monster_ids.split(';').filter(Boolean), ...(map.boss_id ? [map.boss_id] : [])];
+  for(const monsterId of targets) {
+    const monster = monsters.find(row => row.monster_id === monsterId);
+    assert.ok(monster, 'map equipment pool check requires a valid monster: ' + monsterId);
+    const candidates = mapPool.filter(pool => Number(pool.required_level) <= Number(monster.level) && Number(pool.required_level) >= Math.max(1, Number(monster.level)-9));
+    assert.ok(candidates.length > 0, 'monster must have an equipment drop candidate within its level band: ' + map.map_id + '/' + monsterId);
+  }
 }
 const unique = (rows, key) => {
   const values = rows.map(r => r[key]);
