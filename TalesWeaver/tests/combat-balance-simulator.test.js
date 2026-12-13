@@ -108,7 +108,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class'}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -118,9 +118,10 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const bonus=key=>num(gear.totals[key])+num(skillBonus[key]);
  const maxHp=num(character.hp)+(level-1)*10+stats.def*4+bonus('hp');
  const maxSp=num(character.sp)+stats.int*20+bonus('sp'),maxMp=num(character.mp)+stats.int*10+bonus('mp');
- let playerHp=maxHp,sp=maxSp,mp=maxMp,enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
-  // 模擬高階角色備足 99 瓶 60% 大型藥水，並沿用預設 HP 50%、MP/SP 30% 自動使用門檻。
-  let hpPotions=potionStock,mpPotions=potionStock,spPotions=potionStock;
+ let playerHp=initialHp===null?maxHp:Math.max(0,Math.min(maxHp,num(initialHp))),sp=initialSp===null?maxSp:Math.max(0,Math.min(maxSp,num(initialSp))),mp=initialMp===null?maxMp:Math.max(0,Math.min(maxMp,num(initialMp))),enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
+  // 各資源庫存可由外層連戰模擬器傳入；一般單場測試仍沿用原有預設值。
+ const hpPotionStart=initialHpPotions===null?potionStock:Math.max(0,Math.floor(initialHpPotions));
+ let hpPotions=hpPotionStart,mpPotions=mpPotionStock,spPotions=spPotionStock;
  const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{},runtimeTarget={...target,isBoss:boss};
  let enemyStats={hp:enemyHp,atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),accuracyPct:0,critPct:0,armorPenPct:0,damagePct:0,damageReductionPct:0,evasionPct:0,attackSpeedPct:0};
  let affixIds=[],affixRows=[];
@@ -253,7 +254,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,turns:turn,skillUses,chainUses,damageDone,hpPotionsUsed:potionStock-hpPotions,mpPotionsUsed:potionStock-mpPotions,spPotionsUsed:potionStock-spPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -341,7 +342,46 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
 
 
 
-assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
+// 連續作戰耐久測試：每職業 1,800 次戰鬥嘗試，HP 與紅色藥水跨戰鬥保留。
+ // 選用 Lv.200、Epic +15、平衡配點，在永劫天塔輪替普通魔物，每擊殺 99 隻後挑戰一次首領。
+ // 死亡依遊戲規則回滿 HP、保留藥水與 MP/SP，並重試同一隻重置 HP 的魔物。
+ const continuousMap=maps.find(m=>m.map_id==='eternal_spire');
+ assert.ok(continuousMap,'continuous endurance test requires eternal_spire map');
+ const continuousNormalPool=String(continuousMap.monster_ids).split(';').map(id=>monsterById[id]).filter(Boolean);
+ const continuousBoss=monsterById[continuousMap.boss_id];
+ assert.ok(continuousNormalPool.length&&continuousBoss,'continuous endurance test requires normal monsters and its boss');
+ const continuousResults=[];
+ for(let ci=0;ci<classes.length;ci++){
+  const cls=classes[ci],character=characters[ci%characters.length],level=200;
+  let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0;
+  for(let attempt=0;attempt<1800;attempt++){
+   const target=(kills>0&&kills%100===99)?continuousBoss:continuousNormalPool[(kills+ci)%continuousNormalPool.length];
+   const result=simulate({
+    classId:cls.class_id,character,level,branch:kills%2?'a':'b',
+    gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(continuousMap.min_level),
+    seed:202612130000+ci*100000+attempt,potionStock:50,potionRestore:.35,
+    initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
+    mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
+   });
+   completedAttempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;
+   hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+   if(result.died){
+    deaths++;currentStreak=0;hp=result.maxHp; // 死亡後回滿 HP，紅色藥水不補充；同一隻魔物下次重新挑戰。
+   }else if(result.killed){
+    kills++;currentStreak++;maxStreak=Math.max(maxStreak,currentStreak);hp=result.finalHp;
+   }else{
+    stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該職業連戰，避免跳過存活中的魔物。
+   }
+  }
+  continuousResults.push({classId:cls.class_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+ }
+ console.log('CONTINUOUS 1800-FIGHT TEST (50 red potions, 35% max HP, HP <= 50%): '+JSON.stringify(continuousResults));
+ console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledClasses:continuousResults.filter(r=>r.stalled).map(r=>r.classId)}));
+ assert.equal(continuousResults.length,classes.length,'continuous test must cover all eight classes');
+ assert.ok(continuousResults.every(r=>r.attempts<=1800&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'continuous test must conserve the shared 50-potion inventory');
+ assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
+
+ assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
 assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters must be defeated within the simulation turn cap');
 assert.ok(deaths.length<=Math.floor(results.length*.1),'prepared characters with stocked auto-potions must have no more than 10% survival failures');
