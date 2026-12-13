@@ -102,6 +102,14 @@ progress.classProgress.swordsman.nodeRanks[node.id]=1;
 ui.renderSkillTree();
 const buildButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.buildSkill==='slash_1');
 assert.ok(buildButton,'learned active skill should expose Build rotation control');
+assert.equal(buildButton.textContent,'加入技能輪替','rotation action must use the simplified label');
+progress.classProgress.swordsman.builds[0].activeSkills=['slash_1'];
+progress.classProgress.swordsman.builds[0].activeSkillsConfigured=true;
+ui.renderSkillTree();
+const rotationSummary=roots.skillBuildSummary.children.find(el=>String(el.textContent).startsWith('目前技能輪替：'));
+assert.ok(rotationSummary,'active skill rotation summary should render');
+assert.equal(rotationSummary.textContent,'目前技能輪替：基本斬擊','rotation summary must display configured active skill names');
+
 classSkillPanel.handlers.click.at(-1)({target:buildButton});
 assert.deepEqual(calls.shift(),['build','slash_1'],'Build rotation click must invoke its callback');
 const buildTwo=roots.skillBuildSummary.find(el=>el.dataset&&el.dataset.buildSelect==='build_2');
