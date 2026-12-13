@@ -180,7 +180,11 @@ function renderSkillTree(){
    if(node.type==='passive'&&rank>0){
     const enabled=Boolean(build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id));
     const togglePassive=document.createElement('button');togglePassive.type='button';togglePassive.dataset.buildPassive=node.id;
-    togglePassive.textContent=enabled?'停用此被動（從目前配置移除）':'啟用此被動（加入目前配置）';actions.append(togglePassive);
+    togglePassive.textContent=enabled?'啟動':'未啟動';
+    togglePassive.classList.toggle('active',enabled);
+    togglePassive.setAttribute('aria-pressed',String(enabled));
+    togglePassive.title=enabled?'目前配置已啟動；點擊可停用':'目前配置尚未啟動；點擊可啟動';
+    actions.append(togglePassive);
    }
    if(skill&&rank>0){
     const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
@@ -587,6 +591,13 @@ function bindEvents(){
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
+  const skillNodeRoot=document.getElementById('skillNodeList');
+  if(skillNodeRoot)skillNodeRoot.addEventListener('click',event=>{
+   const button=event.target.closest('button[data-build-passive]');
+   if(!button||!skillNodeRoot.contains(button))return;
+   event.preventDefault();event.stopPropagation();
+   h.toggleBuildPassive(button.dataset.buildPassive);
+  });
   const skillNavLink=document.querySelector('.skill-nav-link');
   if(skillNavLink)skillNavLink.addEventListener('click',event=>{event.preventDefault();classSkillPanel.open=true;classSkillPanel.scrollIntoView({behavior:'smooth',block:'start'});});
  document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
@@ -608,7 +619,6 @@ function bindGameEvents(h){
   else if(target.dataset.skillReset)resetClassTree();
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
   else if(target.dataset.buildSelect)h.switchBuild(target.dataset.buildSelect);
-  else if(target.dataset.buildPassive)h.toggleBuildPassive(target.dataset.buildPassive);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
   else if(target.dataset.skillBranch){activeSkillBranch=target.dataset.skillBranch;renderSkillTree();}
