@@ -110,7 +110,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',disableChains=false}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',disableChains=false,disableRegeneration=false}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -231,7 +231,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    x.remaining-=elapsed;
   }
   Object.keys(playerStatuses).forEach(k=>{if(playerStatuses[k].remaining<=0)delete playerStatuses[k];});
-  const regen=Math.max(runtime.phaseEternal?.02:0,effectValue('proc_regen_per_second'));if(regen>0&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(enemyMaxHp*regen*seconds));
+  const regen=disableRegeneration?0:Math.max(runtime.phaseEternal?.02:0,effectValue('proc_regen_per_second'));if(regen>0&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(enemyMaxHp*regen*seconds));
   if(effectValue('proc_summon_minion')>0&&enemyHp<=enemyMaxHp*.7&&!runtime.summonerTriggered){runtime.summonerTriggered=true;runtime.summons=Math.min(3,runtime.summons+1);}
   if(effectValue('proc_apocalypse_summon')>0&&enemyHp<=enemyMaxHp*.4&&!runtime.apocalypseTriggered){runtime.apocalypseTriggered=true;runtime.summons=Math.min(3,runtime.summons+Math.max(1,Math.floor(effectValue('proc_apocalypse_summon'))));}
   if(effectValue('proc_mirror_clone')>0&&enemyHp<=enemyMaxHp*.5&&runtime.mirrorShield<=0)runtime.mirrorShield=Math.max(1,Math.floor(enemyMaxHp*Math.min(.8,effectValue('proc_mirror_clone'))));
@@ -611,6 +611,25 @@ console.log('ELEMENTALIST CHAIN ISOLATION: '+JSON.stringify(elementalistChainIso
   }
  }
  console.log('ELEMENTALIST DEFENSE ALLOCATION: '+JSON.stringify(elementalistDefenseAllocation));
+ 
+ // Isolate the life-regeneration affix on the exact Lv.160 whale encounter sequence.
+ // The only change is suppressing per-second monster regeneration; all other affixes remain active.
+ const elementalistRegenIsolation=[];
+ for(const arm of [{id:'方案A_INT2_MR1_DEF1',allocationMode:'magic_def_mr'},{id:'方案B_INT2_DEF1',allocationMode:'magic_def_only'}]){
+  for(const regenOff of [false,true]){
+   let hp=null,mp=null,sp=null,hpPotions=50,attempts=0,kills=0,deaths=0,stalled=false;
+   let turns=0,outgoing=0,regenDisabled=regenOff;
+   for(let attempt=0;attempt<100;attempt++){
+    const target=normalPool[(attempt+classes.indexOf(elementalist)+160)%normalPool.length];
+    const result=simulate({classId:'elementalist',character:elementalistCharacter,level:160,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612200000+160*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:arm.allocationMode,hpGrowthModel:'B',defenseGrowthModel:'B',disableRegeneration:regenOff});
+    attempts++;turns+=result.turns;outgoing+=result.damageDone;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+    if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+   }
+   elementalistRegenIsolation.push({arm:arm.id,regeneration:regenOff?'disabled':'enabled',attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),stalled,avgTurnsPerEncounter:Number((turns/Math.max(1,attempts)).toFixed(2)),avgPlayerDamagePerTurn:Number((outgoing/Math.max(1,turns)).toFixed(2))});
+  }
+ }
+ console.log('ELEMENTALIST REGENERATION ISOLATION: '+JSON.stringify(elementalistRegenIsolation));
+
 
 
 
