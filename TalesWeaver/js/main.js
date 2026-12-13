@@ -737,7 +737,7 @@
         },
         isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
-        performAction: () => performSelectedSkill(false), afterAction: autoUsePotions,
+        performAction: () => performSelectedSkill(false), beforeRetaliation: autoUsePotions,
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
         state, skillsById,
         getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
@@ -972,7 +972,7 @@
       }
       function attackNow() {
         if(state.inTown){toast('城鎮內無法戰鬥，請先離開城鎮。');return;}
-        performSelectedSkill(true); autoUsePotions();
+        performSelectedSkill(true);
         save(); render();
       }
 
