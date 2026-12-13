@@ -566,7 +566,23 @@
       const unequipItem = (...args) => equipmentController.unequipItem(...args);
       const upgradeEquipment = (...args) => equipmentController.upgradeEquipment(...args);
       const repairEquipment = (...args) => equipmentController.repairEquipment(...args);
-      function getStatResetQuote(){return {gold:100000+Math.max(0,state.level-1)*1000,materials:{ancient_fragment:10,pure_crystal:5}};}
+      function getStatResetQuote(){
+        const level=Math.max(1,safeInt(state.level,1,1,200));
+        const availableMaps=maps.filter(map=>map.requirement<=level).sort((a,b)=>a.requirement-b.requirement);
+        const sourceMap=availableMaps[availableMaps.length-1];
+        const candidates=[];
+        if(sourceMap)sourceMap.foes.forEach(foe=>(foe.dropItemIds||[]).forEach((itemId,index)=>{
+          const item=itemDefinitions[itemId],rate=Number((foe.dropRates||[])[index])||0;
+          if(item&&item.sellable&&item.materialType&& !candidates.some(entry=>entry.id===itemId)){
+            candidates.push({id:itemId,rate});
+          }
+        }));
+        candidates.sort((a,b)=>b.rate-a.rate);
+        const materials={};
+        if(candidates[0])materials[candidates[0].id]=10;
+        if(candidates[1])materials[candidates[1].id]=5;
+        return {gold:100000+Math.max(0,level-1)*1000,materials};
+      }
       function getStatResetPreview(){
         const baseStats=statsFromStart(startFor(state.character,state.startingType)),currentStats={...state.stats};
         const allocations=Object.fromEntries(Object.keys(baseStats).map(key=>[key,Math.max(0,safeInt(currentStats[key],baseStats[key],0,9999)-baseStats[key])]));
