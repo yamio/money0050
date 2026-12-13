@@ -67,8 +67,26 @@
     let response;
     try {
       const url = new URL('./database/' + encodeURIComponent(fileName), root.document.baseURI);
-      response = await fetch(url.href, { cache: 'no-cache' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
+      // GitHub Pages/CDN may briefly return 503 while serving many CSV requests in parallel.
+      // Retry transient responses before showing the manual-folder fallback.
+      const retryableStatuses = new Set([429, 502, 503, 504]);
+      const retryDelays = [350, 900, 1800];
+      let lastError;
+      for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+        try {
+          response = await fetch(url.href, { cache: 'no-cache' });
+          if (response.ok) break;
+          const requestError = new Error('HTTP ' + response.status);
+          if (!retryableStatuses.has(response.status) || attempt === retryDelays.length) throw requestError;
+          lastError = requestError;
+        } catch (requestError) {
+          if (requestError && /^HTTP /.test(requestError.message || '')) throw requestError;
+          if (attempt === retryDelays.length) throw requestError;
+          lastError = requestError;
+        }
+        await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+      }
+      if (!response || !response.ok) throw lastError || new Error('網路讀取失敗');
       const content = await response.text();
       return parseCSV(content);
     } catch (error) {
