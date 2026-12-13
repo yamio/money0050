@@ -195,6 +195,7 @@ function renderSkillTree(){
     togglePassive.classList.toggle('active',enabled);
     togglePassive.setAttribute('aria-pressed',String(enabled));
     togglePassive.title=enabled?'目前配置已啟用；點擊可停用':'目前配置尚未啟用；點擊可啟用';
+    togglePassive.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(typeof passiveToggleHandler==='function')passiveToggleHandler(node.id);else toast('被動配置處理程序尚未就緒，請重新整理頁面。');});
     actions.append(togglePassive);
    }
    if(skill&&rank>0){
@@ -623,7 +624,6 @@ function bindGameEvents(h){
   else if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)resetClassTree();
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
-  else if(target.dataset.buildPassive)h.toggleBuildPassive(target.dataset.buildPassive);
   else if(target.dataset.buildSelect)h.switchBuild(target.dataset.buildSelect);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
