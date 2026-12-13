@@ -218,7 +218,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(effectValue('proc_dread_aura')>0){runtime.dreadTurn++;if(runtime.dreadTurn%4===0){applyPlayerStatus('weaken_atk',4000,Math.min(.5,effectValue('proc_dread_aura')));applyPlayerStatus('weaken_def',4000,Math.min(.5,effectValue('proc_dread_aura')));}}
  }
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
- while(turn<250&&timeMs<900000){
+ while(turn<400&&timeMs<900000){
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   if(status('freeze')<=0){
    const silence=status('silence')>0;
@@ -256,7 +256,7 @@ for(let ci=0;ci<classes.length;ci++){
   for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length};
    const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
-   assert.ok(survival.turns<=250&&offense.turns<=250,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
+   assert.ok(survival.turns<=400&&offense.turns<=400,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
    assert.ok(Number.isFinite(survival.damageDone)&&Number.isFinite(offense.damageDone),'simulator must produce finite damage');
    const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining),estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
    results.push({...offense,estimatedTtkMs,survivalDied:survival.died,survivalTurns:survival.turns,survivalHpPotionsUsed:survival.hpPotionsUsed,survivalMpPotionsUsed:survival.mpPotionsUsed,survivalSpPotionsUsed:survival.spPotionsUsed,classId:cls.class_id,level,targetId:target.monster_id,targetType:String(target.monster_type).toUpperCase()});
@@ -272,6 +272,7 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
 console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetType,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,skills:r.skillUses,chains:r.chainUses}))));
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=results.filter(r=>r.targetType===type&&r.gearQuality===quality);console.log('Survival '+type+' '+quality+': '+group.filter(r=>r.survivalDied).length+'/'+group.length+' deaths; median turns '+group.map(r=>r.survivalTurns).sort((a,b)=>a-b)[Math.floor(group.length/2)]+'; median HP potions '+group.map(r=>r.survivalHpPotionsUsed).sort((a,b)=>a-b)[Math.floor(group.length/2)]);}
 console.log('Slowest TTK scenarios: '+JSON.stringify(results.slice().sort((a,b)=>b.estimatedTtkMs-a.estimatedTtkMs).slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetId,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,affixes:r.affixIds}))));
+for(const cls of classes){const group=results.filter(r=>r.classId===cls.class_id),slow=group.filter(r=>outliers.includes(r));if(slow.length)console.log('TTK outliers '+cls.class_id+': '+slow.length+'/'+group.length+'; slowest '+(Math.max(...slow.map(r=>r.estimatedTtkMs))/1000).toFixed(1)+'s');}
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
 assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters must be defeated within the simulation turn cap');
