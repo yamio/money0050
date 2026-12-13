@@ -1,0 +1,11 @@
+town_id,name,town_type,min_level,max_level,description,map_ids
+navik,那維克,main_city,1,40,大陸東岸的商業與冒險者中心。公會、補給、裝備交易與工匠服務齊備，是新手旅程的起點。,crandia1;crandia12;crandia13
+crandia_village,克蘭迪村,small_town,1,17,依傍平原與農田建立的小聚落，供應初階採集工具、食材與旅行補給。,crandia1;crandia12;crandia13
+mistwood_village,霧影村,small_town,18,40,森林邊界的採藥村落，居民熟悉草木、毒性與野外療傷。,mistwood
+crystal_mine,水晶礦鎮,small_town,25,40,沿著晶窟礦脈發展的採礦聚落，以礦石鑑定、切磨與素材交易聞名。,crystalcave
+ember_outpost,赤焰驛站,small_town,35,40,熔岩荒原入口的補給站，設有耐熱工坊與熔礦收購處。,emberwastes
+frost_ridge_city,霜嶺城,main_city,41,82,北境鍛造與礦業重鎮，擁有大型熔爐、護具工坊與寒地商隊。,frostvalley;ancientruins;magicrift
+frostwatch,冰封哨鎮,small_town,48,66,永凍山谷的前線哨鎮，專門供應禦寒裝備與冰系素材。,frostvalley
+rift_outpost,裂隙前哨,small_town,75,82,魔力裂谷邊緣的研究補給站，負責回收裂隙結晶與維護封印設備。,magicrift
+astral_city,星界城,main_city,83,125,星界魔法研究與符文工藝中心，聚集學者、術士與稀有素材商。,finalaltar;astral_frontier;abyssal_forge
+eternal_city,永劫之都,main_city,126,200,高階冒險者與原初工藝的終點城市，提供頂級裝備、稀有素材與終局服務。,celestial_garden;timeworn_sanctum;void_sea;primordial_cradle;eternal_spire;shattered_rift
