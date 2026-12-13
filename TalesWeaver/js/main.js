@@ -180,6 +180,7 @@
           } : null
         };
       });
+      if (maps.some(map => !townsById[map.townId])) throw new Error('maps.csv 引用了不存在的城鎮：' + maps.filter(map => !townsById[map.townId]).map(map => map.id).join(', '));
       if (!maps.length || new Set(maps.map(map => map.id)).size !== maps.length) {
         throw new Error('maps.csv 沒有有效地圖或存在重複 map_id');
       }
@@ -800,6 +801,7 @@
         inventoryNeedsRender=true;return true;
       }
       function autoUsePotions(){
+        if(playerDefeatedThisAction)return;
         const cfg=state.potionSettings||{};
         [['HP','hp',currentHp,maxHp()],['MP','mp',currentMp,maxMp()],['SP','sp',currentSp,maxSp()]].forEach(([type,key,current,maximum])=>{
           const setting=cfg[key];if(setting&&setting.enabled&&maximum>0&&current/maximum*100<=setting.threshold)consumePotion(type,true);
@@ -818,7 +820,7 @@
         safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
         setInventoryNeedsRender: value => { inventoryNeedsRender = value; },
         craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
-        changeMapHandler: id => {const result=worldSystem.changeMap(id);shopNeedsRender=true;return result;}, craftItem, acceptQuest,
+        changeMapHandler: id => {shopNeedsRender=true;const result=worldSystem.changeMap(id);renderShop();return result;}, craftItem, acceptQuest,
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
         startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
         getCurrentSp: () => currentSp, getCurrentMp: () => currentMp, setCurrentSp: value => {currentSp=value;}, setCurrentMp: value => {currentMp=value;},
