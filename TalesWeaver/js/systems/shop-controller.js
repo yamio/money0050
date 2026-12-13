@@ -27,10 +27,10 @@ function renderShop(){
  if(state.level<npc.requiredLevel){const locked=document.createElement('div');locked.className='feature-empty';locked.textContent='需要 Lv.'+npc.requiredLevel+' 才能使用此 NPC 服務。';catalog.append(locked);return;}
  if(npc.role==='merchant'){
   const stock=shopSystem.listStock(npc.id,state.level),isGeneral=npc.id==='general_merchant';
-  const categories=isGeneral?[{id:'all',label:'全部'},{id:'potion',label:'藥水'}]:[{id:'all',label:'全部'},...['武器','頭部','身體','手部','腳部','飾品'].map(label=>({id:label,label}))];
-  renderCategoryTabs(catalog,categories,stock,entry=>isGeneral?(entry.item.potionType?'potion':'other'):entry.item.category);
-  stock.filter(entry=>activeShopCategory==='all'||(isGeneral?activeShopCategory==='potion'&&Boolean(entry.item.potionType):entry.item.category===activeShopCategory)).forEach(entry=>{
-   const item=entry.item,card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title';const name=document.createElement('span');name.textContent=item.name;const price=document.createElement('span');price.textContent=entry.buyPrice.toLocaleString()+' G';title.append(name,price);
+  const categories=isGeneral?[{id:'all',label:'全部'},{id:'potion',label:'藥水'}]:[{id:'all',label:'全部'},{id:'potion',label:'藥水'},...['武器','頭部','身體','手部','腳部','飾品'].map(label=>({id:label,label}))];
+  renderCategoryTabs(catalog,categories,stock,entry=>entry.item.potionType?'potion':(isGeneral?'other':entry.item.category));
+  stock.filter(entry=>activeShopCategory==='all'||(activeShopCategory==='potion'?Boolean(entry.item.potionType):(isGeneral?activeShopCategory==='all'&&!entry.item.potionType:entry.item.category===activeShopCategory))).forEach(entry=>{
+   const item=entry.item,card=document.createElement('div');card.className='feature-card';const title=document.createElement('div');title.className='feature-title';const name=document.createElement('span');name.textContent=item.name;if(item.potionType==='SP')name.dataset.potionType='SP';const price=document.createElement('span');price.textContent=entry.buyPrice.toLocaleString()+' G';title.append(name,price);
    const meta=document.createElement('div');meta.className='feature-meta';
    if(isGeneral){meta.textContent=(item.potionType?'恢復最大 '+item.potionType+' '+item.restorePercent+'%':'補給品')+'｜'+item.description;}
    else{
