@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
 global.window=global;global.document={getElementById:()=>null};
 require('../js/data-loader.js');
+require('../js/systems/progression-system.js');
 require('../js/combat-rules.js');
 require('../js/systems/skill-tree-system.js');
 require('../js/systems/skill-effect-system.js');
@@ -28,10 +29,7 @@ const CombatRules=TalesWeaverCombatRules;
 const TARGET_LEVELS=[96,110,129,144,159,174,189,200];
 const GEAR_SETS=[{quality:'rare',upgrade:5},{quality:'epic',upgrade:15},{quality:'mythic',upgrade:30}];
 const CLASS_STATS={swordsman:{stab:2,hack:1},guardian:{stab:1,hack:1,def:1},berserker:{stab:2,hack:1},duelist:{stab:2,hack:1},martial_artist:{stab:2,hack:1},scout:{stab:1,hack:1,dex:1},elementalist:{int:3},cleric:{int:2,mr:1}};
-function diminishingPoints(value){
- const x=Math.max(0,num(value));
- return x<=100?x:x<=250?100+(x-100)*.7:x<=450?205+(x-250)*.45:295+(x-450)*.25;
-}
+
 function allocationFor(classId,mode){
  const magical=['elementalist','cleric'].includes(classId);
  if(mode==='offense')return magical?{int:3}:{stab:2,hack:1};
@@ -113,7 +111,7 @@ function parseBossAbilities(raw){
 function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class'}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
- const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+diminishingPoints(amount);assigned+=amount;});
+ const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
  Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const gear=gearFor(level,gearSet,random,stats);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
