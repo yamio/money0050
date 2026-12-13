@@ -3,7 +3,7 @@
 function create(d){
 const {
  document,$,skillSelectElement,skillsById,characters,equipmentRoot,inventoryRoot,craftingRoot,questRoot,questTabs,achievementRoot,achievementTabs,mapRoot,bossButton,
- classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,restoreClassProgress,discardClassRecovery,investCharacterTalent,resetCharacterTalentTree,
+ classSkillPanel,skillTreeSystem,skillEffectSystem,classSkillSystem,selectClass,investClassNode,resetClassTree,restoreClassProgress,discardClassRecovery,investCharacterTalent,resetCharacterTalentTree,toggleBuildPassive,
  state,equipmentSlots,getEquipmentInstance,getEquipmentDefinition,equipmentQualityName,equipmentAffixDefinitions,
  formatEquipmentStats,equipmentInstanceStats,itemDefinitions,getCurrentHp,setCurrentHp,maxHp,safeInt,equipItem,
  unequipItem,save,render,toast,pushLog,addInventoryItem,setInventoryNeedsRender,
@@ -16,7 +16,6 @@ let activeQuestTab='inProgress';
 let activeInventoryTab='all';
 let activeInventorySort='name';
 let activeAchievementTab='incomplete';
-let passiveToggleHandler=null;
 const MAP_BANDS=[
  {label:'Lv.1–17',min:1,max:17,mapIds:['crandia1','crandia12','crandia13']},
  {label:'Lv.18–40',min:18,max:40,mapIds:['mistwood','crystalcave','emberwastes']},
@@ -195,7 +194,7 @@ function renderSkillTree(){
     togglePassive.classList.toggle('active',enabled);
     togglePassive.setAttribute('aria-pressed',String(enabled));
     togglePassive.title=enabled?'目前配置已啟用；點擊可停用':'目前配置尚未啟用；點擊可啟用';
-    togglePassive.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(typeof passiveToggleHandler==='function')passiveToggleHandler(node.id);else toast('被動配置處理程序尚未就緒，請重新整理頁面。');});
+    togglePassive.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(typeof toggleBuildPassive==='function')toggleBuildPassive(node.id);else toast('被動配置處理程序尚未就緒，請重新整理頁面。');});
     actions.append(togglePassive);
    }
    if(skill&&rank>0){
@@ -603,7 +602,6 @@ function bindEvents(){
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
-  passiveToggleHandler=h&&typeof h.toggleBuildPassive==='function'?h.toggleBuildPassive:null;
   const skillNavLink=document.querySelector('.skill-nav-link');
   if(skillNavLink)skillNavLink.addEventListener('click',event=>{event.preventDefault();classSkillPanel.open=true;classSkillPanel.scrollIntoView({behavior:'smooth',block:'start'});});
  document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
