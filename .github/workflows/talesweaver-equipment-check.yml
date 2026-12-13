@@ -43,8 +43,6 @@ jobs:
         run: node TalesWeaver/tests/combat-shop-controller.test.js
       - name: Test combat integration
         run: node TalesWeaver/tests/combat-integration.test.js
-      - name: Run deterministic combat balance simulator
-        run: node TalesWeaver/tests/combat-balance-simulator.test.js
       - name: Test combat status cleanup and stun lock
         run: node TalesWeaver/tests/combat-status-reset.test.js
       - name: Test equipment controller
@@ -71,3 +69,5 @@ jobs:
         run: node TalesWeaver/tests/game-data-integrity.test.js
       - name: Test boss cooldown and repeatable quests
         run: node TalesWeaver/tests/boss-quest-system.test.js
+      - name: Run deterministic combat balance simulator
+        run: node TalesWeaver/tests/combat-balance-simulator.test.js
