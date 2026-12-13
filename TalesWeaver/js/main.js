@@ -616,6 +616,11 @@
           if (!raw) return saveNormalizer.cloneDefaults();
           const saved = JSON.parse(raw);
           const normalized = saveNormalizer.normalize(saved);
+          // 戰鬥統計只屬於本次頁面工作階段，不從角色存檔還原。
+          normalized.combatStats = { ...defaults.combatStats };
+          normalized.currentCombatStats = { ...defaults.currentCombatStats };
+          normalized.combatEncounterSerial = 0;
+          normalized.currentCombatTargetKey = null;
           // 舊版存檔代表角色已經完成初始選擇；升級時不允許重新選角或改型態。
           if (typeof saved.characterSelectionLocked !== 'boolean') normalized.characterSelectionLocked = true;
           return normalized;
