@@ -263,7 +263,9 @@ for(let ci=0;ci<classes.length;ci++){
   }
  }
 }
-const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied),outliers=completed.filter(r=>r.targetType==='BOSS'?(r.estimatedTtkMs<90000||r.estimatedTtkMs>180000):(r.gearQuality==='rare'?(r.estimatedTtkMs<8000||r.estimatedTtkMs>15000):(r.estimatedTtkMs<5000||r.estimatedTtkMs>10000)));
+const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied);
+const TTK_TARGETS={普通:{rare:[30000,120000],epic:[20000,90000],mythic:[15000,75000]},BOSS:{rare:[180000,600000],epic:[150000,540000],mythic:[90000,480000]}};
+const outliers=completed.filter(r=>{const range=TTK_TARGETS[r.targetType][r.gearQuality];return r.estimatedTtkMs<range[0]||r.estimatedTtkMs>range[1];});
 const exactKills=results.filter(r=>r.ttkMs!==null).length;
 console.log('Combat balance simulator: '+results.length+' scenarios; '+exactKills+' exact offense kills; '+completed.length+' TTK estimates; '+deaths.length+' survival failures; '+outliers.length+' TTK outliers.');
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
@@ -271,5 +273,13 @@ console.log('TTK sample (seconds): '+JSON.stringify(results.slice(0,12).map(r=>(
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=results.filter(r=>r.targetType===type&&r.gearQuality===quality);console.log('Survival '+type+' '+quality+': '+group.filter(r=>r.survivalDied).length+'/'+group.length+' deaths; median turns '+group.map(r=>r.survivalTurns).sort((a,b)=>a-b)[Math.floor(group.length/2)]+'; median HP potions '+group.map(r=>r.survivalHpPotionsUsed).sort((a,b)=>a-b)[Math.floor(group.length/2)]);}
 console.log('Slowest TTK scenarios: '+JSON.stringify(results.slice().sort((a,b)=>b.estimatedTtkMs-a.estimatedTtkMs).slice(0,12).map(r=>({class:r.classId,level:r.level,target:r.targetId,gear:r.gearQuality+'+'+r.upgrade,branch:r.branch,ttk:Number((r.estimatedTtkMs/1000).toFixed(1)),exact:r.ttkMs!==null,died:r.survivalDied,affixes:r.affixIds}))));
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
-assert.ok(completed.length>0,'at least some benchmark encounters must be completed');
+assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
+assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters must be defeated within the simulation turn cap');
+assert.ok(deaths.length<=Math.floor(results.length*.1),'prepared characters with stocked auto-potions must have no more than 10% survival failures');
+assert.ok(outliers.length<=Math.floor(results.length*.1),'no more than 10% of encounters may fall outside the target TTK bands');
+for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){
+ const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);
+ const median=group[Math.floor(group.length/2)],range=TTK_TARGETS[type][quality];
+ assert.ok(median>=range[0]&&median<=range[1],type+' '+quality+' median TTK must be within '+range[0]+'–'+range[1]+'ms; actual '+Math.round(median)+'ms');
+}
 assert.ok(results.some(r=>r.chainUses>0),'at least one simulated Build must exercise its unlocked chain skill');
