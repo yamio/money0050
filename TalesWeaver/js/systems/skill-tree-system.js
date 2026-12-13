@@ -426,15 +426,16 @@
       return masteryProgression[level].expRequired;
     }
 
-    function applyMasteryExperience(progress, classId, amount) {
+    function applyMasteryExperience(progress, classId, amount, characterLevel = 1) {
       if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
       if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, reason: '熟練度經驗必須是正整數。' };
       const next = cloneProgress(progress), data = next.classProgress[classId];
-      if (!data || data.masteryLevel >= classes[classId].masteryCap) {
-        return { ok: false, reason: '職業熟練度已達上限。' };
+      const levelCap = Math.max(1, Math.min(classes[classId].masteryCap, integer(characterLevel, 1)));
+      if (!data || data.masteryLevel >= levelCap) {
+        return { ok: false, reason: '職業熟練度不可超過角色等級。' };
       }
       let remaining = amount, levelsGained = 0;
-      while (remaining > 0 && data.masteryLevel < classes[classId].masteryCap) {
+      while (remaining > 0 && data.masteryLevel < levelCap) {
         const required = masteryExpRequired(data.masteryLevel);
         const total = data.masteryExp + remaining;
         if (total < required) {
@@ -448,7 +449,7 @@
           levelsGained += 1;
         }
       }
-      if (data.masteryLevel >= classes[classId].masteryCap) data.masteryExp = 0;
+      if (data.masteryLevel >= levelCap) data.masteryExp = 0;
       return {
         ok: true, progress: next, expGained: amount, levelsGained,
         masteryLevel: data.masteryLevel, masteryExp: data.masteryExp,
@@ -456,10 +457,11 @@
       };
     }
 
-    function grantMasteryLevel(progress, classId) {
+    function grantMasteryLevel(progress, classId, characterLevel = 1) {
       if (!classes[classId]) return { ok: false, reason: '職業不存在。' };
       const next = cloneProgress(progress), data = next.classProgress[classId];
-      if (data.masteryLevel >= classes[classId].masteryCap) return { ok: false, reason: '職業熟練度已達上限。' };
+      const levelCap = Math.max(1, Math.min(classes[classId].masteryCap, integer(characterLevel, 1)));
+      if (!data || data.masteryLevel >= levelCap) return { ok: false, reason: '職業熟練度不可超過角色等級。' };
       data.masteryLevel += 1;
       data.masteryExp = 0;
       data.skillPoints += classes[classId].skillPointsPerLevel;
