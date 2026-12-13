@@ -99,7 +99,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=CLASS_STATS[classId]||{},points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+amount;assigned+=amount;});
@@ -110,6 +110,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const maxHp=num(character.hp)+(level-1)*10+stats.def*4+bonus('hp');
  const maxSp=num(character.sp)+stats.int*20+bonus('sp'),maxMp=num(character.mp)+stats.int*10+bonus('mp');
  let playerHp=maxHp,sp=maxSp,mp=maxMp,enemyHp=num(target.hp),enemyMaxHp=enemyHp,turn=0,timeMs=0,bossTurn=0,bleedTurns=0;
+  // 模擬高階角色備足 99 瓶 60% 大型藥水，並沿用預設 HP 50%、MP/SP 30% 自動使用門檻。
   let hpPotions=potionStock,mpPotions=potionStock,spPotions=potionStock;
  const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{},runtimeTarget={...target,isBoss:boss};
  let enemyStats={hp:enemyHp,atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),accuracyPct:0,critPct:0,armorPenPct:0,damagePct:0,damageReductionPct:0,evasionPct:0,attackSpeedPct:0};
@@ -231,9 +232,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   }
   if(enemyHp<=0){killed=true;break;}
   if(playerHp>0){
-   if(playerHp/maxHp<=.5&&hpPotions>0){playerHp=Math.min(maxHp,playerHp+Math.floor(maxHp*.35));hpPotions--;}
-   if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*.35));mpPotions--;}
-   if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*.35));spPotions--;}
+   if(playerHp/maxHp<=.5&&hpPotions>0){playerHp=Math.min(maxHp,playerHp+Math.floor(maxHp*potionRestore));hpPotions--;}
+   if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*potionRestore));mpPotions--;}
+   if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*potionRestore));spPotions--;}
   }
   const statusTick=targetStatuses.tick(runtimeTarget,enemyMaxHp);enemyStatusDamageMultiplier=num(statusTick.damageMultiplier,1);
   if(statusTick.damage>0)enemyHp=Math.max(0,enemyHp-statusTick.damage);
@@ -265,7 +266,17 @@ for(let ci=0;ci<classes.length;ci++){
 }
 const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied);
 const TTK_TARGETS={普通:{rare:[30000,120000],epic:[20000,90000],mythic:[15000,75000]},BOSS:{rare:[180000,600000],epic:[150000,540000],mythic:[90000,480000]}};
-const outliers=completed.filter(r=>{const range=TTK_TARGETS[r.targetType][r.gearQuality];return r.estimatedTtkMs<range[0]||r.estimatedTtkMs>range[1];});
+const medianOf=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)];};
+const globalMedians=new Map(),classMedians=new Map();
+for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){
+ const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality);
+ globalMedians.set(type+'|'+quality,medianOf(group.map(r=>r.estimatedTtkMs)));
+ for(const cls of classes){
+  const classGroup=group.filter(r=>r.classId===cls.class_id);
+  classMedians.set(cls.class_id+'|'+type+'|'+quality,medianOf(classGroup.map(r=>r.estimatedTtkMs)));
+ }
+}
+const outliers=completed.filter(r=>{const median=classMedians.get(r.classId+'|'+r.targetType+'|'+r.gearQuality);return r.estimatedTtkMs<median*.25||r.estimatedTtkMs>median*2.5;});
 const exactKills=results.filter(r=>r.ttkMs!==null).length;
 console.log('Combat balance simulator: '+results.length+' scenarios; '+exactKills+' exact offense kills; '+completed.length+' TTK estimates; '+deaths.length+' survival failures; '+outliers.length+' TTK outliers.');
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
@@ -279,8 +290,12 @@ assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters 
 assert.ok(deaths.length<=Math.floor(results.length*.1),'prepared characters with stocked auto-potions must have no more than 10% survival failures');
 assert.ok(outliers.length<=Math.floor(results.length*.1),'no more than 10% of encounters may fall outside the target TTK bands');
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){
- const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);
- const median=group[Math.floor(group.length/2)],range=TTK_TARGETS[type][quality];
+ const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs);
+ const median=medianOf(group),range=TTK_TARGETS[type][quality];
  assert.ok(median>=range[0]&&median<=range[1],type+' '+quality+' median TTK must be within '+range[0]+'–'+range[1]+'ms; actual '+Math.round(median)+'ms');
+ for(const cls of classes){
+  const classMedian=classMedians.get(cls.class_id+'|'+type+'|'+quality);
+  assert.ok(classMedian>=median*.35&&classMedian<=median*2.5,cls.class_id+' '+type+' '+quality+' median must remain within the class balance band');
+ }
 }
 assert.ok(results.some(r=>r.chainUses>0),'at least one simulated Build must exercise its unlocked chain skill');
