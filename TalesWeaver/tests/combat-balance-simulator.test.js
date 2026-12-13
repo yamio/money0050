@@ -108,7 +108,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A'}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',disableChains=false}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -249,7 +249,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    if(skill&&((skill.resourceType==='SP'?sp:mp)<skill.resourceCost))skill=null;
    if(skill){if(skill.resourceType==='SP')sp-=skill.resourceCost;else mp-=skill.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(skill,cooldowns,turn));skillUses++;if(skill.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,skill.effectValue);}}
    let damage=playerAttack(skill);damageDone+=damage;
-   if(skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,cooldowns,turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(chain,cooldowns,turn));if(chain.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,chain.effectValue);}chainUses++;damageDone+=playerAttack(chain);}}
+   if(!disableChains&&skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,cooldowns,turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(chain,cooldowns,turn));if(chain.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,chain.effectValue);}chainUses++;damageDone+=playerAttack(chain);}}
   }
   if(enemyHp<=0){killed=true;break;}
   if(playerHp>0){
@@ -565,6 +565,31 @@ for(let ci=0;ci<classes.length;ci++){
 }
 console.log('TURN PRESSURE DIAGNOSTIC SUMMARY: '+JSON.stringify({groups:turnPressureResults.length,attempts:turnPressureResults.reduce((s,r)=>s+r.attempts,0),deaths:turnPressureResults.reduce((s,r)=>s+r.deaths,0),stalledGroups:turnPressureResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
 console.log('TURN PRESSURE DIAGNOSTIC BY CLASS: '+JSON.stringify(turnPressureResults));
+
+// Elementalist chain-skill isolation: identical sequential encounters, seeds and resources;
+// only automatic chain-skill execution differs between the control and isolated arms.
+const elementalistChainIsolation=[];
+const elementalist=classes.find(c=>c.class_id==='elementalist');
+assert.ok(elementalist,'elementalist class must exist for chain isolation');
+const elementalistCharacter=characters[classes.indexOf(elementalist)%characters.length];
+for(const level of [160,180,200]){
+ const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+ const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+ for(const arm of [{id:'chain_on',disableChains:false},{id:'chain_off',disableChains:true}]){
+  let hp=null,mp=null,sp=null,hpPotions=50,attempts=0,kills=0,deaths=0,stalled=false;
+  let turns=0,outgoing=0,physical=0,magic=0,enemyCalls=0,enemyHits=0,skills=0,chains=0,potions=0;
+  for(let attempt=0;attempt<100;attempt++){
+   const target=normalPool[(attempt+classes.indexOf(elementalist)+level)%normalPool.length];
+   const result=simulate({classId:'elementalist',character:elementalistCharacter,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612200000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',disableChains:arm.disableChains});
+   attempts++;turns+=result.turns;outgoing+=result.damageDone;physical+=result.receivedPhysicalDamage;magic+=result.receivedMagicDamage;enemyCalls+=result.enemyAttackCalls;enemyHits+=result.enemySuccessfulHits;skills+=result.skillUses;chains+=result.chainUses;potions+=result.hpPotionsUsed;
+   hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+   if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
+  }
+  elementalistChainIsolation.push({arm:arm.id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),stalled,avgTurnsPerEncounter:Number((turns/Math.max(1,attempts)).toFixed(2)),avgPlayerDamagePerTurn:Number((outgoing/Math.max(1,turns)).toFixed(2)),avgEnemyAttackAttemptsPerTurn:Number((enemyCalls/Math.max(1,turns)).toFixed(3)),avgEnemyHitsPerTurn:Number((enemyHits/Math.max(1,turns)).toFixed(3)),avgIncomingPhysicalPerTurn:Number((physical/Math.max(1,turns)).toFixed(2)),avgIncomingMagicPerTurn:Number((magic/Math.max(1,turns)).toFixed(2)),avgSkillUsesPerEncounter:Number((skills/Math.max(1,attempts)).toFixed(2)),avgChainUsesPerEncounter:Number((chains/Math.max(1,attempts)).toFixed(2)),hpPotionsUsed:potions});
+ }
+}
+console.log('ELEMENTALIST CHAIN ISOLATION: '+JSON.stringify(elementalistChainIsolation));
+
 
  assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
