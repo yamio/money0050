@@ -29,6 +29,7 @@ assert.match(uiControllerSource,/getEnemyStatusEffects/,'battle UI must receive 
 assert.match(shopControllerSource,/shop-equipment-comparison/,'merchant equipment cards must preview base stat differences');
 assert.match(mainSource,/combatStats: \{ damageDealt: 0, dpsDamageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0/,'save defaults must include lifetime combat and DPS metrics');
 assert.match(mainSource,/function recordCombatMetric\(key,amount\)/,'main must persist combat metric updates');
+assert.match(mainSource,/normalized\.combatStats = \{ \.\.\.defaults\.combatStats \ };[\s\S]*normalized\.currentCombatStats = \{ \.\.\.defaults\.currentCombatStats \ };[\s\S]*normalized\.combatEncounterSerial = 0;[\s\S]*normalized\.currentCombatTargetKey = null/,'combat statistics must reset at the start of each game session');
 assert.match(shopSysSource,/stat_reset/,'shop system must accept the attribute reset NPC role');
 assert.match(shopControllerSource,/data-stat-reset/,'attribute reset service must expose a confirmation action');
 assert.match(mainSource,/function resetAttributes\(\)/,'main must implement paid attribute reset');
