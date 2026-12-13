@@ -129,6 +129,7 @@ assert.ok(equipmentAffixRows.length>=1200,'equipment affix database must include
 assert.ok(equipmentAffixPools.length>10000,'equipment affix pool mappings must cover all six slots');
 for(const row of equipmentAffixPools)assert.ok(equipmentAffixRows.some(affix=>affix.affix_id===row.affix_id),'orphan equipment affix pool '+row.affix_id);
 const equipment = csv('equipment.csv'), recipes = csv('recipes.csv'), quests = csv('quests.csv');
+assert.ok(equipment.filter(row=>Number(row.required_level)>10).every(row=>['stab','hack','int','def','agi','dex','mr'].some(stat=>Number(row['required_'+stat])>0)),'progression equipment must have at least one stat requirement');
 const achievements = csv('achievements.csv'), affixes = csv('monster_affixes.csv');
 const effects = csv('monster_affix_effects.csv'), rules = csv('monster_affix_rules.csv');
 const compatibility = csv('monster_affix_compatibility.csv'), progression = csv('level_progression.csv');
@@ -141,7 +142,7 @@ assert.ok(npcs.every(row=>townIds.has(row.town_id)),'every NPC must belong to a 
 assert.ok(csv('maps.csv').every(row=>townIds.has(row.town_id)),'every map must belong to a town');
 assert.ok(items.filter(row=>row.potion_type==='SP').every(row=>row.name.includes('黃金')),'SP potion names must identify the yellow/golden resource potion');
 assert.ok(items.some(row=>row.potion_type==='MP')&&items.some(row=>row.potion_type==='HP'),'HP/MP/SP recovery potion families must exist');
-assert.ok(equipment.filter(row=>Number(row.required_level)>10).every(row=>['stab','hack','int','def','agi','dex','mr'].some(stat=>Number(row['required_'+stat])>0)),'progression equipment must have at least one stat requirement');
+
 const equipmentDropPools = csv('equipment_drop_pools.csv');
 assert.ok(loaderSource.includes("'equipment_affix_pools.csv'"), 'data loader must require equipment affix pools');
 assert.ok(mainSource.includes("loadCSV('equipment_affix_pools.csv')"), 'main must load equipment affix pools');
