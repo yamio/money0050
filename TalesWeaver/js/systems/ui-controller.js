@@ -480,7 +480,9 @@ function renderInventory(){
     const nextStats=equipmentInstanceStats(inst)||{},oldStats=equipmentInstanceStats(equippedInst)||{};
     const labels={atk:'ATK',matk:'MATK',def:'DEF',mdef:'MDEF',hp:'HP',sp:'SP',mp:'MP',stab:'STAB',hack:'HACK',int:'INT',dex:'DEX',agi:'AGI',mr:'MR'};
     const deltas=Object.keys(labels).map(key=>({key,delta:(Number(nextStats[key])||0)-(Number(oldStats[key])||0)})).filter(x=>x.delta!==0);
-    comparison.textContent='相較目前 '+(equippedItem?equippedItem.name:'裝備')+'：'+(deltas.length?deltas.map(x=>(x.delta>0?'+':'')+x.delta+' '+labels[x.key]).join('、'):'素質相同');
+    const heading=document.createElement('span');heading.className='equipment-comparison-heading';heading.textContent='相較目前 '+(equippedItem?equippedItem.name:'裝備')+'：';comparison.append(heading);
+    if(deltas.length){deltas.forEach((entry,index)=>{if(index){comparison.append(document.createTextNode('、'));}const value=document.createElement('span');value.className=entry.delta>0?'stat-delta-positive':'stat-delta-negative';value.textContent=(entry.delta>0?'+':'')+entry.delta+' '+labels[entry.key];comparison.append(value);});}
+    else comparison.append(document.createTextNode('素質相同'));
    }else comparison.textContent=equippedInst?'目前已裝備此個體':'此部位目前空缺';
    info.append(comparison);
    const btn=document.createElement('button');btn.type='button';btn.dataset.gearAction='equip';btn.dataset.instanceId=inst.instanceId;btn.textContent='裝備';btn.disabled=inst.durability<=0;actions.append(btn);
