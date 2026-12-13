@@ -8,7 +8,7 @@ function maxMp(){return startFor(state.character,state.startingType).mp+effectiv
 function attackPower(){return Math.max(1,(6+state.level*2+(effectiveStat('stab')+effectiveStat('hack'))*2+characters[state.character].bonus+equipmentBonuses().atk)*(1-playerStatusMagnitude('weaken_atk')));}
 function magicAttackPower(intScaling=4){return(8+state.level*2+effectiveStat('int')*intScaling+equipmentBonuses().matk)*(1-playerStatusMagnitude('weaken_atk'));}
 function defense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('def')/3))*(1-playerStatusMagnitude('weaken_def'))));}
-function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('mr')/3))*(1-playerStatusMagnitude('weaken_def'))));}
+function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('mr')/3)+equipmentBonuses().mdef)*(1-playerStatusMagnitude('weaken_def'))));}
 function applyPlayerStatus(type,durationMs,magnitude=0){
  const allowed=['poison','slow','freeze','weaken_atk','weaken_def','silence'];if(!allowed.includes(type))return;
  if(!Array.isArray(state.playerStatusEffects))state.playerStatusEffects=[];
