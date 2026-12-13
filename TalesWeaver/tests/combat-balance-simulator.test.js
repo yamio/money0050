@@ -137,7 +137,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  function attackPower(){return Math.max(1,(6+level*2+(stats.stab+stats.hack)*2+num(character.bonus)+bonus('atk'))*(1-status('weaken_atk')));}
  function magicPower(scaling=4){return(8+level*2+stats.int*scaling+bonus('matk'))*(1-status('weaken_atk'));}
  function defense(){return Math.max(0,Math.floor((1+Math.floor(stats.def/3))*(1-status('weaken_def'))));}
- function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3))*(1-status('weaken_def'))));}
+ function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(stats.mr/3)+bonus('mdef'))*(1-status('weaken_def'))));}
  function interval(){const haste=Math.min(.7,(stats.agi+stats.dex*.5)*.015+Math.max(0,bonus('attackSpeedPct')));return Math.max(850,2500*(1-haste)*(1+status('slow')));}
  function finishDamage(raw){
   let damage=Math.max(0,Math.floor(raw));runtime.hitCount++;
