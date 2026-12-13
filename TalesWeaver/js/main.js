@@ -670,11 +670,7 @@
         const bonus = equipmentBonuses()[key] || 0;
         const base = statsFromStart(startFor(state.character, state.startingType))[key] || 0;
         const invested = Math.max(0, (state.stats[key] || 0) - base);
-        const diminishing = invested <= 100 ? invested :
-          invested <= 250 ? 100 + (invested - 100) * 0.7 :
-          invested <= 450 ? 205 + (invested - 250) * 0.45 :
-          295 + (invested - 450) * 0.25;
-        return base + diminishing + bonus;
+        return base + Progression.effectiveAttributePoints(invested) + bonus;
       }
       function save() {
         const savedAt = Date.now();
