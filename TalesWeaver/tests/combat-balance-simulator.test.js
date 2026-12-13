@@ -350,6 +350,10 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  const continuousNormalPool=String(continuousMap.monster_ids).split(';').map(id=>monsterById[id]).filter(Boolean);
  const continuousBoss=monsterById[continuousMap.boss_id];
  assert.ok(continuousNormalPool.length&&continuousBoss,'continuous endurance test requires normal monsters and its boss');
+ const redPotion=rows('items.csv').find(item=>item.item_id==='health_potion');
+ assert.ok(redPotion,'continuous test requires the configured red health potion');
+ assert.equal(num(redPotion.restore_percent),35,'red health potion must restore 35% of maximum HP');
+ const redPotionRestore=num(redPotion.restore_percent)/100;
  const continuousResults=[];
  for(let ci=0;ci<classes.length;ci++){
   const cls=classes[ci],character=characters[ci%characters.length],level=200;
@@ -359,7 +363,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
    const result=simulate({
     classId:cls.class_id,character,level,branch:kills%2?'a':'b',
     gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(continuousMap.min_level),
-    seed:202612130000+ci*100000+attempt,potionStock:50,potionRestore:.35,
+    seed:202612130000+ci*100000+attempt,potionStock:50,potionRestore:redPotionRestore,
     initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
     mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
    });
