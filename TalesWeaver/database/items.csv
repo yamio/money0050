@@ -1,355 +1,361 @@
-item_id,name,category,description,sell_price,buy_price,max_stack,usable,sellable,material_type,heal_percent,icon
-health_potion,生命藥水,消耗品,使用後恢復最大 HP 的 35%。,0,25,99,True,False,,35,
-jelly,果凍,素材,果凍雞身上取得的黏稠素材。,1,0,999999,False,True,魔物素材,assets/item-jelly.png,
-jelly_leaf,果凍葉,素材,帶有葉片紋理的果凍素材。,1,0,999999,False,True,植物素材,assets/item-jelly-leaf.png,
-bubu_shell,布布的殼,素材,布布掉落的硬質外殼。,2,0,999999,False,True,魔物素材,assets/item-bubu-shell.png,
-bubu_scarf,布布的頭巾,素材,布布掉落的頭巾。,2,0,999999,False,True,魔物素材,assets/item-bubu-scarf.png,
-black_cat_bow,黑貓蝴蝶結,素材,黑貓身上取得的蝴蝶結。,3,0,999999,False,True,魔物素材,assets/item-black-cat-bow.png,
-scorpion_shell,蠍殼,素材,蠍子掉落的堅硬外殼。,4,0,999999,False,True,魔物素材,assets/item-scorpion-shell.png,
-fruit,果子,素材,果子樹產出的果實。,1,0,999999,False,True,植物素材,assets/item-fruit.png,
-feather,羽毛,素材,嘟嘟掉落的羽毛。,2,0,999999,False,True,魔物素材,assets/item-feather.png,
-red_cat_bow,紅貓蝴蝶結,素材,紅貓身上取得的蝴蝶結。,5,0,999999,False,True,魔物素材,assets/item-red-cat-bow.png,
-duck_feather,鴨戰士的羽毛,素材,鴨戰士掉落的羽毛。,4,0,999999,False,True,魔物素材,assets/item-duck-feather.png,
-poison_jelly_leaf,毒果凍葉,素材,帶有毒性的果凍葉。,4,0,999999,False,True,植物素材,assets/item-poison-jelly-leaf.png,
-kuromino_fur,庫洛米濃的毛,素材,庫洛米濃掉落的毛。,5,0,999999,False,True,魔物素材,assets/item-kuromino-fur.png,
-mingkus_fur,明庫斯的毛,素材,明庫斯掉落的毛。,5,0,999999,False,True,魔物素材,assets/item-mingkus-fur.png,
-tree_spirit_bud,樹精嫩芽,素材,千年樹精掉落的嫩芽。,4,0,999999,False,True,植物素材,assets/item-tree-spirit-bud.png,
-rockbeak_feather,羅克貝克的羽毛,素材,羅克貝克掉落的羽毛。,6,0,999999,False,True,魔物素材,assets/item-rockbeak-feather.png,
-poison_scorpion_tail,毒蠍尾,素材,毒蠍掉落的尾刺。,8,0,999999,False,True,魔物素材,assets/item-poison-scorpion-tail.png,
-forest_essence,森林精華,素材,霧影森林凝聚的自然能量。,9,0,999999,False,True,植物素材,assets/item-forest-essence.png,
-moss_spore,苔甲孢子,素材,帶有韌性的苔甲孢子。,7,0,999999,False,True,植物素材,assets/item-moss-spore.png,
-moon_dust,月光粉塵,素材,夜間妖精留下的微光粉塵。,11,0,999999,False,True,魔力素材,assets/item-moon-dust.png,
-vine_core,古藤木芯,素材,古老藤木的堅硬核心。,12,0,999999,False,True,植物素材,assets/item-vine-core.png,
-crystal_shard,水晶碎片,素材,洞窟晶殼生物掉落的碎片。,14,0,999999,False,True,礦物素材,assets/item-crystal-shard.png,
-bat_membrane,蝙蝠翼膜,素材,輕薄而堅韌的翼膜。,13,0,999999,False,True,魔物素材,assets/item-bat-membrane.png,
-automaton_gear,魔偶齒輪,素材,古代魔偶使用的精密齒輪。,16,0,999999,False,True,遺跡素材,assets/item-automaton-gear.png,
-pure_crystal,純淨晶核,素材,高純度的魔力結晶。,19,0,999999,False,True,礦物素材,assets/item-pure-crystal.png,
-ember_ore,熔岩礦石,素材,蘊含高熱的礦石。,20,0,999999,False,True,礦物素材,assets/item-ember-ore.png,
-ash_pelt,灰燼毛皮,素材,經火焰淬鍊的魔物毛皮。,18,0,999999,False,True,魔物素材,assets/item-ash-pelt.png,
-molten_shell,熔火甲殼,素材,耐熱的厚重甲殼。,22,0,999999,False,True,魔物素材,assets/item-molten-shell.png,
-volcano_core,火山岩心,素材,凝固的火山能量核心。,26,0,999999,False,True,礦物素材,assets/item-volcano-core.png,
-frost_pelt,寒霜毛皮,素材,帶有寒氣的厚實毛皮。,29,0,999999,False,True,魔物素材,assets/item-frost-pelt.png,
-ice_dust,冰晶粉末,素材,低溫結晶研磨而成。,27,0,999999,False,True,礦物素材,assets/item-ice-dust.png,
-frost_plate,霜甲碎片,素材,霜甲巨蟹脫落的甲片。,31,0,999999,False,True,魔物素材,assets/item-frost-plate.png,
-ice_core,寒冰核心,素材,封存冷冽魔力的核心。,35,0,999999,False,True,礦物素材,assets/item-ice-core.png,
-ancient_fragment,古代碎片,素材,遺跡中發現的古代金屬碎片。,38,0,999999,False,True,遺跡素材,assets/item-ancient-fragment.png,
-rune_stone,符文石,素材,刻有古代文字的石片。,41,0,999999,False,True,遺跡素材,assets/item-rune-stone.png,
-seal_ink,封印墨水,素材,可用於刻印魔法符文的墨水。,39,0,999999,False,True,遺跡素材,assets/item-seal-ink.png,
-ancient_gear,古代齒輪,素材,遺跡戰偶的核心傳動零件。,44,0,999999,False,True,遺跡素材,assets/item-ancient-gear.png,
-rift_essence,裂隙精華,素材,空間裂隙凝聚的能量。,55,0,999999,False,True,魔力素材,assets/item-rift-essence.png,
-chaos_crystal,混沌晶片,素材,不穩定的混沌結晶。,60,0,999999,False,True,魔力素材,assets/item-chaos-crystal.png,
-mana_residue,魔力殘渣,素材,魔力吞噬者留下的殘留物。,62,0,999999,False,True,魔力素材,assets/item-mana-residue.png,
-void_core,虛空核心,素材,虛空巡狩者的核心。,70,0,999999,False,True,魔力素材,assets/item-void-core.png,
-dragon_scale,龍鱗碎片,素材,終焉龍族脫落的堅硬鱗片。,77,0,999999,False,True,首領素材,assets/item-dragon-scale.png,
-dragon_membrane,龍翼膜,素材,深淵翼龍的翼膜。,82,0,999999,False,True,首領素材,assets/item-dragon-membrane.png,
-end_rune,終末符文,素材,帶有終末魔力的符文。,87,0,999999,False,True,首領素材,assets/item-end-rune.png,
-obsidian_core,黑曜核心,素材,黑曜守衛的能量核心。,92,0,999999,False,True,首領素材,assets/item-obsidian-core.png,
-boss_core,首領核心,素材,區域首領留下的高濃度核心，可用於高階製作。,125,0,999999,False,True,首領素材,assets/item-boss-core.png,
-gear_training_blade,新手短刃,武器,適合初期冒險者使用的輕型短刃。,1,0,999999,True,True,,assets/gear-training-blade.png,
-gear_iron_sword,鐵製長劍,武器,經過鍛造的長劍，能穩定提升物理攻擊。,5,0,999999,True,True,,assets/gear-iron-sword.png,
-gear_mage_staff,學徒法杖,武器,適合魔法入門者使用的法杖。,7,0,999999,True,True,,assets/gear-mage-staff.png,
-gear_cloth_band,旅人頭巾,頭部,輕便的頭部防具。,1,0,999999,True,True,,assets/gear-cloth-band.png,
-gear_leather_cap,皮革帽,頭部,具有基本防護能力的皮帽。,4,0,999999,True,True,,assets/gear-leather-cap.png,
-gear_scout_hood,斥候兜帽,頭部,不妨礙視線與行動的輕型兜帽。,6,0,999999,True,True,,assets/gear-scout-hood.png,
-gear_leather_armor,皮革胸甲,身體,初期冒險者常用的胸甲。,3,0,999999,True,True,,assets/gear-leather-armor.png,
-gear_chain_armor,鎖子甲,身體,以金屬環編成，提供較高防護。,7,0,999999,True,True,,assets/gear-chain-armor.png,
-gear_scale_armor,鱗片護甲,身體,以重疊鱗片製成的進階護甲。,10,0,999999,True,True,,assets/gear-scale-armor.png,
-gear_cloth_gloves,旅人手套,手部,方便操作武器的輕便手套。,1,0,999999,True,True,,assets/gear-cloth-gloves.png,
-gear_hunter_gloves,獵人護手,手部,提升握持與瞄準穩定度的護手。,4,0,999999,True,True,,assets/gear-hunter-gloves.png,
-gear_precision_gauntlets,精準護臂,手部,適合熟練戰士使用的精準護臂。,7,0,999999,True,True,,assets/gear-precision-gauntlets.png,
-gear_traveler_boots,旅人長靴,腳部,耐走的基本長靴。,1,0,999999,True,True,,assets/gear-traveler-boots.png,
-gear_wind_boots,疾風短靴,腳部,輕量化設計，有助於快速移動。,4,0,999999,True,True,,assets/gear-wind-boots.png,
-gear_swift_boots,迅捷長靴,腳部,為敏捷型冒險者打造的長靴。,7,0,999999,True,True,,assets/gear-swift-boots.png,
-gear_copper_ring,銅製靈力戒指,飾品,蘊含微弱靈力的戒指。,2,0,999999,True,True,,assets/gear-copper-ring.png,
-gear_mana_pendant,魔力項鍊,飾品,能增強魔力運行的項鍊。,5,0,999999,True,True,,assets/gear-mana-pendant.png,
-gear_guard_amulet,守護護符,飾品,具有防護魔力的護符。,8,0,999999,True,True,,assets/gear-guard-amulet.png,
-gear_forest_blade,森影長刃,武器,以古藤木芯與森林精華鍛造的長刃。,18,0,999999,True,True,,assets/gear-forest-blade.png,
-gear_crystal_hood,晶紋兜帽,頭部,鑲嵌純淨晶核的法術兜帽。,26,0,999999,True,True,,assets/gear-crystal-hood.png,
-gear_ember_armor,熔火胸鎧,身體,以熔火甲殼鍛造的重型護甲。,42,0,999999,True,True,,assets/gear-ember-armor.png,
-gear_frost_boots,霜行長靴,腳部,以寒霜毛皮與冰晶製成的輕靴。,56,0,999999,True,True,,assets/gear-frost-boots.png,
-gear_ancient_staff,古代符文杖,武器,能引導古代符文能量的法杖。,90,0,999999,True,True,,assets/gear-ancient-staff.png,
-gear_rift_gauntlets,裂隙護手,手部,以裂隙核心穩定空間能量的護手。,145,0,999999,True,True,,assets/gear-rift-gauntlets.png,
-gear_dragon_circlet,終焉龍冠,頭部,以龍鱗與首領核心打造的終階頭冠。,260,0,999999,True,True,,assets/gear-dragon-circlet.png,
-basic_protection_seal,普通保護符,消耗品,強化失敗時防止裝備破壞，但不保證保留強化等級。,0,0,99,False,False,,assets/item-protection-seal.png,
-small_health_potion,小型生命藥水,消耗品,使用後恢復最大 HP 的 15%。,0,12,99,True,False,,15,assets/item-health-potion-small.png
-large_health_potion,大型生命藥水,消耗品,使用後恢復最大 HP 的 60%。,0,60,99,True,False,,60,assets/item-health-potion-large.png
-gear_weapon_015,翠藤長刃,武器,新手系列 Lv.15 裝備，依裝備部位提供對應戰鬥能力。,27,0,999999,True,True,,,
-gear_weapon_019,星砂長刃,武器,新手系列 Lv.19 裝備，依裝備部位提供對應戰鬥能力。,43,0,999999,True,True,,,
-gear_weapon_024,銀葉長刃,武器,平原系列 Lv.24 裝備，依裝備部位提供對應戰鬥能力。,69,0,999999,True,True,,,
-gear_weapon_028,赤焰長刃,武器,平原系列 Lv.28 裝備，依裝備部位提供對應戰鬥能力。,94,0,999999,True,True,,,
-gear_weapon_033,寒晶長刃,武器,平原系列 Lv.33 裝備，依裝備部位提供對應戰鬥能力。,130,0,999999,True,True,,,
-gear_weapon_037,古符長刃,武器,平原系列 Lv.37 裝備，依裝備部位提供對應戰鬥能力。,164,0,999999,True,True,,,
-gear_weapon_042,裂空長刃,武器,森林系列 Lv.42 裝備，依裝備部位提供對應戰鬥能力。,211,0,999999,True,True,,,
-gear_weapon_046,龍脈長刃,武器,森林系列 Lv.46 裝備，依裝備部位提供對應戰鬥能力。,253,0,999999,True,True,,,
-gear_weapon_051,深淵長刃,武器,森林系列 Lv.51 裝備，依裝備部位提供對應戰鬥能力。,312,0,999999,True,True,,,
-gear_weapon_055,晨曦長刃,武器,森林系列 Lv.55 裝備，依裝備部位提供對應戰鬥能力。,363,0,999999,True,True,,,
-gear_weapon_064,雷鳴長刃,武器,晶窟系列 Lv.64 裝備，依裝備部位提供對應戰鬥能力。,491,0,999999,True,True,,,
-gear_weapon_069,風語長刃,武器,晶窟系列 Lv.69 裝備，依裝備部位提供對應戰鬥能力。,571,0,999999,True,True,,,
-gear_weapon_073,岩脊長刃,武器,晶窟系列 Lv.73 裝備，依裝備部位提供對應戰鬥能力。,639,0,999999,True,True,,,
-gear_weapon_078,潮汐長刃,武器,晶窟系列 Lv.78 裝備，依裝備部位提供對應戰鬥能力。,730,0,999999,True,True,,,
-gear_weapon_082,幻星長刃,武器,熔岩系列 Lv.82 裝備，依裝備部位提供對應戰鬥能力。,806,0,999999,True,True,,,
-gear_weapon_087,幽冥長刃,武器,熔岩系列 Lv.87 裝備，依裝備部位提供對應戰鬥能力。,908,0,999999,True,True,,,
-gear_weapon_091,聖輝長刃,武器,熔岩系列 Lv.91 裝備，依裝備部位提供對應戰鬥能力。,993,0,999999,True,True,,,
-gear_weapon_096,秘銀長刃,武器,熔岩系列 Lv.96 裝備，依裝備部位提供對應戰鬥能力。,1105,0,999999,True,True,,,
-gear_weapon_101,玄鐵長刃,武器,冰霜系列 Lv.101 裝備，依裝備部位提供對應戰鬥能力。,1224,0,999999,True,True,,,
-gear_weapon_105,蒼穹長刃,武器,冰霜系列 Lv.105 裝備，依裝備部位提供對應戰鬥能力。,1323,0,999999,True,True,,,
-gear_weapon_110,炎陽長刃,武器,冰霜系列 Lv.110 裝備，依裝備部位提供對應戰鬥能力。,1452,0,999999,True,True,,,
-gear_weapon_114,冰魄長刃,武器,冰霜系列 Lv.114 裝備，依裝備部位提供對應戰鬥能力。,1559,0,999999,True,True,,,
-gear_weapon_119,天穹長刃,武器,冰霜系列 Lv.119 裝備，依裝備部位提供對應戰鬥能力。,1699,0,999999,True,True,,,
-gear_weapon_123,靈木長刃,武器,古代系列 Lv.123 裝備，依裝備部位提供對應戰鬥能力。,1815,0,999999,True,True,,,
-gear_weapon_128,影月長刃,武器,古代系列 Lv.128 裝備，依裝備部位提供對應戰鬥能力。,1966,0,999999,True,True,,,
-gear_weapon_132,赤曜長刃,武器,古代系列 Lv.132 裝備，依裝備部位提供對應戰鬥能力。,2090,0,999999,True,True,,,
-gear_weapon_137,白銀長刃,武器,古代系列 Lv.137 裝備，依裝備部位提供對應戰鬥能力。,2252,0,999999,True,True,,,
-gear_weapon_141,黑曜長刃,武器,裂隙系列 Lv.141 裝備，依裝備部位提供對應戰鬥能力。,2385,0,999999,True,True,,,
-gear_weapon_146,星穹長刃,武器,裂隙系列 Lv.146 裝備，依裝備部位提供對應戰鬥能力。,2557,0,999999,True,True,,,
-gear_weapon_150,永夜長刃,武器,裂隙系列 Lv.150 裝備，依裝備部位提供對應戰鬥能力。,2700,0,999999,True,True,,,
-gear_weapon_155,黎明長刃,武器,裂隙系列 Lv.155 裝備，依裝備部位提供對應戰鬥能力。,2883,0,999999,True,True,,,
-gear_weapon_159,蒼炎長刃,武器,裂隙系列 Lv.159 裝備，依裝備部位提供對應戰鬥能力。,3033,0,999999,True,True,,,
-gear_weapon_164,霜華長刃,武器,龍脈系列 Lv.164 裝備，依裝備部位提供對應戰鬥能力。,3227,0,999999,True,True,,,
-gear_weapon_168,翠玉長刃,武器,龍脈系列 Lv.168 裝備，依裝備部位提供對應戰鬥能力。,3386,0,999999,True,True,,,
-gear_weapon_173,紫晶長刃,武器,龍脈系列 Lv.173 裝備，依裝備部位提供對應戰鬥能力。,3591,0,999999,True,True,,,
-gear_weapon_177,金耀長刃,武器,龍脈系列 Lv.177 裝備，依裝備部位提供對應戰鬥能力。,3759,0,999999,True,True,,,
-gear_weapon_182,龍骨長刃,武器,終末系列 Lv.182 裝備，依裝備部位提供對應戰鬥能力。,3974,0,999999,True,True,,,
-gear_weapon_186,鳳羽長刃,武器,終末系列 Lv.186 裝備，依裝備部位提供對應戰鬥能力。,4151,0,999999,True,True,,,
-gear_weapon_191,神諭長刃,武器,終末系列 Lv.191 裝備，依裝備部位提供對應戰鬥能力。,4377,0,999999,True,True,,,
-gear_weapon_195,終焉長刃,武器,終末系列 Lv.195 裝備，依裝備部位提供對應戰鬥能力。,4563,0,999999,True,True,,,
-gear_head_015,翠藤頭冠,頭部,新手系列 Lv.15 裝備，依裝備部位提供對應戰鬥能力。,27,0,999999,True,True,,,
-gear_head_019,星砂頭冠,頭部,新手系列 Lv.19 裝備，依裝備部位提供對應戰鬥能力。,43,0,999999,True,True,,,
-gear_head_024,銀葉頭冠,頭部,平原系列 Lv.24 裝備，依裝備部位提供對應戰鬥能力。,69,0,999999,True,True,,,
-gear_head_028,赤焰頭冠,頭部,平原系列 Lv.28 裝備，依裝備部位提供對應戰鬥能力。,94,0,999999,True,True,,,
-gear_head_033,寒晶頭冠,頭部,平原系列 Lv.33 裝備，依裝備部位提供對應戰鬥能力。,130,0,999999,True,True,,,
-gear_head_037,古符頭冠,頭部,平原系列 Lv.37 裝備，依裝備部位提供對應戰鬥能力。,164,0,999999,True,True,,,
-gear_head_042,裂空頭冠,頭部,森林系列 Lv.42 裝備，依裝備部位提供對應戰鬥能力。,211,0,999999,True,True,,,
-gear_head_046,龍脈頭冠,頭部,森林系列 Lv.46 裝備，依裝備部位提供對應戰鬥能力。,253,0,999999,True,True,,,
-gear_head_051,深淵頭冠,頭部,森林系列 Lv.51 裝備，依裝備部位提供對應戰鬥能力。,312,0,999999,True,True,,,
-gear_head_055,晨曦頭冠,頭部,森林系列 Lv.55 裝備，依裝備部位提供對應戰鬥能力。,363,0,999999,True,True,,,
-gear_head_060,暮光頭冠,頭部,森林系列 Lv.60 裝備，依裝備部位提供對應戰鬥能力。,432,0,999999,True,True,,,
-gear_head_064,雷鳴頭冠,頭部,晶窟系列 Lv.64 裝備，依裝備部位提供對應戰鬥能力。,491,0,999999,True,True,,,
-gear_head_069,風語頭冠,頭部,晶窟系列 Lv.69 裝備，依裝備部位提供對應戰鬥能力。,571,0,999999,True,True,,,
-gear_head_073,岩脊頭冠,頭部,晶窟系列 Lv.73 裝備，依裝備部位提供對應戰鬥能力。,639,0,999999,True,True,,,
-gear_head_078,潮汐頭冠,頭部,晶窟系列 Lv.78 裝備，依裝備部位提供對應戰鬥能力。,730,0,999999,True,True,,,
-gear_head_082,幻星頭冠,頭部,熔岩系列 Lv.82 裝備，依裝備部位提供對應戰鬥能力。,806,0,999999,True,True,,,
-gear_head_087,幽冥頭冠,頭部,熔岩系列 Lv.87 裝備，依裝備部位提供對應戰鬥能力。,908,0,999999,True,True,,,
-gear_head_091,聖輝頭冠,頭部,熔岩系列 Lv.91 裝備，依裝備部位提供對應戰鬥能力。,993,0,999999,True,True,,,
-gear_head_096,秘銀頭冠,頭部,熔岩系列 Lv.96 裝備，依裝備部位提供對應戰鬥能力。,1105,0,999999,True,True,,,
-gear_head_101,玄鐵頭冠,頭部,冰霜系列 Lv.101 裝備，依裝備部位提供對應戰鬥能力。,1224,0,999999,True,True,,,
-gear_head_105,蒼穹頭冠,頭部,冰霜系列 Lv.105 裝備，依裝備部位提供對應戰鬥能力。,1323,0,999999,True,True,,,
-gear_head_110,炎陽頭冠,頭部,冰霜系列 Lv.110 裝備，依裝備部位提供對應戰鬥能力。,1452,0,999999,True,True,,,
-gear_head_114,冰魄頭冠,頭部,冰霜系列 Lv.114 裝備，依裝備部位提供對應戰鬥能力。,1559,0,999999,True,True,,,
-gear_head_119,天穹頭冠,頭部,冰霜系列 Lv.119 裝備，依裝備部位提供對應戰鬥能力。,1699,0,999999,True,True,,,
-gear_head_123,靈木頭冠,頭部,古代系列 Lv.123 裝備，依裝備部位提供對應戰鬥能力。,1815,0,999999,True,True,,,
-gear_head_128,影月頭冠,頭部,古代系列 Lv.128 裝備，依裝備部位提供對應戰鬥能力。,1966,0,999999,True,True,,,
-gear_head_132,赤曜頭冠,頭部,古代系列 Lv.132 裝備，依裝備部位提供對應戰鬥能力。,2090,0,999999,True,True,,,
-gear_head_137,白銀頭冠,頭部,古代系列 Lv.137 裝備，依裝備部位提供對應戰鬥能力。,2252,0,999999,True,True,,,
-gear_head_141,黑曜頭冠,頭部,裂隙系列 Lv.141 裝備，依裝備部位提供對應戰鬥能力。,2385,0,999999,True,True,,,
-gear_head_146,星穹頭冠,頭部,裂隙系列 Lv.146 裝備，依裝備部位提供對應戰鬥能力。,2557,0,999999,True,True,,,
-gear_head_150,永夜頭冠,頭部,裂隙系列 Lv.150 裝備，依裝備部位提供對應戰鬥能力。,2700,0,999999,True,True,,,
-gear_head_155,黎明頭冠,頭部,裂隙系列 Lv.155 裝備，依裝備部位提供對應戰鬥能力。,2883,0,999999,True,True,,,
-gear_head_159,蒼炎頭冠,頭部,裂隙系列 Lv.159 裝備，依裝備部位提供對應戰鬥能力。,3033,0,999999,True,True,,,
-gear_head_164,霜華頭冠,頭部,龍脈系列 Lv.164 裝備，依裝備部位提供對應戰鬥能力。,3227,0,999999,True,True,,,
-gear_head_168,翠玉頭冠,頭部,龍脈系列 Lv.168 裝備，依裝備部位提供對應戰鬥能力。,3386,0,999999,True,True,,,
-gear_head_173,紫晶頭冠,頭部,龍脈系列 Lv.173 裝備，依裝備部位提供對應戰鬥能力。,3591,0,999999,True,True,,,
-gear_head_177,金耀頭冠,頭部,龍脈系列 Lv.177 裝備，依裝備部位提供對應戰鬥能力。,3759,0,999999,True,True,,,
-gear_head_182,龍骨頭冠,頭部,終末系列 Lv.182 裝備，依裝備部位提供對應戰鬥能力。,3974,0,999999,True,True,,,
-gear_head_186,鳳羽頭冠,頭部,終末系列 Lv.186 裝備，依裝備部位提供對應戰鬥能力。,4151,0,999999,True,True,,,
-gear_head_191,神諭頭冠,頭部,終末系列 Lv.191 裝備，依裝備部位提供對應戰鬥能力。,4377,0,999999,True,True,,,
-gear_body_015,翠藤胸鎧,身體,新手系列 Lv.15 裝備，依裝備部位提供對應戰鬥能力。,27,0,999999,True,True,,,
-gear_body_019,星砂胸鎧,身體,新手系列 Lv.19 裝備，依裝備部位提供對應戰鬥能力。,43,0,999999,True,True,,,
-gear_body_024,銀葉胸鎧,身體,平原系列 Lv.24 裝備，依裝備部位提供對應戰鬥能力。,69,0,999999,True,True,,,
-gear_body_028,赤焰胸鎧,身體,平原系列 Lv.28 裝備，依裝備部位提供對應戰鬥能力。,94,0,999999,True,True,,,
-gear_body_033,寒晶胸鎧,身體,平原系列 Lv.33 裝備，依裝備部位提供對應戰鬥能力。,130,0,999999,True,True,,,
-gear_body_037,古符胸鎧,身體,平原系列 Lv.37 裝備，依裝備部位提供對應戰鬥能力。,164,0,999999,True,True,,,
-gear_body_042,裂空胸鎧,身體,森林系列 Lv.42 裝備，依裝備部位提供對應戰鬥能力。,211,0,999999,True,True,,,
-gear_body_046,龍脈胸鎧,身體,森林系列 Lv.46 裝備，依裝備部位提供對應戰鬥能力。,253,0,999999,True,True,,,
-gear_body_051,深淵胸鎧,身體,森林系列 Lv.51 裝備，依裝備部位提供對應戰鬥能力。,312,0,999999,True,True,,,
-gear_body_055,晨曦胸鎧,身體,森林系列 Lv.55 裝備，依裝備部位提供對應戰鬥能力。,363,0,999999,True,True,,,
-gear_body_060,暮光胸鎧,身體,森林系列 Lv.60 裝備，依裝備部位提供對應戰鬥能力。,432,0,999999,True,True,,,
-gear_body_064,雷鳴胸鎧,身體,晶窟系列 Lv.64 裝備，依裝備部位提供對應戰鬥能力。,491,0,999999,True,True,,,
-gear_body_069,風語胸鎧,身體,晶窟系列 Lv.69 裝備，依裝備部位提供對應戰鬥能力。,571,0,999999,True,True,,,
-gear_body_073,岩脊胸鎧,身體,晶窟系列 Lv.73 裝備，依裝備部位提供對應戰鬥能力。,639,0,999999,True,True,,,
-gear_body_078,潮汐胸鎧,身體,晶窟系列 Lv.78 裝備，依裝備部位提供對應戰鬥能力。,730,0,999999,True,True,,,
-gear_body_082,幻星胸鎧,身體,熔岩系列 Lv.82 裝備，依裝備部位提供對應戰鬥能力。,806,0,999999,True,True,,,
-gear_body_087,幽冥胸鎧,身體,熔岩系列 Lv.87 裝備，依裝備部位提供對應戰鬥能力。,908,0,999999,True,True,,,
-gear_body_091,聖輝胸鎧,身體,熔岩系列 Lv.91 裝備，依裝備部位提供對應戰鬥能力。,993,0,999999,True,True,,,
-gear_body_096,秘銀胸鎧,身體,熔岩系列 Lv.96 裝備，依裝備部位提供對應戰鬥能力。,1105,0,999999,True,True,,,
-gear_body_101,玄鐵胸鎧,身體,冰霜系列 Lv.101 裝備，依裝備部位提供對應戰鬥能力。,1224,0,999999,True,True,,,
-gear_body_105,蒼穹胸鎧,身體,冰霜系列 Lv.105 裝備，依裝備部位提供對應戰鬥能力。,1323,0,999999,True,True,,,
-gear_body_110,炎陽胸鎧,身體,冰霜系列 Lv.110 裝備，依裝備部位提供對應戰鬥能力。,1452,0,999999,True,True,,,
-gear_body_114,冰魄胸鎧,身體,冰霜系列 Lv.114 裝備，依裝備部位提供對應戰鬥能力。,1559,0,999999,True,True,,,
-gear_body_119,天穹胸鎧,身體,冰霜系列 Lv.119 裝備，依裝備部位提供對應戰鬥能力。,1699,0,999999,True,True,,,
-gear_body_123,靈木胸鎧,身體,古代系列 Lv.123 裝備，依裝備部位提供對應戰鬥能力。,1815,0,999999,True,True,,,
-gear_body_128,影月胸鎧,身體,古代系列 Lv.128 裝備，依裝備部位提供對應戰鬥能力。,1966,0,999999,True,True,,,
-gear_body_132,赤曜胸鎧,身體,古代系列 Lv.132 裝備，依裝備部位提供對應戰鬥能力。,2090,0,999999,True,True,,,
-gear_body_137,白銀胸鎧,身體,古代系列 Lv.137 裝備，依裝備部位提供對應戰鬥能力。,2252,0,999999,True,True,,,
-gear_body_141,黑曜胸鎧,身體,裂隙系列 Lv.141 裝備，依裝備部位提供對應戰鬥能力。,2385,0,999999,True,True,,,
-gear_body_146,星穹胸鎧,身體,裂隙系列 Lv.146 裝備，依裝備部位提供對應戰鬥能力。,2557,0,999999,True,True,,,
-gear_body_150,永夜胸鎧,身體,裂隙系列 Lv.150 裝備，依裝備部位提供對應戰鬥能力。,2700,0,999999,True,True,,,
-gear_body_155,黎明胸鎧,身體,裂隙系列 Lv.155 裝備，依裝備部位提供對應戰鬥能力。,2883,0,999999,True,True,,,
-gear_body_159,蒼炎胸鎧,身體,裂隙系列 Lv.159 裝備，依裝備部位提供對應戰鬥能力。,3033,0,999999,True,True,,,
-gear_body_164,霜華胸鎧,身體,龍脈系列 Lv.164 裝備，依裝備部位提供對應戰鬥能力。,3227,0,999999,True,True,,,
-gear_body_168,翠玉胸鎧,身體,龍脈系列 Lv.168 裝備，依裝備部位提供對應戰鬥能力。,3386,0,999999,True,True,,,
-gear_body_173,紫晶胸鎧,身體,龍脈系列 Lv.173 裝備，依裝備部位提供對應戰鬥能力。,3591,0,999999,True,True,,,
-gear_body_177,金耀胸鎧,身體,龍脈系列 Lv.177 裝備，依裝備部位提供對應戰鬥能力。,3759,0,999999,True,True,,,
-gear_body_182,龍骨胸鎧,身體,終末系列 Lv.182 裝備，依裝備部位提供對應戰鬥能力。,3974,0,999999,True,True,,,
-gear_body_186,鳳羽胸鎧,身體,終末系列 Lv.186 裝備，依裝備部位提供對應戰鬥能力。,4151,0,999999,True,True,,,
-gear_body_191,神諭胸鎧,身體,終末系列 Lv.191 裝備，依裝備部位提供對應戰鬥能力。,4377,0,999999,True,True,,,
-gear_body_195,終焉胸鎧,身體,終末系列 Lv.195 裝備，依裝備部位提供對應戰鬥能力。,4563,0,999999,True,True,,,
-gear_hands_015,翠藤護手,手部,新手系列 Lv.15 裝備，依裝備部位提供對應戰鬥能力。,27,0,999999,True,True,,,
-gear_hands_019,星砂護手,手部,新手系列 Lv.19 裝備，依裝備部位提供對應戰鬥能力。,43,0,999999,True,True,,,
-gear_hands_024,銀葉護手,手部,平原系列 Lv.24 裝備，依裝備部位提供對應戰鬥能力。,69,0,999999,True,True,,,
-gear_hands_028,赤焰護手,手部,平原系列 Lv.28 裝備，依裝備部位提供對應戰鬥能力。,94,0,999999,True,True,,,
-gear_hands_033,寒晶護手,手部,平原系列 Lv.33 裝備，依裝備部位提供對應戰鬥能力。,130,0,999999,True,True,,,
-gear_hands_037,古符護手,手部,平原系列 Lv.37 裝備，依裝備部位提供對應戰鬥能力。,164,0,999999,True,True,,,
-gear_hands_042,裂空護手,手部,森林系列 Lv.42 裝備，依裝備部位提供對應戰鬥能力。,211,0,999999,True,True,,,
-gear_hands_046,龍脈護手,手部,森林系列 Lv.46 裝備，依裝備部位提供對應戰鬥能力。,253,0,999999,True,True,,,
-gear_hands_051,深淵護手,手部,森林系列 Lv.51 裝備，依裝備部位提供對應戰鬥能力。,312,0,999999,True,True,,,
-gear_hands_055,晨曦護手,手部,森林系列 Lv.55 裝備，依裝備部位提供對應戰鬥能力。,363,0,999999,True,True,,,
-gear_hands_060,暮光護手,手部,森林系列 Lv.60 裝備，依裝備部位提供對應戰鬥能力。,432,0,999999,True,True,,,
-gear_hands_064,雷鳴護手,手部,晶窟系列 Lv.64 裝備，依裝備部位提供對應戰鬥能力。,491,0,999999,True,True,,,
-gear_hands_069,風語護手,手部,晶窟系列 Lv.69 裝備，依裝備部位提供對應戰鬥能力。,571,0,999999,True,True,,,
-gear_hands_073,岩脊護手,手部,晶窟系列 Lv.73 裝備，依裝備部位提供對應戰鬥能力。,639,0,999999,True,True,,,
-gear_hands_078,潮汐護手,手部,晶窟系列 Lv.78 裝備，依裝備部位提供對應戰鬥能力。,730,0,999999,True,True,,,
-gear_hands_082,幻星護手,手部,熔岩系列 Lv.82 裝備，依裝備部位提供對應戰鬥能力。,806,0,999999,True,True,,,
-gear_hands_087,幽冥護手,手部,熔岩系列 Lv.87 裝備，依裝備部位提供對應戰鬥能力。,908,0,999999,True,True,,,
-gear_hands_091,聖輝護手,手部,熔岩系列 Lv.91 裝備，依裝備部位提供對應戰鬥能力。,993,0,999999,True,True,,,
-gear_hands_096,秘銀護手,手部,熔岩系列 Lv.96 裝備，依裝備部位提供對應戰鬥能力。,1105,0,999999,True,True,,,
-gear_hands_101,玄鐵護手,手部,冰霜系列 Lv.101 裝備，依裝備部位提供對應戰鬥能力。,1224,0,999999,True,True,,,
-gear_hands_105,蒼穹護手,手部,冰霜系列 Lv.105 裝備，依裝備部位提供對應戰鬥能力。,1323,0,999999,True,True,,,
-gear_hands_110,炎陽護手,手部,冰霜系列 Lv.110 裝備，依裝備部位提供對應戰鬥能力。,1452,0,999999,True,True,,,
-gear_hands_114,冰魄護手,手部,冰霜系列 Lv.114 裝備，依裝備部位提供對應戰鬥能力。,1559,0,999999,True,True,,,
-gear_hands_119,天穹護手,手部,冰霜系列 Lv.119 裝備，依裝備部位提供對應戰鬥能力。,1699,0,999999,True,True,,,
-gear_hands_123,靈木護手,手部,古代系列 Lv.123 裝備，依裝備部位提供對應戰鬥能力。,1815,0,999999,True,True,,,
-gear_hands_128,影月護手,手部,古代系列 Lv.128 裝備，依裝備部位提供對應戰鬥能力。,1966,0,999999,True,True,,,
-gear_hands_132,赤曜護手,手部,古代系列 Lv.132 裝備，依裝備部位提供對應戰鬥能力。,2090,0,999999,True,True,,,
-gear_hands_137,白銀護手,手部,古代系列 Lv.137 裝備，依裝備部位提供對應戰鬥能力。,2252,0,999999,True,True,,,
-gear_hands_141,黑曜護手,手部,裂隙系列 Lv.141 裝備，依裝備部位提供對應戰鬥能力。,2385,0,999999,True,True,,,
-gear_hands_146,星穹護手,手部,裂隙系列 Lv.146 裝備，依裝備部位提供對應戰鬥能力。,2557,0,999999,True,True,,,
-gear_hands_150,永夜護手,手部,裂隙系列 Lv.150 裝備，依裝備部位提供對應戰鬥能力。,2700,0,999999,True,True,,,
-gear_hands_155,黎明護手,手部,裂隙系列 Lv.155 裝備，依裝備部位提供對應戰鬥能力。,2883,0,999999,True,True,,,
-gear_hands_159,蒼炎護手,手部,裂隙系列 Lv.159 裝備，依裝備部位提供對應戰鬥能力。,3033,0,999999,True,True,,,
-gear_hands_164,霜華護手,手部,龍脈系列 Lv.164 裝備，依裝備部位提供對應戰鬥能力。,3227,0,999999,True,True,,,
-gear_hands_168,翠玉護手,手部,龍脈系列 Lv.168 裝備，依裝備部位提供對應戰鬥能力。,3386,0,999999,True,True,,,
-gear_hands_173,紫晶護手,手部,龍脈系列 Lv.173 裝備，依裝備部位提供對應戰鬥能力。,3591,0,999999,True,True,,,
-gear_hands_177,金耀護手,手部,龍脈系列 Lv.177 裝備，依裝備部位提供對應戰鬥能力。,3759,0,999999,True,True,,,
-gear_hands_182,龍骨護手,手部,終末系列 Lv.182 裝備，依裝備部位提供對應戰鬥能力。,3974,0,999999,True,True,,,
-gear_hands_186,鳳羽護手,手部,終末系列 Lv.186 裝備，依裝備部位提供對應戰鬥能力。,4151,0,999999,True,True,,,
-gear_hands_191,神諭護手,手部,終末系列 Lv.191 裝備，依裝備部位提供對應戰鬥能力。,4377,0,999999,True,True,,,
-gear_hands_195,終焉護手,手部,終末系列 Lv.195 裝備，依裝備部位提供對應戰鬥能力。,4563,0,999999,True,True,,,
-gear_feet_015,翠藤長靴,腳部,新手系列 Lv.15 裝備，依裝備部位提供對應戰鬥能力。,27,0,999999,True,True,,,
-gear_feet_019,星砂長靴,腳部,新手系列 Lv.19 裝備，依裝備部位提供對應戰鬥能力。,43,0,999999,True,True,,,
-gear_feet_024,銀葉長靴,腳部,平原系列 Lv.24 裝備，依裝備部位提供對應戰鬥能力。,69,0,999999,True,True,,,
-gear_feet_028,赤焰長靴,腳部,平原系列 Lv.28 裝備，依裝備部位提供對應戰鬥能力。,94,0,999999,True,True,,,
-gear_feet_033,寒晶長靴,腳部,平原系列 Lv.33 裝備，依裝備部位提供對應戰鬥能力。,130,0,999999,True,True,,,
-gear_feet_037,古符長靴,腳部,平原系列 Lv.37 裝備，依裝備部位提供對應戰鬥能力。,164,0,999999,True,True,,,
-gear_feet_042,裂空長靴,腳部,森林系列 Lv.42 裝備，依裝備部位提供對應戰鬥能力。,211,0,999999,True,True,,,
-gear_feet_046,龍脈長靴,腳部,森林系列 Lv.46 裝備，依裝備部位提供對應戰鬥能力。,253,0,999999,True,True,,,
-gear_feet_051,深淵長靴,腳部,森林系列 Lv.51 裝備，依裝備部位提供對應戰鬥能力。,312,0,999999,True,True,,,
-gear_feet_055,晨曦長靴,腳部,森林系列 Lv.55 裝備，依裝備部位提供對應戰鬥能力。,363,0,999999,True,True,,,
-gear_feet_060,暮光長靴,腳部,森林系列 Lv.60 裝備，依裝備部位提供對應戰鬥能力。,432,0,999999,True,True,,,
-gear_feet_064,雷鳴長靴,腳部,晶窟系列 Lv.64 裝備，依裝備部位提供對應戰鬥能力。,491,0,999999,True,True,,,
-gear_feet_069,風語長靴,腳部,晶窟系列 Lv.69 裝備，依裝備部位提供對應戰鬥能力。,571,0,999999,True,True,,,
-gear_feet_073,岩脊長靴,腳部,晶窟系列 Lv.73 裝備，依裝備部位提供對應戰鬥能力。,639,0,999999,True,True,,,
-gear_feet_078,潮汐長靴,腳部,晶窟系列 Lv.78 裝備，依裝備部位提供對應戰鬥能力。,730,0,999999,True,True,,,
-gear_feet_082,幻星長靴,腳部,熔岩系列 Lv.82 裝備，依裝備部位提供對應戰鬥能力。,806,0,999999,True,True,,,
-gear_feet_087,幽冥長靴,腳部,熔岩系列 Lv.87 裝備，依裝備部位提供對應戰鬥能力。,908,0,999999,True,True,,,
-gear_feet_091,聖輝長靴,腳部,熔岩系列 Lv.91 裝備，依裝備部位提供對應戰鬥能力。,993,0,999999,True,True,,,
-gear_feet_096,秘銀長靴,腳部,熔岩系列 Lv.96 裝備，依裝備部位提供對應戰鬥能力。,1105,0,999999,True,True,,,
-gear_feet_101,玄鐵長靴,腳部,冰霜系列 Lv.101 裝備，依裝備部位提供對應戰鬥能力。,1224,0,999999,True,True,,,
-gear_feet_105,蒼穹長靴,腳部,冰霜系列 Lv.105 裝備，依裝備部位提供對應戰鬥能力。,1323,0,999999,True,True,,,
-gear_feet_110,炎陽長靴,腳部,冰霜系列 Lv.110 裝備，依裝備部位提供對應戰鬥能力。,1452,0,999999,True,True,,,
-gear_feet_114,冰魄長靴,腳部,冰霜系列 Lv.114 裝備，依裝備部位提供對應戰鬥能力。,1559,0,999999,True,True,,,
-gear_feet_119,天穹長靴,腳部,冰霜系列 Lv.119 裝備，依裝備部位提供對應戰鬥能力。,1699,0,999999,True,True,,,
-gear_feet_123,靈木長靴,腳部,古代系列 Lv.123 裝備，依裝備部位提供對應戰鬥能力。,1815,0,999999,True,True,,,
-gear_feet_128,影月長靴,腳部,古代系列 Lv.128 裝備，依裝備部位提供對應戰鬥能力。,1966,0,999999,True,True,,,
-gear_feet_132,赤曜長靴,腳部,古代系列 Lv.132 裝備，依裝備部位提供對應戰鬥能力。,2090,0,999999,True,True,,,
-gear_feet_137,白銀長靴,腳部,古代系列 Lv.137 裝備，依裝備部位提供對應戰鬥能力。,2252,0,999999,True,True,,,
-gear_feet_141,黑曜長靴,腳部,裂隙系列 Lv.141 裝備，依裝備部位提供對應戰鬥能力。,2385,0,999999,True,True,,,
-gear_feet_146,星穹長靴,腳部,裂隙系列 Lv.146 裝備，依裝備部位提供對應戰鬥能力。,2557,0,999999,True,True,,,
-gear_feet_150,永夜長靴,腳部,裂隙系列 Lv.150 裝備，依裝備部位提供對應戰鬥能力。,2700,0,999999,True,True,,,
-gear_feet_155,黎明長靴,腳部,裂隙系列 Lv.155 裝備，依裝備部位提供對應戰鬥能力。,2883,0,999999,True,True,,,
-gear_feet_159,蒼炎長靴,腳部,裂隙系列 Lv.159 裝備，依裝備部位提供對應戰鬥能力。,3033,0,999999,True,True,,,
-gear_feet_164,霜華長靴,腳部,龍脈系列 Lv.164 裝備，依裝備部位提供對應戰鬥能力。,3227,0,999999,True,True,,,
-gear_feet_168,翠玉長靴,腳部,龍脈系列 Lv.168 裝備，依裝備部位提供對應戰鬥能力。,3386,0,999999,True,True,,,
-gear_feet_173,紫晶長靴,腳部,龍脈系列 Lv.173 裝備，依裝備部位提供對應戰鬥能力。,3591,0,999999,True,True,,,
-gear_feet_177,金耀長靴,腳部,龍脈系列 Lv.177 裝備，依裝備部位提供對應戰鬥能力。,3759,0,999999,True,True,,,
-gear_feet_182,龍骨長靴,腳部,終末系列 Lv.182 裝備，依裝備部位提供對應戰鬥能力。,3974,0,999999,True,True,,,
-gear_feet_186,鳳羽長靴,腳部,終末系列 Lv.186 裝備，依裝備部位提供對應戰鬥能力。,4151,0,999999,True,True,,,
-gear_feet_191,神諭長靴,腳部,終末系列 Lv.191 裝備，依裝備部位提供對應戰鬥能力。,4377,0,999999,True,True,,,
-gear_feet_195,終焉長靴,腳部,終末系列 Lv.195 裝備，依裝備部位提供對應戰鬥能力。,4563,0,999999,True,True,,,
-gear_accessory_015,翠藤飾品,飾品,新手系列 Lv.15 裝備，依裝備部位提供對應戰鬥能力。,27,0,999999,True,True,,,
-gear_accessory_019,星砂飾品,飾品,新手系列 Lv.19 裝備，依裝備部位提供對應戰鬥能力。,43,0,999999,True,True,,,
-gear_accessory_024,銀葉飾品,飾品,平原系列 Lv.24 裝備，依裝備部位提供對應戰鬥能力。,69,0,999999,True,True,,,
-gear_accessory_028,赤焰飾品,飾品,平原系列 Lv.28 裝備，依裝備部位提供對應戰鬥能力。,94,0,999999,True,True,,,
-gear_accessory_033,寒晶飾品,飾品,平原系列 Lv.33 裝備，依裝備部位提供對應戰鬥能力。,130,0,999999,True,True,,,
-gear_accessory_037,古符飾品,飾品,平原系列 Lv.37 裝備，依裝備部位提供對應戰鬥能力。,164,0,999999,True,True,,,
-gear_accessory_042,裂空飾品,飾品,森林系列 Lv.42 裝備，依裝備部位提供對應戰鬥能力。,211,0,999999,True,True,,,
-gear_accessory_046,龍脈飾品,飾品,森林系列 Lv.46 裝備，依裝備部位提供對應戰鬥能力。,253,0,999999,True,True,,,
-gear_accessory_051,深淵飾品,飾品,森林系列 Lv.51 裝備，依裝備部位提供對應戰鬥能力。,312,0,999999,True,True,,,
-gear_accessory_055,晨曦飾品,飾品,森林系列 Lv.55 裝備，依裝備部位提供對應戰鬥能力。,363,0,999999,True,True,,,
-gear_accessory_060,暮光飾品,飾品,森林系列 Lv.60 裝備，依裝備部位提供對應戰鬥能力。,432,0,999999,True,True,,,
-gear_accessory_064,雷鳴飾品,飾品,晶窟系列 Lv.64 裝備，依裝備部位提供對應戰鬥能力。,491,0,999999,True,True,,,
-gear_accessory_069,風語飾品,飾品,晶窟系列 Lv.69 裝備，依裝備部位提供對應戰鬥能力。,571,0,999999,True,True,,,
-gear_accessory_073,岩脊飾品,飾品,晶窟系列 Lv.73 裝備，依裝備部位提供對應戰鬥能力。,639,0,999999,True,True,,,
-gear_accessory_078,潮汐飾品,飾品,晶窟系列 Lv.78 裝備，依裝備部位提供對應戰鬥能力。,730,0,999999,True,True,,,
-gear_accessory_082,幻星飾品,飾品,熔岩系列 Lv.82 裝備，依裝備部位提供對應戰鬥能力。,806,0,999999,True,True,,,
-gear_accessory_087,幽冥飾品,飾品,熔岩系列 Lv.87 裝備，依裝備部位提供對應戰鬥能力。,908,0,999999,True,True,,,
-gear_accessory_091,聖輝飾品,飾品,熔岩系列 Lv.91 裝備，依裝備部位提供對應戰鬥能力。,993,0,999999,True,True,,,
-gear_accessory_096,秘銀飾品,飾品,熔岩系列 Lv.96 裝備，依裝備部位提供對應戰鬥能力。,1105,0,999999,True,True,,,
-gear_accessory_101,玄鐵飾品,飾品,冰霜系列 Lv.101 裝備，依裝備部位提供對應戰鬥能力。,1224,0,999999,True,True,,,
-gear_accessory_105,蒼穹飾品,飾品,冰霜系列 Lv.105 裝備，依裝備部位提供對應戰鬥能力。,1323,0,999999,True,True,,,
-gear_accessory_110,炎陽飾品,飾品,冰霜系列 Lv.110 裝備，依裝備部位提供對應戰鬥能力。,1452,0,999999,True,True,,,
-gear_accessory_114,冰魄飾品,飾品,冰霜系列 Lv.114 裝備，依裝備部位提供對應戰鬥能力。,1559,0,999999,True,True,,,
-gear_accessory_119,天穹飾品,飾品,冰霜系列 Lv.119 裝備，依裝備部位提供對應戰鬥能力。,1699,0,999999,True,True,,,
-gear_accessory_123,靈木飾品,飾品,古代系列 Lv.123 裝備，依裝備部位提供對應戰鬥能力。,1815,0,999999,True,True,,,
-gear_accessory_128,影月飾品,飾品,古代系列 Lv.128 裝備，依裝備部位提供對應戰鬥能力。,1966,0,999999,True,True,,,
-gear_accessory_132,赤曜飾品,飾品,古代系列 Lv.132 裝備，依裝備部位提供對應戰鬥能力。,2090,0,999999,True,True,,,
-gear_accessory_137,白銀飾品,飾品,古代系列 Lv.137 裝備，依裝備部位提供對應戰鬥能力。,2252,0,999999,True,True,,,
-gear_accessory_141,黑曜飾品,飾品,裂隙系列 Lv.141 裝備，依裝備部位提供對應戰鬥能力。,2385,0,999999,True,True,,,
-gear_accessory_146,星穹飾品,飾品,裂隙系列 Lv.146 裝備，依裝備部位提供對應戰鬥能力。,2557,0,999999,True,True,,,
-gear_accessory_150,永夜飾品,飾品,裂隙系列 Lv.150 裝備，依裝備部位提供對應戰鬥能力。,2700,0,999999,True,True,,,
-gear_accessory_155,黎明飾品,飾品,裂隙系列 Lv.155 裝備，依裝備部位提供對應戰鬥能力。,2883,0,999999,True,True,,,
-gear_accessory_159,蒼炎飾品,飾品,裂隙系列 Lv.159 裝備，依裝備部位提供對應戰鬥能力。,3033,0,999999,True,True,,,
-gear_accessory_164,霜華飾品,飾品,龍脈系列 Lv.164 裝備，依裝備部位提供對應戰鬥能力。,3227,0,999999,True,True,,,
-gear_accessory_168,翠玉飾品,飾品,龍脈系列 Lv.168 裝備，依裝備部位提供對應戰鬥能力。,3386,0,999999,True,True,,,
-gear_accessory_173,紫晶飾品,飾品,龍脈系列 Lv.173 裝備，依裝備部位提供對應戰鬥能力。,3591,0,999999,True,True,,,
-gear_accessory_177,金耀飾品,飾品,龍脈系列 Lv.177 裝備，依裝備部位提供對應戰鬥能力。,3759,0,999999,True,True,,,
-gear_accessory_182,龍骨飾品,飾品,終末系列 Lv.182 裝備，依裝備部位提供對應戰鬥能力。,3974,0,999999,True,True,,,
-gear_accessory_186,鳳羽飾品,飾品,終末系列 Lv.186 裝備，依裝備部位提供對應戰鬥能力。,4151,0,999999,True,True,,,
-gear_accessory_191,神諭飾品,飾品,終末系列 Lv.191 裝備，依裝備部位提供對應戰鬥能力。,4377,0,999999,True,True,,,
-gear_accessory_195,終焉飾品,飾品,終末系列 Lv.195 裝備，依裝備部位提供對應戰鬥能力。,4563,0,999999,True,True,,,
-gear_accessory_200,原初飾品,飾品,終末系列 Lv.200 裝備，依裝備部位提供對應戰鬥能力。,4800,0,999999,True,True,,,
-astral_hound_fang,星界獵犬獠牙,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,魔物素材,,
-meteor_iron,隕星鐵片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,礦物素材,,
-stardust_core,星塵核心,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,魔力素材,,
-orbit_sigil,星環符印,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,遺跡素材,,
-astral_crest,星界守望者徽記,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,首領素材,,
-forge_emberhide,熔爐魔皮,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,魔物素材,,
-magma_ingot,熔岩精鐵,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,礦物素材,,
-rune_ash,符火灰燼,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,魔力素材,,
-furnace_heart,鍛爐心核,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,遺跡素材,,
-forge_crown,深淵鑄主之冠,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,首領素材,,
-skyfeather,光翼羽片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,魔物素材,,
-cloudglass,雲海晶玻,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,礦物素材,,
-sanctum_bloom,聖庭花蕊,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,植物素材,,
-fallen_light,墮星殘光,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,魔力素材,,
-celestial_emblem,天穹裁決徽章,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,首領素材,,
-timesand,時砂結晶,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,礦物素材,,
-echo_steel,殘響鋼片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,魔物素材,,
-temporal_shard,時序碎片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,遺跡素材,,
-chronicle_ink,編年墨晶,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,魔力素材,,
-hourglass_seal,時序監管者印記,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,首領素材,,
-voidscale,虛空鱗片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,魔物素材,,
-riftfin,裂隙鰭骨,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,魔物素材,,
-blacktide_residue,黑潮殘渣,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,魔力素材,,
-null_metal,無光金屬,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,礦物素材,,
-abyssal_pearl,虛空海淵珍珠,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,首領素材,,
-primordial_seed,原初種子,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,植物素材,,
-origin_crystal,起源晶核,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,礦物素材,,
-chaos_pollen,混沌花粉,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,魔力素材,,
-genesis_rune,創世符文,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,遺跡素材,,
-primordial_heart,原初巨神之心,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,首領素材,,
-eternal_shard,永劫碎晶,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,礦物素材,,
-endwyrm_scale,終末龍鱗,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,魔物素材,,
-origin_ink,原初秘墨,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,魔力素材,,
-spire_alloy,天塔合金,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,遺跡素材,,
-eternal_core,永劫之核碎片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,首領素材,,
+item_id,name,category,description,sell_price,buy_price,max_stack,usable,sellable,material_type,heal_percent,icon,potion_type,restore_percent
+health_potion,生命藥水,消耗品,使用後恢復最大 HP 的 35%。,0,25,99,True,False,,35,,HP,35
+jelly,果凍,素材,果凍雞身上取得的黏稠素材。,1,0,999999,False,True,魔物素材,assets/item-jelly.png,,,0
+jelly_leaf,果凍葉,素材,帶有葉片紋理的果凍素材。,1,0,999999,False,True,植物素材,assets/item-jelly-leaf.png,,,0
+bubu_shell,布布的殼,素材,布布掉落的硬質外殼。,2,0,999999,False,True,魔物素材,assets/item-bubu-shell.png,,,0
+bubu_scarf,布布的頭巾,素材,布布掉落的頭巾。,2,0,999999,False,True,魔物素材,assets/item-bubu-scarf.png,,,0
+black_cat_bow,黑貓蝴蝶結,素材,黑貓身上取得的蝴蝶結。,3,0,999999,False,True,魔物素材,assets/item-black-cat-bow.png,,,0
+scorpion_shell,蠍殼,素材,蠍子掉落的堅硬外殼。,4,0,999999,False,True,魔物素材,assets/item-scorpion-shell.png,,,0
+fruit,果子,素材,果子樹產出的果實。,1,0,999999,False,True,植物素材,assets/item-fruit.png,,,0
+feather,羽毛,素材,嘟嘟掉落的羽毛。,2,0,999999,False,True,魔物素材,assets/item-feather.png,,,0
+red_cat_bow,紅貓蝴蝶結,素材,紅貓身上取得的蝴蝶結。,5,0,999999,False,True,魔物素材,assets/item-red-cat-bow.png,,,0
+duck_feather,鴨戰士的羽毛,素材,鴨戰士掉落的羽毛。,4,0,999999,False,True,魔物素材,assets/item-duck-feather.png,,,0
+poison_jelly_leaf,毒果凍葉,素材,帶有毒性的果凍葉。,4,0,999999,False,True,植物素材,assets/item-poison-jelly-leaf.png,,,0
+kuromino_fur,庫洛米濃的毛,素材,庫洛米濃掉落的毛。,5,0,999999,False,True,魔物素材,assets/item-kuromino-fur.png,,,0
+mingkus_fur,明庫斯的毛,素材,明庫斯掉落的毛。,5,0,999999,False,True,魔物素材,assets/item-mingkus-fur.png,,,0
+tree_spirit_bud,樹精嫩芽,素材,千年樹精掉落的嫩芽。,4,0,999999,False,True,植物素材,assets/item-tree-spirit-bud.png,,,0
+rockbeak_feather,羅克貝克的羽毛,素材,羅克貝克掉落的羽毛。,6,0,999999,False,True,魔物素材,assets/item-rockbeak-feather.png,,,0
+poison_scorpion_tail,毒蠍尾,素材,毒蠍掉落的尾刺。,8,0,999999,False,True,魔物素材,assets/item-poison-scorpion-tail.png,,,0
+forest_essence,森林精華,素材,霧影森林凝聚的自然能量。,9,0,999999,False,True,植物素材,assets/item-forest-essence.png,,,0
+moss_spore,苔甲孢子,素材,帶有韌性的苔甲孢子。,7,0,999999,False,True,植物素材,assets/item-moss-spore.png,,,0
+moon_dust,月光粉塵,素材,夜間妖精留下的微光粉塵。,11,0,999999,False,True,魔力素材,assets/item-moon-dust.png,,,0
+vine_core,古藤木芯,素材,古老藤木的堅硬核心。,12,0,999999,False,True,植物素材,assets/item-vine-core.png,,,0
+crystal_shard,水晶碎片,素材,洞窟晶殼生物掉落的碎片。,14,0,999999,False,True,礦物素材,assets/item-crystal-shard.png,,,0
+bat_membrane,蝙蝠翼膜,素材,輕薄而堅韌的翼膜。,13,0,999999,False,True,魔物素材,assets/item-bat-membrane.png,,,0
+automaton_gear,魔偶齒輪,素材,古代魔偶使用的精密齒輪。,16,0,999999,False,True,遺跡素材,assets/item-automaton-gear.png,,,0
+pure_crystal,純淨晶核,素材,高純度的魔力結晶。,19,0,999999,False,True,礦物素材,assets/item-pure-crystal.png,,,0
+ember_ore,熔岩礦石,素材,蘊含高熱的礦石。,20,0,999999,False,True,礦物素材,assets/item-ember-ore.png,,,0
+ash_pelt,灰燼毛皮,素材,經火焰淬鍊的魔物毛皮。,18,0,999999,False,True,魔物素材,assets/item-ash-pelt.png,,,0
+molten_shell,熔火甲殼,素材,耐熱的厚重甲殼。,22,0,999999,False,True,魔物素材,assets/item-molten-shell.png,,,0
+volcano_core,火山岩心,素材,凝固的火山能量核心。,26,0,999999,False,True,礦物素材,assets/item-volcano-core.png,,,0
+frost_pelt,寒霜毛皮,素材,帶有寒氣的厚實毛皮。,29,0,999999,False,True,魔物素材,assets/item-frost-pelt.png,,,0
+ice_dust,冰晶粉末,素材,低溫結晶研磨而成。,27,0,999999,False,True,礦物素材,assets/item-ice-dust.png,,,0
+frost_plate,霜甲碎片,素材,霜甲巨蟹脫落的甲片。,31,0,999999,False,True,魔物素材,assets/item-frost-plate.png,,,0
+ice_core,寒冰核心,素材,封存冷冽魔力的核心。,35,0,999999,False,True,礦物素材,assets/item-ice-core.png,,,0
+ancient_fragment,古代碎片,素材,遺跡中發現的古代金屬碎片。,38,0,999999,False,True,遺跡素材,assets/item-ancient-fragment.png,,,0
+rune_stone,符文石,素材,刻有古代文字的石片。,41,0,999999,False,True,遺跡素材,assets/item-rune-stone.png,,,0
+seal_ink,封印墨水,素材,可用於刻印魔法符文的墨水。,39,0,999999,False,True,遺跡素材,assets/item-seal-ink.png,,,0
+ancient_gear,古代齒輪,素材,遺跡戰偶的核心傳動零件。,44,0,999999,False,True,遺跡素材,assets/item-ancient-gear.png,,,0
+rift_essence,裂隙精華,素材,空間裂隙凝聚的能量。,55,0,999999,False,True,魔力素材,assets/item-rift-essence.png,,,0
+chaos_crystal,混沌晶片,素材,不穩定的混沌結晶。,60,0,999999,False,True,魔力素材,assets/item-chaos-crystal.png,,,0
+mana_residue,魔力殘渣,素材,魔力吞噬者留下的殘留物。,62,0,999999,False,True,魔力素材,assets/item-mana-residue.png,,,0
+void_core,虛空核心,素材,虛空巡狩者的核心。,70,0,999999,False,True,魔力素材,assets/item-void-core.png,,,0
+dragon_scale,龍鱗碎片,素材,終焉龍族脫落的堅硬鱗片。,77,0,999999,False,True,首領素材,assets/item-dragon-scale.png,,,0
+dragon_membrane,龍翼膜,素材,深淵翼龍的翼膜。,82,0,999999,False,True,首領素材,assets/item-dragon-membrane.png,,,0
+end_rune,終末符文,素材,帶有終末魔力的符文。,87,0,999999,False,True,首領素材,assets/item-end-rune.png,,,0
+obsidian_core,黑曜核心,素材,黑曜守衛的能量核心。,92,0,999999,False,True,首領素材,assets/item-obsidian-core.png,,,0
+boss_core,首領核心,素材,區域首領留下的高濃度核心，可用於高階製作。,125,0,999999,False,True,首領素材,assets/item-boss-core.png,,,0
+gear_training_blade,新手短刃,武器,適合初期冒險者使用的輕型短刃。,1,0,999999,True,True,,assets/gear-training-blade.png,,,0
+gear_iron_sword,鐵製長劍,武器,經過鍛造的長劍，能穩定提升物理攻擊。,5,0,999999,True,True,,assets/gear-iron-sword.png,,,0
+gear_mage_staff,學徒法杖,武器,適合魔法入門者使用的法杖。,7,0,999999,True,True,,assets/gear-mage-staff.png,,,0
+gear_cloth_band,旅人頭巾,頭部,輕便的頭部防具。,1,0,999999,True,True,,assets/gear-cloth-band.png,,,0
+gear_leather_cap,皮革帽,頭部,具有基本防護能力的皮帽。,4,0,999999,True,True,,assets/gear-leather-cap.png,,,0
+gear_scout_hood,斥候兜帽,頭部,不妨礙視線與行動的輕型兜帽。,6,0,999999,True,True,,assets/gear-scout-hood.png,,,0
+gear_leather_armor,皮革胸甲,身體,初期冒險者常用的胸甲。,3,0,999999,True,True,,assets/gear-leather-armor.png,,,0
+gear_chain_armor,鎖子甲,身體,以金屬環編成，提供較高防護。,7,0,999999,True,True,,assets/gear-chain-armor.png,,,0
+gear_scale_armor,鱗片護甲,身體,以重疊鱗片製成的進階護甲。,10,0,999999,True,True,,assets/gear-scale-armor.png,,,0
+gear_cloth_gloves,旅人手套,手部,方便操作武器的輕便手套。,1,0,999999,True,True,,assets/gear-cloth-gloves.png,,,0
+gear_hunter_gloves,獵人護手,手部,提升握持與瞄準穩定度的護手。,4,0,999999,True,True,,assets/gear-hunter-gloves.png,,,0
+gear_precision_gauntlets,精準護臂,手部,適合熟練戰士使用的精準護臂。,7,0,999999,True,True,,assets/gear-precision-gauntlets.png,,,0
+gear_traveler_boots,旅人長靴,腳部,耐走的基本長靴。,1,0,999999,True,True,,assets/gear-traveler-boots.png,,,0
+gear_wind_boots,疾風短靴,腳部,輕量化設計，有助於快速移動。,4,0,999999,True,True,,assets/gear-wind-boots.png,,,0
+gear_swift_boots,迅捷長靴,腳部,為敏捷型冒險者打造的長靴。,7,0,999999,True,True,,assets/gear-swift-boots.png,,,0
+gear_copper_ring,銅製靈力戒指,飾品,蘊含微弱靈力的戒指。,2,0,999999,True,True,,assets/gear-copper-ring.png,,,0
+gear_mana_pendant,魔力項鍊,飾品,能增強魔力運行的項鍊。,5,0,999999,True,True,,assets/gear-mana-pendant.png,,,0
+gear_guard_amulet,守護護符,飾品,具有防護魔力的護符。,8,0,999999,True,True,,assets/gear-guard-amulet.png,,,0
+gear_forest_blade,森影長刃,武器,以古藤木芯與森林精華鍛造的長刃。,18,0,999999,True,True,,assets/gear-forest-blade.png,,,0
+gear_crystal_hood,晶紋兜帽,頭部,鑲嵌純淨晶核的法術兜帽。,26,0,999999,True,True,,assets/gear-crystal-hood.png,,,0
+gear_ember_armor,熔火胸鎧,身體,以熔火甲殼鍛造的重型護甲。,42,0,999999,True,True,,assets/gear-ember-armor.png,,,0
+gear_frost_boots,霜行長靴,腳部,以寒霜毛皮與冰晶製成的輕靴。,56,0,999999,True,True,,assets/gear-frost-boots.png,,,0
+gear_ancient_staff,古代符文杖,武器,能引導古代符文能量的法杖。,90,0,999999,True,True,,assets/gear-ancient-staff.png,,,0
+gear_rift_gauntlets,裂隙護手,手部,以裂隙核心穩定空間能量的護手。,145,0,999999,True,True,,assets/gear-rift-gauntlets.png,,,0
+gear_dragon_circlet,終焉龍冠,頭部,以龍鱗與首領核心打造的終階頭冠。,260,0,999999,True,True,,assets/gear-dragon-circlet.png,,,0
+basic_protection_seal,普通保護符,消耗品,強化失敗時防止裝備破壞，但不保證保留強化等級。,0,0,99,False,False,,assets/item-protection-seal.png,,,0
+small_health_potion,小型生命藥水,消耗品,使用後恢復最大 HP 的 15%。,0,12,99,True,False,,15,assets/item-health-potion-small.png,HP,15
+large_health_potion,大型生命藥水,消耗品,使用後恢復最大 HP 的 60%。,0,60,99,True,False,,60,assets/item-health-potion-large.png,HP,60
+gear_weapon_015,翠藤長刃,武器,【新手系列・Lv.15】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 1，適合銜接該階段的探索與戰鬥。,27,0,999999,True,True,,,,,0
+gear_weapon_019,星砂長刃,武器,【新手系列・Lv.19】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 1，適合銜接該階段的探索與戰鬥。,43,0,999999,True,True,,,,,0
+gear_weapon_024,銀葉長刃,武器,【平原系列・Lv.24】以克蘭迪平原的風化礦砂與草木纖維為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 1，適合銜接該階段的探索與戰鬥。,69,0,999999,True,True,,,,,0
+gear_weapon_028,赤焰長刃,武器,【平原系列・Lv.28】以克蘭迪平原的風化礦砂與草木纖維為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 2，適合銜接該階段的探索與戰鬥。,94,0,999999,True,True,,,,,0
+gear_weapon_033,寒晶長刃,武器,【平原系列・Lv.33】以克蘭迪平原的風化礦砂與草木纖維為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 2，適合銜接該階段的探索與戰鬥。,130,0,999999,True,True,,,,,0
+gear_weapon_037,古符長刃,武器,【平原系列・Lv.37】以克蘭迪平原的風化礦砂與草木纖維為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 2，適合銜接該階段的探索與戰鬥。,164,0,999999,True,True,,,,,0
+gear_weapon_042,裂空長刃,武器,【森林系列・Lv.42】以古藤、月露與森林守衛留下的硬質素材為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 3，適合銜接該階段的探索與戰鬥。,211,0,999999,True,True,,,,,0
+gear_weapon_046,龍脈長刃,武器,【森林系列・Lv.46】以古藤、月露與森林守衛留下的硬質素材為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 3，適合銜接該階段的探索與戰鬥。,253,0,999999,True,True,,,,,0
+gear_weapon_051,深淵長刃,武器,【森林系列・Lv.51】以古藤、月露與森林守衛留下的硬質素材為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 4，適合銜接該階段的探索與戰鬥。,312,0,999999,True,True,,,,,0
+gear_weapon_055,晨曦長刃,武器,【森林系列・Lv.55】以古藤、月露與森林守衛留下的硬質素材為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 4，適合銜接該階段的探索與戰鬥。,363,0,999999,True,True,,,,,0
+gear_weapon_064,雷鳴長刃,武器,【晶窟系列・Lv.64】以高純度晶礦與洞窟魔物甲殼為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 5，適合銜接該階段的探索與戰鬥。,491,0,999999,True,True,,,,,0
+gear_weapon_069,風語長刃,武器,【晶窟系列・Lv.69】以高純度晶礦與洞窟魔物甲殼為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 5，適合銜接該階段的探索與戰鬥。,571,0,999999,True,True,,,,,0
+gear_weapon_073,岩脊長刃,武器,【晶窟系列・Lv.73】以高純度晶礦與洞窟魔物甲殼為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 5，適合銜接該階段的探索與戰鬥。,639,0,999999,True,True,,,,,0
+gear_weapon_078,潮汐長刃,武器,【晶窟系列・Lv.78】以高純度晶礦與洞窟魔物甲殼為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 6，適合銜接該階段的探索與戰鬥。,730,0,999999,True,True,,,,,0
+gear_weapon_082,幻星長刃,武器,【熔岩系列・Lv.82】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 6，適合銜接該階段的探索與戰鬥。,806,0,999999,True,True,,,,,0
+gear_weapon_087,幽冥長刃,武器,【熔岩系列・Lv.87】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 6，適合銜接該階段的探索與戰鬥。,908,0,999999,True,True,,,,,0
+gear_weapon_091,聖輝長刃,武器,【熔岩系列・Lv.91】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 7，適合銜接該階段的探索與戰鬥。,993,0,999999,True,True,,,,,0
+gear_weapon_096,秘銀長刃,武器,【冰霜系列・Lv.96】以寒霜毛皮、冰晶與永凍礦層為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 7，適合銜接該階段的探索與戰鬥。,1105,0,999999,True,True,,,,,0
+gear_weapon_101,玄鐵長刃,武器,【冰霜系列・Lv.101】以寒霜毛皮、冰晶與永凍礦層為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 8，適合銜接該階段的探索與戰鬥。,1224,0,999999,True,True,,,,,0
+gear_weapon_105,蒼穹長刃,武器,【冰霜系列・Lv.105】以寒霜毛皮、冰晶與永凍礦層為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 8，適合銜接該階段的探索與戰鬥。,1323,0,999999,True,True,,,,,0
+gear_weapon_110,炎陽長刃,武器,【冰霜系列・Lv.110】以寒霜毛皮、冰晶與永凍礦層為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 8，適合銜接該階段的探索與戰鬥。,1452,0,999999,True,True,,,,,0
+gear_weapon_114,冰魄長刃,武器,【冰霜系列・Lv.114】以寒霜毛皮、冰晶與永凍礦層為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 9，適合銜接該階段的探索與戰鬥。,1559,0,999999,True,True,,,,,0
+gear_weapon_119,天穹長刃,武器,【冰霜系列・Lv.119】以寒霜毛皮、冰晶與永凍礦層為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 9，適合銜接該階段的探索與戰鬥。,1699,0,999999,True,True,,,,,0
+gear_weapon_123,靈木長刃,武器,【古代系列・Lv.123】以遺跡合金、符文石與封印墨水為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 9，適合銜接該階段的探索與戰鬥。,1815,0,999999,True,True,,,,,0
+gear_weapon_128,影月長刃,武器,【古代系列・Lv.128】以遺跡合金、符文石與封印墨水為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 10，適合銜接該階段的探索與戰鬥。,1966,0,999999,True,True,,,,,0
+gear_weapon_132,赤曜長刃,武器,【古代系列・Lv.132】以遺跡合金、符文石與封印墨水為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 10，適合銜接該階段的探索與戰鬥。,2090,0,999999,True,True,,,,,0
+gear_weapon_137,白銀長刃,武器,【古代系列・Lv.137】以遺跡合金、符文石與封印墨水為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 10，適合銜接該階段的探索與戰鬥。,2252,0,999999,True,True,,,,,0
+gear_weapon_141,黑曜長刃,武器,【裂隙系列・Lv.141】以空間裂隙精華與混沌晶片為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 11，適合銜接該階段的探索與戰鬥。,2385,0,999999,True,True,,,,,0
+gear_weapon_146,星穹長刃,武器,【裂隙系列・Lv.146】以空間裂隙精華與混沌晶片為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 11，適合銜接該階段的探索與戰鬥。,2557,0,999999,True,True,,,,,0
+gear_weapon_150,永夜長刃,武器,【裂隙系列・Lv.150】以空間裂隙精華與混沌晶片為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 12，適合銜接該階段的探索與戰鬥。,2700,0,999999,True,True,,,,,0
+gear_weapon_155,黎明長刃,武器,【裂隙系列・Lv.155】以空間裂隙精華與混沌晶片為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 12，適合銜接該階段的探索與戰鬥。,2883,0,999999,True,True,,,,,0
+gear_weapon_159,蒼炎長刃,武器,【裂隙系列・Lv.159】以空間裂隙精華與混沌晶片為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 12，適合銜接該階段的探索與戰鬥。,3033,0,999999,True,True,,,,,0
+gear_weapon_164,霜華長刃,武器,【龍脈系列・Lv.164】以龍族鱗片、星界金屬與古老能量為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 13，適合銜接該階段的探索與戰鬥。,3227,0,999999,True,True,,,,,0
+gear_weapon_168,翠玉長刃,武器,【龍脈系列・Lv.168】以龍族鱗片、星界金屬與古老能量為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 13，適合銜接該階段的探索與戰鬥。,3386,0,999999,True,True,,,,,0
+gear_weapon_173,紫晶長刃,武器,【龍脈系列・Lv.173】以龍族鱗片、星界金屬與古老能量為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 13，適合銜接該階段的探索與戰鬥。,3591,0,999999,True,True,,,,,0
+gear_weapon_177,金耀長刃,武器,【龍脈系列・Lv.177】以龍族鱗片、星界金屬與古老能量為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 14，適合銜接該階段的探索與戰鬥。,3759,0,999999,True,True,,,,,0
+gear_weapon_182,龍骨長刃,武器,【終末系列・Lv.182】以終末符文、黑曜核心與原初材料為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 14，適合銜接該階段的探索與戰鬥。,3974,0,999999,True,True,,,,,0
+gear_weapon_186,鳳羽長刃,武器,【終末系列・Lv.186】以終末符文、黑曜核心與原初材料為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重魔力輸出。裝備需求為 HACK 14，適合銜接該階段的探索與戰鬥。,4151,0,999999,True,True,,,,,0
+gear_weapon_191,神諭長刃,武器,【終末系列・Lv.191】以終末符文、黑曜核心與原初材料為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 15，適合銜接該階段的探索與戰鬥。,4377,0,999999,True,True,,,,,0
+gear_weapon_195,終焉長刃,武器,【終末系列・Lv.195】以終末符文、黑曜核心與原初材料為主要材料。刃口經多次淬鍊，重心配置偏向輸出；握柄保留素材原有的紋理，適合在長時間戰鬥中穩定施力。此件偏重物理攻勢。裝備需求為 HACK 15，適合銜接該階段的探索與戰鬥。,4563,0,999999,True,True,,,,,0
+gear_head_015,翠藤頭冠,頭部,【新手系列・Lv.15】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 1，適合銜接該階段的探索與戰鬥。,27,0,999999,True,True,,,,,0
+gear_head_019,星砂頭冠,頭部,【新手系列・Lv.19】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 1，適合銜接該階段的探索與戰鬥。,43,0,999999,True,True,,,,,0
+gear_head_024,銀葉頭冠,頭部,【平原系列・Lv.24】以克蘭迪平原的風化礦砂與草木纖維為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 1，適合銜接該階段的探索與戰鬥。,69,0,999999,True,True,,,,,0
+gear_head_028,赤焰頭冠,頭部,【平原系列・Lv.28】以克蘭迪平原的風化礦砂與草木纖維為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 2，適合銜接該階段的探索與戰鬥。,94,0,999999,True,True,,,,,0
+gear_head_033,寒晶頭冠,頭部,【平原系列・Lv.33】以克蘭迪平原的風化礦砂與草木纖維為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 2，適合銜接該階段的探索與戰鬥。,130,0,999999,True,True,,,,,0
+gear_head_037,古符頭冠,頭部,【平原系列・Lv.37】以克蘭迪平原的風化礦砂與草木纖維為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 2，適合銜接該階段的探索與戰鬥。,164,0,999999,True,True,,,,,0
+gear_head_042,裂空頭冠,頭部,【森林系列・Lv.42】以古藤、月露與森林守衛留下的硬質素材為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 3，適合銜接該階段的探索與戰鬥。,211,0,999999,True,True,,,,,0
+gear_head_046,龍脈頭冠,頭部,【森林系列・Lv.46】以古藤、月露與森林守衛留下的硬質素材為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 3，適合銜接該階段的探索與戰鬥。,253,0,999999,True,True,,,,,0
+gear_head_051,深淵頭冠,頭部,【森林系列・Lv.51】以古藤、月露與森林守衛留下的硬質素材為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 4，適合銜接該階段的探索與戰鬥。,312,0,999999,True,True,,,,,0
+gear_head_055,晨曦頭冠,頭部,【森林系列・Lv.55】以古藤、月露與森林守衛留下的硬質素材為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 4，適合銜接該階段的探索與戰鬥。,363,0,999999,True,True,,,,,0
+gear_head_060,暮光頭冠,頭部,【晶窟系列・Lv.60】以高純度晶礦與洞窟魔物甲殼為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 4，適合銜接該階段的探索與戰鬥。,432,0,999999,True,True,,,,,0
+gear_head_064,雷鳴頭冠,頭部,【晶窟系列・Lv.64】以高純度晶礦與洞窟魔物甲殼為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 5，適合銜接該階段的探索與戰鬥。,491,0,999999,True,True,,,,,0
+gear_head_069,風語頭冠,頭部,【晶窟系列・Lv.69】以高純度晶礦與洞窟魔物甲殼為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 5，適合銜接該階段的探索與戰鬥。,571,0,999999,True,True,,,,,0
+gear_head_073,岩脊頭冠,頭部,【晶窟系列・Lv.73】以高純度晶礦與洞窟魔物甲殼為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 5，適合銜接該階段的探索與戰鬥。,639,0,999999,True,True,,,,,0
+gear_head_078,潮汐頭冠,頭部,【晶窟系列・Lv.78】以高純度晶礦與洞窟魔物甲殼為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 6，適合銜接該階段的探索與戰鬥。,730,0,999999,True,True,,,,,0
+gear_head_082,幻星頭冠,頭部,【熔岩系列・Lv.82】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 6，適合銜接該階段的探索與戰鬥。,806,0,999999,True,True,,,,,0
+gear_head_087,幽冥頭冠,頭部,【熔岩系列・Lv.87】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 6，適合銜接該階段的探索與戰鬥。,908,0,999999,True,True,,,,,0
+gear_head_091,聖輝頭冠,頭部,【熔岩系列・Lv.91】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 7，適合銜接該階段的探索與戰鬥。,993,0,999999,True,True,,,,,0
+gear_head_096,秘銀頭冠,頭部,【冰霜系列・Lv.96】以寒霜毛皮、冰晶與永凍礦層為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 7，適合銜接該階段的探索與戰鬥。,1105,0,999999,True,True,,,,,0
+gear_head_101,玄鐵頭冠,頭部,【冰霜系列・Lv.101】以寒霜毛皮、冰晶與永凍礦層為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 8，適合銜接該階段的探索與戰鬥。,1224,0,999999,True,True,,,,,0
+gear_head_105,蒼穹頭冠,頭部,【冰霜系列・Lv.105】以寒霜毛皮、冰晶與永凍礦層為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 8，適合銜接該階段的探索與戰鬥。,1323,0,999999,True,True,,,,,0
+gear_head_110,炎陽頭冠,頭部,【冰霜系列・Lv.110】以寒霜毛皮、冰晶與永凍礦層為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 8，適合銜接該階段的探索與戰鬥。,1452,0,999999,True,True,,,,,0
+gear_head_114,冰魄頭冠,頭部,【冰霜系列・Lv.114】以寒霜毛皮、冰晶與永凍礦層為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 9，適合銜接該階段的探索與戰鬥。,1559,0,999999,True,True,,,,,0
+gear_head_119,天穹頭冠,頭部,【冰霜系列・Lv.119】以寒霜毛皮、冰晶與永凍礦層為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 9，適合銜接該階段的探索與戰鬥。,1699,0,999999,True,True,,,,,0
+gear_head_123,靈木頭冠,頭部,【古代系列・Lv.123】以遺跡合金、符文石與封印墨水為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 9，適合銜接該階段的探索與戰鬥。,1815,0,999999,True,True,,,,,0
+gear_head_128,影月頭冠,頭部,【古代系列・Lv.128】以遺跡合金、符文石與封印墨水為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 10，適合銜接該階段的探索與戰鬥。,1966,0,999999,True,True,,,,,0
+gear_head_132,赤曜頭冠,頭部,【古代系列・Lv.132】以遺跡合金、符文石與封印墨水為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 10，適合銜接該階段的探索與戰鬥。,2090,0,999999,True,True,,,,,0
+gear_head_137,白銀頭冠,頭部,【古代系列・Lv.137】以遺跡合金、符文石與封印墨水為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 10，適合銜接該階段的探索與戰鬥。,2252,0,999999,True,True,,,,,0
+gear_head_141,黑曜頭冠,頭部,【裂隙系列・Lv.141】以空間裂隙精華與混沌晶片為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 11，適合銜接該階段的探索與戰鬥。,2385,0,999999,True,True,,,,,0
+gear_head_146,星穹頭冠,頭部,【裂隙系列・Lv.146】以空間裂隙精華與混沌晶片為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 11，適合銜接該階段的探索與戰鬥。,2557,0,999999,True,True,,,,,0
+gear_head_150,永夜頭冠,頭部,【裂隙系列・Lv.150】以空間裂隙精華與混沌晶片為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 12，適合銜接該階段的探索與戰鬥。,2700,0,999999,True,True,,,,,0
+gear_head_155,黎明頭冠,頭部,【裂隙系列・Lv.155】以空間裂隙精華與混沌晶片為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 12，適合銜接該階段的探索與戰鬥。,2883,0,999999,True,True,,,,,0
+gear_head_159,蒼炎頭冠,頭部,【裂隙系列・Lv.159】以空間裂隙精華與混沌晶片為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 12，適合銜接該階段的探索與戰鬥。,3033,0,999999,True,True,,,,,0
+gear_head_164,霜華頭冠,頭部,【龍脈系列・Lv.164】以龍族鱗片、星界金屬與古老能量為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 13，適合銜接該階段的探索與戰鬥。,3227,0,999999,True,True,,,,,0
+gear_head_168,翠玉頭冠,頭部,【龍脈系列・Lv.168】以龍族鱗片、星界金屬與古老能量為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 13，適合銜接該階段的探索與戰鬥。,3386,0,999999,True,True,,,,,0
+gear_head_173,紫晶頭冠,頭部,【龍脈系列・Lv.173】以龍族鱗片、星界金屬與古老能量為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 13，適合銜接該階段的探索與戰鬥。,3591,0,999999,True,True,,,,,0
+gear_head_177,金耀頭冠,頭部,【龍脈系列・Lv.177】以龍族鱗片、星界金屬與古老能量為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 14，適合銜接該階段的探索與戰鬥。,3759,0,999999,True,True,,,,,0
+gear_head_182,龍骨頭冠,頭部,【終末系列・Lv.182】以終末符文、黑曜核心與原初材料為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 14，適合銜接該階段的探索與戰鬥。,3974,0,999999,True,True,,,,,0
+gear_head_186,鳳羽頭冠,頭部,【終末系列・Lv.186】以終末符文、黑曜核心與原初材料為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 14，適合銜接該階段的探索與戰鬥。,4151,0,999999,True,True,,,,,0
+gear_head_191,神諭頭冠,頭部,【終末系列・Lv.191】以終末符文、黑曜核心與原初材料為主要材料。內襯以柔韌纖維固定，外層結構負責分散衝擊；額部刻紋可辨識其鍛造工坊與所屬系列。此件偏重正面承傷。裝備需求為 DEX 15，適合銜接該階段的探索與戰鬥。,4377,0,999999,True,True,,,,,0
+gear_body_015,翠藤胸鎧,身體,【新手系列・Lv.15】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 1，適合銜接該階段的探索與戰鬥。,27,0,999999,True,True,,,,,0
+gear_body_019,星砂胸鎧,身體,【新手系列・Lv.19】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 1，適合銜接該階段的探索與戰鬥。,43,0,999999,True,True,,,,,0
+gear_body_024,銀葉胸鎧,身體,【平原系列・Lv.24】以克蘭迪平原的風化礦砂與草木纖維為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 1，適合銜接該階段的探索與戰鬥。,69,0,999999,True,True,,,,,0
+gear_body_028,赤焰胸鎧,身體,【平原系列・Lv.28】以克蘭迪平原的風化礦砂與草木纖維為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 2，適合銜接該階段的探索與戰鬥。,94,0,999999,True,True,,,,,0
+gear_body_033,寒晶胸鎧,身體,【平原系列・Lv.33】以克蘭迪平原的風化礦砂與草木纖維為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 2，適合銜接該階段的探索與戰鬥。,130,0,999999,True,True,,,,,0
+gear_body_037,古符胸鎧,身體,【平原系列・Lv.37】以克蘭迪平原的風化礦砂與草木纖維為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 2，適合銜接該階段的探索與戰鬥。,164,0,999999,True,True,,,,,0
+gear_body_042,裂空胸鎧,身體,【森林系列・Lv.42】以古藤、月露與森林守衛留下的硬質素材為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 3，適合銜接該階段的探索與戰鬥。,211,0,999999,True,True,,,,,0
+gear_body_046,龍脈胸鎧,身體,【森林系列・Lv.46】以古藤、月露與森林守衛留下的硬質素材為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 3，適合銜接該階段的探索與戰鬥。,253,0,999999,True,True,,,,,0
+gear_body_051,深淵胸鎧,身體,【森林系列・Lv.51】以古藤、月露與森林守衛留下的硬質素材為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 4，適合銜接該階段的探索與戰鬥。,312,0,999999,True,True,,,,,0
+gear_body_055,晨曦胸鎧,身體,【森林系列・Lv.55】以古藤、月露與森林守衛留下的硬質素材為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 4，適合銜接該階段的探索與戰鬥。,363,0,999999,True,True,,,,,0
+gear_body_060,暮光胸鎧,身體,【晶窟系列・Lv.60】以高純度晶礦與洞窟魔物甲殼為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 4，適合銜接該階段的探索與戰鬥。,432,0,999999,True,True,,,,,0
+gear_body_064,雷鳴胸鎧,身體,【晶窟系列・Lv.64】以高純度晶礦與洞窟魔物甲殼為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 5，適合銜接該階段的探索與戰鬥。,491,0,999999,True,True,,,,,0
+gear_body_069,風語胸鎧,身體,【晶窟系列・Lv.69】以高純度晶礦與洞窟魔物甲殼為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 5，適合銜接該階段的探索與戰鬥。,571,0,999999,True,True,,,,,0
+gear_body_073,岩脊胸鎧,身體,【晶窟系列・Lv.73】以高純度晶礦與洞窟魔物甲殼為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 5，適合銜接該階段的探索與戰鬥。,639,0,999999,True,True,,,,,0
+gear_body_078,潮汐胸鎧,身體,【晶窟系列・Lv.78】以高純度晶礦與洞窟魔物甲殼為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 6，適合銜接該階段的探索與戰鬥。,730,0,999999,True,True,,,,,0
+gear_body_082,幻星胸鎧,身體,【熔岩系列・Lv.82】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 6，適合銜接該階段的探索與戰鬥。,806,0,999999,True,True,,,,,0
+gear_body_087,幽冥胸鎧,身體,【熔岩系列・Lv.87】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 6，適合銜接該階段的探索與戰鬥。,908,0,999999,True,True,,,,,0
+gear_body_091,聖輝胸鎧,身體,【熔岩系列・Lv.91】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 7，適合銜接該階段的探索與戰鬥。,993,0,999999,True,True,,,,,0
+gear_body_096,秘銀胸鎧,身體,【冰霜系列・Lv.96】以寒霜毛皮、冰晶與永凍礦層為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 7，適合銜接該階段的探索與戰鬥。,1105,0,999999,True,True,,,,,0
+gear_body_101,玄鐵胸鎧,身體,【冰霜系列・Lv.101】以寒霜毛皮、冰晶與永凍礦層為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 8，適合銜接該階段的探索與戰鬥。,1224,0,999999,True,True,,,,,0
+gear_body_105,蒼穹胸鎧,身體,【冰霜系列・Lv.105】以寒霜毛皮、冰晶與永凍礦層為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 8，適合銜接該階段的探索與戰鬥。,1323,0,999999,True,True,,,,,0
+gear_body_110,炎陽胸鎧,身體,【冰霜系列・Lv.110】以寒霜毛皮、冰晶與永凍礦層為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 8，適合銜接該階段的探索與戰鬥。,1452,0,999999,True,True,,,,,0
+gear_body_114,冰魄胸鎧,身體,【冰霜系列・Lv.114】以寒霜毛皮、冰晶與永凍礦層為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 9，適合銜接該階段的探索與戰鬥。,1559,0,999999,True,True,,,,,0
+gear_body_119,天穹胸鎧,身體,【冰霜系列・Lv.119】以寒霜毛皮、冰晶與永凍礦層為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 9，適合銜接該階段的探索與戰鬥。,1699,0,999999,True,True,,,,,0
+gear_body_123,靈木胸鎧,身體,【古代系列・Lv.123】以遺跡合金、符文石與封印墨水為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 9，適合銜接該階段的探索與戰鬥。,1815,0,999999,True,True,,,,,0
+gear_body_128,影月胸鎧,身體,【古代系列・Lv.128】以遺跡合金、符文石與封印墨水為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 10，適合銜接該階段的探索與戰鬥。,1966,0,999999,True,True,,,,,0
+gear_body_132,赤曜胸鎧,身體,【古代系列・Lv.132】以遺跡合金、符文石與封印墨水為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 10，適合銜接該階段的探索與戰鬥。,2090,0,999999,True,True,,,,,0
+gear_body_137,白銀胸鎧,身體,【古代系列・Lv.137】以遺跡合金、符文石與封印墨水為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 10，適合銜接該階段的探索與戰鬥。,2252,0,999999,True,True,,,,,0
+gear_body_141,黑曜胸鎧,身體,【裂隙系列・Lv.141】以空間裂隙精華與混沌晶片為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 11，適合銜接該階段的探索與戰鬥。,2385,0,999999,True,True,,,,,0
+gear_body_146,星穹胸鎧,身體,【裂隙系列・Lv.146】以空間裂隙精華與混沌晶片為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 11，適合銜接該階段的探索與戰鬥。,2557,0,999999,True,True,,,,,0
+gear_body_150,永夜胸鎧,身體,【裂隙系列・Lv.150】以空間裂隙精華與混沌晶片為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 12，適合銜接該階段的探索與戰鬥。,2700,0,999999,True,True,,,,,0
+gear_body_155,黎明胸鎧,身體,【裂隙系列・Lv.155】以空間裂隙精華與混沌晶片為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 12，適合銜接該階段的探索與戰鬥。,2883,0,999999,True,True,,,,,0
+gear_body_159,蒼炎胸鎧,身體,【裂隙系列・Lv.159】以空間裂隙精華與混沌晶片為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 12，適合銜接該階段的探索與戰鬥。,3033,0,999999,True,True,,,,,0
+gear_body_164,霜華胸鎧,身體,【龍脈系列・Lv.164】以龍族鱗片、星界金屬與古老能量為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 13，適合銜接該階段的探索與戰鬥。,3227,0,999999,True,True,,,,,0
+gear_body_168,翠玉胸鎧,身體,【龍脈系列・Lv.168】以龍族鱗片、星界金屬與古老能量為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 13，適合銜接該階段的探索與戰鬥。,3386,0,999999,True,True,,,,,0
+gear_body_173,紫晶胸鎧,身體,【龍脈系列・Lv.173】以龍族鱗片、星界金屬與古老能量為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 13，適合銜接該階段的探索與戰鬥。,3591,0,999999,True,True,,,,,0
+gear_body_177,金耀胸鎧,身體,【龍脈系列・Lv.177】以龍族鱗片、星界金屬與古老能量為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 14，適合銜接該階段的探索與戰鬥。,3759,0,999999,True,True,,,,,0
+gear_body_182,龍骨胸鎧,身體,【終末系列・Lv.182】以終末符文、黑曜核心與原初材料為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 14，適合銜接該階段的探索與戰鬥。,3974,0,999999,True,True,,,,,0
+gear_body_186,鳳羽胸鎧,身體,【終末系列・Lv.186】以終末符文、黑曜核心與原初材料為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 14，適合銜接該階段的探索與戰鬥。,4151,0,999999,True,True,,,,,0
+gear_body_191,神諭胸鎧,身體,【終末系列・Lv.191】以終末符文、黑曜核心與原初材料為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 15，適合銜接該階段的探索與戰鬥。,4377,0,999999,True,True,,,,,0
+gear_body_195,終焉胸鎧,身體,【終末系列・Lv.195】以終末符文、黑曜核心與原初材料為主要材料。採用分層結構保護軀幹，活動關節留有伸展空間；重量與防護比例經過實戰調整。此件偏重正面承傷。裝備需求為 DEF 15，適合銜接該階段的探索與戰鬥。,4563,0,999999,True,True,,,,,0
+gear_hands_015,翠藤護手,手部,【新手系列・Lv.15】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 1，適合銜接該階段的探索與戰鬥。,27,0,999999,True,True,,,,,0
+gear_hands_019,星砂護手,手部,【新手系列・Lv.19】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 1，適合銜接該階段的探索與戰鬥。,43,0,999999,True,True,,,,,0
+gear_hands_024,銀葉護手,手部,【平原系列・Lv.24】以克蘭迪平原的風化礦砂與草木纖維為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 1，適合銜接該階段的探索與戰鬥。,69,0,999999,True,True,,,,,0
+gear_hands_028,赤焰護手,手部,【平原系列・Lv.28】以克蘭迪平原的風化礦砂與草木纖維為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 2，適合銜接該階段的探索與戰鬥。,94,0,999999,True,True,,,,,0
+gear_hands_033,寒晶護手,手部,【平原系列・Lv.33】以克蘭迪平原的風化礦砂與草木纖維為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 2，適合銜接該階段的探索與戰鬥。,130,0,999999,True,True,,,,,0
+gear_hands_037,古符護手,手部,【平原系列・Lv.37】以克蘭迪平原的風化礦砂與草木纖維為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 2，適合銜接該階段的探索與戰鬥。,164,0,999999,True,True,,,,,0
+gear_hands_042,裂空護手,手部,【森林系列・Lv.42】以古藤、月露與森林守衛留下的硬質素材為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 3，適合銜接該階段的探索與戰鬥。,211,0,999999,True,True,,,,,0
+gear_hands_046,龍脈護手,手部,【森林系列・Lv.46】以古藤、月露與森林守衛留下的硬質素材為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 3，適合銜接該階段的探索與戰鬥。,253,0,999999,True,True,,,,,0
+gear_hands_051,深淵護手,手部,【森林系列・Lv.51】以古藤、月露與森林守衛留下的硬質素材為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 4，適合銜接該階段的探索與戰鬥。,312,0,999999,True,True,,,,,0
+gear_hands_055,晨曦護手,手部,【森林系列・Lv.55】以古藤、月露與森林守衛留下的硬質素材為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 4，適合銜接該階段的探索與戰鬥。,363,0,999999,True,True,,,,,0
+gear_hands_060,暮光護手,手部,【晶窟系列・Lv.60】以高純度晶礦與洞窟魔物甲殼為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 4，適合銜接該階段的探索與戰鬥。,432,0,999999,True,True,,,,,0
+gear_hands_064,雷鳴護手,手部,【晶窟系列・Lv.64】以高純度晶礦與洞窟魔物甲殼為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 5，適合銜接該階段的探索與戰鬥。,491,0,999999,True,True,,,,,0
+gear_hands_069,風語護手,手部,【晶窟系列・Lv.69】以高純度晶礦與洞窟魔物甲殼為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 5，適合銜接該階段的探索與戰鬥。,571,0,999999,True,True,,,,,0
+gear_hands_073,岩脊護手,手部,【晶窟系列・Lv.73】以高純度晶礦與洞窟魔物甲殼為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 5，適合銜接該階段的探索與戰鬥。,639,0,999999,True,True,,,,,0
+gear_hands_078,潮汐護手,手部,【晶窟系列・Lv.78】以高純度晶礦與洞窟魔物甲殼為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 6，適合銜接該階段的探索與戰鬥。,730,0,999999,True,True,,,,,0
+gear_hands_082,幻星護手,手部,【熔岩系列・Lv.82】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 6，適合銜接該階段的探索與戰鬥。,806,0,999999,True,True,,,,,0
+gear_hands_087,幽冥護手,手部,【熔岩系列・Lv.87】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 6，適合銜接該階段的探索與戰鬥。,908,0,999999,True,True,,,,,0
+gear_hands_091,聖輝護手,手部,【熔岩系列・Lv.91】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 7，適合銜接該階段的探索與戰鬥。,993,0,999999,True,True,,,,,0
+gear_hands_096,秘銀護手,手部,【冰霜系列・Lv.96】以寒霜毛皮、冰晶與永凍礦層為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 7，適合銜接該階段的探索與戰鬥。,1105,0,999999,True,True,,,,,0
+gear_hands_101,玄鐵護手,手部,【冰霜系列・Lv.101】以寒霜毛皮、冰晶與永凍礦層為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 8，適合銜接該階段的探索與戰鬥。,1224,0,999999,True,True,,,,,0
+gear_hands_105,蒼穹護手,手部,【冰霜系列・Lv.105】以寒霜毛皮、冰晶與永凍礦層為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 8，適合銜接該階段的探索與戰鬥。,1323,0,999999,True,True,,,,,0
+gear_hands_110,炎陽護手,手部,【冰霜系列・Lv.110】以寒霜毛皮、冰晶與永凍礦層為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 8，適合銜接該階段的探索與戰鬥。,1452,0,999999,True,True,,,,,0
+gear_hands_114,冰魄護手,手部,【冰霜系列・Lv.114】以寒霜毛皮、冰晶與永凍礦層為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 9，適合銜接該階段的探索與戰鬥。,1559,0,999999,True,True,,,,,0
+gear_hands_119,天穹護手,手部,【冰霜系列・Lv.119】以寒霜毛皮、冰晶與永凍礦層為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 9，適合銜接該階段的探索與戰鬥。,1699,0,999999,True,True,,,,,0
+gear_hands_123,靈木護手,手部,【古代系列・Lv.123】以遺跡合金、符文石與封印墨水為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 9，適合銜接該階段的探索與戰鬥。,1815,0,999999,True,True,,,,,0
+gear_hands_128,影月護手,手部,【古代系列・Lv.128】以遺跡合金、符文石與封印墨水為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 10，適合銜接該階段的探索與戰鬥。,1966,0,999999,True,True,,,,,0
+gear_hands_132,赤曜護手,手部,【古代系列・Lv.132】以遺跡合金、符文石與封印墨水為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 10，適合銜接該階段的探索與戰鬥。,2090,0,999999,True,True,,,,,0
+gear_hands_137,白銀護手,手部,【古代系列・Lv.137】以遺跡合金、符文石與封印墨水為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 10，適合銜接該階段的探索與戰鬥。,2252,0,999999,True,True,,,,,0
+gear_hands_141,黑曜護手,手部,【裂隙系列・Lv.141】以空間裂隙精華與混沌晶片為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 11，適合銜接該階段的探索與戰鬥。,2385,0,999999,True,True,,,,,0
+gear_hands_146,星穹護手,手部,【裂隙系列・Lv.146】以空間裂隙精華與混沌晶片為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 11，適合銜接該階段的探索與戰鬥。,2557,0,999999,True,True,,,,,0
+gear_hands_150,永夜護手,手部,【裂隙系列・Lv.150】以空間裂隙精華與混沌晶片為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 12，適合銜接該階段的探索與戰鬥。,2700,0,999999,True,True,,,,,0
+gear_hands_155,黎明護手,手部,【裂隙系列・Lv.155】以空間裂隙精華與混沌晶片為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 12，適合銜接該階段的探索與戰鬥。,2883,0,999999,True,True,,,,,0
+gear_hands_159,蒼炎護手,手部,【裂隙系列・Lv.159】以空間裂隙精華與混沌晶片為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 12，適合銜接該階段的探索與戰鬥。,3033,0,999999,True,True,,,,,0
+gear_hands_164,霜華護手,手部,【龍脈系列・Lv.164】以龍族鱗片、星界金屬與古老能量為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 13，適合銜接該階段的探索與戰鬥。,3227,0,999999,True,True,,,,,0
+gear_hands_168,翠玉護手,手部,【龍脈系列・Lv.168】以龍族鱗片、星界金屬與古老能量為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 13，適合銜接該階段的探索與戰鬥。,3386,0,999999,True,True,,,,,0
+gear_hands_173,紫晶護手,手部,【龍脈系列・Lv.173】以龍族鱗片、星界金屬與古老能量為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 13，適合銜接該階段的探索與戰鬥。,3591,0,999999,True,True,,,,,0
+gear_hands_177,金耀護手,手部,【龍脈系列・Lv.177】以龍族鱗片、星界金屬與古老能量為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 14，適合銜接該階段的探索與戰鬥。,3759,0,999999,True,True,,,,,0
+gear_hands_182,龍骨護手,手部,【終末系列・Lv.182】以終末符文、黑曜核心與原初材料為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 14，適合銜接該階段的探索與戰鬥。,3974,0,999999,True,True,,,,,0
+gear_hands_186,鳳羽護手,手部,【終末系列・Lv.186】以終末符文、黑曜核心與原初材料為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 14，適合銜接該階段的探索與戰鬥。,4151,0,999999,True,True,,,,,0
+gear_hands_191,神諭護手,手部,【終末系列・Lv.191】以終末符文、黑曜核心與原初材料為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 15，適合銜接該階段的探索與戰鬥。,4377,0,999999,True,True,,,,,0
+gear_hands_195,終焉護手,手部,【終末系列・Lv.195】以終末符文、黑曜核心與原初材料為主要材料。掌面與腕部使用不同硬度的材料，兼顧握持、施術與防護；接縫可承受反覆出力。此件偏重物理攻勢。裝備需求為 STAB 15，適合銜接該階段的探索與戰鬥。,4563,0,999999,True,True,,,,,0
+gear_feet_015,翠藤長靴,腳部,【新手系列・Lv.15】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 1，適合銜接該階段的探索與戰鬥。,27,0,999999,True,True,,,,,0
+gear_feet_019,星砂長靴,腳部,【新手系列・Lv.19】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 1，適合銜接該階段的探索與戰鬥。,43,0,999999,True,True,,,,,0
+gear_feet_024,銀葉長靴,腳部,【平原系列・Lv.24】以克蘭迪平原的風化礦砂與草木纖維為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 1，適合銜接該階段的探索與戰鬥。,69,0,999999,True,True,,,,,0
+gear_feet_028,赤焰長靴,腳部,【平原系列・Lv.28】以克蘭迪平原的風化礦砂與草木纖維為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 2，適合銜接該階段的探索與戰鬥。,94,0,999999,True,True,,,,,0
+gear_feet_033,寒晶長靴,腳部,【平原系列・Lv.33】以克蘭迪平原的風化礦砂與草木纖維為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 2，適合銜接該階段的探索與戰鬥。,130,0,999999,True,True,,,,,0
+gear_feet_037,古符長靴,腳部,【平原系列・Lv.37】以克蘭迪平原的風化礦砂與草木纖維為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 2，適合銜接該階段的探索與戰鬥。,164,0,999999,True,True,,,,,0
+gear_feet_042,裂空長靴,腳部,【森林系列・Lv.42】以古藤、月露與森林守衛留下的硬質素材為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 3，適合銜接該階段的探索與戰鬥。,211,0,999999,True,True,,,,,0
+gear_feet_046,龍脈長靴,腳部,【森林系列・Lv.46】以古藤、月露與森林守衛留下的硬質素材為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 3，適合銜接該階段的探索與戰鬥。,253,0,999999,True,True,,,,,0
+gear_feet_051,深淵長靴,腳部,【森林系列・Lv.51】以古藤、月露與森林守衛留下的硬質素材為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 4，適合銜接該階段的探索與戰鬥。,312,0,999999,True,True,,,,,0
+gear_feet_055,晨曦長靴,腳部,【森林系列・Lv.55】以古藤、月露與森林守衛留下的硬質素材為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 4，適合銜接該階段的探索與戰鬥。,363,0,999999,True,True,,,,,0
+gear_feet_060,暮光長靴,腳部,【晶窟系列・Lv.60】以高純度晶礦與洞窟魔物甲殼為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 4，適合銜接該階段的探索與戰鬥。,432,0,999999,True,True,,,,,0
+gear_feet_064,雷鳴長靴,腳部,【晶窟系列・Lv.64】以高純度晶礦與洞窟魔物甲殼為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 5，適合銜接該階段的探索與戰鬥。,491,0,999999,True,True,,,,,0
+gear_feet_069,風語長靴,腳部,【晶窟系列・Lv.69】以高純度晶礦與洞窟魔物甲殼為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 5，適合銜接該階段的探索與戰鬥。,571,0,999999,True,True,,,,,0
+gear_feet_073,岩脊長靴,腳部,【晶窟系列・Lv.73】以高純度晶礦與洞窟魔物甲殼為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 5，適合銜接該階段的探索與戰鬥。,639,0,999999,True,True,,,,,0
+gear_feet_078,潮汐長靴,腳部,【晶窟系列・Lv.78】以高純度晶礦與洞窟魔物甲殼為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 6，適合銜接該階段的探索與戰鬥。,730,0,999999,True,True,,,,,0
+gear_feet_082,幻星長靴,腳部,【熔岩系列・Lv.82】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 6，適合銜接該階段的探索與戰鬥。,806,0,999999,True,True,,,,,0
+gear_feet_087,幽冥長靴,腳部,【熔岩系列・Lv.87】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 6，適合銜接該階段的探索與戰鬥。,908,0,999999,True,True,,,,,0
+gear_feet_091,聖輝長靴,腳部,【熔岩系列・Lv.91】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 7，適合銜接該階段的探索與戰鬥。,993,0,999999,True,True,,,,,0
+gear_feet_096,秘銀長靴,腳部,【冰霜系列・Lv.96】以寒霜毛皮、冰晶與永凍礦層為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 7，適合銜接該階段的探索與戰鬥。,1105,0,999999,True,True,,,,,0
+gear_feet_101,玄鐵長靴,腳部,【冰霜系列・Lv.101】以寒霜毛皮、冰晶與永凍礦層為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 8，適合銜接該階段的探索與戰鬥。,1224,0,999999,True,True,,,,,0
+gear_feet_105,蒼穹長靴,腳部,【冰霜系列・Lv.105】以寒霜毛皮、冰晶與永凍礦層為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 8，適合銜接該階段的探索與戰鬥。,1323,0,999999,True,True,,,,,0
+gear_feet_110,炎陽長靴,腳部,【冰霜系列・Lv.110】以寒霜毛皮、冰晶與永凍礦層為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 8，適合銜接該階段的探索與戰鬥。,1452,0,999999,True,True,,,,,0
+gear_feet_114,冰魄長靴,腳部,【冰霜系列・Lv.114】以寒霜毛皮、冰晶與永凍礦層為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 9，適合銜接該階段的探索與戰鬥。,1559,0,999999,True,True,,,,,0
+gear_feet_119,天穹長靴,腳部,【冰霜系列・Lv.119】以寒霜毛皮、冰晶與永凍礦層為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 9，適合銜接該階段的探索與戰鬥。,1699,0,999999,True,True,,,,,0
+gear_feet_123,靈木長靴,腳部,【古代系列・Lv.123】以遺跡合金、符文石與封印墨水為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 9，適合銜接該階段的探索與戰鬥。,1815,0,999999,True,True,,,,,0
+gear_feet_128,影月長靴,腳部,【古代系列・Lv.128】以遺跡合金、符文石與封印墨水為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 10，適合銜接該階段的探索與戰鬥。,1966,0,999999,True,True,,,,,0
+gear_feet_132,赤曜長靴,腳部,【古代系列・Lv.132】以遺跡合金、符文石與封印墨水為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 10，適合銜接該階段的探索與戰鬥。,2090,0,999999,True,True,,,,,0
+gear_feet_137,白銀長靴,腳部,【古代系列・Lv.137】以遺跡合金、符文石與封印墨水為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 10，適合銜接該階段的探索與戰鬥。,2252,0,999999,True,True,,,,,0
+gear_feet_141,黑曜長靴,腳部,【裂隙系列・Lv.141】以空間裂隙精華與混沌晶片為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 11，適合銜接該階段的探索與戰鬥。,2385,0,999999,True,True,,,,,0
+gear_feet_146,星穹長靴,腳部,【裂隙系列・Lv.146】以空間裂隙精華與混沌晶片為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 11，適合銜接該階段的探索與戰鬥。,2557,0,999999,True,True,,,,,0
+gear_feet_150,永夜長靴,腳部,【裂隙系列・Lv.150】以空間裂隙精華與混沌晶片為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 12，適合銜接該階段的探索與戰鬥。,2700,0,999999,True,True,,,,,0
+gear_feet_155,黎明長靴,腳部,【裂隙系列・Lv.155】以空間裂隙精華與混沌晶片為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 12，適合銜接該階段的探索與戰鬥。,2883,0,999999,True,True,,,,,0
+gear_feet_159,蒼炎長靴,腳部,【裂隙系列・Lv.159】以空間裂隙精華與混沌晶片為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 12，適合銜接該階段的探索與戰鬥。,3033,0,999999,True,True,,,,,0
+gear_feet_164,霜華長靴,腳部,【龍脈系列・Lv.164】以龍族鱗片、星界金屬與古老能量為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 13，適合銜接該階段的探索與戰鬥。,3227,0,999999,True,True,,,,,0
+gear_feet_168,翠玉長靴,腳部,【龍脈系列・Lv.168】以龍族鱗片、星界金屬與古老能量為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 13，適合銜接該階段的探索與戰鬥。,3386,0,999999,True,True,,,,,0
+gear_feet_173,紫晶長靴,腳部,【龍脈系列・Lv.173】以龍族鱗片、星界金屬與古老能量為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 13，適合銜接該階段的探索與戰鬥。,3591,0,999999,True,True,,,,,0
+gear_feet_177,金耀長靴,腳部,【龍脈系列・Lv.177】以龍族鱗片、星界金屬與古老能量為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 14，適合銜接該階段的探索與戰鬥。,3759,0,999999,True,True,,,,,0
+gear_feet_182,龍骨長靴,腳部,【終末系列・Lv.182】以終末符文、黑曜核心與原初材料為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 14，適合銜接該階段的探索與戰鬥。,3974,0,999999,True,True,,,,,0
+gear_feet_186,鳳羽長靴,腳部,【終末系列・Lv.186】以終末符文、黑曜核心與原初材料為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 14，適合銜接該階段的探索與戰鬥。,4151,0,999999,True,True,,,,,0
+gear_feet_191,神諭長靴,腳部,【終末系列・Lv.191】以終末符文、黑曜核心與原初材料為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 15，適合銜接該階段的探索與戰鬥。,4377,0,999999,True,True,,,,,0
+gear_feet_195,終焉長靴,腳部,【終末系列・Lv.195】以終末符文、黑曜核心與原初材料為主要材料。鞋底以多層材料吸收落地衝擊，鞋面兼顧耐磨與活動性，適合該地區崎嶇地形。此件偏重正面承傷。裝備需求為 AGI 15，適合銜接該階段的探索與戰鬥。,4563,0,999999,True,True,,,,,0
+gear_accessory_015,翠藤飾品,飾品,【新手系列・Lv.15】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 1，適合銜接該階段的探索與戰鬥。,27,0,999999,True,True,,,,,0
+gear_accessory_019,星砂飾品,飾品,【新手系列・Lv.19】以平原與森林交界處採集的韌木、獸皮與初煉金屬為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 1，適合銜接該階段的探索與戰鬥。,43,0,999999,True,True,,,,,0
+gear_accessory_024,銀葉飾品,飾品,【平原系列・Lv.24】以克蘭迪平原的風化礦砂與草木纖維為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 1，適合銜接該階段的探索與戰鬥。,69,0,999999,True,True,,,,,0
+gear_accessory_028,赤焰飾品,飾品,【平原系列・Lv.28】以克蘭迪平原的風化礦砂與草木纖維為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 2，適合銜接該階段的探索與戰鬥。,94,0,999999,True,True,,,,,0
+gear_accessory_033,寒晶飾品,飾品,【平原系列・Lv.33】以克蘭迪平原的風化礦砂與草木纖維為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 2，適合銜接該階段的探索與戰鬥。,130,0,999999,True,True,,,,,0
+gear_accessory_037,古符飾品,飾品,【平原系列・Lv.37】以克蘭迪平原的風化礦砂與草木纖維為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 2，適合銜接該階段的探索與戰鬥。,164,0,999999,True,True,,,,,0
+gear_accessory_042,裂空飾品,飾品,【森林系列・Lv.42】以古藤、月露與森林守衛留下的硬質素材為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 3，適合銜接該階段的探索與戰鬥。,211,0,999999,True,True,,,,,0
+gear_accessory_046,龍脈飾品,飾品,【森林系列・Lv.46】以古藤、月露與森林守衛留下的硬質素材為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 3，適合銜接該階段的探索與戰鬥。,253,0,999999,True,True,,,,,0
+gear_accessory_051,深淵飾品,飾品,【森林系列・Lv.51】以古藤、月露與森林守衛留下的硬質素材為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 4，適合銜接該階段的探索與戰鬥。,312,0,999999,True,True,,,,,0
+gear_accessory_055,晨曦飾品,飾品,【森林系列・Lv.55】以古藤、月露與森林守衛留下的硬質素材為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 4，適合銜接該階段的探索與戰鬥。,363,0,999999,True,True,,,,,0
+gear_accessory_060,暮光飾品,飾品,【晶窟系列・Lv.60】以高純度晶礦與洞窟魔物甲殼為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 4，適合銜接該階段的探索與戰鬥。,432,0,999999,True,True,,,,,0
+gear_accessory_064,雷鳴飾品,飾品,【晶窟系列・Lv.64】以高純度晶礦與洞窟魔物甲殼為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 5，適合銜接該階段的探索與戰鬥。,491,0,999999,True,True,,,,,0
+gear_accessory_069,風語飾品,飾品,【晶窟系列・Lv.69】以高純度晶礦與洞窟魔物甲殼為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 5，適合銜接該階段的探索與戰鬥。,571,0,999999,True,True,,,,,0
+gear_accessory_073,岩脊飾品,飾品,【晶窟系列・Lv.73】以高純度晶礦與洞窟魔物甲殼為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 5，適合銜接該階段的探索與戰鬥。,639,0,999999,True,True,,,,,0
+gear_accessory_078,潮汐飾品,飾品,【晶窟系列・Lv.78】以高純度晶礦與洞窟魔物甲殼為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 6，適合銜接該階段的探索與戰鬥。,730,0,999999,True,True,,,,,0
+gear_accessory_082,幻星飾品,飾品,【熔岩系列・Lv.82】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 6，適合銜接該階段的探索與戰鬥。,806,0,999999,True,True,,,,,0
+gear_accessory_087,幽冥飾品,飾品,【熔岩系列・Lv.87】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 6，適合銜接該階段的探索與戰鬥。,908,0,999999,True,True,,,,,0
+gear_accessory_091,聖輝飾品,飾品,【熔岩系列・Lv.91】以耐熱礦脈、灰燼毛皮與凝固熔核為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 7，適合銜接該階段的探索與戰鬥。,993,0,999999,True,True,,,,,0
+gear_accessory_096,秘銀飾品,飾品,【冰霜系列・Lv.96】以寒霜毛皮、冰晶與永凍礦層為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 7，適合銜接該階段的探索與戰鬥。,1105,0,999999,True,True,,,,,0
+gear_accessory_101,玄鐵飾品,飾品,【冰霜系列・Lv.101】以寒霜毛皮、冰晶與永凍礦層為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 8，適合銜接該階段的探索與戰鬥。,1224,0,999999,True,True,,,,,0
+gear_accessory_105,蒼穹飾品,飾品,【冰霜系列・Lv.105】以寒霜毛皮、冰晶與永凍礦層為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 8，適合銜接該階段的探索與戰鬥。,1323,0,999999,True,True,,,,,0
+gear_accessory_110,炎陽飾品,飾品,【冰霜系列・Lv.110】以寒霜毛皮、冰晶與永凍礦層為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 8，適合銜接該階段的探索與戰鬥。,1452,0,999999,True,True,,,,,0
+gear_accessory_114,冰魄飾品,飾品,【冰霜系列・Lv.114】以寒霜毛皮、冰晶與永凍礦層為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 9，適合銜接該階段的探索與戰鬥。,1559,0,999999,True,True,,,,,0
+gear_accessory_119,天穹飾品,飾品,【冰霜系列・Lv.119】以寒霜毛皮、冰晶與永凍礦層為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 9，適合銜接該階段的探索與戰鬥。,1699,0,999999,True,True,,,,,0
+gear_accessory_123,靈木飾品,飾品,【古代系列・Lv.123】以遺跡合金、符文石與封印墨水為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 9，適合銜接該階段的探索與戰鬥。,1815,0,999999,True,True,,,,,0
+gear_accessory_128,影月飾品,飾品,【古代系列・Lv.128】以遺跡合金、符文石與封印墨水為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 10，適合銜接該階段的探索與戰鬥。,1966,0,999999,True,True,,,,,0
+gear_accessory_132,赤曜飾品,飾品,【古代系列・Lv.132】以遺跡合金、符文石與封印墨水為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 10，適合銜接該階段的探索與戰鬥。,2090,0,999999,True,True,,,,,0
+gear_accessory_137,白銀飾品,飾品,【古代系列・Lv.137】以遺跡合金、符文石與封印墨水為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 10，適合銜接該階段的探索與戰鬥。,2252,0,999999,True,True,,,,,0
+gear_accessory_141,黑曜飾品,飾品,【裂隙系列・Lv.141】以空間裂隙精華與混沌晶片為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 11，適合銜接該階段的探索與戰鬥。,2385,0,999999,True,True,,,,,0
+gear_accessory_146,星穹飾品,飾品,【裂隙系列・Lv.146】以空間裂隙精華與混沌晶片為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 11，適合銜接該階段的探索與戰鬥。,2557,0,999999,True,True,,,,,0
+gear_accessory_150,永夜飾品,飾品,【裂隙系列・Lv.150】以空間裂隙精華與混沌晶片為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 12，適合銜接該階段的探索與戰鬥。,2700,0,999999,True,True,,,,,0
+gear_accessory_155,黎明飾品,飾品,【裂隙系列・Lv.155】以空間裂隙精華與混沌晶片為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 12，適合銜接該階段的探索與戰鬥。,2883,0,999999,True,True,,,,,0
+gear_accessory_159,蒼炎飾品,飾品,【裂隙系列・Lv.159】以空間裂隙精華與混沌晶片為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 12，適合銜接該階段的探索與戰鬥。,3033,0,999999,True,True,,,,,0
+gear_accessory_164,霜華飾品,飾品,【龍脈系列・Lv.164】以龍族鱗片、星界金屬與古老能量為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 13，適合銜接該階段的探索與戰鬥。,3227,0,999999,True,True,,,,,0
+gear_accessory_168,翠玉飾品,飾品,【龍脈系列・Lv.168】以龍族鱗片、星界金屬與古老能量為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 13，適合銜接該階段的探索與戰鬥。,3386,0,999999,True,True,,,,,0
+gear_accessory_173,紫晶飾品,飾品,【龍脈系列・Lv.173】以龍族鱗片、星界金屬與古老能量為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 13，適合銜接該階段的探索與戰鬥。,3591,0,999999,True,True,,,,,0
+gear_accessory_177,金耀飾品,飾品,【龍脈系列・Lv.177】以龍族鱗片、星界金屬與古老能量為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 14，適合銜接該階段的探索與戰鬥。,3759,0,999999,True,True,,,,,0
+gear_accessory_182,龍骨飾品,飾品,【終末系列・Lv.182】以終末符文、黑曜核心與原初材料為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 14，適合銜接該階段的探索與戰鬥。,3974,0,999999,True,True,,,,,0
+gear_accessory_186,鳳羽飾品,飾品,【終末系列・Lv.186】以終末符文、黑曜核心與原初材料為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重魔力輸出。裝備需求為 MR 14，適合銜接該階段的探索與戰鬥。,4151,0,999999,True,True,,,,,0
+gear_accessory_191,神諭飾品,飾品,【終末系列・Lv.191】以終末符文、黑曜核心與原初材料為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重生命續航。裝備需求為 MR 15，適合銜接該階段的探索與戰鬥。,4377,0,999999,True,True,,,,,0
+gear_accessory_195,終焉飾品,飾品,【終末系列・Lv.195】以終末符文、黑曜核心與原初材料為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重技能施展。裝備需求為 MR 15，適合銜接該階段的探索與戰鬥。,4563,0,999999,True,True,,,,,0
+gear_accessory_200,原初飾品,飾品,【終末系列・Lv.200】以終末符文、黑曜核心與原初材料為主要材料。核心材料經過穩定化處理，能與佩戴者的能量流動共鳴；細部刻印記錄了其製作來源。此件偏重物理攻勢。裝備需求為 MR 16，適合銜接該階段的探索與戰鬥。,4800,0,999999,True,True,,,,,0
+astral_hound_fang,星界獵犬獠牙,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,魔物素材,,,,0
+meteor_iron,隕星鐵片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,礦物素材,,,,0
+stardust_core,星塵核心,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,魔力素材,,,,0
+orbit_sigil,星環符印,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,遺跡素材,,,,0
+astral_crest,星界守望者徽記,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,180,0,999999,false,true,首領素材,,,,0
+forge_emberhide,熔爐魔皮,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,魔物素材,,,,0
+magma_ingot,熔岩精鐵,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,礦物素材,,,,0
+rune_ash,符火灰燼,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,魔力素材,,,,0
+furnace_heart,鍛爐心核,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,遺跡素材,,,,0
+forge_crown,深淵鑄主之冠,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,255,0,999999,false,true,首領素材,,,,0
+skyfeather,光翼羽片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,魔物素材,,,,0
+cloudglass,雲海晶玻,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,礦物素材,,,,0
+sanctum_bloom,聖庭花蕊,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,植物素材,,,,0
+fallen_light,墮星殘光,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,魔力素材,,,,0
+celestial_emblem,天穹裁決徽章,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,330,0,999999,false,true,首領素材,,,,0
+timesand,時砂結晶,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,礦物素材,,,,0
+echo_steel,殘響鋼片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,魔物素材,,,,0
+temporal_shard,時序碎片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,遺跡素材,,,,0
+chronicle_ink,編年墨晶,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,魔力素材,,,,0
+hourglass_seal,時序監管者印記,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,405,0,999999,false,true,首領素材,,,,0
+voidscale,虛空鱗片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,魔物素材,,,,0
+riftfin,裂隙鰭骨,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,魔物素材,,,,0
+blacktide_residue,黑潮殘渣,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,魔力素材,,,,0
+null_metal,無光金屬,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,礦物素材,,,,0
+abyssal_pearl,虛空海淵珍珠,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,480,0,999999,false,true,首領素材,,,,0
+primordial_seed,原初種子,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,植物素材,,,,0
+origin_crystal,起源晶核,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,礦物素材,,,,0
+chaos_pollen,混沌花粉,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,魔力素材,,,,0
+genesis_rune,創世符文,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,遺跡素材,,,,0
+primordial_heart,原初巨神之心,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,555,0,999999,false,true,首領素材,,,,0
+eternal_shard,永劫碎晶,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,礦物素材,,,,0
+endwyrm_scale,終末龍鱗,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,魔物素材,,,,0
+origin_ink,原初秘墨,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,魔力素材,,,,0
+spire_alloy,天塔合金,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,遺跡素材,,,,0
+eternal_core,永劫之核碎片,素材,Lv.96～200 區域素材，可用於製作對應階段的高階裝備。,630,0,999999,false,true,首領素材,,,,0
+small_mana_potion,小型魔力藥水,消耗品,恢復最大 MP 的 15%。,0,12,99,True,False,,0,assets/item-mana-potion-small.png,MP,15
+mana_potion,魔力藥水,消耗品,恢復最大 MP 的 35%。,0,25,99,True,False,,0,assets/item-mana-potion.png,MP,35
+large_mana_potion,大型魔力藥水,消耗品,恢復最大 MP 的 60%。,0,60,99,True,False,,0,assets/item-mana-potion-large.png,MP,60
+small_sp_potion,小型黃金 SP 藥水,消耗品,以金黃色藥液補充最大 SP 的 15%。,0,12,99,True,False,,0,assets/item-sp-potion-small.png,SP,15
+sp_potion,黃金 SP 藥水,消耗品,以金黃色藥液補充最大 SP 的 35%。,0,25,99,True,False,,0,assets/item-sp-potion.png,SP,35
+large_sp_potion,大型黃金 SP 藥水,消耗品,以金黃色藥液補充最大 SP 的 60%。,0,60,99,True,False,,0,assets/item-sp-potion-large.png,SP,60
