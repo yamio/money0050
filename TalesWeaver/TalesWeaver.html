@@ -440,30 +440,46 @@
           <div class="battle-scene" aria-label="戰鬥場景"><div class="moon">☾</div><div class="combatants"><div class="sprite player" id="playerSprite"><img id="playerBattleImage" src="assets/fullbody-boris.gif" alt="波里斯"></div><div class="vs">VS</div><div class="sprite foe" id="enemySprite"><img id="enemyImage" src="assets/jelly-chicken.gif" alt="果凍雞"></div></div></div>
           <section class="combat-stat-panel" aria-label="戰鬥統計">
             <div class="combat-stat-heading">
-              <strong>戰鬥統計</strong>
-              <span>本場：目前／上一隻魔物　·　累計：存檔期間</span>
+              <strong>戰鬥與收益統計</strong>
+              <span>一般魔物｜不含首領戰</span>
             </div>
-            <div class="combat-stat-grid">
-              <div class="combat-stat-card">
-                <div class="combat-stat-label">造成傷害</div>
-                <div class="combat-stat-values">
-                  <div class="combat-stat-value"><small>本場</small><strong id="combatCurrent-damageDealt">0</strong></div>
-                  <div class="combat-stat-value"><small>累計</small><strong id="combatTotal-damageDealt">0</strong></div>
-                </div>
+            <div class="combat-stat-tabs" role="tablist" aria-label="戰鬥統計期間">
+              <button type="button" class="active" role="tab" id="combatTabCurrent" aria-selected="true" aria-controls="combatPanelCurrent" data-combat-tab="current">單場</button>
+              <button type="button" role="tab" id="combatTabTotal" aria-selected="false" aria-controls="combatPanelTotal" data-combat-tab="total">累計</button>
+            </div>
+            <div class="combat-stat-content" id="combatPanelCurrent" role="tabpanel" aria-labelledby="combatTabCurrent" data-combat-panel="current">
+              <div class="combat-stat-grid">
+                <div class="combat-stat-card"><div class="combat-stat-label">造成傷害</div><strong id="combatCurrent-damageDealt">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">DPS</div><strong id="combatCurrent-dps">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">戰鬥時間</div><strong id="combatCurrent-time">00:00</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">承受傷害</div><strong id="combatCurrent-damageTaken">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">治療量</div><strong id="combatCurrent-healing">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">藥水消耗</div><strong id="combatCurrent-potionsUsed">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">金幣收入</div><strong id="combatCurrent-goldEarned">0 G</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">維護費</div><strong id="combatCurrent-goldFees">0 G</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">淨收益</div><strong id="combatCurrent-netGold">0 G</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">經驗收益</div><strong id="combatCurrent-expGained">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">物品掉落</div><strong id="combatCurrent-lootItems">0 件</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">擊殺數</div><strong id="combatCurrent-kills">0</strong></div>
               </div>
-              <div class="combat-stat-card">
-                <div class="combat-stat-label">承受傷害</div>
-                <div class="combat-stat-values">
-                  <div class="combat-stat-value"><small>本場</small><strong id="combatCurrent-damageTaken">0</strong></div>
-                  <div class="combat-stat-value"><small>累計</small><strong id="combatTotal-damageTaken">0</strong></div>
-                </div>
-              </div>
-              <div class="combat-stat-card">
-                <div class="combat-stat-label">治療量</div>
-                <div class="combat-stat-values">
-                  <div class="combat-stat-value"><small>本場</small><strong id="combatCurrent-healing">0</strong></div>
-                  <div class="combat-stat-value"><small>累計</small><strong id="combatTotal-healing">0</strong></div>
-                </div>
+            </div>
+            <div class="combat-stat-content" id="combatPanelTotal" role="tabpanel" aria-labelledby="combatTabTotal" data-combat-panel="total" hidden>
+              <div class="combat-stat-grid">
+                <div class="combat-stat-card"><div class="combat-stat-label">累計造成傷害</div><strong id="combatTotal-damageDealt">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">平均 DPS</div><strong id="combatTotal-dps">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">總戰鬥時間</div><strong id="combatTotal-time">00:00</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">累計承受傷害</div><strong id="combatTotal-damageTaken">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">累計治療量</div><strong id="combatTotal-healing">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">藥水消耗</div><strong id="combatTotal-potionsUsed">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">金幣總收入</div><strong id="combatTotal-goldEarned">0 G</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">累計維護費</div><strong id="combatTotal-goldFees">0 G</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">累計淨收益</div><strong id="combatTotal-netGold">0 G</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">每分鐘淨收益</div><strong id="combatTotal-goldPerMinute">0 G/min</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">累計經驗</div><strong id="combatTotal-expGained">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">每分鐘經驗</div><strong id="combatTotal-expPerMinute">0 EXP/min</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">累計擊殺</div><strong id="combatTotal-kills">0</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">物品掉落</div><strong id="combatTotal-lootItems">0 件</strong></div>
+                <div class="combat-stat-card"><div class="combat-stat-label">平均清怪時間</div><strong id="combatTotal-averageKillTime">00:00</strong></div>
               </div>
             </div>
           </section>
