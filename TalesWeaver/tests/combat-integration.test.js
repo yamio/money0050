@@ -12,7 +12,7 @@ const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').pro
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0};
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
-let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
+let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0,skillUseCalls=0;
 const actionOrder=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
@@ -28,7 +28,7 @@ const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
  getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&source.id==='test_source'?nextChain:null,
- recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
+ recordClassSkillUse:skill=>{skillUseCalls++;turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
  effectiveStat,equipmentBonuses:bonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
  monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
@@ -36,10 +36,10 @@ const combat=TalesWeaverCombatSystem.create({
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},
  strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
- playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
+ playerStatusMagnitude:characterSystem.playerStatusMagnitude,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:characterSystem.applyPlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -75,7 +75,40 @@ try{
  actionOrder.length=0;nextSkill=null;enemyHp=10000;hp=10;sp=100;
  combat.performSelectedSkill(false);
  assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'automatic potion check must occur before enemy retaliation');
+
  assert.equal(hp,80,'pre-retaliation potion check must restore HP before the enemy response');
+
+ // Silence must downgrade an active class skill to a basic attack without spending SP.
+ state.playerStatusEffects=[];
+ nextSkill={id:'silence_test_skill',type:'active',name:'沉默測試技能',resourceType:'SP',resourceCost:10,effectivePower:2,powerMultiplier:2,intScaling:0,hitCount:1,effectType:'damage',effectValue:0};
+ nextChain=null;sp=100;enemyHp=10000;skillUseCalls=0;actionOrder.length=0;
+ characterSystem.applyPlayerStatus('silence',5000,.5);
+ const silenceDamage=actionDamage();
+ assert.ok(silenceDamage>0,'silence must still allow a basic attack');
+ assert.equal(skillUseCalls,0,'silence must prevent active class skill execution');
+ assert.equal(sp,100,'silence fallback must not consume SP');
+ assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'silence fallback must still allow the enemy response');
+
+ // Freeze must skip the player's attack, advance the class-skill turn, and allow enemy retaliation.
+ state.playerStatusEffects=[];
+ characterSystem.applyPlayerStatus('freeze',5000,.5);
+ const freezeEnemyHp=enemyHp,freezeTurn=turn;
+ actionOrder.length=0;skillUseCalls=0;
+ combat.performSelectedSkill(false);
+ assert.equal(enemyHp,freezeEnemyHp,'freeze must prevent player damage for the action');
+ assert.equal(skillUseCalls,0,'freeze must prevent active class skill execution');
+ assert.equal(turn,freezeTurn+1,'freeze must advance the class-skill turn once');
+ assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'freeze must not suppress the enemy response');
+
+ // Reapplying the same player status extends duration and keeps the stronger magnitude.
+ state.playerStatusEffects=[];
+ characterSystem.applyPlayerStatus('freeze',1000,.2);
+ characterSystem.applyPlayerStatus('freeze',3000,.4);
+ const stackedFreeze=state.playerStatusEffects.find(effect=>effect.type==='freeze');
+ assert.equal(stackedFreeze.remainingMs,3000,'same-type status must keep the longer remaining duration');
+ assert.equal(stackedFreeze.magnitude,.4,'same-type status must keep the stronger magnitude');
+ characterSystem.advancePlayerStatusEffects(3000);
+ assert.equal(characterSystem.playerStatusMagnitude('freeze'),0,'expired player status must be removed');
 
 }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
