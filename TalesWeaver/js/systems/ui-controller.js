@@ -16,6 +16,7 @@ let activeQuestTab='inProgress';
 let activeInventoryTab='all';
 let activeInventorySort='name';
 let activeAchievementTab='incomplete';
+let passiveToggleHandler=null;
 const MAP_BANDS=[
  {label:'Lv.1–17',min:1,max:17,mapIds:['crandia1','crandia12','crandia13']},
  {label:'Lv.18–40',min:18,max:40,mapIds:['mistwood','crystalcave','emberwastes']},
@@ -132,7 +133,10 @@ function renderSkillTree(){
    const node=skillTreeSystem.nodes[nodeId];
    return node&&node.classId===cls.id&&node.type==='passive'&&Number(rank)>0;
   }).length;
-  const enabledPassiveCount=build&&Array.isArray(build.passiveSkills)?build.passiveSkills.length:0;
+  const enabledPassiveCount=build&&Array.isArray(build.passiveSkills)?build.passiveSkills.filter(nodeId=>{
+   const node=skillTreeSystem.nodes[nodeId];
+   return node&&node.classId===cls.id&&node.type==='passive'&&Number(data.nodeRanks[nodeId])>0;
+  }).length:0;
   const passiveSummary=document.createElement('div');passiveSummary.className='skill-note';
   passiveSummary.textContent='職業被動：已學會 '+learnedPassiveCount+' 項｜目前配置啟用 '+enabledPassiveCount+' 項';
   buildSummary.append(passiveSummary);
@@ -180,10 +184,15 @@ function renderSkillTree(){
    if(node.type==='passive'&&rank>0){
     const enabled=Boolean(build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id));
     const togglePassive=document.createElement('button');togglePassive.type='button';togglePassive.dataset.buildPassive=node.id;
-    togglePassive.textContent=enabled?'啟動':'未啟動';
+    togglePassive.textContent=enabled?'啟用':'未啟用';
     togglePassive.classList.toggle('active',enabled);
     togglePassive.setAttribute('aria-pressed',String(enabled));
-    togglePassive.title=enabled?'目前配置已啟動；點擊可停用':'目前配置尚未啟動；點擊可啟動';
+    togglePassive.title=enabled?'目前配置已啟用；點擊可停用':'目前配置尚未啟用；點擊可啟用';
+    togglePassive.addEventListener('click',event=>{
+     event.preventDefault();event.stopPropagation();
+     if(typeof passiveToggleHandler==='function')passiveToggleHandler(node.id);
+     else toast('被動配置尚未完成初始化，請重新整理頁面。');
+    });
     actions.append(togglePassive);
    }
    if(skill&&rank>0){
@@ -591,6 +600,7 @@ function bindEvents(){
  mapRoot.addEventListener('click',event=>{const button=event.target.closest('button[data-map-id]');if(button&&!button.disabled)changeMapHandler(button.dataset.mapId);});
 }
 function bindGameEvents(h){
+  passiveToggleHandler=h&&typeof h.toggleBuildPassive==='function'?h.toggleBuildPassive:null;
   const skillNavLink=document.querySelector('.skill-nav-link');
   if(skillNavLink)skillNavLink.addEventListener('click',event=>{event.preventDefault();classSkillPanel.open=true;classSkillPanel.scrollIntoView({behavior:'smooth',block:'start'});});
  document.getElementById('enterCharacterSelection').addEventListener('click',h.enterCharacterSelection);
