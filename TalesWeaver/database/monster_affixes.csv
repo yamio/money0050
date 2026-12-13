@@ -1,4 +1,4 @@
-﻿affix_id,name,category,tier,rarity,weight,difficulty_score,description,min_monster_level,effect_code,effect_value,trigger,target,boss_allowed
+affix_id,name,category,tier,rarity,weight,difficulty_score,description,min_monster_level,effect_code,effect_value,trigger,target,boss_allowed
 atk_edge,鋒銳,attack,1,common,100,5,攻擊力提升,1,stat_atk_pct,0.1,always,monster,false
 atk_frenzy,狂暴,attack,1,common,90,5,攻擊力提升，生命值略降,1,stat_atk_pct,0.15,always,monster,false
 atk_keen,銳眼,attack,1,common,85,5,命中能力提升,1,stat_accuracy_pct,0.1,always,monster,false
@@ -8,7 +8,7 @@ def_hide,厚皮,defense,1,common,100,5,防禦力提升,1,stat_def_pct,0.15,alway
 def_shell,硬殼,defense,1,common,90,5,受到傷害降低,1,stat_damage_reduction,0.05,always,monster,false
 def_guard,守勢,defense,1,common,85,5,生命值偏低時短暫減傷,1,proc_guard_low_hp,0.1,hp_below_30,monster,false
 life_vital,健壯,life,1,common,100,5,最大生命值提升,1,stat_hp_pct,0.15,always,monster,false
-life_regen,復原,life,1,common,80,5,緩慢恢復生命,1,proc_regen_per_second,0.005,per_second,monster,false
+life_regen,復原,life,1,common,80,5,緩慢恢復生命,1,proc_regen_per_second,0.0005,per_second,monster,false
 life_drain,噬血,life,1,common,75,5,攻擊時少量吸血,1,proc_lifesteal,0.03,on_damage,monster,false
 speed_swift,迅捷,speed,1,common,100,5,攻擊間隔縮短,1,stat_attack_speed_pct,0.05,always,monster,false
 speed_evasive,靈巧,speed,1,common,80,5,閃避率提升,1,stat_evasion_pct,0.03,always,monster,false
