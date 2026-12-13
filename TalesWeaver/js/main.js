@@ -41,7 +41,7 @@
         }
         return result;
       }
-      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, equipmentAffixPoolRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows] = await Promise.all([
+      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, equipmentAffixPoolRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows, townRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('class_mastery_progression.csv'),
         loadCSV('skill_tree.csv'),
@@ -64,7 +64,8 @@
         loadCSV('monster_affixes.csv'),
         loadCSV('monster_affix_effects.csv'),
         loadCSV('monster_affix_rules.csv'),
-        loadCSV('monster_affix_compatibility.csv'), loadCSV('equipment_quality.csv'), loadCSV('equipment_affixes.csv'), loadCSV('equipment_affix_pools.csv'), loadCSV('upgrade_rates.csv'), loadCSV('upgrade_protection.csv'), loadCSV('durability.csv'), loadCSV('equipment_upgrade_costs.csv'), loadCSV('equipment_repair.csv'), loadCSV('npcs.csv'), loadCSV('shop_inventory.csv')
+        loadCSV('monster_affix_compatibility.csv'), loadCSV('equipment_quality.csv'), loadCSV('equipment_affixes.csv'), loadCSV('equipment_affix_pools.csv'), loadCSV('upgrade_rates.csv'), loadCSV('upgrade_protection.csv'), loadCSV('durability.csv'), loadCSV('equipment_upgrade_costs.csv'), loadCSV('equipment_repair.csv'), loadCSV('npcs.csv'), loadCSV('shop_inventory.csv'),
+        loadCSV('towns.csv')
       ]);
       Progression.loadTable(levelProgressionRows);
       const skillTreeSystem = window.TalesWeaverSkillTreeSystem.create({
@@ -145,6 +146,8 @@
           image: String(row.image || '')
         }];
       }));
+      const townsById = Object.fromEntries(townRows.map(row => [String(row.town_id || '').trim(), row]));
+      if (Object.keys(townsById).length !== 10) throw new Error('towns.csv 必須包含 4 座主城與 6 座小鎮');
       const maps = mapRows.map(row => {
         const id = String(row.map_id || '').trim();
         const monsterIds = String(row.monster_ids || '').split(';').map(value => value.trim()).filter(Boolean);
@@ -163,6 +166,7 @@
         const levels = foes.map(foe => foe.level);
         return {
           id, name: String(row.name || id), description: String(row.description || ''),
+          townId: String(row.town_id || ''), townName: String((townsById[row.town_id] || {}).name || ''),
           minLevel: Math.max(1, Number(row.min_level) || Math.min(...levels)),
           maxLevel: Math.max(1, Number(row.max_level) || Math.max(...levels)),
           requirement: Math.max(1, Number(row.required_level) || 1),
@@ -200,6 +204,8 @@
         }
         const item = {
           name: row.name,
+          potionType: String(row.potion_type || '').toUpperCase(),
+          restorePercent: Math.max(0, Math.min(100, Number(row.restore_percent) || 0)),
           category: row.category,
           materialType: row.material_type || '',
           description: row.description,
@@ -231,7 +237,7 @@
       }));
       const missingEquipmentItems = equipmentRows.filter(row => !Object.prototype.hasOwnProperty.call(itemDefinitions, row.item_id));
       if (missingEquipmentItems.length) throw new Error('equipment.csv 引用了不存在的物品：' + missingEquipmentItems.map(row => row.item_id).join(', '));
-      const shopSystem = window.TalesWeaverShopSystem.create({ npcs: npcRows, inventory: shopInventoryRows, items: itemDefinitions });
+      const shopSystem = window.TalesWeaverShopSystem.create({ npcs: npcRows, inventory: shopInventoryRows, items: itemDefinitions, towns: townRows });
       if (new Set(itemRows.map(row => row.item_id)).size !== itemRows.length) throw new Error('items.csv 存在重複 item_id');
       const itemIdByName = Object.create(null);
       Object.entries(itemDefinitions).forEach(([id, item]) => { itemIdByName[item.name] = id; });
@@ -341,7 +347,7 @@
       const defaults = {
         character: 'boris', startingType: 0, characterSelectionLocked: false, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
-        weapon: 0, potions: 5, map: 'crandia1', skill: 'slash', autoBattle: true,
+        weapon: 0, potions: 5, potionSettings: {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}}, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, combatEncounterSerial: 0, currentCombatTargetKey: null, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
@@ -569,7 +575,7 @@
         state, itemDefinitions, shopSystem, safeInt, toast, pushLog, save, render, document,
         getEquipmentDefinition, equipmentQualityName, equipmentAffixDefinitions, formatEquipmentStats, equipmentInstanceStats,
         getStatResetQuote,getStatResetPreview,resetAttributes,confirm:message=>window.confirm(message),
-        shopNpcRoot: $('shopNpcList'), shopCatalogRoot: $('shopCatalog'),
+        shopNpcRoot: $('shopNpcList'), shopCatalogRoot: $('shopCatalog'), getCurrentTownId: () => currentMap().townId,
         getSelectedNpcId: () => selectedNpcId, setSelectedNpcId: value => { selectedNpcId = value; },
         upgradeEquipment, repairEquipment, addInventoryItem,
         onSale: () => { inventoryNeedsRender = craftingNeedsRender = shopNeedsRender = true; },
@@ -730,7 +736,7 @@
         },
         isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
-        performAction: () => performSelectedSkill(false),
+        performAction: () => performSelectedSkill(false), afterAction: autoUsePotions,
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
         state, skillsById,
         getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
@@ -779,6 +785,26 @@
       function renderMaps() { uiController.renderMaps(); }
       function updateMapListState() { uiController.updateMapListState(); }
       function updateBossButton() { uiController.updateBossButton(); }
+      function potionCount(id){return id==='health_potion'?safeInt(state.potions,0,0,1000000):safeInt(state.inventory[id],0,0,1000000);}
+      function consumePotion(type,automatic=false){
+        const current=type==='HP'?currentHp:type==='MP'?currentMp:currentSp,maximum=type==='HP'?maxHp():type==='MP'?maxMp():maxSp();
+        if(maximum<=0||current>=maximum)return false;
+        const options=Object.entries(itemDefinitions).filter(([id,item])=>item.potionType===type&&potionCount(id)>0).sort((a,b)=>Number(a[1].restorePercent)-Number(b[1].restorePercent));
+        if(type==='HP'&&state.potions>0&&!options.some(x=>x[0]==='health_potion'))options.unshift(['health_potion',itemDefinitions.health_potion]);
+        const chosen=options[0];if(!chosen)return false;
+        const [id,item]=chosen,amount=Math.min(maximum-current,Math.max(1,Math.round(maximum*Number(item.restorePercent||item.healPercent||0)/100)));
+        if(type==='HP')currentHp+=amount;else if(type==='MP')currentMp+=amount;else currentSp+=amount;
+        if(id==='health_potion')state.potions--;else{state.inventory[id]=potionCount(id)-1;if(!state.inventory[id])delete state.inventory[id];}
+        if(type==='HP')recordCombatMetric('healing',amount);
+        if(!automatic||!suppressLog)pushLog((automatic?'自動使用':'使用')+item.name+'，恢復 '+Math.floor(amount)+' '+type+'。');
+        inventoryNeedsRender=true;return true;
+      }
+      function autoUsePotions(){
+        const cfg=state.potionSettings||{};
+        [['HP','hp',currentHp,maxHp()],['MP','mp',currentMp,maxMp()],['SP','sp',currentSp,maxSp()]].forEach(([type,key,current,maximum])=>{
+          const setting=cfg[key];if(setting&&setting.enabled&&maximum>0&&current/maximum*100<=setting.threshold)consumePotion(type,true);
+        });
+      }
       const uiController = window.TalesWeaverUIController.create({
         document, $: id => $(id), skillSelectElement: $('skillSelect'), skillsById, characters,
         classSkillPanel: $('classSkillPanel'), skillTreeSystem, skillEffectSystem, classSkillSystem,
@@ -792,10 +818,10 @@
         safeInt, equipItem, unequipItem, save, render, toast, pushLog, addInventoryItem,
         setInventoryNeedsRender: value => { inventoryNeedsRender = value; },
         craftingRecipes, questDefinitions, achievementDefinitions, maps, currentMap,
-        changeMapHandler: id => worldSystem.changeMap(id), craftItem, acceptQuest,
+        changeMapHandler: id => {const result=worldSystem.changeMap(id);shopNeedsRender=true;return result;}, craftItem, acceptQuest,
         refreshDailyQuestDay, dailyQuestCount, level: () => state.level,
         startFor, maxSp, maxMp, expNeeded, equipmentBonuses, effectiveStat, magicDefense, attackPower, defense,
-        getCurrentSp: () => currentSp, getCurrentMp: () => currentMp,
+        getCurrentSp: () => currentSp, getCurrentMp: () => currentMp, setCurrentSp: value => {currentSp=value;}, setCurrentMp: value => {currentMp=value;},
         getCurrentFoe: () => currentFoe, getEnemyHp: () => enemyHp, foeMaxHp, monsterAffixDisplayData, monsterRuntimeFlag, getEnemyStatusEffects: () => equipmentAffixTargetStatusSystem.getActive(currentFoe), getCombatStats, recordCombatMetric,
         expPenaltyLabel,
         selectClass: classId => {
@@ -924,6 +950,12 @@
         }
       });
       uiController.bindEvents();
+      [['hp','autoHpPotionEnabled','autoHpPotionThreshold'],['mp','autoMpPotionEnabled','autoMpPotionThreshold'],['sp','autoSpPotionEnabled','autoSpPotionThreshold']].forEach(([key,toggleId,thresholdId])=>{
+        const toggle=$(toggleId),threshold=$(thresholdId),cfg=state.potionSettings[key];
+        toggle.checked=cfg.enabled;threshold.value=String(cfg.threshold);
+        toggle.addEventListener('change',()=>{cfg.enabled=toggle.checked;save();});
+        threshold.addEventListener('change',()=>{cfg.threshold=safeInt(threshold.value,30,1,99);threshold.value=String(cfg.threshold);save();});
+      });
       function renderEquipment() { uiController.renderEquipment(); }
       function renderInventory() { uiController.renderInventory(); }
       function render() {
@@ -936,7 +968,7 @@
         if (equipmentNeedsRender) { renderEquipment(); equipmentNeedsRender = false; }
       }
       function attackNow() {
-        performSelectedSkill(true);
+        performSelectedSkill(true); autoUsePotions();
         save(); render();
       }
 
