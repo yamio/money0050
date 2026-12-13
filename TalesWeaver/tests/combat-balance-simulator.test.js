@@ -325,26 +325,28 @@ for(let gi=0;gi<CONTINUOUS_GEAR.length;gi++){
   const low=Math.max(1,num(map.min_level,1)),high=Math.max(low,num(map.max_level,low)),level=Math.floor((low+high)/2);
   for(let seq=0;seq<CONTINUOUS_SEQUENCES;seq++){
    const ci=seq%classes.length,cls=classes[ci],character=characters[ci%characters.length],branch=seq%2?'a':'b';
-   let hpRatio=1,completedFights=0,died=false;
+   let hpRatio=1,completedFights=0,kills=0,died=false,stalled=false,finalHpPct=100;
    for(let fight=0;fight<CONTINUOUS_FIGHTS;fight++){
     const target=pool[(seq+fight)%pool.length];
-    const result=simulate({classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:low,seed:2026121300+gi*10000000+mi*100000+seq*1000+fight,disableSkills:true,potionStock:0,potionRestore:0,startHpRatio:hpRatio});
+    const result=simulate({classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:low,seed:2026121300+gi*10000000+mi*100000+seq*1000+fight,disableSkills:false,potionStock:0,potionRestore:0,startHpRatio:hpRatio});
     completedFights++;
     hpRatio=result.maxHp>0?result.hpRemaining/result.maxHp:0;
     if(result.died||result.hpRemaining<=0){died=true;break;}
-    if(result.ttkMs===null)break;
+    if(result.ttkMs===null){stalled=true;break;}
+    kills++;
    }
-   continuousResults.push({gear:gearSet.quality+'+'+gearSet.upgrade,mapId:map.map_id,mapName:map.name||map.map_id,level,classId:cls.class_id,sequence:seq+1,fights:completedFights,died,finalHpPct:hpRatio*100});
+   continuousResults.push({gear:gearSet.quality+'+'+gearSet.upgrade,mapId:map.map_id,mapName:map.name||map.map_id,level,classId:cls.class_id,sequence:seq+1,fights:completedFights,kills,died,stalled,finalHpPct:hpRatio*100});
   }
  }
 }
 for(const gear of CONTINUOUS_GEAR.map(g=>g.quality+'+'+g.upgrade)){
- const group=continuousResults.filter(r=>r.gear===gear),deaths=group.filter(r=>r.died),fightCount=group.reduce((s,r)=>s+r.fights,0);
+ const group=continuousResults.filter(r=>r.gear===gear),deaths=group.filter(r=>r.died),stalls=group.filter(r=>r.stalled),fightCount=group.reduce((s,r)=>s+r.fights,0),killCount=group.reduce((s,r)=>s+r.kills,0);
  const avgFights=group.reduce((s,r)=>s+r.fights,0)/group.length;
  const meanHp=group.reduce((s,r)=>s+r.finalHpPct,0)/group.length;
- console.log('NO-POTION CONTINUOUS '+gear+': '+JSON.stringify({sequences:group.length,encounters:fightCount,deaths:deaths.length,deathRatePct:Number((deaths.length/group.length*100).toFixed(2)),avgFightsBeforeStop:Number(avgFights.toFixed(2)),meanFinalHpPct:Number(meanHp.toFixed(2))}));
- console.log('NO-POTION MAP '+gear+': '+JSON.stringify(maps.map(map=>{const g=group.filter(r=>r.mapId===map.map_id);return{map:map.map_id,level:g[0]?.level,sequences:g.length,deaths:g.filter(r=>r.died).length,avgFights:Number((g.reduce((s,r)=>s+r.fights,0)/Math.max(1,g.length)).toFixed(1)),meanFinalHpPct:Number((g.reduce((s,r)=>s+r.finalHpPct,0)/Math.max(1,g.length)).toFixed(1))};})));
+ console.log('ACTIVE-SKILL ZERO-POTION '+gear+': '+JSON.stringify({sequences:group.length,encounters:fightCount,kills:killCount,deaths:deaths.length,deathRatePct:Number((deaths.length/group.length*100).toFixed(2)),stalled:stalls.length,stalledRatePct:Number((stalls.length/group.length*100).toFixed(2)),avgEncountersBeforeStop:Number(avgFights.toFixed(2)),avgKills:Number((killCount/group.length).toFixed(2)),meanFinalHpPct:Number(meanHp.toFixed(2))}));
+ console.log('ACTIVE-SKILL MAP '+gear+': '+JSON.stringify(maps.map(map=>{const g=group.filter(r=>r.mapId===map.map_id);return{map:map.map_id,level:g[0]?.level,sequences:g.length,kills:g.reduce((s,r)=>s+r.kills,0),deaths:g.filter(r=>r.died).length,stalled:g.filter(r=>r.stalled).length,avgEncounters:Number((g.reduce((s,r)=>s+r.fights,0)/Math.max(1,g.length)).toFixed(1)),avgKills:Number((g.reduce((s,r)=>s+r.kills,0)/Math.max(1,g.length)).toFixed(1)),meanFinalHpPct:Number((g.reduce((s,r)=>s+r.finalHpPct,0)/Math.max(1,g.length)).toFixed(1))};})));
 }
+
 
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
