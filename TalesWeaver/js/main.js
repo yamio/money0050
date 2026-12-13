@@ -360,7 +360,7 @@
         weapon: 0, potions: 5, inTown: false, potionSettings: {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}}, map: 'crandia1', skill: 'slash', autoBattle: true,
         inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
-        combatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0 }, combatEncounterSerial: 0, currentCombatTargetKey: null, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
+        combatStats: { damageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0, kills: 0, goldEarned: 0, goldFees: 0, expGained: 0, lootItems: 0, potionsUsed: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0, kills: 0, goldEarned: 0, goldFees: 0, expGained: 0, lootItems: 0, potionsUsed: 0 }, combatEncounterSerial: 0, currentCombatTargetKey: null, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
       const equipmentSystem=window.TalesWeaverEquipmentSystem.create({qualities:equipmentQualityRows,affixes:equipmentAffixRows,pools:equipmentAffixPoolRows,upgrades:upgradeRateRows,protection:upgradeProtectionRows,durability:durabilityRows});
       const equipmentUpgradeCosts=Object.fromEntries(equipmentUpgradeCostRows.map(row=>[String(row.upgrade_level),row]));
@@ -384,7 +384,7 @@
       state.classSkillTurn = safeInt(state.classSkillTurn, 0, 0, Number.MAX_SAFE_INTEGER);
       state.classGuardTurns = safeInt(state.classGuardTurns, 0, 0, 100);
       state.classGuardRate = Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0));
-      const combatMetricKeys=['damageDealt','damageTaken','healing'];
+      const combatMetricKeys=['damageDealt','damageTaken','healing','combatTimeMs','kills','goldEarned','goldFees','expGained','lootItems','potionsUsed'];
       for(const bucket of ['combatStats','currentCombatStats']){
         if(!state[bucket]||typeof state[bucket]!=='object'||Array.isArray(state[bucket]))state[bucket]={};
         combatMetricKeys.forEach(key=>{state[bucket][key]=safeInt(state[bucket][key],0,0,Number.MAX_SAFE_INTEGER);});
@@ -398,7 +398,8 @@
         state.combatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.combatStats[key]+value);
         state.currentCombatStats[key]=Math.min(Number.MAX_SAFE_INTEGER,state.currentCombatStats[key]+value);
       }
-      function resetCurrentCombatStats(){state.currentCombatStats={damageDealt:0,damageTaken:0,healing:0};}
+      function resetCurrentCombatStats(){state.currentCombatStats=Object.fromEntries(combatMetricKeys.map(key=>[key,0]));}
+      function recordCombatReward(values={}){Object.entries(values).forEach(([key,value])=>{if(combatMetricKeys.includes(key))recordCombatMetric(key,value);});}
       function getCombatStats(){return {current:{...state.currentCombatStats},total:{...state.combatStats}};}
       function newEquipmentInstanceId(){return 'gear-'+Date.now().toString(36)+'-'+(++equipmentInstanceSequence).toString(36)+'-'+Math.floor(Math.random()*0x7fffffff).toString(36);}
       function makeEquipmentInstance(itemId,legacy=false,dropLevel=state.level){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,equipSlot:item.equipSlot,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:Math.max(item.requiredLevel,Math.min(200,Number(dropLevel)||state.level))});}
@@ -512,7 +513,7 @@
         getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; currentFoe = value; },
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
-        effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier,
+        effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier, recordCombatReward,
         triggerEquipmentAffixes: (event,context) => equipmentAffixEffectSystem.trigger(event,context),
         addEquipmentInstance: (itemId, dropLevel) => { const inst = makeEquipmentInstance(itemId, false, dropLevel); if (!inst) return false; state.equipmentInstances.push(inst); return true; },
         addInventoryStack: (itemId, quantity) => { const item = itemDefinitions[itemId],owned = safeInt(state.inventory[itemId],0,0,1000000),max = Number.isInteger(item.maxStack)?item.maxStack:1000000;if(owned+quantity>max)return false;state.inventory[itemId]=owned+quantity;return true; },
@@ -748,7 +749,7 @@
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false), beforeRetaliation: autoUsePotions,
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
-        state, skillsById,
+        state, skillsById, recordCombatTime: amount => { if(currentFoe && !currentFoe.isBoss) recordCombatMetric('combatTimeMs',amount); },
         getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
          getClassSkillChain: sourceSkill => classSkillSystem.selectChain(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], sourceSkill && sourceSkill.id, state.classSkillCooldowns, state.classSkillTurn),
         recordClassSkillUse: skill => { state.classSkillCooldowns = classSkillSystem.commit(skill, state.classSkillCooldowns, state.classSkillTurn); state.classSkillTurn += 1; },
@@ -805,7 +806,7 @@
         const [id,item]=chosen,amount=Math.min(maximum-current,Math.max(1,Math.round(maximum*Number(item.restorePercent||item.healPercent||0)/100)));
         if(type==='HP')currentHp+=amount;else if(type==='MP')currentMp+=amount;else currentSp+=amount;
         if(id==='health_potion')state.potions--;else{state.inventory[id]=potionCount(id)-1;if(!state.inventory[id])delete state.inventory[id];}
-        if(type==='HP')recordCombatMetric('healing',amount);
+        recordCombatMetric('potionsUsed',1);if(type==='HP')recordCombatMetric('healing',amount);
         if(!automatic||!suppressLog)pushLog((automatic?'自動使用':'使用')+item.name+'，恢復 '+Math.floor(amount)+' '+type+'。');
         inventoryNeedsRender=true;return true;
       }
