@@ -11,6 +11,7 @@ function enemyRetaliatesAction(target) {
         let affixStatusDamageMultiplier=1;
         if(equipmentAffixTargetStatusSystem){const tick=equipmentAffixTargetStatusSystem.tick(target,foeMaxHp(target));affixStatusDamageMultiplier=tick.damageMultiplier;if(tick.damage>0&&getEnemyHp()>0){setEnemyHp(Math.max(0,getEnemyHp()-tick.damage));if(!getSuppressLog())pushLog(target.name+' 受到持續傷害 '+tick.damage+' 點。');if(getEnemyHp()<=0){equipmentAffixTargetStatusSystem.clear(target);const gold=currentMonsterRewardGold(target),exp=defeatEnemy(target);pushLog('擊敗 '+target.name+'，獲得 '+exp+' EXP、'+gold+' G。');return;}}if(tick.skipTurn){enemyActionStunned=true;if(!getSuppressLog())pushLog(target.name+' 受到暈眩，無法行動。');return;}}
         let incoming;
+        let critical = false;
         if (target.isBoss) {
           state.bossTurn = safeInt(state.bossTurn, 0, 0, 1000000) + 1;
           const abilities = target.specialAbilities || {};
@@ -53,7 +54,7 @@ function enemyRetaliatesAction(target) {
           }
           const armorPen = Number(targetStats.armorPenPct) || 0;
           const damageMultiplier = 1 + Math.max(0, Number(targetStats.damagePct) || 0);
-          const critical = CombatRules.hit(CombatRules.enemyCriticalChance(Number(targetStats.critPct) || 0));
+          critical = CombatRules.hit(CombatRules.enemyCriticalChance(Number(targetStats.critPct) || 0));
           const criticalMultiplier = critical ? 1.5 : 1;
           const phaseMultiplier = monsterRuntimeFlag('phase_cataclysm') ? 1.5 : 1;
           const splitMultiplier = monsterRuntimeFlag('split_phase') ? .75 : 1;
