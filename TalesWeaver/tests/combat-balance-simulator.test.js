@@ -506,3 +506,31 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
  }
 }
 assert.ok(results.some(r=>r.chainUses>0),'at least one simulated Build must exercise its unlocked chain skill');
+
+
+// Focused regional difficulty audit: crystal cave and ember wastes.
+// 8 classes x 3 allocation profiles x 10 deterministic seeds x 6 monsters x 2 gear tiers.
+// Each scenario runs paired survival and offense simulations.
+const focusedMaps=['crystalcave','emberwastes'];
+const focusedGear=[{quality:'rare',upgrade:5},{quality:'epic',upgrade:15}];
+const focusedResults=[];
+for(const mapId of focusedMaps){
+ const map=maps.find(m=>m.map_id===mapId);
+ const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+ const level=Math.floor((num(map.min_level)+num(map.max_level))/2);
+ for(const target of pool)for(const gearSet of focusedGear)for(let ci=0;ci<classes.length;ci++){
+  const cls=classes[ci],character=characters[ci%characters.length];
+  for(const allocationMode of ['offense','balanced','survival'])for(let trial=0;trial<10;trial++){
+   const seed=202612170000+focusedMaps.indexOf(mapId)*10000000+pool.indexOf(target)*100000+focusedGear.indexOf(gearSet)*10000+ci*1000+['offense','balanced','survival'].indexOf(allocationMode)*100+trial;
+   const scenario={classId:cls.class_id,character,level,branch:trial%2?'a':'b',gearSet,target,mapLevel:num(map.min_level),seed,allocationMode};
+   const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
+   const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
+   const ttkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
+   focusedResults.push({mapId,targetId:target.monster_id,targetLevel:num(target.level),classId:cls.class_id,allocationMode,gear:gearSet.quality+'+'+gearSet.upgrade,trial,ttkMs,exact:offense.ttkMs!==null,died:survival.died,hpPotions:survival.hpPotionsUsed,affixes:survival.affixIds});
+  }
+ }
+}
+const focusedPct=(values,p)=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]||0;};
+console.log('FOCUSED MONSTER AUDIT SUMMARY: '+JSON.stringify(focusedMaps.flatMap(mapId=>{const map=maps.find(m=>m.map_id===mapId);return String(map.monster_ids||'').split(';').filter(Boolean).map(id=>['rare+5','epic+15'].map(gear=>{const g=focusedResults.filter(r=>r.mapId===mapId&&r.targetId===id&&r.gear===gear),ttk=g.map(r=>r.ttkMs);return{map:mapId,target:id,level:num(monsterById[id].level),gear,n:g.length,exact:g.filter(r=>r.exact).length,deaths:g.filter(r=>r.died).length,medianSec:Number((focusedPct(ttk,.5)/1000).toFixed(1)),p90Sec:Number((focusedPct(ttk,.9)/1000).toFixed(1)),meanPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/Math.max(1,g.length)).toFixed(2))};}));}).flat()));
+console.log('FOCUSED MONSTER AUDIT BUILD SUMMARY: '+JSON.stringify(focusedMaps.flatMap(mapId=>focusedGear.map(gearSet=>['offense','balanced','survival'].map(allocationMode=>{const g=focusedResults.filter(r=>r.mapId===mapId&&r.gear===gearSet.quality+'+'+gearSet.upgrade&&r.allocationMode===allocationMode);return{map:mapId,gear:gearSet.quality+'+'+gearSet.upgrade,build:allocationMode,n:g.length,deaths:g.filter(r=>r.died).length,notKilled:g.filter(r=>!r.exact).length,medianSec:Number((focusedPct(g.map(r=>r.ttkMs),.5)/1000).toFixed(1)),p90Sec:Number((focusedPct(g.map(r=>r.ttkMs),.9)/1000).toFixed(1)),meanPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/Math.max(1,g.length)).toFixed(2))};})).flat())));
+console.log('FOCUSED MONSTER AUDIT TOTAL: '+JSON.stringify({encounters:focusedResults.length,pairedSimulations:focusedResults.length*2,deaths:focusedResults.filter(r=>r.died).length,notKilled:focusedResults.filter(r=>!r.exact).length}));
