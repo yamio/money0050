@@ -586,4 +586,13 @@ for(const mapId of ['crystalcave','emberwastes','frostvalley'])for(const charact
  ispinSummary.push({map:mapId,characterType:character.type,gear,build:allocationMode,n:g.length,exact:exact.length,notKilled:g.length-exact.length,deaths:g.filter(r=>r.died).length,medianSec:exact.length?Number((levelMatchedPct(exact.map(r=>r.ttkMs),.5)/1000).toFixed(1)):null,p90Sec:exact.length?Number((levelMatchedPct(exact.map(r=>r.ttkMs),.9)/1000).toFixed(1)):null,meanHpPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/Math.max(1,g.length)).toFixed(2))});
 }
 console.log('ISPIN REGIONAL AUDIT SUMMARY: '+JSON.stringify(ispinSummary));
+const ispinMonsterSummary=[];
+for(const mapId of ['crystalcave','emberwastes','frostvalley']){
+ const map=maps.find(m=>m.map_id===mapId);
+ for(const targetId of String(map.monster_ids||'').split(';').filter(Boolean))for(const gear of ['rare+5','epic+15']){
+  const g=ispinResults.filter(r=>r.mapId===mapId&&r.targetId===targetId&&r.gear===gear),exact=g.filter(r=>r.exact);
+  ispinMonsterSummary.push({map:mapId,target:targetId,level:num(monsterById[targetId].level),gear,n:g.length,exact:exact.length,notKilled:g.length-exact.length,deaths:g.filter(r=>r.died).length,medianSec:exact.length?Number((levelMatchedPct(exact.map(r=>r.ttkMs),.5)/1000).toFixed(1)):null,p90Sec:exact.length?Number((levelMatchedPct(exact.map(r=>r.ttkMs),.9)/1000).toFixed(1)):null,meanHpPotions:Number((g.reduce((s,r)=>s+r.hpPotions,0)/Math.max(1,g.length)).toFixed(2))});
+ }
+}
+console.log('ISPIN REGIONAL MONSTER SUMMARY: '+JSON.stringify(ispinMonsterSummary));
 console.log('ISPIN REGIONAL AUDIT TOTAL: '+JSON.stringify({characterTypes:ispinVariants.map(r=>r.type),classes:classes.length,encounters:ispinResults.length,pairedSimulations:ispinResults.length*2,exactKills:ispinResults.filter(r=>r.exact).length,notKilled:ispinResults.filter(r=>!r.exact).length,deaths:ispinResults.filter(r=>r.died).length,hpPotionsUsed:ispinResults.reduce((s,r)=>s+r.hpPotions,0)}));
