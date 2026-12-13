@@ -1,4 +1,4 @@
-﻿affix_id,effect_code,effect_value,trigger,target,secondary_value,notes
+affix_id,effect_code,effect_value,trigger,target,secondary_value,notes
 atk_edge,stat_atk_pct,0.1,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 atk_frenzy,stat_atk_pct,0.15,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 atk_keen,stat_accuracy_pct,0.1,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
@@ -8,7 +8,7 @@ def_hide,stat_def_pct,0.15,always,monster,0,效果已接入對應執行器；詳
 def_shell,stat_damage_reduction,0.05,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 def_guard,proc_guard_low_hp,0.1,hp_below_30,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 life_vital,stat_hp_pct,0.15,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
-life_regen,proc_regen_per_second,0.005,per_second,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
+life_regen,proc_regen_per_second,0.0005,per_second,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 life_drain,proc_lifesteal,0.03,on_damage,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 speed_swift,stat_attack_speed_pct,0.05,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
 speed_evasive,stat_evasion_pct,0.03,always,monster,0,效果已接入對應執行器；詳見 docs/monster-affix-coverage-v1.md
