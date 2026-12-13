@@ -74,6 +74,16 @@ while(chainTrigger&&!chainTrigger.skillId&&chainTrigger.prerequisiteNodeId)chain
 assert.ok(chainProbeNode&&chainTrigger&&chainTrigger.skillId,'simulator Build must resolve a chain prerequisite skill');
 assert.ok(classSkillSystem.selectChain(chainProbe,chainTrigger.skillId,{},0),'simulator Build must make its chain skill selectable after the prerequisite');
 function gearFor(level,gearSet,random,stats){
+ if(gearSet.quality==='natural'){
+  const totals={},equippedAffixes=[];
+  for(const itemId of Object.values(gearSet.loadout||{})){
+   const definition=equipmentRows.find(row=>row.item_id===itemId);if(!definition)continue;
+   const instance=equipmentSystem.createInstance(definition,{quality:'common',upgradeLevel:0,durability:100});
+   const itemStats=equipmentSystem.calculateStats(definition,instance);
+   Object.entries(itemStats).forEach(([key,value])=>totals[key]=(totals[key]||0)+num(value));
+  }
+  return{totals,affixes:equippedAffixes};
+ }
  const statKey=['stab','hack','int','def','agi','dex','mr'].map(k=>Math.floor(num(stats[k]))).join(',');
  const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade+'|'+statKey;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
  const gearRandom=seeded(level*100000+gearSet.upgrade*100+gearSet.quality.length),totals={},equippedAffixes=[];
