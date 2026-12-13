@@ -570,7 +570,7 @@ console.log('LEVEL-MATCHED REGIONAL TOTAL: '+JSON.stringify({encounters:levelMat
 const ispinVariants=characterRows.filter(r=>r.character_id==='ispin');
 assert.equal(ispinVariants.length,3,'IsPin audit must include all three weapon/type configurations');
 const ispinResults=[];
-for(const mapId of ['crystalcave','emberwastes']){
+for(const mapId of ['crystalcave','emberwastes','frostvalley']){
  const map=maps.find(m=>m.map_id===mapId);
  const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
  for(const target of pool)for(const gearSet of [{quality:'rare',upgrade:5},{quality:'epic',upgrade:15}])for(const character of ispinVariants)for(const cls of classes)for(const allocationMode of ['offense','balanced','survival'])for(let trial=0;trial<10;trial++){
