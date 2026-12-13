@@ -12,7 +12,7 @@
     } = dependencies;
 
     function cloneDefaults() {
-      return { ...defaults, potionSettings: JSON.parse(JSON.stringify(defaults.potionSettings || {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}})), stats: { ...defaults.stats }, combatStats: { ...(defaults.combatStats || {}) }, currentCombatStats: { ...(defaults.currentCombatStats || {}) }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
+      return { ...defaults, inTown: false, potionSettings: JSON.parse(JSON.stringify(defaults.potionSettings || {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}})), stats: { ...defaults.stats }, combatStats: { ...(defaults.combatStats || {}) }, currentCombatStats: { ...(defaults.currentCombatStats || {}) }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
     }
 
     function normalizeCombatStats(value) {
@@ -151,6 +151,7 @@
             stats,
             weapon: safeInt(saved.weapon, defaults.weapon, 0, economyConfig.weapon_upgrade_cap),
             potions: savedPotionCount,
+            inTown: saved.inTown === true,
             potionSettings: (() => { const p=isRecord(saved.potionSettings)?saved.potionSettings:{}; const norm=(key,enabled,threshold)=>({enabled:typeof p[key]?.enabled==='boolean'?p[key].enabled:enabled,threshold:safeInt(p[key]?.threshold,threshold,1,99)}); return {hp:norm('hp',true,50),mp:norm('mp',true,30),sp:norm('sp',true,30)}; })(),
             map: map.id,
             skill: Object.prototype.hasOwnProperty.call(skillsById, saved.skill) ? saved.skill : defaults.skill,
