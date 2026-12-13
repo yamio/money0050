@@ -307,6 +307,14 @@ console.log('REGIONAL 100x summary: '+JSON.stringify(maps.map(map=>{
  return{map:map.map_id,name:map.name||map.map_id,n:g.length,deaths,deathRate:Number((deaths/g.length*100).toFixed(1)),medianSec:Number((pct(ttk,.5)/1000).toFixed(1)),p90Sec:Number((pct(ttk,.9)/1000).toFixed(1)),maxSec:Number((Math.max(...ttk)/1000).toFixed(1)),over15m:ttk.filter(v=>v>900000).length,notKilled:g.filter(r=>!r.exact).length};
 })));
 console.log('REGIONAL total: '+JSON.stringify({encounters:regionalResults.length,deaths:regionalResults.filter(r=>r.died).length,ttkOver15m:regionalResults.filter(r=>r.ttkMs>900000).length,notKilledWithinCap:regionalResults.filter(r=>!r.exact).length}));
+for(const type of ['普通','BOSS']){
+ console.log('REGIONAL type '+type+': '+JSON.stringify(maps.map(map=>{
+  const g=regionalResults.filter(r=>r.mapId===map.map_id&&r.targetType===type);if(!g.length)return null;
+  const ttk=g.map(r=>r.ttkMs);
+  return{map:map.map_id,n:g.length,deaths:g.filter(r=>r.died).length,medianSec:Number((pct(ttk,.5)/1000).toFixed(1)),p90Sec:Number((pct(ttk,.9)/1000).toFixed(1)),maxSec:Number((Math.max(...ttk)/1000).toFixed(1)),over15m:ttk.filter(v=>v>900000).length,notKilled:g.filter(r=>!r.exact).length};
+ }).filter(Boolean)));
+}
+
 
 assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
