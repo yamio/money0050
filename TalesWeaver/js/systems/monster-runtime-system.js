@@ -1,7 +1,7 @@
 (function(g){'use strict';function create(d){
 const {monstersById,monsterAffixDefinitions,monsterAffixEffectRows,monsterAffixRuleRows,monsterAffixGenerator,state,economyConfig,
 getCurrentMap,getCurrentFoe,getCurrentMonsterInstance,setCurrentMonsterInstance,getEnemyHp,setEnemyHp,getCurrentHp,setCurrentHp,
-maxHp,getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getSuppressLog,setBattleStatus,pushLog,onRecoveryFee}=d;
+maxHp,clearPlayerStatuses=()=>{},getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getSuppressLog,setBattleStatus,pushLog,onRecoveryFee}=d;
 let instanceSequence=0;
 function createInstance(foe,savedInstance=null){
  if(!foe||foe.isBoss||String(foe.monsterType||'').toUpperCase()==='BOSS')return null;
@@ -47,7 +47,7 @@ function tryMonsterSplit(foe){
  const cloneHp=Math.max(1,Math.floor(foeMaxHp(foe)*Math.min(.6,Math.max(.15,split))));setMonsterRuntimeFlag('split_phase',{count:used+1,active:true});setEnemyHp(cloneHp);pushLog('魔物「'+foe.name+'」分裂成較弱個體（'+(used+1)+'/2），還剩 '+cloneHp+' HP！');return true;
 }
 function handlePlayerDefeat(){
- if(getCurrentHp()>0)return false;setPlayerDefeatedThisAction(true);state.playerStatusEffects=[];
+ if(getCurrentHp()>0)return false;setPlayerDefeatedThisAction(true);clearPlayerStatuses();state.playerStatusEffects=[];
  const recoveryFee=Math.min(state.gold,Math.max(Math.ceil(state.level*.5),Math.floor(state.gold*economyConfig.recovery_fee_rate)));state.gold-=recoveryFee;setCurrentHp(maxHp());
  if(recoveryFee>0){onRecoveryFee();pushLog('戰敗後支付 '+recoveryFee+' G 作為恢復費用。');}
  const foe=getCurrentFoe();if(foe.isBoss)state.bossPhase=getEnemyHp()<=foeMaxHp(foe)*.5?2:1;else{setEnemyHp(foeMaxHp(foe));state.bossPhase=1;}
