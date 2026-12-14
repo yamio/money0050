@@ -308,7 +308,10 @@ assert.match(uiControllerSource, /dataset\.skillDetail=node\.id/, 'every skill n
 assert.match(uiControllerSource, /data-skill-detail-panel/, 'skill details must be rendered in an accessible expandable panel');
 assert.match(uiControllerSource, /skillEffectSystem\.effects\[node\.effectId\]/, 'passive skill details must read the real effect data');
 assert.match(uiControllerSource, /skill\.powerMultiplier\+skill\.perRankMultiplier/, 'active skill details must calculate rank-specific power');
-for (const effect of ['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike']) assert.ok(uiControllerSource.includes("skill.effectType==='"+effect+"'"), 'skill details must explain effect type '+effect);
+assert.match(uiControllerSource, /effect\.type==='charge_next_attack'/, 'skill details must explain charge-only skills');
+assert.match(uiControllerSource, /effect\.type==='deploy_trap'/, 'skill details must explain trap deployment');
+assert.match(uiControllerSource, /effect\.type==='combo_hit_bonus'/, 'skill details must explain additional combo hits');
+assert.match(uiControllerSource, /skill\.description\|\|node\.description/, 'skill details must display the authored skill description');
 assert.match(uiControllerSource, /前置路徑中的主動技能成功命中後自動觸發/, 'chain skill details must explain its prerequisite hit trigger');
 assert.match(uiControllerSource, /skill\.resourceCost\+' '\+skill\.resourceType/, 'skill details must show resource cost and type');
 assert.match(uiControllerSource, /skill\.resourceType==='MP'\?'魔法攻擊/, 'skill details must distinguish physical and magical attack scaling');
