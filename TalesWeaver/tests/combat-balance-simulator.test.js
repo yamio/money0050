@@ -128,7 +128,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   // 各資源庫存可由外層連戰模擬器傳入；一般單場測試仍沿用原有預設值。
  const hpPotionStart=initialHpPotions===null?potionStock:Math.max(0,Math.floor(initialHpPotions));
  let hpPotions=hpPotionStart,mpPotions=mpPotionStock,spPotions=spPotionStock;
- const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{},runtimeTarget={...target,isBoss:boss};
+ const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{},runtimeTarget={...target,id:target.id||target.monster_id,isBoss:boss};
  let enemyStats={hp:enemyHp,atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),accuracyPct:0,critPct:0,armorPenPct:0,damagePct:0,damageReductionPct:0,evasionPct:0,attackSpeedPct:0};
  let affixIds=[],affixRows=[];
  if(!boss){const generated=monsterGenerator.generate({id:target.monster_id,level:num(target.level),hp:num(target.hp),atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),exp:num(target.exp),goldMin:num(target.gold_min),goldMax:num(target.gold_max),monsterType:target.monster_type},{seed,mapLevel:Math.max(1,num(mapLevel,num(target.level)))});enemyStats={...enemyStats,...generated.stats};enemyHp=enemyMaxHp=enemyStats.hp;affixIds=generated.affixIds;affixRows=affixIds.map(id=>monsterAffixes.find(a=>a.affix_id===id)).filter(Boolean);}
