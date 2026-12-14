@@ -30,9 +30,9 @@ eff_cs_sc_ult_a,cs_sc_ult_a,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,1,1,
 eff_cs_sc_b_01,cs_sc_b_01,on_cast,deploy_trap,enemy,0,0,0,0,0,0,1,1,,捕獸陷阱：部署陷阱，於魔物行動前觸發。
 eff_cs_sc_b_03,cs_sc_b_03,on_trap_trigger,apply_status,enemy,0.01,0,5000,0,0,1,1,1,status:poison_dot,衰弱毒霧：陷阱觸發時施加 5 秒中毒；依目前狀態公式每秒造成目標最大 HP 的 0.25%。
 eff_cs_el_b_01,cs_el_b_01,after_damage,apply_status,enemy,0.1,0,2500,0,0,0,0.25,1,status:stun,冰霜術命中後有 25% 機率使目標暈眩 2.5 秒，取消其下一次行動。
-eff_cs_el_b_03,cs_el_b_03,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,奧術飛彈：施放後獲得 1 回合防禦減傷。
+eff_cs_el_b_03,cs_el_b_03,after_damage,apply_status,enemy,0.2,0,3500,0,0,1,0.2,1,status:slow,奧術飛彈：命中後有 20% 機率使目標緩速 3.5 秒。
 eff_cs_el_b_04,cs_el_b_04,on_cast,shield_absorb,self,0.15,0,0,2,0,0,1,1,,魔力護盾：獲得相當於最大 HP 15% 的護盾，最多承受 2 次敵方攻擊或吸收完畢。
-eff_cs_el_b_07,cs_el_b_07,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,奧術折射：施放後獲得 1 回合防禦減傷。
+eff_cs_el_b_07,cs_el_b_07,on_cast,reflect_damage,self,0.2,0,0,1,0,0,1,1,,奧術折射：下一次受到攻擊後反射實際承受傷害的 20%。
 eff_cs_el_ult_b,cs_el_ult_b,on_cast,shield_absorb,self,0.35,0,0,3,0,0,1,1,,原初元素：獲得相當於最大 HP 35% 的護盾，最多承受 3 次敵方攻擊或吸收完畢。
 eff_cs_cl_core_03,cs_cl_core_03,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,1,1,,治癒基礎：施放時依最大 HP 比例治療。
 eff_cs_cl_core_06,cs_cl_core_06,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,1,1,,神聖調和：施放時依最大 HP 比例治療。
@@ -107,3 +107,6 @@ eff_cs_cl_ult_b_stun,cs_cl_ult_b,after_damage,apply_status,enemy,0.1,0,2500,0,0,
 eff_cs_cl_a_04_weaken_def,cs_cl_a_04,on_cast,cleanse_status,self,0,0,0,0,0,0,1,1,status:weaken_def,淨化術：解除自身防禦弱化。
 eff_cs_cl_ult_a_weaken_atk,cs_cl_ult_a,on_cast,cleanse_status,self,0,0,0,0,0,0,1,1,status:weaken_atk,神聖救贖：解除自身攻擊弱化。
 eff_cs_cl_ult_a_weaken_def,cs_cl_ult_a,on_cast,cleanse_status,self,0,0,0,0,0,0,1,1,status:weaken_def,神聖救贖：解除自身防禦弱化。
+eff_cs_el_a_04_mp,cs_el_a_04,on_cast,restore_resource,self,8,1,0,0,0,0,1,1,resource:mp,元素過載：恢復 8 MP，每階額外恢復 1 MP。
+eff_cs_el_a_07_stun,cs_el_a_07,after_damage,apply_status,enemy,0.1,0,1500,0,0,1,0.2,1,status:stun,雷鳴共振：命中後有 20% 機率暈眩目標 1.5 秒。
+eff_cs_el_ult_a_burn,cs_el_ult_a,after_damage,apply_status,enemy,0.02,0,4000,0,1000,1,1,1,status:burn_dot,元素風暴：命中後施加 4 秒灼傷，每秒造成目標最大 HP 的 0.5%。
