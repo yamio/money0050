@@ -1,115 +1,115 @@
 effect_id,effect_type,target,base_value,per_rank_value,max_value,trigger,chance,chance_per_rank,condition,cooldown_turns,status_type,duration_ms,duration_turns,description
 eff_sw_core_01,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,劍術基礎：每階提升 atk。
-eff_sw_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,0,0,skill_hit_count_gte:3,0,,0,0,劍士連段：命中段數至少 3 段的職業技能，總傷害提高 1%／Rank；Rank 5 為 +5%。
-eff_sw_core_04,next_skill_bonus,next_skill_damage,0,0.01,0.05,on_critical,0,0,always,1,,0,0,暴擊蓄勢：職業技能暴擊後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_sw_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,1,0,skill_hit_count_gte:3,0,,0,0,劍士連段：命中段數至少 3 段的職業技能，總傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_sw_core_04,next_skill_bonus,next_skill_damage,0,0.01,0.05,on_critical,1,0,always,1,,0,0,暴擊蓄勢：職業技能暴擊後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
 eff_sw_core_05,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,攻守轉換：每階提升 attackSpeedPct。
 eff_sw_core_07,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,武器精通：每階提升 damageReductionPct。
 eff_sw_core_08,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,劍士奧義：每階提升 atk。
 eff_sw_a_02,stat_flat,stab,0,0.3,1.5,always,1,0,always,0,,0,0,連擊熟練：每階提升 stab。
-eff_sw_a_05,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,0,0,skill_hit_count_gte:4,0,,0,0,連段專精：命中段數至少 4 段的職業技能，總傷害額外提高 1%／Rank；Rank 5 為 +5%。
-eff_sw_a_06,resource_restore,sp,0,1,5,on_critical,0,0,always,1,,0,0,迅捷回氣：職業技能暴擊時恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
+eff_sw_a_05,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,1,0,skill_hit_count_gte:4,0,,0,0,連段專精：命中段數至少 4 段的職業技能，總傷害額外提高 1%／Rank；Rank 5 為 +5%。
+eff_sw_a_06,resource_restore,sp,0,1,5,on_critical,1,0,always,1,,0,0,迅捷回氣：職業技能暴擊時恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
 eff_sw_a_08,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,極速劍意：每階提升 damageReductionPct。
 eff_sw_b_02,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,重刃掌握：每階提升 atk。
-eff_sw_b_05,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,0,0,target_hp_pct_gte:70,0,,0,0,重刃破勢：目標 HP 高於或等於 70% 時，職業技能傷害提高 1.5%／Rank；Rank 5 為 +7.5%。
+eff_sw_b_05,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,1,0,target_hp_pct_gte:70,0,,0,0,重刃破勢：目標 HP 高於或等於 70% 時，職業技能傷害提高 1.5%／Rank；Rank 5 為 +7.5%。
 eff_sw_b_06,apply_status,enemy,0,0.005,0.025,on_skill_hit,0,0.05,always,1,bleed_dot,3000,0,裂傷：職業技能命中時，有 5%／Rank 機率使目標流血 3 秒；Rank 5 為 25% 機率。
 eff_sw_b_08,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,斷鋼之力：每階提升 attackSpeedPct。
 eff_gd_core_01,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,守護訓練：每階提升 def。
-eff_gd_core_02,damage_reduction,incoming_damage,0,0.005,0.025,before_damage_taken,0,0,always,0,,0,0,堅定意志：受到攻擊時，該次傷害降低 0.5%／Rank；Rank 5 最高減傷 2.5%。
+eff_gd_core_02,damage_reduction,incoming_damage,0,0.005,0.025,before_damage_taken,1,0,always,0,,0,0,堅定意志：受到攻擊時，該次傷害降低 0.5%／Rank；Rank 5 最高減傷 2.5%。
 eff_gd_core_04,resource_restore,sp,0,1,5,on_damage_taken,1,0,always,1,,0,0,守勢累積：受到攻擊並承受傷害後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
 eff_gd_core_05,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,鋼鐵體魄：每階提升 damageReductionPct。
 eff_gd_core_07,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,守護專精：每階提升 def。
 eff_gd_core_08,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,守護誓約：每階提升 def。
 eff_gd_a_02,stat_flat,hp,0,4,20,always,1,0,always,0,,0,0,堅甲：每階提升 hp。
-eff_gd_a_05,shield_absorb,self,0,0.02,0.1,on_shield_gain,0,0,always,0,,1,1,堅甲：獲得職業技能護盾時，額外增加最大 HP 2%／Rank 的護盾；Rank 5 額外增加 10%。
-eff_gd_a_06,damage_reduction,incoming_damage,0,0.02,0.1,before_damage_taken,0,0,shield_active,0,,0,0,壁壘延展：護盾存在期間，受到傷害降低 2%／Rank；Rank 5 最高降低 10%。
+eff_gd_a_05,shield_absorb,self,0,0.02,0.1,on_shield_gain,1,0,always,0,,1,1,堅甲：獲得職業技能護盾時，額外增加最大 HP 2%／Rank 的護盾；Rank 5 額外增加 10%。
+eff_gd_a_06,damage_reduction,incoming_damage,0,0.02,0.1,before_damage_taken,1,0,shield_active,0,,0,0,壁壘延展：護盾存在期間，受到傷害降低 2%／Rank；Rank 5 最高降低 10%。
 eff_gd_a_08,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,絕對防線：每階提升 def。
 eff_gd_b_02,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,盾反：每階提升 def。
 eff_gd_b_05,counter_damage,enemy,0,0.2,1,on_damage_taken,0,0.1,always,1,,0,0,破綻掌握：受到傷害後有 10%／Rank 機率反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 50% 機率、1.0 倍 ATK。
-eff_gd_b_06,next_skill_bonus,next_skill_damage,0,0.02,0.1,on_counter,0,0,always,0,,0,0,反擊架勢：成功反擊後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_gd_b_06,next_skill_bonus,next_skill_damage,0,0.02,0.1,on_counter,1,0,always,0,,0,0,反擊架勢：成功反擊後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
 eff_gd_b_08,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,制裁反擊：每階提升 damageReductionPct。
 eff_bz_core_01,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,狂戰本能：每階提升 atk。
-eff_bz_core_02,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,player_hp_pct_lte:50,0,,0,0,狂怒累積：自身 HP 不高於 50% 時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
-eff_bz_core_04,heal,hp,0,0.01,0.05,on_kill,0,0,always,1,,0,0,痛楚轉化：擊殺目標時恢復最大 HP 的 1%／Rank；Rank 5 恢復 5%。
+eff_bz_core_02,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,player_hp_pct_lte:50,0,,0,0,狂怒累積：自身 HP 不高於 50% 時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_bz_core_04,heal,hp,0,0.01,0.05,on_kill,1,0,always,1,,0,0,痛楚轉化：擊殺目標時恢復最大 HP 的 1%／Rank；Rank 5 恢復 5%。
 eff_bz_core_05,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,危險感知：每階提升 atk。
 eff_bz_core_07,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,狂戰精通：每階提升 damageReductionPct。
 eff_bz_core_08,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,狂戰誓約：每階提升 atk。
 eff_bz_a_02,stat_flat,hp,0,4,20,always,1,0,always,0,,0,0,殘血狂熱：每階提升 hp。
-eff_bz_a_05,damage_bonus,outgoing_damage,0,0.03,0.15,before_skill_damage,0,0,player_hp_pct_lte:30,0,,0,0,極限狂怒：自身 HP 不高於 30% 時，職業技能傷害提高 3%／Rank；Rank 5 為 +15%。
-eff_bz_a_06,heal,hp,0,0.005,0.025,on_critical,0,0,always,1,,0,0,血脈沸騰：職業技能暴擊時恢復最大 HP 的 0.5%／Rank；Rank 5 恢復 2.5%，每個玩家行動最多觸發一次。
+eff_bz_a_05,damage_bonus,outgoing_damage,0,0.03,0.15,before_skill_damage,1,0,player_hp_pct_lte:30,0,,0,0,極限狂怒：自身 HP 不高於 30% 時，職業技能傷害提高 3%／Rank；Rank 5 為 +15%。
+eff_bz_a_06,heal,hp,0,0.005,0.025,on_critical,1,0,always,1,,0,0,血脈沸騰：職業技能暴擊時恢復最大 HP 的 0.5%／Rank；Rank 5 恢復 2.5%，每個玩家行動最多觸發一次。
 eff_bz_a_08,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,不死狂攻：每階提升 damageReductionPct。
 eff_bz_b_02,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,魔能裂傷：每階提升 atk。
-eff_bz_b_05,resource_restore,sp,0,1,5,on_skill_hit,0,0,always,1,,0,0,魔劍共鳴：職業技能命中時恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
+eff_bz_b_05,resource_restore,sp,0,1,5,on_skill_hit,1,0,always,1,,0,0,魔劍共鳴：職業技能命中時恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
 eff_bz_b_06,apply_status,enemy,0,0.005,0.025,on_skill_hit,0,0.04,always,1,poison_dot,4000,0,深淵刻印：職業技能命中時，有 4%／Rank 機率施加侵蝕毒傷 4 秒；Rank 5 為 20% 機率。
 eff_bz_b_08,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,魔能支配：每階提升 atk。
 eff_du_core_01,stat_flat,critPct,0,0.002,0.01,always,1,0,always,0,,0,0,決鬥技藝：每階提升 critPct。
-eff_du_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,0,0,target_hp_pct_lte:80,0,,0,0,弱點洞察：目標 HP 不高於 80% 時，職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
-eff_du_core_04,next_skill_bonus,next_skill_damage,0,0.02,0.1,on_dodge,0,0,always,1,,0,0,臨敵反應：成功閃避後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%，每個玩家行動最多觸發一次。
+eff_du_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,1,0,target_hp_pct_lte:80,0,,0,0,弱點洞察：目標 HP 不高於 80% 時，職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_du_core_04,next_skill_bonus,next_skill_damage,0,0.02,0.1,on_dodge,1,0,always,1,,0,0,臨敵反應：成功閃避後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%，每個玩家行動最多觸發一次。
 eff_du_core_05,stat_flat,agi,0,0.3,1.5,always,1,0,always,0,,0,0,精準控制：每階提升 agi。
 eff_du_core_07,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,決鬥專精：每階提升 atk。
 eff_du_core_08,stat_flat,critPct,0,0.002,0.01,always,1,0,always,0,,0,0,決勝意志：每階提升 critPct。
 eff_du_a_02,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,穿透技巧：每階提升 attackSpeedPct。
-eff_du_a_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,target_hp_pct_lte:30,0,,0,0,決勝時刻：目標 HP 不高於 30% 時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
-eff_du_a_06,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,0,0,target_is_boss,0,,0,0,弱點追獵：對首領施放職業技能時，傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_du_a_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,target_hp_pct_lte:30,0,,0,0,決勝時刻：目標 HP 不高於 30% 時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_du_a_06,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,1,0,target_is_boss,0,,0,0,弱點追獵：對首領施放職業技能時，傷害提高 1%／Rank；Rank 5 為 +5%。
 eff_du_a_08,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,一擊定勝：每階提升 atk。
 eff_du_b_02,stat_flat,critPct,0,0.002,0.01,always,1,0,always,0,,0,0,完美反制：每階提升 critPct。
-eff_du_b_05,counter_damage,enemy,0,0.2,1,on_dodge,0,0,always,1,,0,0,破綻擴大：成功閃避後立即反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 1.0 倍 ATK，每個玩家行動最多觸發一次。
-eff_du_b_06,resource_restore,sp,0,1,5,on_dodge,0,0,always,1,,0,0,流轉架勢：成功閃避後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
+eff_du_b_05,counter_damage,enemy,0,0.2,1,on_dodge,1,0,always,1,,0,0,破綻擴大：成功閃避後立即反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 1.0 倍 ATK，每個玩家行動最多觸發一次。
+eff_du_b_06,resource_restore,sp,0,1,5,on_dodge,1,0,always,1,,0,0,流轉架勢：成功閃避後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
 eff_du_b_08,stat_flat,agi,0,0.3,1.5,always,1,0,always,0,,0,0,無懈可擊：每階提升 agi。
 eff_ma_core_01,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,武鬥基礎：每階提升 atk。
-eff_ma_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,0,0,skill_hit_count_gte:3,0,,0,0,連擊節奏：命中段數至少 3 段的職業技能，總傷害提高 1%／Rank；Rank 5 為 +5%。
-eff_ma_core_04,damage_reduction,incoming_damage,0,0.01,0.05,before_damage_taken,0,0,guard_active,0,,0,0,架勢轉換：防禦架勢生效期間，受到傷害降低 1%／Rank；Rank 5 最高降低 5%。
+eff_ma_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,1,0,skill_hit_count_gte:3,0,,0,0,連擊節奏：命中段數至少 3 段的職業技能，總傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_ma_core_04,damage_reduction,incoming_damage,0,0.01,0.05,before_damage_taken,1,0,guard_active,0,,0,0,架勢轉換：防禦架勢生效期間，受到傷害降低 1%／Rank；Rank 5 最高降低 5%。
 eff_ma_core_05,stat_flat,critPct,0,0.002,0.01,always,1,0,always,0,,0,0,身法鍛鍊：每階提升 critPct。
 eff_ma_core_07,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,武鬥專精：每階提升 def。
 eff_ma_core_08,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,武道之心：每階提升 atk。
 eff_ma_a_02,stat_flat,agi,0,0.3,1.5,always,1,0,always,0,,0,0,連環熟練：每階提升 agi。
-eff_ma_a_05,resource_restore,sp,0,1,5,on_skill_hit,0,0,skill_hit_count_gte:3,1,,0,0,行雲流水：命中段數至少 3 段的職業技能，命中後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
-eff_ma_a_06,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,0,0,skill_hit_count_gte:4,0,,0,0,連擊延伸：命中段數至少 4 段的職業技能，總傷害額外提高 1.5%／Rank；Rank 5 為 +7.5%。
+eff_ma_a_05,resource_restore,sp,0,1,5,on_skill_hit,1,0,skill_hit_count_gte:3,1,,0,0,行雲流水：命中段數至少 3 段的職業技能，命中後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
+eff_ma_a_06,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,1,0,skill_hit_count_gte:4,0,,0,0,連擊延伸：命中段數至少 4 段的職業技能，總傷害額外提高 1.5%／Rank；Rank 5 為 +7.5%。
 eff_ma_a_08,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,百式連環：每階提升 def。
 eff_ma_b_02,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,震地重擊：每階提升 atk。
-eff_ma_b_05,damage_reduction,incoming_damage,0,0.02,0.1,before_damage_taken,0,0,guard_active,0,,0,0,以守為攻：防禦架勢生效期間，受到傷害降低 2%／Rank；Rank 5 最高降低 10%。
+eff_ma_b_05,damage_reduction,incoming_damage,0,0.02,0.1,before_damage_taken,1,0,guard_active,0,,0,0,以守為攻：防禦架勢生效期間，受到傷害降低 2%／Rank；Rank 5 最高降低 10%。
 eff_ma_b_06,counter_damage,enemy,0,0.1,0.5,on_damage_taken,0,0.1,guard_active,1,,0,0,崩勢掌：防禦架勢期間受到攻擊，有 10%／Rank 機率反擊，造成 0.1 倍 ATK／Rank；Rank 5 為 50% 機率、0.5 倍 ATK。
 eff_ma_b_08,stat_flat,critPct,0,0.002,0.01,always,1,0,always,0,,0,0,剛柔合一：每階提升 critPct。
 eff_sc_core_01,stat_flat,dex,0,0.3,1.5,always,1,0,always,0,,0,0,斥候訓練：每階提升 dex。
-eff_sc_core_02,next_skill_bonus,next_skill_damage,0,0.02,0.1,on_dodge,0,0,always,1,,0,0,戰場觀察：成功閃避後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%，每個玩家行動最多觸發一次。
-eff_sc_core_04,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,0,0,target_hp_pct_gte:80,0,,0,0,脫離路線：目標 HP 高於或等於 80% 時，職業技能傷害提高 1.5%／Rank；Rank 5 為 +7.5%。
+eff_sc_core_02,next_skill_bonus,next_skill_damage,0,0.02,0.1,on_dodge,1,0,always,1,,0,0,戰場觀察：成功閃避後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%，每個玩家行動最多觸發一次。
+eff_sc_core_04,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,1,0,target_hp_pct_gte:80,0,,0,0,脫離路線：目標 HP 高於或等於 80% 時，職業技能傷害提高 1.5%／Rank；Rank 5 為 +7.5%。
 eff_sc_core_05,stat_flat,accuracyPct,0,0.002,0.01,always,1,0,always,0,,0,0,精準瞄準：每階提升 accuracyPct。
 eff_sc_core_07,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,斥候專精：每階提升 attackSpeedPct。
 eff_sc_core_08,stat_flat,dex,0,0.3,1.5,always,1,0,always,0,,0,0,獵人直覺：每階提升 dex。
 eff_sc_a_02,stat_flat,critPct,0,0.002,0.01,always,1,0,always,0,,0,0,潛行步法：每階提升 critPct。
-eff_sc_a_05,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,0,0,target_hp_pct_lte:70,0,,0,0,致命節奏：目標 HP 不高於 70% 時，職業技能傷害提高 1.5%／Rank；Rank 5 為 +7.5%。
-eff_sc_a_06,resource_restore,sp,0,1,5,on_dodge,0,0,always,1,,0,0,影步連襲：成功閃避後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
+eff_sc_a_05,damage_bonus,outgoing_damage,0,0.015,0.075,before_skill_damage,1,0,target_hp_pct_lte:70,0,,0,0,致命節奏：目標 HP 不高於 70% 時，職業技能傷害提高 1.5%／Rank；Rank 5 為 +7.5%。
+eff_sc_a_06,resource_restore,sp,0,1,5,on_dodge,1,0,always,1,,0,0,影步連襲：成功閃避後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
 eff_sc_a_08,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,暗影掌控：每階提升 attackSpeedPct。
 eff_sc_b_02,stat_flat,dex,0,0.3,1.5,always,1,0,always,0,,0,0,機關改良：每階提升 dex。
-eff_sc_b_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,target_status:any_control,0,,0,0,獵場掌控：目標處於暈眩、束縛、恐懼或沉默時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_sc_b_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,target_status:any_control,0,,0,0,獵場掌控：目標處於暈眩、束縛、恐懼或沉默時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
 eff_sc_b_06,apply_status,enemy,0,0.005,0.025,on_trap_trigger,0,0.05,always,1,poison_dot,5000,0,陷阱佈設：陷阱觸發時，有 5%／Rank 機率施加毒傷 5 秒；Rank 5 為 25% 機率。
 eff_sc_b_08,stat_flat,accuracyPct,0,0.002,0.01,always,1,0,always,0,,0,0,狩獵領域：每階提升 accuracyPct。
 eff_el_core_01,stat_flat,matk,0,0.4,2,always,1,0,always,0,,0,0,元素學識：每階提升 matk。
-eff_el_core_02,resource_restore,mp,0,1,5,on_status_applied,0,0,always,1,,0,0,魔力循環：職業技能成功對目標施加狀態時恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
-eff_el_core_04,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,target_status:burn_dot,0,,0,0,元素感應：目標處於灼傷時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_el_core_02,resource_restore,mp,0,1,5,on_status_applied,1,0,always,1,,0,0,魔力循環：職業技能成功對目標施加狀態時恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
+eff_el_core_04,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,target_status:burn_dot,0,,0,0,元素感應：目標處於灼傷時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
 eff_el_core_05,stat_flat,mp,0,2,10,always,1,0,always,0,,0,0,法術塑形：每階提升 mp。
 eff_el_core_07,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,元素專精：每階提升 damageReductionPct。
 eff_el_core_08,stat_flat,matk,0,0.4,2,always,1,0,always,0,,0,0,元素共鳴：每階提升 matk。
 eff_el_a_02,stat_flat,int,0,0.3,1.5,always,1,0,always,0,,0,0,灼熱增幅：每階提升 int。
-eff_el_a_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,target_status:burn_dot,0,,0,0,風暴引導：對灼傷目標施放職業技能時，傷害額外提高 2%／Rank；Rank 5 為 +10%。
-eff_el_a_06,resource_restore,mp,0,1,5,on_critical,0,0,always,1,,0,0,熔火核心：職業技能暴擊時恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
+eff_el_a_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,target_status:burn_dot,0,,0,0,風暴引導：對灼傷目標施放職業技能時，傷害額外提高 2%／Rank；Rank 5 為 +10%。
+eff_el_a_06,resource_restore,mp,0,1,5,on_critical,1,0,always,1,,0,0,熔火核心：職業技能暴擊時恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
 eff_el_a_08,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,元素連鎖：每階提升 damageReductionPct。
 eff_el_b_02,stat_flat,matk,0,0.4,2,always,1,0,always,0,,0,0,寒霜護體：每階提升 matk。
 eff_el_b_05,apply_status,enemy,0.2,0,0.2,on_skill_hit,0,0.03,always,1,fear,2000,0,奧術精通：職業技能命中時，有 3%／Rank 機率使目標恐懼 2 秒；Rank 5 為 15% 機率。
-eff_el_b_06,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,target_status:any_control,0,,0,0,寒冰封鎖：對暈眩、束縛、恐懼或沉默目標施放職業技能時，傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_el_b_06,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,target_status:any_control,0,,0,0,寒冰封鎖：對暈眩、束縛、恐懼或沉默目標施放職業技能時，傷害提高 2%／Rank；Rank 5 為 +10%。
 eff_el_b_08,stat_flat,mp,0,2,10,always,1,0,always,0,,0,0,原初調和：每階提升 mp。
 eff_cl_core_01,stat_flat,hp,0,4,20,always,1,0,always,0,,0,0,神聖學識：每階提升 hp。
-eff_cl_core_02,resource_restore,mp,0,1,5,on_heal,0,0,always,1,,0,0,祈禱專注：每次職業技能治療後恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
-eff_cl_core_04,next_skill_bonus,next_skill_damage,0,0.01,0.05,on_heal,0,0,always,1,,0,0,聖光印記：職業技能治療後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_cl_core_02,resource_restore,mp,0,1,5,on_heal,1,0,always,1,,0,0,祈禱專注：每次職業技能治療後恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
+eff_cl_core_04,next_skill_bonus,next_skill_damage,0,0.01,0.05,on_heal,1,0,always,1,,0,0,聖光印記：職業技能治療後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
 eff_cl_core_05,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,信仰防護：每階提升 damageReductionPct。
 eff_cl_core_07,stat_flat,mp,0,2,10,always,1,0,always,0,,0,0,神術專精：每階提升 mp。
 eff_cl_core_08,stat_flat,hp,0,4,20,always,1,0,always,0,,0,0,神恩誓約：每階提升 hp。
 eff_cl_a_02,stat_flat,matk,0,0.4,2,always,1,0,always,0,,0,0,持續祝福：每階提升 matk。
-eff_cl_a_05,heal_bonus,healing,0,0.02,0.1,before_heal,0,0,always,0,,0,0,神恩庇護：職業技能治療量提高 2%／Rank；Rank 5 為 +10%。
-eff_cl_a_06,shield_absorb,self,0,0.01,0.05,on_heal,0,0,always,1,,1,1,聖療共鳴：職業技能治療後獲得最大 HP 1%／Rank 的護盾，吸收下一次敵方攻擊；Rank 5 為 5%。
+eff_cl_a_05,heal_bonus,healing,0,0.02,0.1,before_heal,1,0,always,0,,0,0,神恩庇護：職業技能治療量提高 2%／Rank；Rank 5 為 +10%。
+eff_cl_a_06,shield_absorb,self,0,0.01,0.05,on_heal,1,0,always,1,,1,1,聖療共鳴：職業技能治療後獲得最大 HP 1%／Rank 的護盾，吸收下一次敵方攻擊；Rank 5 為 5%。
 eff_cl_a_08,stat_flat,mp,0,2,10,always,1,0,always,0,,0,0,慈悲誓約：每階提升 mp。
 eff_cl_b_02,stat_flat,hp,0,4,20,always,1,0,always,0,,0,0,審判印記：每階提升 hp。
-eff_cl_b_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,0,0,target_hp_pct_lte:50,0,,0,0,光耀裁決：目標 HP 不高於 50% 時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
-eff_cl_b_06,resource_restore,mp,0,1,5,on_kill,0,0,always,1,,0,0,審判增幅：擊殺目標時恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
+eff_cl_b_05,damage_bonus,outgoing_damage,0,0.02,0.1,before_skill_damage,1,0,target_hp_pct_lte:50,0,,0,0,光耀裁決：目標 HP 不高於 50% 時，職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+eff_cl_b_06,resource_restore,mp,0,1,5,on_kill,1,0,always,1,,0,0,審判增幅：擊殺目標時恢復 1 MP／Rank；Rank 5 恢復 5 MP，每個玩家行動最多觸發一次。
 eff_cl_b_08,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,神罰蓄能：每階提升 damageReductionPct。
 eff_boris_talent_a_01,stat_flat,atk,0,0.2,0.6000000000000001,always,1,0,always,0,,0,0,劍士之魂基礎：每階提升 atk。
 eff_boris_talent_a_02,stat_flat,atk,0,0.2,0.6000000000000001,always,1,0,always,0,,0,0,劍士之魂精進：每階提升 atk。
