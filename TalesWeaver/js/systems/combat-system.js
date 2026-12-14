@@ -260,6 +260,7 @@ function performEnemyResponse(target){if(getPlayerDefeatedThisAction()||!target|
 function applySkillPreHitEffect(skill,showHealingLog){
  applyStatusEffects(skillEffects(skill,'on_cast'),getCurrentFoe(),skill);
  for(const effect of skillEffects(skill,'on_cast')){
+  if(effect.type==='apply_status')continue;
   if(!effectConditionMatches(effect,getCurrentFoe())||!effectRoll(effect))continue;
   const value=effectValue(effect,skill);
   if(effect.type==='guard_reduction'){
