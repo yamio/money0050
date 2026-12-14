@@ -47,6 +47,11 @@ assert.match(mainSource,/currentValue: metric/,'achievement definitions must exp
 const equipmentAffixEffectSource = fs.readFileSync(path.join(root, 'js/systems/equipment-affix-effect-system.js'), 'utf8');
 const htmlSource = fs.readFileSync(path.join(root, 'TalesWeaver.html'), 'utf8');
 assert.ok(htmlSource.includes('id="mapLevelTabs"'),'map level tab container must exist');
+assert.match(htmlSource,/combat-clock\.js\?v=20261214-1/,'HTML must load the central combat clock module');
+assert.ok(htmlSource.indexOf('combat-clock.js')<htmlSource.indexOf('combat-system.js'),'Combat Clock must load before the combat system');
+assert.match(mainSource,/combatClock\.register\('player-systems', 10/,'player systems must be registered with Combat Clock');
+assert.match(mainSource,/combatClock\.register\('monster-status', 20/,'monster status must be registered with Combat Clock');
+
 assert.match(uiControllerSource,/\{label:'Lv\.1–17'[\s\S]*?mapIds:\['crandia1','crandia12','crandia13'\]\}/,'first map page must contain three starting maps');
 assert.match(uiControllerSource,/\{label:'Lv\.171–200'[\s\S]*?mapIds:\['primordial_cradle','eternal_spire','shattered_rift'\]\}/,'final map page must contain three endgame maps');
 const mapBandBlock=uiControllerSource.match(/const MAP_BANDS=\[([\s\S]*?)\n\];/);
