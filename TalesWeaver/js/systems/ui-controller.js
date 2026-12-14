@@ -198,6 +198,22 @@ function renderSkillTree(){
    heading.append(name,rankText);
    const meta=document.createElement('div');meta.className='skill-node-meta';meta.textContent='熟練 Lv.'+node.requiredMasteryLevel+'｜消耗 '+node.pointCost+' 點｜'+({active:'主動',passive:'被動',chain:'連鎖',support:'輔助',ultimate:'終極'}[node.type]||node.type);
    card.append(heading,meta);
+    const effectSummary=document.createElement('div');effectSummary.className='skill-node-summary';
+    if(node.type==='passive'){
+     const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
+     if(effect){
+      const previewRank=rank||1,value=Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*previewRank);
+      effectSummary.textContent='效果｜'+(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,value)+(effect.perRankValue?'（每階 +'+formatEffectValue(effect.target,effect.perRankValue)+'）':'');
+     }else effectSummary.textContent='效果｜被動效果資料尚未設定';
+    }else{
+     const skill=classSkillSystem&&classSkillSystem.byNode[node.id];
+     if(skill){
+      const previewRank=rank||1,power=skill.powerMultiplier+skill.perRankMultiplier*(previewRank-1);
+      const attackType=skill.resourceType==='MP'?'魔法':'物理';
+      effectSummary.textContent='效果｜'+attackType+'傷害 '+skillValue(power)+' 倍｜'+skill.hitCount+' 段｜消耗 '+skill.resourceCost+' '+skill.resourceType+'｜冷卻 '+skill.cooldownTurns+' 回合';
+     }else effectSummary.textContent='效果｜技能效果資料尚未設定';
+    }
+    card.append(effectSummary);
    if(node.prerequisiteNodeId){
     const parent=skillTreeSystem.nodes[node.prerequisiteNodeId],parentRank=Number(data.nodeRanks[node.prerequisiteNodeId])||0;
     if(parentRank<node.prerequisiteRank){
