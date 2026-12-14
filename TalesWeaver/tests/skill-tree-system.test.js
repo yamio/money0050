@@ -166,21 +166,51 @@ progress = ultimateA.progress;
 for (let i = 1; i <= 8; i++) {
   const id = 'sw_b_' + String(i).padStart(2, '0');
   const result = system.investNode(progress, 'swordsman', id);
-  assert.equal(result.ok, true, 'branch B node should unlock in sequence: ' + id);
-  progress = result.progress;
+  assert.equal(result.ok, false, 'branch B must be blocked after selecting branch A: ' + id);
+  assert.match(result.reason, /A\/B 專精/);
 }
-const ultimateB = system.investNode(progress, 'swordsman', 'sw_ult_b');
-assert.equal(ultimateB.ok, false);
-assert.match(ultimateB.reason, /互斥/);
-assert.equal(system.validateProgress(progress), true);
+assert.equal(system.investNode(progress, 'swordsman', 'sw_ult_b').ok, false);
+assert.equal(system.validateProgress(progress), true,
+  'a save with one complete specialization branch must remain valid');
+
+const legacyMixedBranch = JSON.parse(JSON.stringify(progress));
+legacyMixedBranch.classProgress.swordsman.nodeRanks.sw_b_01 = 1;
+assert.match(system.validateProgress(legacyMixedBranch), /A\/B 專精分支不可同時投資/,
+  'save validation must reject legacy data containing both specialization branches');
 
 const beforeResetPoints = progress.classProgress.swordsman.skillPoints;
 const reset = system.resetClassTree(progress, 'swordsman');
 assert.equal(reset.ok, true);
-assert.equal(reset.refunded, 25);
-assert.equal(reset.progress.classProgress.swordsman.skillPoints, beforeResetPoints + 25);
+assert.equal(reset.refunded, 17);
+assert.equal(reset.progress.classProgress.swordsman.skillPoints, beforeResetPoints + 17);
 assert.deepEqual(Object.keys(reset.progress.classProgress.swordsman.nodeRanks), []);
 progress = reset.progress;
+
+for (let i = 1; i <= 8; i++) {
+  const id = 'sw_core_' + String(i).padStart(2, '0');
+  const result = system.investNode(progress, 'swordsman', id);
+  assert.equal(result.ok, true, 'core node should be reusable after specialization reset: ' + id);
+  progress = result.progress;
+}
+for (let i = 1; i <= 8; i++) {
+  const id = 'sw_b_' + String(i).padStart(2, '0');
+  const result = system.investNode(progress, 'swordsman', id);
+  assert.equal(result.ok, true, 'branch B should be selectable after full reset: ' + id);
+  progress = result.progress;
+}
+const ultimateB = system.investNode(progress, 'swordsman', 'sw_ult_b');
+assert.equal(ultimateB.ok, true, 'branch B ultimate should unlock when branch B is selected');
+progress = ultimateB.progress;
+assert.equal(system.investNode(progress, 'swordsman', 'sw_a_01').ok, false,
+  'branch A must be blocked after selecting branch B');
+assert.equal(system.validateProgress(progress), true);
+
+const beforeSecondResetPoints = progress.classProgress.swordsman.skillPoints;
+const secondReset = system.resetClassTree(progress, 'swordsman');
+assert.equal(secondReset.ok, true);
+assert.equal(secondReset.refunded, 17);
+assert.equal(secondReset.progress.classProgress.swordsman.skillPoints, beforeSecondResetPoints + 17);
+progress = secondReset.progress;
 
 for (let i = 0; i < 5; i++) {
   const result = system.investNode(progress, 'swordsman', 'sw_core_01');
