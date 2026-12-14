@@ -26,4 +26,17 @@ character.advanceResources(1000);
 assert.equal(hp,98);assert.ok(sp>13.3&&sp<13.5);assert.ok(mp>21.1&&mp<21.3);
 assert.equal(enemyHp,21);assert.equal(regenFlag.type,'regen');assert.equal(defeats,0);
 assert.equal(state.playerStatusEffects.find(x=>x.type==='slow').remainingMs,3000);
-console.log('Character stat, status, resource regeneration and attack interval tests passed.');
+
+character.applyPlayerStatus('weaken_atk',5000,.2);
+character.applyPlayerStatus('weaken_def',3000,.1);
+character.applyPlayerStatus('weaken_atk',2000,.4);
+assert.equal(character.playerStatusMagnitude('weaken_atk'),.4,'same player debuff keeps the stronger magnitude');
+assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_atk').remainingMs,5000,'same player debuff keeps the longer deadline');
+assert.equal(state.playerStatusEffects.length,4,'different player status types coexist without duplicate entries');
+character.advancePlayerStatusEffects(2000);
+assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_atk').remainingMs,3000);
+assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_def').remainingMs,1000);
+character.advancePlayerStatusEffects(1000);
+assert.equal(character.playerStatusMagnitude('weaken_def'),0,'player debuff expires at its exact elapsed-time deadline');
+assert.equal(character.playerStatusMagnitude('weaken_atk'),.4);
+\nconsole.log('Character stat, status, resource regeneration and attack interval tests passed.');
