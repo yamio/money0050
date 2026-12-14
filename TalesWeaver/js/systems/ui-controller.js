@@ -362,7 +362,7 @@ function renderSkillTree(){
     const activeSkills=build&&Array.isArray(build.activeSkills)?build.activeSkills:[];
     const configured=Boolean(build&&build.activeSkillsConfigured),inRotation=activeSkills.includes(skill.id);
     const toggle=document.createElement('button');toggle.type='button';toggle.dataset.buildSkill=skill.id;
-    toggle.textContent=skill.type==='chain'?(inRotation?'移出連鎖配置':'加入連鎖配置'):(configured?(inRotation?'移出自動輪替':'加入自動輪替'):'加入技能輪替');actions.append(toggle);
+    toggle.textContent=skill.type==='chain'?(inRotation?'移出連鎖配置':'加入連鎖配置'):(inRotation?'移除技能':'加入技能');actions.append(toggle);
     if(configured&&inRotation){
      const up=document.createElement('button');up.type='button';up.dataset.skillMove=skill.id;up.dataset.direction='up';up.textContent='↑';up.disabled=activeSkills.indexOf(skill.id)===0;actions.append(up);
      const down=document.createElement('button');down.type='button';down.dataset.skillMove=skill.id;down.dataset.direction='down';down.textContent='↓';down.disabled=activeSkills.indexOf(skill.id)===activeSkills.length-1;actions.append(down);
