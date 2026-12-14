@@ -91,7 +91,7 @@ function enemyRetaliatesAction(target) {
           }
         }
           const stanceEncounter=Number(state.combatEncounterSerial)||0;
-          if(state.classDefenseEncounter!==stanceEncounter){state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;state.classReflectRate=0;state.classReflectTurns=0;state.classDefenseEncounter=stanceEncounter;}
+          if(state.classDefenseEncounter!==stanceEncounter){state.classGuardTurns=0;state.classGuardRate=0;state.classShieldHp=0;state.classShieldTurns=0;state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;state.classReflectRate=0;state.classReflectTurns=0;state.classDefenseEncounter=stanceEncounter;}
           const evadeChance=state.classEvadeTurns>0?Math.max(0,Math.min(.75,Number(state.classEvadeChance)||0)):0;
           const counterMultiplier=state.classCounterTurns>0?Math.max(0,Math.min(3,Number(state.classCounterMultiplier)||0)):0;
           const reflectRate=state.classReflectTurns>0?Math.max(0,Math.min(.75,Number(state.classReflectRate)||0)):0;
@@ -298,6 +298,7 @@ function applySkillPreHitEffect(skill,showHealingLog){
   if(!effectConditionMatches(effect,getCurrentFoe())||!effectRoll(effect))continue;
   const value=effectValue(effect,skill);
   if(effect.type==='guard_reduction'){
+   state.classDefenseEncounter=Number(state.combatEncounterSerial)||0;
    state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,Math.max(1,Number(effect.durationTurns)||1));
    state.classGuardRate=Math.max(Number(state.classGuardRate)||0,Math.min(.8,value));
   }else if(effect.type==='heal_max_hp'){
@@ -335,6 +336,7 @@ function applySkillPreHitEffect(skill,showHealingLog){
    if(!getSuppressLog())pushLog('施放「'+skill.name+'」，準備反射所受傷害。');
   }else if(effect.type==='shield_absorb'){
    const shieldHp=Math.max(0,Math.floor(maxHp()*Math.max(0,value)));
+   state.classDefenseEncounter=Number(state.combatEncounterSerial)||0;
    state.classShieldHp=Math.max(Number(state.classShieldHp)||0,shieldHp);
    state.classShieldTurns=Math.max(Number(state.classShieldTurns)||0,Math.max(1,Number(effect.durationTurns)||1));
    if(!getSuppressLog())pushLog('施放「'+skill.name+'」，獲得 '+shieldHp+' 點護盾，持續 '+state.classShieldTurns+' 次敵方攻擊。');
