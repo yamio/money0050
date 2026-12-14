@@ -69,6 +69,6 @@ const runtime = runtimeContext.window.TalesWeaverMonsterRuntimeSystem.create({
 });
 assert.equal(runtime.handlePlayerDefeat(), true, 'direct combat defeat must be handled');
 assert.equal(clearedSharedStatuses, 1, 'every player defeat must clear the shared status engine');
-assert.deepEqual(defeatState.playerStatusEffects, [], 'player defeat must clear persisted status snapshots too');
+assert.equal(defeatState.playerStatusEffects.length, 0, 'player defeat must clear persisted status snapshots too');
 
 console.log('Monster affix audit passed: 60 definitions, 43 effect codes, ' + required.length + ' critical proc integrations.');
