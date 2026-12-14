@@ -1,7 +1,10 @@
 (function(g){'use strict';function create(d){
 const {state,characters,Progression,startFor,effectiveStat,equipmentBonuses,
 getCurrentHp,setCurrentHp,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,getCurrentFoe,getEnemyHp,setEnemyHp,
-monsterAffixEffect,monsterRuntimeFlag,setMonsterRuntimeFlag,foeMaxHp,handlePlayerDefeat,getSuppressLog,pushLog}=d;\nconst statusEngine=d.statusEffectEngine||g.TalesWeaverStatusEffectEngine.create();\nif(Array.isArray(state.playerStatusEffects)&&state.playerStatusEffects.length&&!statusEngine.getActive('player').length)statusEngine.apply('player',state.playerStatusEffects,{durationUnit:'ms',maxEffects:6,maxMagnitude:.8});\nfunction syncPlayerStatuses(){state.playerStatusEffects=statusEngine.getActive('player');}
+monsterAffixEffect,monsterRuntimeFlag,setMonsterRuntimeFlag,foeMaxHp,handlePlayerDefeat,getSuppressLog,pushLog}=d;
+const statusEngine=d.statusEffectEngine||g.TalesWeaverStatusEffectEngine.create();
+if(Array.isArray(state.playerStatusEffects)&&state.playerStatusEffects.length&&!statusEngine.getActive('player').length)statusEngine.apply('player',state.playerStatusEffects,{durationUnit:'ms',maxEffects:6,maxMagnitude:.8});
+function syncPlayerStatuses(){state.playerStatusEffects=statusEngine.getActive('player');}
 function maxHp(){const steps=Math.max(0,state.level-1);const hpGrowth=10*Math.min(steps,39)+11*Math.max(0,Math.min(steps-39,60))+12*Math.max(0,Math.min(steps-99,60))+13*Math.max(0,steps-159);return startFor(state.character,state.startingType).hp+hpGrowth+effectiveStat('def')*4+equipmentBonuses().hp;}
 function maxSp(){return startFor(state.character,state.startingType).sp+effectiveStat('int')*20+equipmentBonuses().sp;}
 function maxMp(){return startFor(state.character,state.startingType).mp+effectiveStat('int')*10+equipmentBonuses().mp;}
