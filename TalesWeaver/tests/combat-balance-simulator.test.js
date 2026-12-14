@@ -473,13 +473,12 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     hpCurveResults.push({model:hpGrowthModel,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
     }
    }
-   }
   }
  }
  for(const model of ['A','B','C']){
   const group=hpCurveResults.filter(r=>r.model===model);
   const attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0),kills=group.reduce((sum,r)=>sum+r.kills,0);
-  console.log('HP GROWTH MODEL SUMMARY: '+JSON.stringify({model,groups:group.length,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+  console.log('HP GROWTH MODEL SUMMARY: '+JSON.stringify({model,groups:group.length,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
   console.log('HP GROWTH MODEL BY LEVEL '+model+': '+JSON.stringify(enduranceLevels.map(level=>{const g=group.filter(r=>r.level===level);const a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0)};})));
  }
  console.log('HP GROWTH CURVE VALUES: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>{const n=level-1;const b=10*Math.min(n,39)+11*Math.max(0,Math.min(n-39,60))+12*Math.max(0,Math.min(n-99,60))+13*Math.max(0,n-159);const c=n<=39?n*10:390+1900*Math.pow(Math.max(0,Math.min(1,(n-39)/160)),1.35);return{level,A:n*10,B:Math.round(b),C:Math.round(c)};})));
@@ -505,7 +504,6 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     }
     defenseGrowthResults.push({model:defenseGrowthModel,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,magicDamage,bossDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
     }
-   }
    }
   }
  }
@@ -557,7 +555,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  assert.equal(continuousResults.length,classes.length*2*enduranceLevels.length,'continuous test must cover all 16 locked class/specialization Builds at all ten levels');
  assert.equal(new Set(continuousResults.map(r=>r.classId+'|'+r.branch+'|'+r.level)).size,continuousResults.length,'each continuous endurance group must represent one unique locked Build and level');
  assert.ok(continuousResults.every(r=>r.branch==='a'||r.branch==='b'),'continuous endurance runs must never switch mutually exclusive specializations');
- assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
+ assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each locked class/build/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
 
  // Phase 7: report and validate all 16 class/specialization Builds independently.
