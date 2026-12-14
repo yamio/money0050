@@ -76,11 +76,15 @@ assert.ok(chainProbeNode&&chainTrigger&&chainTrigger.skillId,'simulator Build mu
 assert.ok(classSkillSystem.selectChain(chainProbe,chainTrigger.skillId,{},0),'simulator Build must make its chain skill selectable after the prerequisite');
 function gearFor(level,gearSet,random,stats){
  const statKey=['stab','hack','int','def','agi','dex','mr'].map(k=>Math.floor(num(stats[k]))).join(',');
- const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade+'|'+statKey;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
- const gearRandom=seeded(level*100000+gearSet.upgrade*100+gearSet.quality.length),totals={},equippedAffixes=[];
- const quality=qualities.find(q=>q.quality_id===gearSet.quality);
+ const cacheKey=level+'|'+JSON.stringify(gearSet)+'|'+statKey;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
+ const gearSeed=Array.from(JSON.stringify(gearSet)).reduce((sum,ch)=>Math.imul(sum^ch.charCodeAt(0),16777619),2166136261)>>>0;
+ const gearRandom=seeded(level*100000+gearSeed),totals={},equippedAffixes=[];
  const slots=['weapon','head','body','hands','feet','accessory'];
  for(const slot of slots){
+  if(Array.isArray(gearSet.equippedSlots)&&!gearSet.equippedSlots.includes(slot))continue;
+  const slotQuality=gearSet.qualityBySlot?.[slot]||gearSet.quality;
+  const slotUpgrade=gearSet.upgradeBySlot?.[slot]??gearSet.upgrade;
+  const quality=qualities.find(q=>q.quality_id===slotQuality);if(!quality)continue;
   const candidates=equipmentRows.filter(r=>r.slot===slot&&num(r.required_level)<=level&&['stab','hack','int','def','agi','dex','mr'].every(k=>num(r['required_'+k])<=num(stats[k]))).sort((a,b)=>num(b.required_level)-num(a.required_level));
   const definition=candidates[0];if(!definition)continue;
   const slotPools={primary:equipmentPools.filter(p=>p.slot===slot&&p.pool_type==='primary'),general:equipmentPools.filter(p=>p.slot===slot&&p.pool_type==='general')};
@@ -99,7 +103,7 @@ function gearFor(level,gearSet,random,stats){
    const choices=general.filter(a=>!selected.includes(a.affix_id)&&!groups.has(a.stack_group||a.stat));
    if(choices.length)selected.push(choices[Math.floor(gearRandom()*choices.length)].affix_id);
   }
-  const instance=equipmentSystem.createInstance(definition,{quality:gearSet.quality,upgradeLevel:gearSet.upgrade,affixes:selected,durability:100});
+  const instance=equipmentSystem.createInstance(definition,{quality:slotQuality,upgradeLevel:slotUpgrade,affixes:selected,durability:100});
   const itemStats=equipmentSystem.calculateStats(definition,instance);
   Object.entries(itemStats).forEach(([k,v])=>totals[k]=(totals[k]||0)+num(v));
   selected.forEach(id=>{const affix=equipmentAffixes.find(a=>a.affix_id===id);if(affix&&affix.effect_type==='proc')equippedAffixes.push(affix);});
