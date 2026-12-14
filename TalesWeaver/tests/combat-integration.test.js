@@ -113,7 +113,7 @@ try{
  assert.equal(enemyHp,chargeStartHp,'charging must not deal damage during the preparation action');
  assert.equal(state.classChargeMultiplier,1.5,'charge effect must store its configured next-attack multiplier');
  nextSkill={id:'test_charged_strike',type:'active',name:'蓄力斬',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
- nextChain=null;sp=100;const unchargedDamage=actionDamage();
+ nextChain=null;sp=100;state.classChargeMultiplier=1;const unchargedDamage=actionDamage();
  state.classChargeMultiplier=1.5;enemyHp=10000;sp=100;const chargedDamage=actionDamage();
  assert.ok(chargedDamage>unchargedDamage,'the next damaging skill must consume and apply the stored charge multiplier');
  assert.equal(state.classChargeMultiplier,1,'charge must be consumed exactly once');
