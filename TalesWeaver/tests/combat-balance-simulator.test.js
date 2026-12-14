@@ -244,9 +244,10 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   const hpAtTurnStart=playerHp,hpPotionsAtTurnStart=hpPotions;
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   if(enemyHp<=0){killed=true;break;}
+  let usedSkillId=null,usedChainId=null;
   if(status('freeze')<=0){
    const silence=status('silence')>0;
-   let skill=(silence||disableSkills)?null:classSkillSystem.select(progress,cooldowns,turn),usedSkillId=null,usedChainId=null;
+   let skill=(silence||disableSkills)?null:classSkillSystem.select(progress,cooldowns,turn);
    if(skill)usedSkillId=skill.id;
    // Cooldowns are maintained separately for each simulated Build.
    if(skill&&((skill.resourceType==='SP'?sp:mp)<skill.resourceCost))skill=null;
