@@ -40,13 +40,17 @@ combat=TalesWeaverCombatSystem.create({
  recordCombatMetric:()=>{},applyPlayerStatus:()=>{},triggerEquipmentAffixes:()=>({}),getCurrentSp:()=>0,getCurrentMp:()=>0,
  getCurrentFoe:()=>foe,getCurrentHp:()=>currentHp,getEnemyHp:()=>enemyHp
 });
+targetStatuses.apply(foe,[{type:'bleed_dot',duration:2,magnitude:.1}],1000);
+combat.advanceMonsterStatusEffects(1000);
+assert.equal(enemyHp,75,'combat clock must apply monster DOT damage from elapsed milliseconds');
+assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'status time advances independently of action resolution');
 combat.performSelectedSkill(false);
 assert.equal(retaliationCalls,1,'the enemy response should be evaluated once');
 assert.equal(bonusCalls,1,'the bonus-attack phase should be reached but suppressed by stun');
 assert.equal(strikeCalls,1,'the player should still perform their own attack');
 assert.equal(currentHp,100,'a stunned monster must not damage the player');
-assert.equal(targetStatuses.getActive(foe).length,1,'stun duration is independent of bonus attack count');
-assert.equal(targetStatuses.getActive(foe)[0].remainingMs,2000,'action resolution must not consume duration');
+assert.equal(targetStatuses.getActive(foe).length,2,'active stun and DOT remain on the same target');
+assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'action resolution must not consume duration');
 
 const root=path.resolve(__dirname,'..');
 const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
