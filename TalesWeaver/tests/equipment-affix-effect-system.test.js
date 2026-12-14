@@ -47,4 +47,10 @@ assert.equal(targetStatus.resolveAction(foe).damageMultiplier,1,'fear expires af
 const fourth=targetStatus.advanceTime(foe,2500,1000);
 assert.equal(fourth.damage,30);
 assert.equal(targetStatus.getActive(foe).length,0,'all statuses expire at their millisecond deadlines');
+targetStatus.apply(foe,[{type:'poison_dot',durationMs:4000,magnitude:.1},{type:'stun',durationMs:2500,magnitude:.1}]);
+assert.equal(targetStatus.remove(foe,'poison_dot'),true,'monster status adapter must remove a requested status');
+assert.equal(targetStatus.getActive(foe).some(effect=>effect.type==='poison_dot'),false);
+assert.equal(targetStatus.getActive(foe).some(effect=>effect.type==='stun'),true,'removing one status must preserve other active effects');
+assert.equal(targetStatus.remove(foe,'poison_dot'),false,'removing a missing status must return false');
+
 console.log('Equipment affix effect system tests passed.');
