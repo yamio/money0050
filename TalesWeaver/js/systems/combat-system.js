@@ -4,6 +4,7 @@ state,skillsById,getClassSkill,getClassSkillChain,recordClassSkillUse,recordClas
 function setEnemyHp(value){const before=Math.max(0,Number(getEnemyHp())||0),next=Number(value)||0;setEnemyHpRaw(value);if(next<before)recordCombatMetric('damageDealt',Math.min(before,before-Math.max(0,next)));}
 function setCurrentHp(value){const before=Math.max(0,Number(getCurrentHp())||0),next=Number(value)||0;setCurrentHpRaw(value);if(next<before)recordCombatMetric('damageTaken',Math.min(before,before-Math.max(0,next)));else if(next>before)recordCombatMetric('healing',Math.min(Math.max(0,maxHp()-before),next-before));}
 let enemyActionStunned=false;
+ let scoutTrap=null;
  let actionEnemyBattleStatus=null;
  let actionPlayerBattleStatus=null;
 function resolveMonsterStatusDamage(target,damage){
