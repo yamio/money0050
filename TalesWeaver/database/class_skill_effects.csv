@@ -13,11 +13,6 @@ eff_cs_bz_a_03,cs_bz_a_03,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,嗜血
 eff_cs_bz_a_04,cs_bz_a_04,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,狂戰續航：依造成傷害比例恢復生命。
 eff_cs_bz_a_07,cs_bz_a_07,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,狂怒延燒：依造成傷害比例恢復生命。
 eff_cs_bz_ult_a,cs_bz_ult_a,after_damage,lifesteal,self,0.32,0,0,0,0,0,1,1,,血色終焉：依造成傷害比例恢復生命。
-eff_cs_bz_b_01,cs_bz_b_01,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,魔刃灌注：依造成傷害比例恢復生命。
-eff_cs_bz_b_03,cs_bz_b_03,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,侵蝕斬：依造成傷害比例恢復生命。
-eff_cs_bz_b_04,cs_bz_b_04,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,吞噬能量：依造成傷害比例恢復生命。
-eff_cs_bz_b_07,cs_bz_b_07,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,魔刃擴散：依造成傷害比例恢復生命。
-eff_cs_bz_ult_b,cs_bz_ult_b,after_damage,lifesteal,self,0.32,0,0,0,0,0,1,1,,深淵魔劍：依造成傷害比例恢復生命。
 eff_cs_du_core_03,cs_du_core_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,試探攻擊：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_du_core_06,cs_du_core_06,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,破綻辨識：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_du_a_01,cs_du_a_01,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,穿心刺：目標生命低於或等於 30% 時提高技能傷害。
@@ -78,3 +73,9 @@ eff_cs_gd_b_07_counter,cs_gd_b_07,on_cast,counter_damage,self,1.25,0,0,1,0,0,1,1
 eff_cs_gd_b_07_reflect,cs_gd_b_07,on_cast,reflect_damage,self,0.25,0,0,1,0,0,1,1,,守勢轉攻：下一次受到攻擊後反射實際承受傷害的 25%。
 eff_cs_gd_ult_b_counter,cs_gd_ult_b,on_cast,counter_damage,self,1.8,0,0,1,0,0,1,1,,王者反擊：下一次承受攻擊且存活後，以自身攻擊力 1.80 倍反擊。
 eff_cs_gd_ult_b_reflect,cs_gd_ult_b,on_cast,reflect_damage,self,0.4,0,0,1,0,0,1,1,,王者反擊：下一次受到攻擊後反射實際承受傷害的 40%。
+eff_cs_bz_b_01,cs_bz_b_01,on_cast,charge_next_attack,self,0.1,0.025,0,0,0,0,1,1,,魔刃灌注：本次技能傷害提高 10%，每階再提高 2.5 個百分點。
+eff_cs_bz_b_03,cs_bz_b_03,on_cast,charge_next_attack,self,0.15,0.025,0,0,0,0,1,1,,侵蝕斬：本次追擊傷害提高 15%，每階再提高 2.5 個百分點。
+eff_cs_bz_b_04_charge,cs_bz_b_04,on_cast,charge_next_attack,self,0.1,0.025,0,0,0,0,1,1,,吞噬能量：本次技能傷害提高 10%，每階再提高 2.5 個百分點。
+eff_cs_bz_b_04_sp,cs_bz_b_04,on_cast,restore_resource,self,5,1,0,0,0,0,1,1,resource:sp,吞噬能量：恢復 5 SP，每階額外恢復 1 SP。
+eff_cs_bz_b_07,cs_bz_b_07,on_cast,charge_next_attack,self,0.2,0.025,0,0,0,0,1,1,,魔刃擴散：本次技能傷害提高 20%，每階再提高 2.5 個百分點。
+eff_cs_bz_ult_b,cs_bz_ult_b,on_cast,charge_next_attack,self,0.35,0,0,0,0,0,1,1,,深淵魔劍：本次終極技能傷害提高 35%。
