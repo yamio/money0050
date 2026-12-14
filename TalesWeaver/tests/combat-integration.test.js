@@ -27,7 +27,7 @@ const CombatRules={playerAccuracy:()=>1,enemyAccuracy:()=>1,enemyCriticalChance:
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
- getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap')?nextChain:null,
+ getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},skillEffectSystem:effectSystem,getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap')?nextChain:null,
  recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
  effectiveStat,equipmentBonuses:bonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
  monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
@@ -51,6 +51,18 @@ try{
  state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_01');
  const classPassiveDamage=actionDamage();
  assert.ok(classPassiveDamage>baseline,'invested class passive must increase real combat damage through CharacterSystem.attackPower');
+let passiveNode=tree.investNode(state.skillProgressByCharacter.boris,'swordsman','sw_core_02');
+assert.equal(passiveNode.ok,true,'multi-hit passive node must be investable after its prerequisite');
+state.skillProgressByCharacter.boris=passiveNode.progress;
+state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_02');
+nextSkill={id:'test_passive_combo',type:'active',name:'被動連段測試',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:3,effectType:'damage',effects:[]};
+enemyHp=10000;sp=100;const passiveComboDamage=actionDamage();
+state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills=
+ state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.filter(id=>id!=='sw_core_02');
+enemyHp=10000;sp=100;const noPassiveComboDamage=actionDamage();
+assert.ok(passiveComboDamage>noPassiveComboDamage,'multi-hit passive must increase real combat damage through the combat runtime');
+state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_02');
+
  state.skillProgressByCharacter.boris.characterTalentProgress.points=9;state.skillProgressByCharacter.boris.characterTalentProgress.earnedPoints=9;
  let talentProgress=state.skillProgressByCharacter.boris;
  for(const talentId of ['boris_talent_a_01','boris_talent_a_02','boris_talent_a_03']){
