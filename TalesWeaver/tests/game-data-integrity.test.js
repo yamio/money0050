@@ -441,7 +441,7 @@ assert.deepEqual(progression.map(r => Number(r.level)), Array.from({length:200},
 console.log('Game data integrity checks passed: ' + [monsters,maps,items,equipment,recipes,quests,achievements,affixes,effects,rules,compatibility,progression,npcs,stock].map(x=>x.length).join('/') + ' rows.');
 
 assert.ok(mainSource.includes('TalesWeaverEquipmentAffixEffectSystem.create'),'main must initialize equipment affix runtime');
-assert.ok(htmlSource.includes('equipment-affix-effect-system.js?v=20261213-46'),'HTML must load equipment affix runtime');
+assert.ok(htmlSource.includes('equipment-affix-effect-system.js?v=20261214-1'),'HTML must load equipment affix runtime');
 assert.ok(combatSource.includes("triggerEquipmentAffixes('on_hit'"),'combat must execute offensive equipment affixes');
 assert.ok(combatSource.includes("triggerEquipmentAffixes('on_damage_taken'"),'combat must execute defensive equipment affixes');
 assert.ok(combatSource.includes("triggerEquipmentAffixes('on_lethal'"),'combat must execute lethal protection affixes');
