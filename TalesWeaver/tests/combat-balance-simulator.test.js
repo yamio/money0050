@@ -494,7 +494,37 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
 
- assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
+ // Phase 7: report and validate all 16 class/specialization Builds independently.
+const buildMatrix=[];
+for(const cls of classes)for(const branch of ['a','b']){
+ const group=results.filter(r=>r.classId===cls.class_id&&r.branch===branch);
+ const expectedPerBuild=TARGET_LEVELS.length*GEAR_SETS.length*2;
+ assert.equal(group.length,expectedPerBuild,cls.class_id+' '+branch.toUpperCase()+' Build must cover every level, gear tier and target type');
+ for(const level of TARGET_LEVELS){
+  const levelGroup=group.filter(r=>r.level===level);
+  assert.equal(levelGroup.length,GEAR_SETS.length*2,cls.class_id+' '+branch.toUpperCase()+' Build must cover both target types at Lv.'+level);
+  assert.equal(levelGroup.filter(r=>r.targetType==='普通').length,GEAR_SETS.length,'normal-monster coverage missing for '+cls.class_id+' '+branch+' Lv.'+level);
+  assert.equal(levelGroup.filter(r=>r.targetType==='BOSS').length,GEAR_SETS.length,'Boss coverage missing for '+cls.class_id+' '+branch+' Lv.'+level);
+ }
+ const summaries=['普通','BOSS'].flatMap(targetType=>GEAR_SETS.map(gear=>{
+  const scenarios=group.filter(r=>r.targetType===targetType&&r.gearQuality===gear.quality);
+  return{targetType,gear:gear.quality,n:scenarios.length,medianTtkSec:Number((medianOf(scenarios.map(r=>r.estimatedTtkMs))/1000).toFixed(1)),exactKills:scenarios.filter(r=>r.ttkMs!==null).length,survivalFailures:scenarios.filter(r=>r.survivalDied).length};
+ }));
+ buildMatrix.push({classId:cls.class_id,branch,scenarios:group.length,summaries});
+}
+// Compare A/B specialization medians side by side; report differences without assuming equal TTK is desirable.
+const specializationComparisons=[];
+for(const cls of classes)for(const targetType of ['普通','BOSS'])for(const gear of GEAR_SETS){
+ const a=results.filter(r=>r.classId===cls.class_id&&r.branch==='a'&&r.targetType===targetType&&r.gearQuality===gear.quality);
+ const b=results.filter(r=>r.classId===cls.class_id&&r.branch==='b'&&r.targetType===targetType&&r.gearQuality===gear.quality);
+ const medianA=medianOf(a.map(r=>r.estimatedTtkMs)),medianB=medianOf(b.map(r=>r.estimatedTtkMs));
+ specializationComparisons.push({classId:cls.class_id,targetType,gear:gear.quality,medianASec:Number((medianA/1000).toFixed(1)),medianBSec:Number((medianB/1000).toFixed(1)),bToARatio:Number((medianB/Math.max(1,medianA)).toFixed(3))});
+}
+console.log('PHASE 7 A/B SPECIALIZATION COMPARISON: '+JSON.stringify(specializationComparisons));
+assert.equal(buildMatrix.length,16,'Phase 7 must validate exactly 16 class/specialization Builds');
+assert.ok(buildMatrix.every(build=>build.summaries.length===6&&build.summaries.every(s=>s.n===TARGET_LEVELS.length)),'each Build must report normal/Boss TTK across all three gear tiers');
+console.log('PHASE 7 BUILD MATRIX (16 Builds): '+JSON.stringify(buildMatrix));
+assert.equal(results.length,classes.length*TARGET_LEVELS.length*GEAR_SETS.length*2*2,'all eight classes, sample levels, gear tiers, branches and target types must be simulated');
 assert.ok(completed.length===results.length,'all benchmark encounters must produce a finite TTK estimate');
 assert.ok(exactKills>=Math.floor(results.length*.9),'at least 90% of encounters must be defeated within the simulation turn cap');
 assert.ok(deaths.length<=Math.floor(results.length*.1),'prepared characters with stocked auto-potions must have no more than 10% survival failures');
