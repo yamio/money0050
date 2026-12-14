@@ -78,7 +78,7 @@ cs_el_a_03,elementalist,el_a_03,雷擊術,chain,MP,35,1.36,0.14,4,1,2,damage,0,1
 cs_el_a_04,elementalist,el_a_04,元素過載,active,MP,26,1.6,0.14,4,1,3,damage,0,12,專精分支：元素過載。實際數值效果待效果模組完成後定義。
 cs_el_a_07,elementalist,el_a_07,雷鳴共振,active,MP,26,1.6,0.14,4,1,3,damage,0,15,專精分支：雷鳴共振。實際數值效果待效果模組完成後定義。
 cs_el_ult_a,elementalist,el_ult_a,元素風暴,ultimate,MP,62,2.4,0,4,4,7,damage,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
-cs_el_b_01,elementalist,el_b_01,冰霜術,active,MP,26,1.7,0.14,4,1,3,guard_strike,0.15,17,專精分支：冰霜術。實際數值效果待效果模組完成後定義。
+cs_el_b_01,elementalist,el_b_01,冰霜術,active,MP,26,1.7,0.14,4,1,3,freeze_strike,0.25,17,冰霜術：造成魔法傷害，命中後有 25% 機率使目標暈眩 2.5 秒，取消其下一次行動。
 cs_el_b_03,elementalist,el_b_03,奧術飛彈,chain,MP,35,1.445,0.14,4,1,2,guard_strike,0.15,19,專精分支：奧術飛彈。前置技能成功命中後自動觸發連鎖效果。
 cs_el_b_04,elementalist,el_b_04,魔力護盾,active,MP,26,1.7,0.14,4,1,3,shield_strike,0.15,20,獲得最大 HP 15% 的護盾；最多吸收 2 次敵方攻擊的傷害，護盾耗盡或期限結束即消失。
 cs_el_b_07,elementalist,el_b_07,奧術折射,active,MP,26,1.7,0.14,4,1,3,guard_strike,0.15,23,專精分支：奧術折射。實際數值效果待效果模組完成後定義。
