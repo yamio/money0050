@@ -17,7 +17,7 @@ function create(sharedEngine){
   let damage=0;
   const result=engine.advanceTime(key,ms,(effect,elapsed)=>{
    if(!DOT_TYPES.has(effect.type))return;
-   const damagePerSecond=Math.max(1,Number(maxHp)||1)*Math.min(.04,effect.magnitude*.25)*Math.max(0,Number(effect.tickDamageScale)||1);
+   const damagePerSecond=Math.max(1,Number(maxHp)||1)*Math.min(.04,effect.magnitude*.25)*(Number.isFinite(Number(effect.tickDamageScale))?Math.max(0,Number(effect.tickDamageScale)):1);
    const accumulated=(Number(effect.damageCarry)||0)+damagePerSecond*elapsed/1000;
    const dealt=Math.floor(accumulated);
    effect.damageCarry=accumulated-dealt;
