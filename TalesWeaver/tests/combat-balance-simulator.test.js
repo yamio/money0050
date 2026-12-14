@@ -502,7 +502,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  const freePointResults=[];
  const freePointLevels=[160,180,200];
  const freePointGearProfiles=[
-  {id:'partial_mixed_5slots',gearSet:{equippedSlots:['weapon','head','body','hands','feet'],qualityBySlot:{weapon:'rare',head:'common',body:'uncommon',hands:'common',feet:'uncommon'},upgradeBySlot:{weapon:5,head:0,body:3,hands:0,feet:3}}},
+  {id:'partial_mixed_4slots',gearSet:{equippedSlots:['weapon','body','feet','accessory'],qualityBySlot:{weapon:'rare',body:'uncommon',feet:'common',accessory:'common'},upgradeBySlot:{weapon:5,body:3,feet:0,accessory:0}}},
   {id:'full_epic15',gearSet:{quality:'epic',upgrade:15}}
  ];
  for(const gearProfile of freePointGearProfiles){
