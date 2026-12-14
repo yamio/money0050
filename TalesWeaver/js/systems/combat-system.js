@@ -34,7 +34,7 @@ function advanceMonsterStatusEffects(ms){
 function enemyRetaliatesAction(target) {
         // 控制與削弱效果在魔物行動時查詢；持續時間由共用戰鬥時鐘推進。
         let affixStatusDamageMultiplier=1;
-        if(equipmentAffixTargetStatusSystem){const status=equipmentAffixTargetStatusSystem.resolveAction(target);affixStatusDamageMultiplier=status.damageMultiplier;if(status.skipTurn){enemyActionStunned=true;if(!getSuppressLog())pushLog(target.name+' 受到暈眩，無法行動。');return;}}
+        if(equipmentAffixTargetStatusSystem){const status=equipmentAffixTargetStatusSystem.resolveAction(target);affixStatusDamageMultiplier=status.damageMultiplier;if(status.skipTurn){enemyActionStunned=true;if(!getSuppressLog())pushLog(target.name+' 受到暈眩，無法行動。');return;}if(target.isBoss&&status.silenced&&(target.attackType==='magic'||target.nextAttackType==='magic')){enemyActionStunned=true;if(!getSuppressLog())pushLog(target.name+' 受到沉默影響，無法施放魔法攻擊。');return;}}
         let incoming;
         let critical = false;
         if (target.isBoss) {
