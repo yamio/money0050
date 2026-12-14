@@ -795,7 +795,7 @@
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, recordCombatMetric,
         monsterAffixEffect, triggerMonsterThresholdEffects, applyMonsterDefenses, foeMaxHp,
         tryMonsterSplit, currentMonsterRewardGold, defeatEnemy, handlePlayerDefeat,
-        defense, magicDefense, maxHp, monsterFlagValue, applyPlayerStatus, removePlayerStatus, safeInt,
+        defense, magicDefense, maxHp, maxSp, maxMp, monsterFlagValue, applyPlayerStatus, removePlayerStatus, safeInt,
         runEnemyRetaliate: target => combatSystem.enemyRetaliates(target),
         getPlayerDefeatedThisAction: () => playerDefeatedThisAction,
         setPlayerDefeatedThisAction: value => { playerDefeatedThisAction = value; },
