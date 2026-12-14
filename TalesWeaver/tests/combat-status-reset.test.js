@@ -14,12 +14,12 @@ assert.equal(statuses.getActive(first).length,2);
 statuses.clear(first);
 assert.deepEqual(statuses.getActive(first),[],'changing targets must clear the previous monster status list');
 statuses.apply(second,[{type:'stun',duration:1,magnitude:0}]);
-assert.equal(statuses.tick(second,1000).skipTurn,true,'stun must suppress the target action');
+assert.equal(statuses.resolveAction(second).skipTurn,true,'stun must suppress the target action');
 
 let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0;
 const foe={id:'stunned_foe',name:'暈眩測試魔物',isBoss:false,stats:{atk:1,def:0,agi:0},specialAbilities:{}};
 const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
-targetStatuses.apply(foe,[{type:'stun',duration:2,magnitude:0}]);
+targetStatuses.apply(foe,[{type:'stun',duration:2,magnitude:0}],1000);
 let combat;
 combat=TalesWeaverCombatSystem.create({
  state:{classGuardTurns:0,classGuardRate:0},getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},
@@ -45,7 +45,8 @@ assert.equal(retaliationCalls,1,'the enemy response should be evaluated once');
 assert.equal(bonusCalls,1,'the bonus-attack phase should be reached but suppressed by stun');
 assert.equal(strikeCalls,1,'the player should still perform their own attack');
 assert.equal(currentHp,100,'a stunned monster must not damage the player');
-assert.equal(targetStatuses.getActive(foe).length,1,'stun duration should tick once for the whole response, not once per bonus hit');
+assert.equal(targetStatuses.getActive(foe).length,1,'stun duration is independent of bonus attack count');
+assert.equal(targetStatuses.getActive(foe)[0].remainingMs,2000,'action resolution must not consume duration');
 
 const root=path.resolve(__dirname,'..');
 const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
