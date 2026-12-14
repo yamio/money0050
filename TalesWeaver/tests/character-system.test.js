@@ -40,6 +40,6 @@ character.applyPlayerStatus('slow',5000,.2);
 character.applyPlayerStatus('poison',1000,.1);
 character.advancePlayerStatusEffects(1000);
 assert.equal(defeats,1,'lethal poison must invoke the player defeat handler');
-assert.deepEqual(state.playerStatusEffects,[],'player defeat must clear all remaining statuses');
+assert.equal(state.playerStatusEffects.length,0,'player defeat must clear all remaining statuses');
 assert.equal(character.playerStatusMagnitude('slow'),0,'control statuses must not survive player defeat');
 console.log('Character stat, status, resource regeneration and attack interval tests passed.');
