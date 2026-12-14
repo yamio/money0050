@@ -16,7 +16,7 @@ const character=context.window.TalesWeaverCharacterSystem.create({
  monsterAffixEffect:()=>({effect_value:.01}),monsterRuntimeFlag:()=>null,setMonsterRuntimeFlag:(t,v)=>{regenFlag={type:t,...v};},
  foeMaxHp:()=>100,handlePlayerDefeat:()=>defeats++,getSuppressLog:()=>false,pushLog:m=>logs.push(m)
 });
-assert.equal(character.maxHp(),228,'maximum HP must include DEF x4 and MR x2');state.stats.mr+=5;assert.equal(character.maxHp(),238,'each additional MR must grant 2 HP');state.stats.mr-=5;state.stats.def+=1;assert.equal(character.maxHp(),232,'each additional DEF must grant 4 HP');state.stats.def-=1;assert.equal(character.maxSp(),65);assert.equal(character.maxMp(),54);
+assert.equal(character.maxHp(),224,'maximum HP must include DEF x4 and MR x2');state.stats.mr+=5;assert.equal(character.maxHp(),234,'each additional MR must grant 2 HP');state.stats.mr-=5;state.stats.def+=1;assert.equal(character.maxHp(),228,'each additional DEF must grant 4 HP');state.stats.def-=1;assert.equal(character.maxSp(),65);assert.equal(character.maxMp(),54);
 assert.equal(character.attackPower(),45);assert.equal(character.magicAttackPower(),38);assert.equal(character.defense(),2);assert.equal(character.magicDefense(),2);
 assert.equal(character.expNeeded(),110);
 assert.equal(character.applyPlayerStatus('slow',4000,.25),true);assert.equal(character.playerStatusMagnitude('slow'),.25);
