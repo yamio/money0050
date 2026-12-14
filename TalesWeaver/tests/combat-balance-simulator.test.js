@@ -109,10 +109,10 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='B',defenseGrowthModel='B',hpStatBonusMultiplier=1,trace=null,monsterAffixIdsOverride=null,targetHpOverride=null}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='B',defenseGrowthModel='B',hpStatBonusMultiplier=1,attributePointsPerLevel=TalesWeaverProgression.ATTRIBUTE_POINTS_PER_LEVEL,trace=null,monsterAffixIdsOverride=null,targetHpOverride=null}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
- const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
+ const allocation=allocationFor(classId,allocationMode),points=attributePointsPerLevel*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
  Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const gear=gearFor(level,gearSet,random,stats);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
@@ -493,6 +493,46 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  }
  assert.equal(defMrHpBonusResults.length,2*classes.length*2*defMrHpBonusLevels.length,'DEF/MR HP bonus comparison must cover both coefficients across all classes, locked specializations and high levels');
  assert.ok(defMrHpBonusResults.every(r=>r.deaths+r.kills<=r.attempts&&r.hpPotionsUsed<=50),'DEF/MR HP bonus comparison must conserve encounters and potion inventory');
+ // Free attribute points comparison: current 3 per level versus proposed 5 per level.
+ // Keep DEF/MR HP conversion at the current 4/2 coefficients; paired scenarios share seeds and targets.
+ const freePointResults=[];
+ const freePointLevels=[160,180,200];
+ for(const config of [{id:'current_3',pointsPerLevel:3},{id:'proposed_5',pointsPerLevel:5}]){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci],character=characters[ci%characters.length];
+   for(const branch of ['a','b']){
+    for(const level of freePointLevels){
+     const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+     assert.ok(map,'free attribute point comparison requires a map for Lv.'+level);
+     const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+     assert.ok(normalPool.length,'free attribute point comparison requires normal monsters at Lv.'+level);
+     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0;
+     for(let attempt=0;attempt<100;attempt++){
+      const target=normalPool[(attempt+ci+level)%normalPool.length];
+      const result=simulate({
+       classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
+       seed:202612180000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
+       initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,
+       allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:1,attributePointsPerLevel:config.pointsPerLevel
+      });
+      attempts++;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+      totalMaxHp+=result.maxHp;totalDamage+=result.damageDone;totalPhysicalDamage+=result.receivedPhysicalDamage;totalMagicDamage+=result.receivedMagicDamage;
+      if(result.died){deaths++;hp=result.maxHp;}
+      else if(result.killed){kills++;hp=result.finalHp;}
+      else{stalled=true;hp=result.finalHp;break;}
+     }
+     freePointResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled});
+    }
+   }
+  }
+ }
+ for(const config of [{id:'current_3'},{id:'proposed_5'}]){
+  const group=freePointResults.filter(r=>r.model===config.id),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
+  console.log('FREE ATTRIBUTE POINTS COMPARISON SUMMARY: '+JSON.stringify({model:config.id,pointsPerLevel:config.id==='current_3'?3:5,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((group.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((group.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
+  console.log('FREE ATTRIBUTE POINTS BY LEVEL '+config.id+': '+JSON.stringify(freePointLevels.map(level=>{const g=group.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((g.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,a)).toFixed(1)),meanDamageDone:Number((g.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,a)).toFixed(1))};})));
+ }
+ assert.equal(freePointResults.length,2*classes.length*2*freePointLevels.length,'free attribute point comparison must cover both point rates across all classes, locked specializations and high levels');
+ assert.ok(freePointResults.every(r=>r.deaths+r.kills<=r.attempts&&r.hpPotionsUsed<=50),'free attribute point comparison must conserve encounters and potion inventory');
  // HP growth curve comparison: B=current segmented growth; A=legacy linear counterfactual; C=smooth power counterfactual.
  // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
  const hpCurveResults=[];
