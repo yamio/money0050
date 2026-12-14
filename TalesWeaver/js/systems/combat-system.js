@@ -190,6 +190,37 @@ function strikeAction(multiplier,isMagic,intScaling=4){const foe=getCurrentFoe()
 function simulate(ms,options={}){if(!Number.isFinite(ms)||ms<=0)return 0;if(options.offline===true&&isOfflineBoss()){offlineBossTick(ms);setAttackRemainder(0);return 0;}if(!isAutoBattle()){advanceResources(ms);return 0;}let remaining=ms;const untilNext=Math.max(0,attackInterval()-getAttackRemainder());if(remaining<untilNext){advanceResources(remaining);setAttackRemainder(getAttackRemainder()+remaining);return 0;}advanceResources(untilNext);remaining-=untilNext;let completed=0,actionDuration=untilNext;const wasSuppressing=getSuppressLog();let finalEnemyBattleStatus=null,finalPlayerBattleStatus=null;try{while(true){setSuppressLog(wasSuppressing||completed>=3);actionEnemyBattleStatus=null;actionPlayerBattleStatus=null;recordCombatTime(actionDuration);performAction();finalEnemyBattleStatus=actionEnemyBattleStatus;finalPlayerBattleStatus=actionPlayerBattleStatus;completed++;const next=attackInterval();if(remaining<next)break;advanceResources(next);remaining-=next;actionDuration=next;}}finally{setSuppressLog(wasSuppressing);}if(finalEnemyBattleStatus)setBattleStatus(finalEnemyBattleStatus);else if(finalPlayerBattleStatus)setBattleStatus(finalPlayerBattleStatus);advanceResources(remaining);setAttackRemainder(remaining);if(completed>3)log('冒險持續進行中……這段時間執行了 '+completed+' 次戰鬥行動。');return completed;}
 function enemyBonusAttacks(target){if(enemyActionStunned||!target||target.isBoss||getPlayerDefeatedThisAction()||!getCurrentMonsterInstance()||getCurrentMonsterInstance().monsterId!==target.id)return;const hasteWindow=monsterRuntimeFlag('haste_window');const hasteBonus=hasteWindow&&Number(hasteWindow.remaining)>0?Math.min(.75,monsterEffectValue(target,'proc_haste_window')):0;const speedBonus=Math.max(0,Math.min(2,(Number(effectiveFoeStats(target).attackSpeedPct)||0)+hasteBonus));if(speedBonus<=0||getCurrentHp()<=0||getEnemyHp()<=0)return;const savedCarry=monsterRuntimeFlag('attack_speed_carry');let carry=Math.max(0,Math.min(2.99,Number(savedCarry&&savedCarry.value)||0))+speedBonus;let extraAttacks=0;while(carry>=1&&extraAttacks<2&&getCurrentHp()>0&&getEnemyHp()>0&&getCurrentFoe()===target){carry-=1;runEnemyRetaliate(target);extraAttacks++;if(enemyActionStunned)break;}setMonsterRuntimeFlag('attack_speed_carry',{value:carry});if(hasteWindow&&Number(hasteWindow.remaining)>0){hasteWindow.remaining--;if(hasteWindow.remaining<=0)hasteWindow.active=false;}}
 function performEnemyResponse(target){if(getPlayerDefeatedThisAction()||!target||getCurrentFoe()!==target||getEnemyHp()<=0)return;beforeRetaliation(target);if(!getPlayerDefeatedThisAction()&&getCurrentFoe()===target&&getEnemyHp()>0){runEnemyRetaliate(target);runEnemyBonusAttacks(target);}}
+function applySkillPreHitEffect(skill,showHealingLog){
+ if(skill.effectType==='guard_strike'){state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,1);state.classGuardRate=Math.max(Number(state.classGuardRate)||0,skill.effectValue);}
+ if(skill.effectType==='heal_strike'){
+  const healed=Math.max(1,Math.floor(maxHp()*skill.effectValue));
+  setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
+  if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+ }
+}
+function resolveSkillMultiplier(skill,target){
+ let multiplier=Number(skill.effectivePower)||Number(skill.powerMultiplier)||1;
+ if(skill.effectType==='execute'&&getEnemyHp()<=foeMaxHp(target)*.3)multiplier*=1+Math.min(.75,skill.effectValue);
+ return multiplier;
+}
+function executeSkillHits(skill,multiplier,isMagic,lockedTarget){
+ const hitCount=Math.max(1,Math.min(10,Number(skill.hitCount)||1));
+ let totalDamage=0;
+ for(let i=0;i<hitCount;i++){
+  if(getCurrentFoe()!==lockedTarget||getEnemyHp()<=0)break;
+  const before=getEnemyHp();
+  const result=strike(multiplier/hitCount,isMagic,skill.intScaling);
+  totalDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
+ }
+ return{hitCount,totalDamage};
+}
+function applySkillDrain(skill,totalDamage,showHealingLog){
+ if(skill.effectType!=='drain_strike'||totalDamage<=0)return 0;
+ const healed=Math.max(1,Math.floor(totalDamage*skill.effectValue));
+ setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
+ if(showHealingLog&&!getSuppressLog())pushLog('吸取生命，恢復 '+healed+' HP。');
+ return healed;
+}
 function performSelectedSkill(showFeedback){
  enemyActionStunned=false;
  setPlayerDefeatedThisAction(false);
@@ -207,19 +238,11 @@ function performSelectedSkill(showFeedback){
   setLastResourceFallbackMessage('');
   if(typeof recordClassSkillUse==='function')recordClassSkillUse(skill);else advanceClassSkillTurn();
   retaliationTarget=getCurrentFoe();
-  if(skill.effectType==='guard_strike'){state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,1);state.classGuardRate=Math.max(Number(state.classGuardRate)||0,skill.effectValue);}
-  if(skill.effectType==='heal_strike'){const healed=Math.max(1,Math.floor(maxHp()*skill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));if(!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');}
-  let multiplier=Number(skill.effectivePower)||Number(skill.powerMultiplier)||1;
-  if(skill.effectType==='execute'&&getEnemyHp()<=foeMaxHp(getCurrentFoe())*.3)multiplier*=1+Math.min(.75,skill.effectValue);
-  const isMagic=skill.resourceType==='MP',hitCount=Math.max(1,Math.min(10,Number(skill.hitCount)||1)),lockedTarget=getCurrentFoe();
-  let totalDamage=0;
-  for(let i=0;i<hitCount;i++){
-   if(getCurrentFoe()!==lockedTarget||getEnemyHp()<=0)break;
-   const before=getEnemyHp();
-   const result=strike(multiplier/hitCount,isMagic,skill.intScaling);
-   totalDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
-  }
-  if(skill.effectType==='drain_strike'&&totalDamage>0){const healed=Math.max(1,Math.floor(totalDamage*skill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));if(!getSuppressLog())pushLog('吸取生命，恢復 '+healed+' HP。');}
+  applySkillPreHitEffect(skill,true);
+  const isMagic=skill.resourceType==='MP',lockedTarget=getCurrentFoe();
+  const primaryResult=executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
+  const hitCount=primaryResult.hitCount,totalDamage=primaryResult.totalDamage;
+  applySkillDrain(skill,totalDamage,true);
   if(totalDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
    const chainSkill=getClassSkillChain(skill);
    if(chainSkill){
@@ -227,18 +250,11 @@ function performSelectedSkill(showFeedback){
     if(chainResource>=chainSkill.resourceCost){
      if(chainSkill.resourceType==='MP')setCurrentMp(chainResource-chainSkill.resourceCost);else setCurrentSp(chainResource-chainSkill.resourceCost);
      if(typeof recordClassSkillChainUse==='function')recordClassSkillChainUse(chainSkill);else if(typeof recordClassSkillUse==='function')recordClassSkillUse(chainSkill);
-     if(chainSkill.effectType==='guard_strike'){state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,1);state.classGuardRate=Math.max(Number(state.classGuardRate)||0,chainSkill.effectValue);}
-     if(chainSkill.effectType==='heal_strike'){const healed=Math.max(1,Math.floor(maxHp()*chainSkill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));}
-     let chainMultiplier=Number(chainSkill.effectivePower)||Number(chainSkill.powerMultiplier)||1;
-     if(chainSkill.effectType==='execute'&&getEnemyHp()<=foeMaxHp(getCurrentFoe())*.3)chainMultiplier*=1+Math.min(.75,chainSkill.effectValue);
-     const chainMagic=chainSkill.resourceType==='MP',chainHits=Math.max(1,Math.min(10,Number(chainSkill.hitCount)||1));
-     let chainDamage=0;
-     for(let i=0;i<chainHits;i++){
-      if(getCurrentFoe()!==lockedTarget||getEnemyHp()<=0)break;
-      const before=getEnemyHp(),result=strike(chainMultiplier/chainHits,chainMagic,chainSkill.intScaling);
-      chainDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
-     }
-     if(chainSkill.effectType==='drain_strike'&&chainDamage>0){const healed=Math.max(1,Math.floor(chainDamage*chainSkill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));}
+     applySkillPreHitEffect(chainSkill,false);
+     const chainMagic=chainSkill.resourceType==='MP';
+     const chainResult=executeSkillHits(chainSkill,resolveSkillMultiplier(chainSkill,lockedTarget),chainMagic,lockedTarget);
+     const chainHits=chainResult.hitCount,chainDamage=chainResult.totalDamage;
+     applySkillDrain(chainSkill,chainDamage,false);
      if(!getSuppressLog())pushLog('連鎖觸發「'+chainSkill.name+'」'+(chainHits>1?'，追加 '+chainHits+' 段攻擊':'')+'。');
     }
    }
