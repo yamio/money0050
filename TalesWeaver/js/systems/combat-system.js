@@ -199,6 +199,18 @@ function effectValue(effect,skill){
 }
 function effectChance(effect){const chance=Number(effect.chance);return Number.isFinite(chance)?Math.max(0,Math.min(1,chance)):1;}
 function effectRoll(effect){const chance=effectChance(effect);return chance>=1||(chance>0&&Math.random()<chance);}
+function applyStatusEffects(effects,target,skill){
+ const applied=[];
+ for(const effect of Array.isArray(effects)?effects:[]){
+  if(!effect||effect.type!=='apply_status'||!effectRoll(effect))continue;
+  const match=String(effect.condition||'').match(/^status:([a-z_]+)$/);if(!match)continue;
+  const status={type:match[1],durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,skill),tickDamageScale:Number.isFinite(Number(effect.tickDamageScale))?Math.max(0,Number(effect.tickDamageScale)):1};
+  if(effect.target==='enemy'&&target&&equipmentAffixTargetStatusSystem){if(equipmentAffixTargetStatusSystem.apply(target,[status]))applied.push(status.type);}
+  else if(effect.target==='self'&&typeof applyPlayerStatus==='function'){applyPlayerStatus(status.type,status.durationMs,status.magnitude);applied.push(status.type);}
+ }
+ if(applied.length&&!getSuppressLog())pushLog('施加狀態效果：'+applied.join('、')+'。');
+ return applied;
+}
 function hasSkillEffect(skill,type,trigger){
  return skillEffects(skill,trigger).some(effect=>effect.type===type);
 }
@@ -232,15 +244,7 @@ function triggerScoutTrap(target){
  if(getEnemyHp()<=0)return false;
  if(!getSuppressLog())pushLog('魔物觸發「'+trap.name+'」！');
  const result=strike(trap.multiplier,false,0);
- if(result&&!result.missed&&getEnemyHp()>0&&equipmentAffixTargetStatusSystem){
-  const effects=trap.effects.filter(effect=>effect.type==='apply_status'&&effectRoll(effect))
-   .map(effect=>{
-    const condition=String(effect.condition||''),status=(condition.match(/^status:(.+)$/)||[])[1];
-    return status?{type:status,durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,trap),tickDamageScale:Math.max(0,Number(effect.tickDamageScale)||0)}:null;
-   }).filter(Boolean);
-  if(effects.length)equipmentAffixTargetStatusSystem.apply(target,effects);
-  if(!getSuppressLog()&&effects.length)pushLog('陷阱觸發狀態效果：'+effects.map(effect=>effect.type).join('、')+'。');
- }
+ if(result&&!result.missed&&getEnemyHp()>0)applyStatusEffects(trap.effects,target,trap);
  return true;
 }
 function performEnemyResponse(target){if(getPlayerDefeatedThisAction()||!target||getCurrentFoe()!==target||getEnemyHp()<=0)return;beforeRetaliation(target);triggerScoutTrap(target);if(!getPlayerDefeatedThisAction()&&getCurrentFoe()===target&&getEnemyHp()>0){runEnemyRetaliate(target);runEnemyBonusAttacks(target);}}
@@ -255,6 +259,8 @@ function applySkillPreHitEffect(skill,showHealingLog){
    const healed=Math.max(1,Math.floor(maxHp()*value));
    setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
    if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+  }else if(effect.type==='apply_status'){
+   applyStatusEffects([effect],getCurrentFoe(),skill);
   }
  }
 }
@@ -312,6 +318,7 @@ function performSelectedSkill(showFeedback){
    :executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
   const hitCount=primaryResult.hitCount,totalDamage=primaryResult.totalDamage;
   applySkillDrain(skill,totalDamage,true);
+  if(totalDamage>0)applyStatusEffects(skillEffects(skill,'after_damage'),lockedTarget,skill);
   if((totalDamage>0||hasSkillEffect(skill,'deploy_trap','on_cast'))&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
    const chainSkill=getClassSkillChain(skill);
    if(chainSkill){
@@ -328,6 +335,7 @@ function performSelectedSkill(showFeedback){
       const chainResult=executeSkillHits(chainSkill,resolveSkillMultiplier(chainSkill,lockedTarget),chainMagic,lockedTarget);
       chainHits=chainResult.hitCount;chainDamage=chainResult.totalDamage;
       applySkillDrain(chainSkill,chainDamage,false);
+      if(chainDamage>0)applyStatusEffects(skillEffects(chainSkill,'after_damage'),lockedTarget,chainSkill);
      }
      if(!getSuppressLog())pushLog('連鎖觸發「'+chainSkill.name+'」'+(chainHits>1?'，追加 '+chainHits+' 段攻擊':'')+'。');
     }
