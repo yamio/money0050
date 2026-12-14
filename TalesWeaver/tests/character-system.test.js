@@ -21,13 +21,13 @@ assert.equal(character.attackPower(),45);assert.equal(character.magicAttackPower
 assert.equal(character.expNeeded(),110);
 assert.equal(character.applyPlayerStatus('slow',4000,.25),true);assert.equal(character.playerStatusMagnitude('slow'),.25);
 assert.equal(character.applyPlayerStatus('stun',2500,.1),false,'unsupported player status types must be rejected explicitly');
-assert.equal(character.removePlayerStatus('slow'),true,'cleanse must remove an active player status');
-assert.equal(character.playerStatusMagnitude('slow'),0);
-assert.equal(character.removePlayerStatus('slow'),false,'cleanse must report when no matching status exists');
 character.applyPlayerStatus('poison',1000,.1);
 assert.ok(Math.abs(character.attackInterval()-2734.375)<.001);
 character.advanceResources(1000);
 assert.equal(hp,98);assert.ok(sp>13.3&&sp<13.5);assert.ok(mp>21.1&&mp<21.3);
 assert.equal(enemyHp,21);assert.equal(regenFlag.type,'regen');assert.equal(defeats,0);
 assert.equal(state.playerStatusEffects.find(x=>x.type==='slow').remainingMs,3000);
+assert.equal(character.removePlayerStatus('slow'),true,'cleanse must remove an active player status');
+assert.equal(character.playerStatusMagnitude('slow'),0);
+assert.equal(character.removePlayerStatus('slow'),false,'cleanse must report when no matching status exists');
 console.log('Character stat, status, resource regeneration and attack interval tests passed.');
