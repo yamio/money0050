@@ -174,7 +174,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    let damage=CombatRules.damage(base,multiplier/hits,.9+random()*.2,critical?1.5:1,isMagic?enemyStats.mdef:enemyStats.def);
    if(boss&&abilities.shield&&bossTurn>0&&bossTurn%4===3)damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,abilities.shield[0])))));
    damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,num(enemyStats.damageReductionPct))))));
-   const proc=equipmentProcs.trigger('on_hit',{foe:lockedTarget,damage,targetHpPct:enemyHp/Math.max(1,enemyMaxHp),isCritical:critical,log:false});
+   const proc=equipmentProcs.trigger('on_hit',{foe:lockedTarget,damage,targetHpPct:enemyHp/Math.max(1,enemyMaxHp),isCritical:critical,actionIntervalMs:interval(),log:false});
    damage+=Math.max(0,num(proc.bonusDamage));
    if(proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects,interval());
    total+=finishDamage(damage);
