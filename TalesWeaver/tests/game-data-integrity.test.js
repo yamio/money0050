@@ -292,7 +292,13 @@ assert.ok(mainSource.includes("loadCSV('class_skill_effects.csv')"), 'main must 
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
 assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261214-7'), 'HTML must load updated class skill runtime');
-for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
+const passiveEffectTypes=new Set(['stat_flat','damage_bonus','damage_reduction','next_skill_bonus','resource_restore','apply_status','counter_damage','heal','heal_bonus','shield_absorb']);
+for(const effect of skillEffects){
+ assert.ok(passiveEffectTypes.has(effect.effect_type),'unsupported passive effect type '+effect.effect_type);
+ if(effect.effect_type==='stat_flat')assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target));
+ else assert.ok(passiveTriggers.has(effect.trigger),'dynamic passive must declare a supported trigger: '+effect.effect_id);
+ assert.ok(Number(effect.per_rank_value)>=0&&Number(effect.max_value)>=0,'passive effect values must be nonnegative: '+effect.effect_id);
+}
 assert.ok(loaderSource.includes("'class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','character_talent_progression.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.equal(talentProgression.length,200,'character talent progression must cover levels 1–200');
 let talentPointTotal=0;talentProgression.forEach((row,index)=>{assert.equal(Number(row.character_level),index+1);assert.equal(Number(row.points_awarded),index%10===9?1:0);talentPointTotal+=Number(row.points_awarded);assert.equal(Number(row.cumulative_points),talentPointTotal);});
