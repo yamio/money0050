@@ -109,7 +109,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',trace=null}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='B',defenseGrowthModel='B',trace=null}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -272,7 +272,19 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+}
+// The default balance model must match current CharacterSystem growth (segmented HP + physical DEF scaling).
+{
+ const classIndex=classes.findIndex(c=>c.class_id==='guardian'),character=characters[classIndex%characters.length],level=200;
+ const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+ const target=monsterById[map.boss_id],scenario={classId:'guardian',character,level,branch:'a',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150001};
+ const defaultModel=simulate(scenario),runtimeModel=simulate({...scenario,hpGrowthModel:'B',defenseGrowthModel:'B'}),legacyModel=simulate({...scenario,hpGrowthModel:'A',defenseGrowthModel:'A'});
+ assert.equal(defaultModel.maxHp,runtimeModel.maxHp,'default simulator HP growth must match segmented CharacterSystem growth');
+ assert.equal(defaultModel.physicalDefense,runtimeModel.physicalDefense,'default simulator physical defense must match Runtime level scaling');
+ assert.equal(defaultModel.bossReceivedDamage,runtimeModel.bossReceivedDamage,'default simulator damage intake must match explicit current Runtime growth models');
+ assert.ok(defaultModel.maxHp>legacyModel.maxHp,'current segmented HP growth must exceed legacy linear HP at Lv.200');
+ assert.ok(defaultModel.physicalDefense>legacyModel.physicalDefense,'current physical DEF growth must exceed legacy no-growth model at Lv.200');
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
@@ -322,19 +334,16 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
  }
 }
 const outliers=completed.filter(r=>{const median=classMedians.get(r.classId+'|'+r.targetType+'|'+r.gearQuality);return r.estimatedTtkMs<median*.25||r.estimatedTtkMs>median*2.5;});
-// Focused differential: replay the lone Berserker B survival failure with identical seed/gear/target for A and B, retaining per-turn action and incoming-damage evidence.
+// Re-run the former Berserker A/B counter-death seed under current Runtime growth.
+// The prior B death was tied to the legacy A/A HP/DEF model and is not a live regression.
 {
  const classIndex=classes.findIndex(c=>c.class_id==='berserker'),character=characters[classIndex%characters.length],level=200;
  const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0],target=monsterById[map.boss_id];
  const seed=level*1000+classIndex*100+'b'.charCodeAt(0)+target.monster_id.length;
- const paired=['a','b'].map(branch=>{const trace=[],result=simulate({classId:'berserker',character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed,trace});const replayTrace=trace.filter(t=>t.incomingDamage>0||t.bossCounterDamage>0||t.hpPotionsThisTurn>0||t.playerHpAfterEnemy<=result.maxHp*.3).slice(-24);const finalTrace=replayTrace[replayTrace.length-1]||null;return{branch,seed,died:result.died,deathCause:result.died&&finalTrace?(finalTrace.bossCounterDamage>=finalTrace.playerHpAtStart?'boss_counter':finalTrace.incomingDamage>=finalTrace.playerHpBeforeEnemy?'boss_attack':'other') :null,turns:result.turns,elapsedMs:result.elapsedMs,maxHp:result.maxHp,finalHp:result.finalHp,bossDamage:result.bossReceivedDamage,damageDone:result.damageDone,skillUses:result.skillUses,chainUses:result.chainUses,hpPotionsUsed:result.hpPotionsUsed,spPotionsUsed:result.spPotionsUsed,trace:replayTrace};});
- assert.equal(paired[0].died,false,'Berserker A same-seed control must survive');
- assert.equal(paired[1].died,true,'Berserker B same-seed replay must reproduce the recorded survival failure');
- assert.equal(paired[1].deathCause,'boss_counter','Berserker B replay death must be attributed to the Boss counter, not the normal Boss attack');
- const berserkerBFinalTurn=paired[1].trace[paired[1].trace.length-1];
- assert.ok(berserkerBFinalTurn&&berserkerBFinalTurn.bossCounterDamage>=berserkerBFinalTurn.playerHpAtStart,'Boss counter must account for the lethal HP loss');
- assert.equal(berserkerBFinalTurn.incomingDamage,0,'the lethal replay turn must not be misreported as a normal Boss attack');
- console.log('BERSERKER A/B SAME-SEED SURVIVAL REPLAY: '+JSON.stringify(paired));
+ const paired=['a','b'].map(branch=>{const trace=[],result=simulate({classId:'berserker',character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed,trace});const replayTrace=trace.filter(t=>t.incomingDamage>0||t.bossCounterDamage>0||t.hpPotionsThisTurn>0||t.playerHpAfterEnemy<=result.maxHp*.3).slice(-24);return{branch,seed,died:result.died,turns:result.turns,elapsedMs:result.elapsedMs,maxHp:result.maxHp,finalHp:result.finalHp,bossDamage:result.bossReceivedDamage,damageDone:result.damageDone,skillUses:result.skillUses,chainUses:result.chainUses,hpPotionsUsed:result.hpPotionsUsed,spPotionsUsed:result.spPotionsUsed,trace:replayTrace};});
+ assert.equal(paired[0].died,false,'Berserker A same-seed control must survive under current Runtime growth');
+ assert.equal(paired[1].died,false,'Berserker B former counter-death seed must survive under current Runtime growth');
+ console.log('BERSERKER A/B SAME-SEED CURRENT-RUNTIME REPLAY: '+JSON.stringify(paired));
 }
 const exactKills=results.filter(r=>r.ttkMs!==null).length;
 console.log('Combat balance simulator: '+results.length+' scenarios; '+exactKills+' exact offense kills; '+completed.length+' TTK estimates; '+deaths.length+' survival failures; '+outliers.length+' TTK outliers.');
@@ -423,7 +432,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  }
  console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
  console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
- // HP growth curve comparison: A=current linear; B=segmented acceleration; C=smooth power acceleration.
+ // HP growth curve comparison: B=current segmented growth; A=legacy linear counterfactual; C=smooth power counterfactual.
  // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
  const hpCurveResults=[];
  for(const hpGrowthModel of ['A','B','C']){
@@ -450,7 +459,8 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
   console.log('HP GROWTH MODEL BY LEVEL '+model+': '+JSON.stringify(enduranceLevels.map(level=>{const g=group.filter(r=>r.level===level);const a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0)};})));
  }
  console.log('HP GROWTH CURVE VALUES: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>{const n=level-1;const b=10*Math.min(n,39)+11*Math.max(0,Math.min(n-39,60))+12*Math.max(0,Math.min(n-99,60))+13*Math.max(0,n-159);const c=n<=39?n*10:390+1900*Math.pow(Math.max(0,Math.min(1,(n-39)/160)),1.35);return{level,A:n*10,B:Math.round(b),C:Math.round(c)};})));
- // DEF/MDEF scaling comparison: A=current; B=physical DEF +0-25% by Lv.200;
+ // DEF/MDEF scaling comparison: B=current physical DEF growth; A=no growth; C/D are MDEF growth counterfactuals.
+ // HP uses the current segmented growth curve (B) in every defense comparison.
  // C=MDEF +0-25%; D=both. Equipment MDEF remains a flat bonus.
  // Same seed, target order, branch, gear, HP curve and consumables across models.
  const defenseGrowthResults=[];
@@ -463,7 +473,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0,magicDamage=0,bossDamage=0;
     for(let attempt=0;attempt<100;attempt++){
      const target=normalPool[(attempt+ci+level)%normalPool.length];
-     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'A',defenseGrowthModel});
+     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel});
      attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
      physicalDamage+=result.receivedPhysicalDamage;magicDamage+=result.receivedMagicDamage;bossDamage+=result.bossReceivedDamage;
      if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
@@ -479,8 +489,8 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  }
  console.log('DEFENSE GROWTH SCALE: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>({level,physicalAndMagicMultiplier:Number((1+(level-1)/199*.25).toFixed(3))}))));
 
- // Combined HP + physical DEF growth comparison.
- // AA=current baseline; BA=DEF growth only; AB=HP growth only; BB=both.
+ // Combined HP + physical DEF growth counterfactuals.
+ // Only BB matches the current runtime; AA is legacy linear/no-DEF-growth, BA/AB isolate each growth change.
  // HP model B is the segmented curve; DEF model B scales physical DEF to +25% at Lv.200.
  const combinedGrowthConfigs=[
   {id:'AA',hpGrowthModel:'A',defenseGrowthModel:'A'},
