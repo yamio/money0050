@@ -17,7 +17,7 @@ TTK 是 Lv.1～200 的共同平衡基準；本階段優先校準 Lv.96～200。�
 
 - 物理攻擊：6 + level * 2 + (STAB + HACK) * 2 + characterBonus + equipmentATK
 - 魔法攻擊：8 + level * 2 + INT * 4 + equipmentMATK
-- 最大 HP：startingHP + 分段成長 + effectiveDEF * 4 + equipmentHP。分段成長為 `10*min(level-1,39) + 11*clamp(level-40,0,60) + 12*clamp(level-100,0,60) + 13*max(level-160,0)`。
+- 最大 HP：`startingHP + 分段成長 + effectiveDEF * 4 + effectiveMR * 2 + equipmentHP`。每 1 點 DEF 額外提供 4 HP；每 1 點 MR 額外提供 2 HP。分段成長為 `10*min(level-1,39) + 11*clamp(level-40,0,60) + 12*clamp(level-100,0,60) + 13*max(level-160,0)`。
 - 物理防禦：`floor((1 + floor(effectiveDEF / 3)) * (1 + max(0, level-1) / 199 * 0.25) * (1 - weakenDefMagnitude))`。
 - 魔法防禦：`floor((1 + floor(effectiveMR / 3) + equipmentMDEF) * (1 - weakenDefMagnitude))`；目前 Runtime 沒有套用物理防禦的等級成長倍率到 MDEF。
 - 攻擊間隔：`max(850ms, 2500ms * (1 - haste) * (1 + slowMagnitude))`；`haste = min(0.7, (AGI + DEX*0.5)*0.015 + equipmentAttackSpeedPct)`。
@@ -29,7 +29,7 @@ TTK 是 Lv.1～200 的共同平衡基準；本階段優先校準 Lv.96～200。�
 
 ## 2.1 模擬器與 Runtime 公式一致性
 
-正式角色 Runtime 的 HP 成長採上述分段曲線；物理防禦另有隨等級增加、Lv.200 達 +25% 的倍率。戰鬥模擬器必須以 `hpGrowthModel='B'` 與 `defenseGrowthModel='B'` 作為現行基準。`A`（線性 HP／無物理防禦成長）及其他模型僅能作為反事實比較，不得用來代表現行遊戲。
+正式角色 Runtime 的 HP 成長採上述分段曲線，並將有效 DEF ×4、有效 MR ×2 納入最大 HP；物理防禦另有隨等級增加、Lv.200 達 +25% 的倍率。戰鬥模擬器必須以 `hpGrowthModel='B'` 與 `defenseGrowthModel='B'` 作為現行基準，且 HP 計算必須同步納入 DEF／MR 加成。`A`（線性 HP／無物理防禦成長）及其他模型僅能作為反事實比較，不得用來代表現行遊戲。
 
 **歷史資料警示：** Phase 7 第一輪模擬器曾以 `A/A` 作為預設值，與當前 CharacterSystem 的分段 HP／物理防禦成長不一致。該輪 TTK、生存率及職業排名只能視為舊模型診斷資料，不能作為本版職業或怪物數值調整依據。修正後需重新執行完整矩陣，再依新結果判讀。
 

@@ -5,7 +5,7 @@ monsterAffixEffect,monsterRuntimeFlag,setMonsterRuntimeFlag,foeMaxHp,handlePlaye
 const statusEngine=d.statusEffectEngine||g.TalesWeaverStatusEffectEngine.create();
 if(Array.isArray(state.playerStatusEffects)&&state.playerStatusEffects.length&&!statusEngine.getActive('player').length)statusEngine.apply('player',state.playerStatusEffects,{maxEffects:6,maxMagnitude:.8});
 function syncPlayerStatuses(){state.playerStatusEffects=statusEngine.getActive('player');}
-function maxHp(){const steps=Math.max(0,state.level-1);const hpGrowth=10*Math.min(steps,39)+11*Math.max(0,Math.min(steps-39,60))+12*Math.max(0,Math.min(steps-99,60))+13*Math.max(0,steps-159);return startFor(state.character,state.startingType).hp+hpGrowth+effectiveStat('def')*4+equipmentBonuses().hp;}
+function maxHp(){const steps=Math.max(0,state.level-1);const hpGrowth=10*Math.min(steps,39)+11*Math.max(0,Math.min(steps-39,60))+12*Math.max(0,Math.min(steps-99,60))+13*Math.max(0,steps-159);return startFor(state.character,state.startingType).hp+hpGrowth+effectiveStat('def')*4+effectiveStat('mr')*2+equipmentBonuses().hp;}
 function maxSp(){return startFor(state.character,state.startingType).sp+effectiveStat('int')*20+equipmentBonuses().sp;}
 function maxMp(){return startFor(state.character,state.startingType).mp+effectiveStat('int')*10+equipmentBonuses().mp;}
 function attackPower(){return Math.max(1,(6+state.level*2+(effectiveStat('stab')+effectiveStat('hack'))*2+characters[state.character].bonus+equipmentBonuses().atk)*(1-playerStatusMagnitude('weaken_atk')));}
