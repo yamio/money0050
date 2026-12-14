@@ -3,7 +3,7 @@
 const STAT_TARGETS=new Set(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct']);
 const STATUS_TYPES=new Set(['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear']);
 const EFFECT_TYPES=new Set(['stat_flat','damage_bonus','damage_reduction','next_skill_bonus','resource_restore','apply_status','counter_damage','heal','heal_bonus','shield_absorb']);
-const TRIGGERS=new Set(['always','before_skill_damage','before_damage_taken','on_skill_hit','on_critical','on_kill','on_damage_taken','on_dodge','on_status_applied','on_trap_trigger','before_heal','on_heal','on_counter']);
+const TRIGGERS=new Set(['always','before_skill_damage','before_damage_taken','on_skill_hit','on_critical','on_kill','on_damage_taken','on_dodge','on_status_applied','on_trap_trigger','before_heal','on_heal','on_counter','on_shield_gain']);
 function number(value,fallback=0){const n=Number(value);return Number.isFinite(n)?n:fallback;}
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 function create(config={}){
@@ -28,7 +28,7 @@ function create(config={}){
    type==='shield_absorb'?target==='self':false;
   if(!id||effects[id]||!EFFECT_TYPES.has(type)||!targetValid||!Number.isFinite(base)||!Number.isFinite(per)||per<0||
     !Number.isFinite(cap)||cap<0||!TRIGGERS.has(trigger)||chance<0||chance>1||chancePerRank<0||chancePerRank>1||
-    cooldownTurns<0||cooldownTurns>100||durationMs<0||durationTurns<1||
+    cooldownTurns<0||cooldownTurns>100||durationMs<0||(type==='shield_absorb'&&durationTurns<1)||
     (type==='apply_status'&&durationMs<=0)||
     (type==='stat_flat'&&trigger!=='always')||
     (type!=='stat_flat'&&trigger==='always')){
