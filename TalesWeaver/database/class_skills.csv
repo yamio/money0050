@@ -23,18 +23,18 @@ cs_gd_b_03,guardian,gd_b_03,挑釁,chain,SP,32,0.977,0.08,0,2,2,damage,0.25,19,�
 cs_gd_b_04,guardian,gd_b_04,反震,active,SP,24,1.15,0.08,0,1,3,damage,0.25,20,反震：消耗 24 SP，造成 1.15 倍物理傷害；下一次承受攻擊後，反射實際承受傷害的 35%。冷卻 3 回合。
 cs_gd_b_07,guardian,gd_b_07,守勢轉攻,active,SP,24,1.15,0.08,0,1,3,damage,0.25,23,守勢轉攻：消耗 24 SP，造成 1.15 倍物理傷害；下一次承受攻擊後，以自身攻擊力 1.25 倍反擊，並反射實際承受傷害的 25%。冷卻 3 回合。
 cs_gd_ult_b,guardian,gd_ult_b,王者反擊,ultimate,SP,58,1.65,0,0,3,7,damage,0.55,26,王者反擊：消耗 58 SP，造成 3 段、總倍率 1.65 倍傷害；下一次承受攻擊後，以自身攻擊力 1.80 倍反擊，並反射實際承受傷害的 40%。冷卻 7 回合。
-cs_bz_core_03,berserker,bz_core_03,狂暴姿態,active,SP,28,1.6,0.15,0,1,3,drain_strike,0.12,3,職業核心能力：狂暴姿態。實際數值效果待效果模組完成後定義。
-cs_bz_core_06,berserker,bz_core_06,怒意控制,active,SP,28,1.6,0.15,0,1,3,drain_strike,0.12,6,職業核心能力：怒意控制。實際數值效果待效果模組完成後定義。
-cs_bz_a_01,berserker,bz_a_01,血怒斬,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,9,專精分支：血怒斬。實際數值效果待效果模組完成後定義。
-cs_bz_a_03,berserker,bz_a_03,嗜血連斬,chain,SP,38,1.502,0.15,0,2,2,drain_strike,0.12,11,專精分支：嗜血連斬。前置技能成功命中後自動觸發連鎖效果。
-cs_bz_a_04,berserker,bz_a_04,狂戰續航,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,12,專精分支：狂戰續航。實際數值效果待效果模組完成後定義。
-cs_bz_a_07,berserker,bz_a_07,狂怒延燒,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,15,專精分支：狂怒延燒。實際數值效果待效果模組完成後定義。
-cs_bz_ult_a,berserker,bz_ult_a,血色終焉,ultimate,SP,67,3.235,0,0,3,7,drain_strike,0.32,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
-cs_bz_b_01,berserker,bz_b_01,魔刃灌注,active,SP,28,1.85,0.15,0,1,3,drain_strike,0.12,17,專精分支：魔刃灌注。實際數值效果待效果模組完成後定義。
-cs_bz_b_03,berserker,bz_b_03,侵蝕斬,chain,SP,38,1.588,0.15,0,2,2,drain_strike,0.12,19,專精分支：侵蝕斬。前置技能成功命中後自動觸發連鎖效果。
-cs_bz_b_04,berserker,bz_b_04,吞噬能量,active,SP,28,1.85,0.15,0,1,3,drain_strike,0.12,20,專精分支：吞噬能量。實際數值效果待效果模組完成後定義。
-cs_bz_b_07,berserker,bz_b_07,魔刃擴散,active,SP,28,1.85,0.15,0,1,3,drain_strike,0.12,23,專精分支：魔刃擴散。實際數值效果待效果模組完成後定義。
-cs_bz_ult_b,berserker,bz_ult_b,深淵魔劍,ultimate,SP,67,3.425,0,0,3,7,drain_strike,0.32,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_bz_core_03,berserker,bz_core_03,狂暴姿態,active,SP,28,1.6,0.15,0,1,3,drain_strike,0.12,3,狂暴姿態：消耗 28 SP，造成 1.60 倍物理傷害；依本次總傷害的 12% 恢復 HP。每階技能倍率 +0.15 倍。冷卻 3 回合。
+cs_bz_core_06,berserker,bz_core_06,怒意控制,active,SP,28,1.6,0.15,0,1,3,drain_strike,0.12,6,怒意控制：消耗 28 SP，造成 1.60 倍物理傷害；依本次總傷害的 12% 恢復 HP。每階技能倍率 +0.15 倍。冷卻 3 回合。
+cs_bz_a_01,berserker,bz_a_01,血怒斬,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,9,血怒斬：消耗 28 SP，造成 1.75 倍物理傷害；依本次總傷害的 12% 恢復 HP。每階技能倍率 +0.15 倍。冷卻 3 回合。
+cs_bz_a_03,berserker,bz_a_03,嗜血連斬,chain,SP,38,1.502,0.15,0,2,2,drain_strike,0.12,11,嗜血連斬：前置技能命中後自動追加 2 段追擊，總倍率 1.502 倍；依追擊總傷害的 12% 恢復 HP。每階倍率 +0.15 倍。冷卻 2 回合。
+cs_bz_a_04,berserker,bz_a_04,狂戰續航,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,12,狂戰續航：消耗 28 SP，造成 1.75 倍物理傷害；依本次總傷害的 12% 恢復 HP。每階技能倍率 +0.15 倍。冷卻 3 回合。
+cs_bz_a_07,berserker,bz_a_07,狂怒延燒,active,SP,28,1.75,0.15,0,1,3,drain_strike,0.12,15,狂怒延燒：消耗 28 SP，造成 1.75 倍物理傷害；依本次總傷害的 12% 恢復 HP。每階技能倍率 +0.15 倍。冷卻 3 回合。
+cs_bz_ult_a,berserker,bz_ult_a,血色終焉,ultimate,SP,67,3.235,0,0,3,7,drain_strike,0.32,25,血色終焉：消耗 67 SP，施展 3 段終結攻擊，總倍率 3.235 倍；依總傷害的 32% 恢復 HP。冷卻 7 回合。
+cs_bz_b_01,berserker,bz_b_01,魔刃灌注,active,SP,28,1.85,0.15,0,1,3,damage,0.12,17,魔刃灌注：消耗 28 SP，造成 1.85 倍物理傷害；本次攻擊獲得 10% 蓄力增幅，每階再增加 2.5 個百分點。冷卻 3 回合。
+cs_bz_b_03,berserker,bz_b_03,侵蝕斬,chain,SP,38,1.588,0.15,0,2,2,damage,0.12,19,侵蝕斬：前置技能命中後自動追加 2 段追擊，總倍率 1.588 倍；本次追擊獲得 15% 蓄力增幅，每階再增加 2.5 個百分點。冷卻 2 回合。
+cs_bz_b_04,berserker,bz_b_04,吞噬能量,active,SP,28,1.85,0.15,0,1,3,damage,0.12,20,吞噬能量：消耗 28 SP，造成 1.85 倍物理傷害；本次攻擊獲得 10% 蓄力增幅，每階再增加 2.5 個百分點，並恢復 5 SP（每階 +1 SP）。冷卻 3 回合。
+cs_bz_b_07,berserker,bz_b_07,魔刃擴散,active,SP,28,1.85,0.15,0,1,3,damage,0.12,23,魔刃擴散：消耗 28 SP，造成 1.85 倍物理傷害；本次攻擊獲得 20% 蓄力增幅，每階再增加 2.5 個百分點。冷卻 3 回合。
+cs_bz_ult_b,berserker,bz_ult_b,深淵魔劍,ultimate,SP,67,3.425,0,0,3,7,damage,0.32,26,深淵魔劍：消耗 67 SP，施展 3 段終結攻擊，總倍率 3.425 倍；本次攻擊獲得 35% 蓄力增幅。冷卻 7 回合。
 cs_du_core_03,duelist,du_core_03,試探攻擊,active,SP,20,1.15,0.1,0,1,2,execute,0.25,3,職業核心能力：試探攻擊。實際數值效果待效果模組完成後定義。
 cs_du_core_06,duelist,du_core_06,破綻辨識,active,SP,20,1.15,0.1,0,1,2,execute,0.25,6,職業核心能力：破綻辨識。實際數值效果待效果模組完成後定義。
 cs_du_a_01,duelist,du_a_01,穿心刺,active,SP,20,1.3,0.1,0,1,2,execute,0.25,9,專精分支：穿心刺。實際數值效果待效果模組完成後定義。
