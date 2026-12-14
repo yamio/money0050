@@ -118,6 +118,11 @@
       if (!Object.keys(skillsById).length || new Set(skillRows.map(row => row.skill_id)).size !== skillRows.length) throw new Error('skills.csv 沒有技能或存在重複 skill_id');
       const monsterIdSet = new Set(monsterRows.map(row => String(row.monster_id || '').trim()).filter(Boolean));
       if (monsterIdSet.size !== monsterRows.length) throw new Error('monsters.csv 存在空白或重複 monster_id');
+      monsterRows.forEach(row => {
+        const attackType = String(row.attack_type || '').trim().toLowerCase();
+        if (attackType && !['physical', 'magic'].includes(attackType)) throw new Error('monsters.csv attack_type 僅允許 physical 或 magic：' + row.monster_id);
+        if (attackType === 'magic' && String(row.monster_type || '').toUpperCase() === 'BOSS' && !(Number(row.matk) > 0)) throw new Error('魔法首領必須設定大於 0 的 MATK：' + row.monster_id);
+      });
       const monstersById = Object.fromEntries(monsterRows.map(row => {
         const id = String(row.monster_id || '').trim();
         const number = (key, fallback = 0) => {
@@ -139,6 +144,7 @@
           goldMax: Math.max(number('gold_min'), number('gold_max')),
           gold: Math.max(0, number('gold_min')),
           monsterType: String(row.monster_type || '普通'),
+          attackType: String(row.attack_type || '').trim().toLowerCase() === 'magic' ? 'magic' : 'physical',
           dropItemIds: dropIds, dropRates,
           dropItemId: dropIds[0] || null, dropRate: dropRates[0] || 0,
           bossPhase: Math.max(1, number('boss_phase', 1)),
