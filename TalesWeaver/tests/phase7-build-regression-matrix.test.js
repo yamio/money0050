@@ -19,7 +19,7 @@ const characters = {
   sivelin: { starts: [{}] }, naya: { starts: [{}] }
 };
 const characterIds = Object.keys(characters);
-const classIds = parse(read('class_mastery.csv')).map(row => row.id);
+const classIds = parse(read('class_mastery.csv')).map(row => row.class_id);
 assert.equal(classIds.length, 8, 'the regression matrix must cover all eight classes');
 
 const tree = TalesWeaverSkillTreeSystem.create({
