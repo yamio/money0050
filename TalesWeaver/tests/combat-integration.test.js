@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
 global.window=global;global.document={getElementById:()=>null};
 require('../js/data-loader.js');require('../js/systems/skill-tree-system.js');
-require('../js/systems/skill-effect-system.js');require('../js/systems/character-system.js');
+require('../js/systems/skill-effect-system.js');require('../js/systems/status-effect-engine.js');require('../js/systems/character-system.js');
 require('../js/systems/combat-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),parse=TalesWeaverData.parseCSV;
 const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
