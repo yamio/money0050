@@ -33,6 +33,11 @@ assert.ok(Math.abs(stacked.magnitude-.3)<1e-9,'status magnitude must stop increa
 assert.equal(stacked.remainingMs,6000,'reapplication refreshes duration without exceeding stack limit');
 engine.remove(stackTarget,'weaken_atk');
 assert.deepEqual(engine.getActive(stackTarget),[],'removing a stacked status must clear all of its stacks');
+const deathOwner='death-owner';
+engine.apply(deathOwner,[{type:'poison',durationMs:5000,magnitude:.1},{type:'stun',durationMs:5000,magnitude:0}],{maxEffects:6,maxMagnitude:.8});
+const deathAdvance=engine.advanceTime(deathOwner,1000,effect=>effect.type==='poison'?false:undefined);
+assert.equal(deathAdvance.stopped,true,'a lethal status callback must stop the owner timeline');
+assert.deepEqual(engine.getActive(deathOwner),[],'lethal status resolution must clear all statuses for the defeated owner');
 engine.clearAll();
 assert.deepEqual(engine.getActive('player'),[]);
 require('../js/systems/equipment-affix-target-status-system.js');
