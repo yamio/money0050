@@ -71,19 +71,6 @@ function enemyRetaliatesAction(target) {
             if (!getSuppressLog()) setBattleStatus(actionEnemyBattleStatus);
             return;
           }
-          const stanceEncounter=Number(state.combatEncounterSerial)||0;
-          if(state.classDefenseEncounter!==stanceEncounter){state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;state.classReflectRate=0;state.classReflectTurns=0;state.classDefenseEncounter=stanceEncounter;}
-          const evadeChance=state.classEvadeTurns>0?Math.max(0,Math.min(.75,Number(state.classEvadeChance)||0)):0;
-          const counterMultiplier=state.classCounterTurns>0?Math.max(0,Math.min(3,Number(state.classCounterMultiplier)||0)):0;
-          const reflectRate=state.classReflectTurns>0?Math.max(0,Math.min(.75,Number(state.classReflectRate)||0)):0;
-          if(state.classEvadeTurns>0&&--state.classEvadeTurns<=0)state.classEvadeChance=0;
-          if(state.classCounterTurns>0&&--state.classCounterTurns<=0)state.classCounterMultiplier=0;
-          if(state.classReflectTurns>0&&--state.classReflectTurns<=0)state.classReflectRate=0;
-          if(evadeChance>0&&(evadeChance>=1||Math.random()<evadeChance)){
-            actionEnemyBattleStatus=target.name+' 的攻擊被你的戰鬥姿態閃避。';
-            if(!getSuppressLog())setBattleStatus(actionEnemyBattleStatus);
-            return;
-          }
           const armorPen = Number(targetStats.armorPenPct) || 0;
           const damageMultiplier = 1 + Math.max(0, Number(targetStats.damagePct) || 0);
           critical = CombatRules.hit(CombatRules.enemyCriticalChance(Number(targetStats.critPct) || 0));
@@ -103,6 +90,19 @@ function enemyRetaliatesAction(target) {
             if (!getSuppressLog()) pushLog('魔物「' + target.name + '」發動先制重擊！');
           }
         }
+          const stanceEncounter=Number(state.combatEncounterSerial)||0;
+          if(state.classDefenseEncounter!==stanceEncounter){state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;state.classReflectRate=0;state.classReflectTurns=0;state.classDefenseEncounter=stanceEncounter;}
+          const evadeChance=state.classEvadeTurns>0?Math.max(0,Math.min(.75,Number(state.classEvadeChance)||0)):0;
+          const counterMultiplier=state.classCounterTurns>0?Math.max(0,Math.min(3,Number(state.classCounterMultiplier)||0)):0;
+          const reflectRate=state.classReflectTurns>0?Math.max(0,Math.min(.75,Number(state.classReflectRate)||0)):0;
+          if(state.classEvadeTurns>0&&--state.classEvadeTurns<=0)state.classEvadeChance=0;
+          if(state.classCounterTurns>0&&--state.classCounterTurns<=0)state.classCounterMultiplier=0;
+          if(state.classReflectTurns>0&&--state.classReflectTurns<=0)state.classReflectRate=0;
+          if(evadeChance>0&&(evadeChance>=1||Math.random()<evadeChance)){
+            actionEnemyBattleStatus=target.name+' 的攻擊被你的戰鬥姿態閃避。';
+            if(!getSuppressLog())setBattleStatus(actionEnemyBattleStatus);
+            return;
+          }
         incoming=Math.floor(incoming*affixStatusDamageMultiplier);
         incoming = Math.max(1, Math.floor(incoming * (1 - Math.min(.75, equipmentBonuses().damageReductionPct))));
         if (state.classGuardTurns > 0) { incoming = Math.max(1, Math.floor(incoming * (1 - Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0))))); state.classGuardTurns -= 1; if (state.classGuardTurns <= 0) state.classGuardRate = 0; }
