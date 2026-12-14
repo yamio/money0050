@@ -23,7 +23,7 @@ const characterSystem=TalesWeaverCharacterSystem.create({
  getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},monsterAffixEffect:()=>null,
  monsterRuntimeFlag:()=>false,setMonsterRuntimeFlag:()=>{},foeMaxHp:()=>10000,handlePlayerDefeat:()=>{},getSuppressLog:()=>true,pushLog:()=>{}
 });
-const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
+const CombatRules={playerAccuracy:()=>1,enemyAccuracy:()=>1,enemyCriticalChance:()=>0,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
