@@ -42,4 +42,7 @@ p=tree.setActiveClass(p,'guardian').progress;assert.equal(Object.keys(effects.ge
 let t=tree.createProgress('boris');t.characterTalentProgress.points=1;t.characterTalentProgress.earnedPoints=1;t=tree.investTalent(t,1,'boris_talent_a_01').progress;
 assert.ok(Object.keys(effects.getBonuses(t)).length>0);
 assert.throws(()=>context.window.TalesWeaverSkillEffectSystem.create({effects:[{effect_id:'x',effect_type:'unknown',target:'atk',base_value:0,per_rank_value:1,max_value:1}],skillTreeSystem:tree}),/無效或重複/);
+assert.throws(()=>context.window.TalesWeaverSkillEffectSystem.create({effects:[{effect_id:'bad_trigger',effect_type:'damage_bonus',target:'outgoing_damage',base_value:0,per_rank_value:.1,max_value:.1,trigger:'on_kill',condition:'always'}],skillTreeSystem:tree}),/無效或重複/);
+assert.throws(()=>context.window.TalesWeaverSkillEffectSystem.create({effects:[{effect_id:'bad_condition',effect_type:'damage_bonus',target:'outgoing_damage',base_value:0,per_rank_value:.1,max_value:.1,trigger:'before_skill_damage',condition:'unknown_condition'}],skillTreeSystem:tree}),/無效或重複/);
+
 console.log('Skill effect checks passed.');
