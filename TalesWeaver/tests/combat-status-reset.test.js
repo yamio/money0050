@@ -34,7 +34,7 @@ combat=TalesWeaverCombatSystem.create({
  currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},safeInt:(v,d)=>Number.isSafeInteger(v)?v:d,
  getCurrentMonsterInstance:()=>null,getPlayerDefeatedThisAction:()=>false,playerStatusMagnitude:()=>0,
  getCurrentSp:()=>0,setCurrentSp:()=>{},getCurrentMp:()=>0,setCurrentMp:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
- isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>1000,
+ isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceCombatTime:()=>{},attackInterval:()=>1000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>{},getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},
  getCurrentMonsterInstance:()=>null,monsterRuntimeFlag:()=>false,setMonsterRuntimeFlag:()=>{},setBattleStatus:()=>{},toast:()=>{},
  recordCombatMetric:()=>{},applyPlayerStatus:()=>{},triggerEquipmentAffixes:()=>({}),getCurrentSp:()=>0,getCurrentMp:()=>0,
