@@ -15,6 +15,8 @@ assert.equal(system.getEffects('cs_sw_b_01')[0].condition,'target_hp_pct_lte:30'
 assert.equal(system.getEffects('cs_gd_core_03')[0].durationTurns,1);
 assert.equal(system.getEffects('cs_bz_core_03')[0].type,'lifesteal');
 assert.equal(system.getEffects('cs_cl_core_03')[0].type,'heal_max_hp');
+assert.equal(system.getEffects('cs_el_a_01')[0].type,'apply_status','fire spell must declare its burn effect in normalized data');
+assert.equal(system.getEffects('cs_el_a_01')[0].durationMs,4000);
 assert.equal(system.getEffects('cs_sc_b_01')[0].type,'deploy_trap');
 assert.equal(system.getEffects('cs_sc_b_03')[0].durationMs,5000);
 assert.equal(system.getEffects('cs_sc_b_03')[0].value,0.01);
