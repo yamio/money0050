@@ -444,7 +444,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
     }
    }
-   continuousResults.push({classId:cls.class_id,branch,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled,attemptDeathFlags});
+   continuousResults.push({classId:cls.class_id,branch,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
   }
   }
  }
@@ -476,7 +476,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
        initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,
        allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:config.multiplier
       });
-      attempts++;attemptDeathFlags.push(Boolean(result.died));usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;totalMaxHp+=result.maxHp;
+      attempts++;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;totalMaxHp+=result.maxHp;
       if(result.died){deaths++;hp=result.maxHp;}
       else if(result.killed){kills++;hp=result.finalHp;}
       else{stalled=true;hp=result.finalHp;break;}
@@ -515,13 +515,13 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
        initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,
        allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:1,attributePointsPerLevel:config.pointsPerLevel
       });
-      attempts++;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+      attempts++;attemptDeathFlags.push(Boolean(result.died));usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
       totalMaxHp+=result.maxHp;totalDamage+=result.damageDone;totalPhysicalDamage+=result.receivedPhysicalDamage;totalMagicDamage+=result.receivedMagicDamage;totalElapsedMs+=result.elapsedMs;totalTurns+=result.turns;
       if(result.died){deaths++;hp=result.maxHp;}
       else if(result.killed){kills++;hp=result.finalHp;}
       else{stalled=true;hp=result.finalHp;break;}
      }
-     freePointResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),meanTtkSec:Number((totalElapsedMs/Math.max(1,attempts)/1000).toFixed(2)),meanTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled});
+     freePointResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),meanTtkSec:Number((totalElapsedMs/Math.max(1,attempts)/1000).toFixed(2)),meanTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled,attemptDeathFlags});
     }
    }
   }
