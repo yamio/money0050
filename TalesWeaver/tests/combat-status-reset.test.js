@@ -16,7 +16,8 @@ assert.deepEqual(statuses.getActive(first),[],'changing targets must clear the p
 statuses.apply(second,[{type:'stun',durationMs:1000,magnitude:0}]);
 assert.equal(statuses.resolveAction(second).skipTurn,true,'stun must suppress the target action');
 
-let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0,classTurns=0;\nconst playerStatuses={};
+let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0,classTurns=0;
+const playerStatuses={};
 const foe={id:'stunned_foe',name:'暈眩測試魔物',isBoss:false,stats:{atk:1,def:0,agi:0},specialAbilities:{}};
 const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
 targetStatuses.apply(foe,[{type:'stun',durationMs:2000,magnitude:0}]);
@@ -50,7 +51,8 @@ assert.equal(bonusCalls,1,'the bonus-attack phase should be reached but suppress
 assert.equal(strikeCalls,1,'the player should still perform their own attack');
 assert.equal(currentHp,100,'a stunned monster must not damage the player');
 assert.equal(targetStatuses.getActive(foe).length,2,'active stun and DOT remain on the same target');
-assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'action resolution must not consume duration');\n
+assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'action resolution must not consume duration');
+
 playerStatuses.freeze=.5;
 const frozenStrikeCount=strikeCalls,frozenTurnCount=classTurns;
 combat.performSelectedSkill(false);
@@ -81,4 +83,5 @@ targetStatuses.apply(foe,[{type:'burn_dot',durationMs:1000,magnitude:.5,tickDama
 combat.advanceMonsterStatusEffects(1000);
 assert.equal(enemyHp,0,'combined monster DOT effects can defeat a target through the combat status time path');
 assert.deepEqual(targetStatuses.getActive(foe),[],'monster status effects are cleared immediately when DOT defeats the target');
-\nconsole.log('Combat status cleanup and stun action-lock tests passed.');
+
+console.log('Combat status cleanup and stun action-lock tests passed.');
