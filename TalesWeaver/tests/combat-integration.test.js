@@ -219,5 +219,61 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'automatic potion check must occur before enemy retaliation');
  assert.equal(hp,80,'pre-retaliation potion check must restore HP before the enemy response');
 
+
+ const originalIncomingDamage=CombatRules.incomingDamage,originalEnemyAccuracy=CombatRules.enemyAccuracy,originalHit=CombatRules.hit;
+ function activatePassives(classId,entries){
+  let p=tree.setActiveClass(tree.createProgress('boris'),classId).progress;
+  const data=p.classProgress[classId];
+  data.nodeRanks=Object.fromEntries(entries.map(([id,rank])=>[id,rank]));
+  data.builds[0].passiveSkills=entries.map(([id])=>id);
+  state.skillProgressByCharacter.boris=p;
+  state.classDefenseEncounter=state.combatEncounterSerial;
+  state.classGuardTurns=0;state.classGuardRate=0;state.classShieldHp=0;state.classShieldTurns=0;
+  state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;
+  state.classReflectRate=0;state.classReflectTurns=0;state.passiveNextSkillBonus=0;
+  effectSystem.resetEncounter();
+ }
+ try{
+  CombatRules.hit=accuracy=>Math.random()<accuracy;
+  CombatRules.enemyAccuracy=()=>1;
+  CombatRules.incomingDamage=()=>100;
+  activatePassives('guardian',[['gd_core_02',1],['gd_core_04',1]]);
+  hp=200;sp=50;enemyHp=10000;Math.random=()=>0.5;
+  combat.enemyRetaliates(foe);
+  assert.equal(hp,101,'Guardian core mitigation must reduce a 100-point incoming hit to 99');
+  assert.equal(sp,51,'Guardian core passive must restore 1 SP after taking damage');
+
+  activatePassives('guardian',[['gd_b_05',5],['gd_b_06',1]]);
+  hp=200;sp=50;enemyHp=10000;Math.random=()=>0;
+  combat.enemyRetaliates(foe);
+  assert.ok(enemyHp<10000,'Guardian B counter passive must deal real counterattack damage');
+  assert.equal(state.passiveNextSkillBonus,.02,'Guardian B counter follow-up must empower the next class skill by 2%');
+
+  activatePassives('duelist',[['du_core_04',1]]);
+  hp=200;sp=50;enemyHp=10000;CombatRules.enemyAccuracy=()=>0;Math.random=()=>0.5;
+  combat.enemyRetaliates(foe);
+  assert.equal(state.passiveNextSkillBonus,.02,'Duelist core passive must store a 2% next-skill bonus after evasion');
+
+  activatePassives('swordsman',[['sw_b_06',5]]);
+  CombatRules.enemyAccuracy=()=>1;nextSkill={id:'test_passive_bleed',type:'active',name:'被動流血測試',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+  nextChain=null;enemyHp=10000;sp=100;appliedTrapEffects.length=0;Math.random=()=>0;
+  combat.performSelectedSkill(false);
+  assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='bleed_dot')),'Sword B passive must apply its configured bleed status through the shared status adapter');
+
+  activatePassives('berserker',[['bz_core_04',5]]);
+  nextSkill={id:'test_passive_kill_heal',type:'active',name:'擊殺回血測試',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+  nextChain=null;enemyHp=1;sp=100;hp=100;Math.random=()=>0.5;
+  combat.performSelectedSkill(false);
+  assert.ok(hp>100,'Berserker core passive must heal 5% maximum HP on kill');
+
+  activatePassives('cleric',[['cl_a_05',5],['cl_a_06',5]]);
+  nextSkill={id:'test_passive_heal_shield',type:'active',name:'被動治療護盾測試',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'passive_heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
+  nextChain=null;enemyHp=10000;mp=100;hp=100;state.classShieldHp=0;state.classShieldTurns=0;Math.random=()=>0.5;
+  combat.performSelectedSkill(false);
+  assert.ok(hp>100+Math.floor(characterSystem.maxHp()*.08),'Cleric A passive must increase actual healing by 10%');
+  assert.equal(state.classShieldHp,Math.floor(characterSystem.maxHp()*.05),'Cleric A passive must grant a 5%-maximum-HP shield after healing');
+ }finally{
+  CombatRules.incomingDamage=originalIncomingDamage;CombatRules.enemyAccuracy=originalEnemyAccuracy;CombatRules.hit=originalHit;
+ }
 }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
