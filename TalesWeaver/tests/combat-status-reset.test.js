@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 global.window=global;
+require('../js/systems/status-effect-engine.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 require('../js/systems/combat-system.js');
 
