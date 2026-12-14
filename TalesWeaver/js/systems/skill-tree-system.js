@@ -223,6 +223,38 @@
       }, 0);
     }
 
+    // Legacy saves could contain both branches because only ultimate nodes were mutually exclusive.
+    // Refund all specialization investments while preserving core investments and mastery progress.
+    function migrateMixedSpecialization(classId, source) {
+      if (!source || typeof source !== 'object' || !source.nodeRanks) return source;
+      const branches = new Set(Object.entries(source.nodeRanks).filter(([id, rank]) => {
+        const node = nodes[id];
+        return rank > 0 && node && node.classId === classId && (node.branchId === 'a' || node.branchId === 'b');
+      }).map(([id]) => nodes[id].branchId));
+      if (branches.size < 2) return source;
+      const next = JSON.parse(JSON.stringify(source));
+      let refunded = 0;
+      for (const [id, rank] of Object.entries(next.nodeRanks)) {
+        const node = nodes[id];
+        if (node && node.classId === classId && (node.branchId === 'a' || node.branchId === 'b')) {
+          refunded += integer(rank) * node.pointCost;
+          delete next.nodeRanks[id];
+        }
+      }
+      next.skillPoints = integer(next.skillPoints) + refunded;
+      if (Array.isArray(next.builds)) {
+        for (const build of next.builds) {
+          if (!build || typeof build !== 'object') continue;
+          build.activeSkills = (Array.isArray(build.activeSkills) ? build.activeSkills : []).filter(skillId =>
+            !(activeSkillNodesByClass[classId][skillId] || []).some(node => node.branchId === 'a' || node.branchId === 'b'));
+          build.passiveSkills = (Array.isArray(build.passiveSkills) ? build.passiveSkills : []).filter(nodeId =>
+            !nodes[nodeId] || nodes[nodeId].branchId === 'core');
+          if (!build.activeSkills.length) build.activeSkillsConfigured = false;
+        }
+      }
+      return next;
+    }
+
     function validateClassProgress(classId, data) {
       if (!classes[classId] || !data || typeof data !== 'object' || Array.isArray(data)) return '職業進度格式無效：' + classId;
       const level = integer(data.masteryLevel, -1), exp = integer(data.masteryExp, -1), points = integer(data.skillPoints, -1);
@@ -242,13 +274,16 @@
         }
       }
       const groups = new Set();
+      const investedBranches = new Set();
       for (const [nodeId, rank] of Object.entries(ranks)) {
         const node = nodes[nodeId];
+        if (rank > 0 && (node.branchId === 'a' || node.branchId === 'b')) investedBranches.add(node.branchId);
         if (rank > 0 && node.exclusiveGroup) {
           if (groups.has(node.exclusiveGroup)) return '互斥技能節點不可同時投資：' + node.exclusiveGroup;
           groups.add(node.exclusiveGroup);
         }
       }
+      if (investedBranches.size > 1) return 'A/B 專精分支不可同時投資：' + classId;
       if (!Array.isArray(data.builds) || data.builds.length !== 2 ||
           !['build_1', 'build_2'].every(id => data.builds.some(build => build && build.buildId === id)) ||
           !data.builds.some(build => build && build.buildId === data.activeBuildId)) {
@@ -334,6 +369,11 @@
       if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return fresh;
       if (saved && saved.characterId === characterId) {
         const candidate = cloneProgress(saved);
+        if (candidate.classProgress && typeof candidate.classProgress === 'object') {
+          for (const classId of Object.keys(classes)) {
+            candidate.classProgress[classId] = migrateMixedSpecialization(classId, candidate.classProgress[classId]);
+          }
+        }
         candidate.characterTalentProgress = normalizeTalentProgress(candidate.characterTalentProgress, characterId, characterLevel);
         if (validateProgress(candidate) === true) return candidate;
       }
@@ -378,7 +418,7 @@
       const restored = createProgress(characterId);
       const skippedSections = [];
       for (const classId of Object.keys(classes)) {
-        const classData = original.classProgress && original.classProgress[classId];
+        const classData = migrateMixedSpecialization(classId, original.classProgress && original.classProgress[classId]);
         if (validateClassProgress(classId, classData) === true) {
           restored.classProgress[classId] = JSON.parse(JSON.stringify(classData));
         } else {
@@ -490,6 +530,14 @@
       if (data.skillPoints < node.pointCost) return { ok: false, reason: '職業技能點不足。' };
       if (node.prerequisiteNodeId && integer(data.nodeRanks[node.prerequisiteNodeId]) < node.prerequisiteRank) {
         return { ok: false, reason: '尚未滿足前置技能節點。' };
+      }
+      if (node.branchId === 'a' || node.branchId === 'b') {
+        const oppositeBranch = node.branchId === 'a' ? 'b' : 'a';
+        const hasOppositeBranch = Object.entries(data.nodeRanks).some(([id, rank]) =>
+          rank > 0 && nodes[id] && nodes[id].classId === classId && nodes[id].branchId === oppositeBranch);
+        if (hasOppositeBranch) {
+          return { ok: false, reason: '已選擇另一條專精分支；A/B 專精必須互斥，請先重置職業技能樹。' };
+        }
       }
       if (node.exclusiveGroup && Object.entries(data.nodeRanks).some(([id, rank]) =>
         rank > 0 && nodes[id] && nodes[id].exclusiveGroup === node.exclusiveGroup && id !== nodeId)) {
