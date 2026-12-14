@@ -71,3 +71,8 @@ eff_cs_cl_b_07,cs_cl_b_07,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,1,1,,聖光穿
 eff_cs_cl_ult_b,cs_cl_ult_b,on_cast,heal_max_hp,self,0.28,0,0,0,0,0,1,1,,天罰降臨：施放時依最大 HP 比例治療。
 eff_cs_sc_b_01_bind,cs_sc_b_01,on_trap_trigger,apply_status,enemy,0.15,0,2000,0,0,1,1,1,status:bind,捕獸陷阱：觸發時束縛目標 2 秒，降低其傷害 15%。
 eff_cs_el_a_01_burn,cs_el_a_01,after_damage,apply_status,enemy,0.02,0,4000,0,1000,1,1,1,status:burn_dot,烈焰術命中後施加灼傷 4 秒；每秒造成目標最大 HP 的 0.5%。
+eff_cs_sw_a_01_combo,cs_sw_a_01,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,迅劍連斬：每階額外增加 1 段連擊；總倍率平均分配。
+eff_cs_sw_a_03_combo,cs_sw_a_03,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,追擊步伐：每階額外增加 1 段追擊；總倍率平均分配。
+eff_cs_sw_a_04_combo,cs_sw_a_04,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,疾風劍幕：每階額外增加 1 段連擊；總倍率平均分配。
+eff_cs_sw_a_07_combo,cs_sw_a_07,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,劍舞節奏：每階額外增加 1 段連擊；總倍率平均分配。
+eff_cs_sw_ult_a_combo,cs_sw_ult_a,on_cast,combo_hit_bonus,self,2,0,0,0,0,0,1,1,,無雙劍舞：終極技能額外追加 2 段攻擊。
