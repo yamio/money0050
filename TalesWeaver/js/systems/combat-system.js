@@ -248,4 +248,4 @@ function performSelectedSkill(showFeedback){
  }
  performEnemyResponse(retaliationTarget);
 }
-return Object.freeze({simulate,strike:strikeAction,enemyRetaliates:enemyRetaliatesAction,enemyBonusAttacks,performSelectedSkill});}g.TalesWeaverCombatSystem=Object.freeze({create});})(window);
+return Object.freeze({simulate,strike:strikeAction,enemyRetaliates:enemyRetaliatesAction,enemyBonusAttacks,performSelectedSkill,advanceMonsterStatusEffects});}g.TalesWeaverCombatSystem=Object.freeze({create});})(window);
