@@ -9,7 +9,7 @@ const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read(
 const effectRows=parse(read('class_skill_effects.csv'));
 const system=context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:effectRows,skillTreeSystem:tree});
 assert.equal(Object.keys(system.skills).length,96);
-assert.equal(Object.keys(system.effects).length,71,'normalized table defines 71 explicit skill effects');
+assert.equal(Object.keys(system.effects).length,72,'normalized table defines 72 explicit skill effects');
 assert.equal(system.getEffects('cs_sw_b_01')[0].type,'execute_bonus');
 assert.equal(system.getEffects('cs_sw_b_01')[0].condition,'target_hp_pct_lte:30');
 assert.equal(system.getEffects('cs_gd_core_03')[0].durationTurns,1);
