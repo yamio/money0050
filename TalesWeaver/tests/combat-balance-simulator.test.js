@@ -109,7 +109,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A'}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',trace=null}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -241,16 +241,18 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  }
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
  while(turn<400&&timeMs<900000){
+  const hpAtTurnStart=playerHp,hpPotionsAtTurnStart=hpPotions;
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   if(enemyHp<=0){killed=true;break;}
   if(status('freeze')<=0){
    const silence=status('silence')>0;
-   let skill=(silence||disableSkills)?null:classSkillSystem.select(progress,cooldowns,turn);
+   let skill=(silence||disableSkills)?null:classSkillSystem.select(progress,cooldowns,turn),usedSkillId=null,usedChainId=null;
+   if(skill)usedSkillId=skill.id;
    // Cooldowns are maintained separately for each simulated Build.
    if(skill&&((skill.resourceType==='SP'?sp:mp)<skill.resourceCost))skill=null;
    if(skill){if(skill.resourceType==='SP')sp-=skill.resourceCost;else mp-=skill.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(skill,cooldowns,turn));skillUses++;if(skill.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,skill.effectValue);}}
    let damage=playerAttack(skill);damageDone+=damage;
-   if(skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,cooldowns,turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(chain,cooldowns,turn));if(chain.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,chain.effectValue);}chainUses++;damageDone+=playerAttack(chain);}}
+   if(skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,cooldowns,turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(chain,cooldowns,turn));if(chain.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,chain.effectValue);}usedChainId=chain.id;chainUses++;damageDone+=playerAttack(chain);}}
   }
   if(enemyHp<=0){killed=true;break;}
   if(playerHp>0){
@@ -258,9 +260,11 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*potionRestore));mpPotions--;}
    if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*potionRestore));spPotions--;}
   }
+  const hpBeforeEnemyAttack=playerHp,potionsBeforeEnemyAttack=hpPotions;
   const statusAction=targetStatuses.resolveAction(runtimeTarget);enemyStatusDamageMultiplier=num(statusAction.damageMultiplier,1);
   if(enemyHp<=0){killed=true;break;}
   if(!ignoreIncoming&&!statusAction.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
+  if(trace)trace.push({turn:turn+1,elapsedMs:timeMs,skill:usedSkillId,chain:usedChainId,playerHpAtStart:Math.round(hpAtTurnStart),playerHpBeforeEnemy:Math.round(hpBeforeEnemyAttack),incomingDamage:Math.max(0,Math.round(hpBeforeEnemyAttack-playerHp)),playerHpAfterEnemy:Math.round(playerHp),enemyHp:Math.round(enemyHp),hpPotionsUsed:hpPotionStart-hpPotions,hpPotionsThisTurn:potionsBeforeEnemyAttack-hpPotionsAtTurnStart,sp:Math.round(sp),mp:Math.round(mp)});
   if(!ignoreIncoming&&playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
@@ -315,6 +319,14 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
  }
 }
 const outliers=completed.filter(r=>{const median=classMedians.get(r.classId+'|'+r.targetType+'|'+r.gearQuality);return r.estimatedTtkMs<median*.25||r.estimatedTtkMs>median*2.5;});
+// Focused differential: replay the lone Berserker B survival failure with identical seed/gear/target for A and B, retaining per-turn action and incoming-damage evidence.
+{
+ const classIndex=classes.findIndex(c=>c.class_id==='berserker'),character=characters[classIndex%characters.length],level=200;
+ const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0],target=monsterById[map.boss_id];
+ const seed=level*1000+classIndex*100+'b'.charCodeAt(0)+target.monster_id.length;
+ const paired=['a','b'].map(branch=>{const trace=[],result=simulate({classId:'berserker',character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed,trace});return{branch,seed,died:result.died,turns:result.turns,elapsedMs:result.elapsedMs,maxHp:result.maxHp,finalHp:result.finalHp,bossDamage:result.bossReceivedDamage,damageDone:result.damageDone,skillUses:result.skillUses,chainUses:result.chainUses,hpPotionsUsed:result.hpPotionsUsed,spPotionsUsed:result.spPotionsUsed,trace};});
+ console.log('BERSERKER A/B SAME-SEED SURVIVAL REPLAY: '+JSON.stringify(paired.map(r=>({...r,trace:r.trace.filter(t=>t.incomingDamage>0||t.hpPotionsThisTurn>0||t.playerHpAfterEnemy<=r.maxHp*.3).slice(-24)}))));
+}
 const exactKills=results.filter(r=>r.ttkMs!==null).length;
 console.log('Combat balance simulator: '+results.length+' scenarios; '+exactKills+' exact offense kills; '+completed.length+' TTK estimates; '+deaths.length+' survival failures; '+outliers.length+' TTK outliers.');
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){const group=completed.filter(r=>r.targetType===type&&r.gearQuality===quality).map(r=>r.estimatedTtkMs).sort((a,b)=>a-b);if(group.length){const median=group[Math.floor(group.length/2)];console.log('TTK median '+type+' '+quality+': '+(median/1000).toFixed(1)+'s; min '+(group[0]/1000).toFixed(1)+'s; max '+(group[group.length-1]/1000).toFixed(1)+'s; n='+group.length);}}
