@@ -36,12 +36,23 @@ assert.equal(dot.active.length,7,'time advancement keeps unexpired effects activ
 const action=adapter.resolveAction(boss);
 assert.equal(action.skipTurn,true,'stun currently skips the Boss action');
 assert.equal(action.damageMultiplier,.8,'fear currently supplies the strongest Boss damage multiplier');
-assert.ok(action.active.includes('silence'),'silence is currently tracked on Bosses');
+assert.equal(action.silenced,true,'Boss silence is exposed as a magic-action lockout');
+assert.ok(action.active.includes('silence'),'silence remains tracked on Bosses');
 
-// Silence has no Boss-skill cancellation action in the current adapter;
-// it contributes only the generic Boss damage multiplier.
 const ordinary={id:'ordinary-status-matrix',name:'Ordinary Monster',isBoss:false};
 adapter.apply(ordinary,[{type:'silence',durationMs:1000,magnitude:.5}]);
 assert.equal(adapter.resolveAction(ordinary).damageMultiplier,1,'silence does not alter ordinary monster damage');
+assert.equal(adapter.resolveAction(ordinary).silenced,false,'Boss-only magic lockout does not affect ordinary monsters');
 
-console.log('Boss status matrix: 7 status types coexist; refresh=max(duration,magnitude); capped triple-DOT=12% max HP/s; stun skips action; fear multiplier=.8; silence is damage reduction only.');
+// Stun blocks the action but does not freeze the status timeline or coexisting effects.
+const stunnedBoss={id:'stunned-boss-clock',name:'Stunned Boss',isBoss:true};
+adapter.apply(stunnedBoss,[{type:'stun',durationMs:3000,magnitude:0},{type:'burn_dot',durationMs:4000,magnitude:.1},{type:'fear',durationMs:5000,magnitude:.2}]);
+assert.equal(adapter.resolveAction(stunnedBoss).skipTurn,true);
+const stunnedTick=adapter.advanceTime(stunnedBoss,1000,maxHp);
+assert.equal(stunnedTick.damage,2500,'DOT continues ticking while Boss is stunned');
+const stunnedEffects=adapter.getActive(stunnedBoss);
+assert.equal(stunnedEffects.find(x=>x.type==='stun').remainingMs,2000,'stun duration advances while action is skipped');
+assert.equal(stunnedEffects.find(x=>x.type==='burn_dot').remainingMs,3000,'coexisting DOT duration advances while Boss is stunned');
+assert.equal(stunnedEffects.find(x=>x.type==='fear').remainingMs,4000,'coexisting debuff duration advances while Boss is stunned');
+
+console.log('Boss status matrix: coexistence, refresh, DOT while stunned, stun time progression, and Boss silence lockout passed.');
