@@ -145,6 +145,14 @@ for (let i = 1; i <= 8; i++) {
   assert.equal(result.ok, true, 'core node should unlock in sequence: ' + id);
   progress = result.progress;
 }
+progress.classProgress.swordsman.builds[0].activeSkills = ['cs_sw_core_03'];
+progress.classProgress.swordsman.builds[0].activeSkillsConfigured = true;
+assert.equal(system.validateProgress(progress), true,
+  'indexed validation must accept a learned active skill belonging to the class');
+progress.classProgress.swordsman.builds[0].activeSkills = ['not_a_class_skill'];
+assert.notEqual(system.validateProgress(progress), true,
+  'indexed validation must reject unknown skills');
+progress.classProgress.swordsman.builds[0].activeSkills = ['cs_sw_core_03'];
 assert.equal(system.canInvest(progress, 'swordsman', 'sw_a_01').ok, true);
 for (let i = 1; i <= 8; i++) {
   const id = 'sw_a_' + String(i).padStart(2, '0');
