@@ -506,7 +506,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      assert.ok(map,'free attribute point comparison requires a map for Lv.'+level);
      const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
      assert.ok(normalPool.length,'free attribute point comparison requires normal monsters at Lv.'+level);
-     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0;
+     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0,totalElapsedMs=0,totalTurns=0;
      for(let attempt=0;attempt<100;attempt++){
       const target=normalPool[(attempt+ci+level)%normalPool.length];
       const result=simulate({
@@ -516,12 +516,12 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
        allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:1,attributePointsPerLevel:config.pointsPerLevel
       });
       attempts++;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
-      totalMaxHp+=result.maxHp;totalDamage+=result.damageDone;totalPhysicalDamage+=result.receivedPhysicalDamage;totalMagicDamage+=result.receivedMagicDamage;
+      totalMaxHp+=result.maxHp;totalDamage+=result.damageDone;totalPhysicalDamage+=result.receivedPhysicalDamage;totalMagicDamage+=result.receivedMagicDamage;totalElapsedMs+=result.elapsedMs;totalTurns+=result.turns;
       if(result.died){deaths++;hp=result.maxHp;}
       else if(result.killed){kills++;hp=result.finalHp;}
       else{stalled=true;hp=result.finalHp;break;}
      }
-     freePointResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled});
+     freePointResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),meanTtkSec:Number((totalElapsedMs/Math.max(1,attempts)/1000).toFixed(2)),meanTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled});
     }
    }
   }
@@ -529,7 +529,8 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  for(const config of [{id:'current_3'},{id:'proposed_5'}]){
   const group=freePointResults.filter(r=>r.model===config.id),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
   console.log('FREE ATTRIBUTE POINTS COMPARISON SUMMARY: '+JSON.stringify({model:config.id,pointsPerLevel:config.id==='current_3'?3:5,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((group.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((group.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
-  console.log('FREE ATTRIBUTE POINTS BY LEVEL '+config.id+': '+JSON.stringify(freePointLevels.map(level=>{const g=group.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((g.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,a)).toFixed(1)),meanDamageDone:Number((g.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,a)).toFixed(1))};})));
+  console.log('FREE ATTRIBUTE POINTS BY BUILD '+config.id+': '+JSON.stringify(group.map(r=>({classId:r.classId,branch:r.branch,level:r.level,attempts:r.attempts,deaths:r.deaths,deathRatePct:r.deathRatePct,meanMaxHp:r.meanMaxHp,meanDamageDone:r.meanDamageDone,meanTtkSec:r.meanTtkSec,meanTurns:r.meanTurns,hpPotionsUsed:r.hpPotionsUsed,stalled:r.stalled}))));
+  console.log('FREE ATTRIBUTE POINTS BY LEVEL '+config.id+': '+JSON.stringify(freePointLevels.map(level=>{const g=group.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((g.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,a)).toFixed(1)),meanDamageDone:Number((g.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,a)).toFixed(1)),meanTtkSec:Number((g.reduce((sum,r)=>sum+r.meanTtkSec*r.attempts,0)/Math.max(1,a)).toFixed(2))};})));
  }
  assert.equal(freePointResults.length,2*classes.length*2*freePointLevels.length,'free attribute point comparison must cover both point rates across all classes, locked specializations and high levels');
  assert.ok(freePointResults.every(r=>r.deaths+r.kills<=r.attempts&&r.hpPotionsUsed<=50),'free attribute point comparison must conserve encounters and potion inventory');
