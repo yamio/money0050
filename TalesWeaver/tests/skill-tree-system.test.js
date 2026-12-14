@@ -175,6 +175,7 @@ assert.equal(system.validateProgress(progress), true,
 
 const legacyMixedBranch = JSON.parse(JSON.stringify(progress));
 legacyMixedBranch.classProgress.swordsman.nodeRanks.sw_b_01 = 1;
+legacyMixedBranch.classProgress.swordsman.skillPoints -= 1;
 assert.match(system.validateProgress(legacyMixedBranch), /A\/B 專精分支不可同時投資/,
   'save validation must reject legacy data containing both specialization branches');
 
