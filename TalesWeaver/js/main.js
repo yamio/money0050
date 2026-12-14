@@ -459,8 +459,13 @@
         ? Math.max(0, Math.min(maxMp(), state.currentMp))
         : maxMp();
       let equipmentAffixTargetStatusSystem=null;
+      const resetClassCombatEffects=()=>{
+        state.classGuardTurns=0;state.classGuardRate=0;state.classShieldHp=0;state.classShieldTurns=0;
+        state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;
+        state.classReflectRate=0;state.classReflectTurns=0;state.classChargeMultiplier=1;state.classComboBonusHits=0;
+      };
       const worldSystem = window.TalesWeaverWorldSystem.create({
-        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;state.classReflectRate=0;state.classReflectTurns=0;state.classChargeMultiplier=1;state.classComboBonusHits=0;state.classDefenseEncounter=state.combatEncounterSerial; currentFoe = value; },
+        maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; resetClassCombatEffects(); state.classDefenseEncounter=state.combatEncounterSerial; currentFoe = value; },
         setCurrentMonsterInstance: value => { currentMonsterInstance = value; }, setEnemyHp: value => { enemyHp = value; },
         foeMaxHp: (...args) => monsterRuntimeSystem.foeMaxHp(...args),
         createMonsterInstance: (...args) => monsterRuntimeSystem.createInstance(...args),
@@ -525,7 +530,7 @@
       const rewardSystem = window.TalesWeaverRewardSystem.create({
         state, Progression, economyConfig, skillsById, itemDefinitions, equipmentDropPools, isRecord, safeInt,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
-        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;state.classReflectRate=0;state.classReflectTurns=0;state.classChargeMultiplier=1;state.classComboBonusHits=0;state.classDefenseEncounter=state.combatEncounterSerial; currentFoe = value; },
+        getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; resetClassCombatEffects(); state.classDefenseEncounter=state.combatEncounterSerial; currentFoe = value; },
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; }, foeMaxHp, currentMap, pickFoe, createMonsterInstance,
         effectiveFoeStats, currentMonsterRewardGold, currentMonsterDropMultiplier, recordCombatReward,
