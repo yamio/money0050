@@ -56,5 +56,11 @@ const root=path.resolve(__dirname,'..');
 const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
 assert.match(main,/equipmentAffixTargetStatusSystem\.clear\(currentFoe\)/,'replacing a foe must clear old target statuses');
 assert.match(main,/equipmentAffixTargetStatusSystem\.clear\(value\)/,'new foe ids must not inherit stale statuses');
+assert.match(main,/TalesWeaverCombatClock\.create\(\)/,'main must initialize the central combat clock');
+assert.match(main,/combatClock\.register\('player-systems', 10/,'player time systems must subscribe to the central clock');
+assert.match(main,/combatClock\.register\('monster-status', 20/,'monster status time must subscribe to the central clock');
+assert.match(main,/advanceCombatTime = ms => combatClock\.tick\(ms\)/,'combat actions must advance time only through the central clock');
+assert.match(main,/offlineBossTick:[\s\S]{0,350}?currentSp =/,'offline boss pause path must retain resource regeneration');
+
 
 console.log('Combat status cleanup and stun action-lock tests passed.');
