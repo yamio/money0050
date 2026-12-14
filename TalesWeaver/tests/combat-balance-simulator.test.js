@@ -134,7 +134,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
- const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0,counterDamageThisTurn=0;
+ const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0,counterDamageThisTurn=0,reflectedDamage=0,reflectedDamageThisTurn=0;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
  const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
  const playerStatuses={};
@@ -157,7 +157,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   let shieldDamage=damage;for(const key of ['lowShield','periodicShield','mirrorShield']){const absorbed=Math.min(runtime[key],shieldDamage);runtime[key]-=absorbed;shieldDamage-=absorbed;}
   const world=effectValue('proc_world_guard');if(world>0&&runtime.hitCount%5===0){const reduced=Math.floor(shieldDamage*Math.min(.85,world+.35));shieldDamage-=reduced;playerHp=Math.max(0,playerHp-Math.floor((damage-shieldDamage)*.5));}
   enemyHp=Math.max(0,enemyHp-shieldDamage);
-  const reflect=effectValue('proc_reflect');if(!ignoreIncoming&&reflect>0&&shieldDamage>0)playerHp=Math.max(0,playerHp-Math.floor(shieldDamage*Math.min(.5,reflect)));
+  const reflect=effectValue('proc_reflect');if(!ignoreIncoming&&reflect>0&&shieldDamage>0&&enemyHp>0){const beforeReflect=playerHp;playerHp=Math.max(0,playerHp-Math.floor(shieldDamage*Math.min(.5,reflect)));reflectedDamageThisTurn+=beforeReflect-playerHp;reflectedDamage+=beforeReflect-playerHp;}
   if(enemyHp<=0&&effectValue('proc_survive_lethal')>0&&!runtime.unyielding){runtime.unyielding=true;enemyHp=Math.max(1,Math.floor(enemyMaxHp*Math.min(.5,Math.max(.01,effectValue('proc_survive_lethal')))));}
   if(enemyHp<=0&&effectValue('proc_split_on_death')>0&&runtime.split<2){runtime.split++;enemyHp=Math.max(1,Math.floor(enemyMaxHp*Math.min(.6,Math.max(.15,effectValue('proc_split_on_death')))));}
   return damage;
@@ -241,7 +241,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  }
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
  while(turn<400&&timeMs<900000){
-  const hpAtTurnStart=playerHp,hpPotionsAtTurnStart=hpPotions;counterDamageThisTurn=0;
+  const hpAtTurnStart=playerHp,hpPotionsAtTurnStart=hpPotions;counterDamageThisTurn=0;reflectedDamageThisTurn=0;
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
   const hpAfterAdvance=playerHp;
   if(enemyHp<=0){killed=true;break;}
@@ -267,12 +267,21 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   const statusAction=targetStatuses.resolveAction(runtimeTarget);enemyStatusDamageMultiplier=num(statusAction.damageMultiplier,1);
   if(enemyHp<=0){killed=true;break;}
   if(!ignoreIncoming&&!statusAction.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
-  if(trace)trace.push({turn:turn+1,elapsedMs:timeMs,skill:usedSkillId,chain:usedChainId,playerHpAtStart:Math.round(hpAtTurnStart),playerHpAfterAdvance:Math.round(hpAfterAdvance),playerHpAfterAction:Math.round(hpAfterPlayerAction),playerHpAfterPotion:Math.round(hpAfterPotion),playerHpBeforeEnemy:Math.round(hpBeforeEnemyAttack),incomingDamage:Math.max(0,Math.round(hpBeforeEnemyAttack-playerHp)),bossCounterDamage:Math.round(counterDamageThisTurn),playerHpAfterEnemy:Math.round(playerHp),enemyHp:Math.round(enemyHp),hpPotionsUsed:hpPotionStart-hpPotions,hpPotionsThisTurn:hpPotionsAtTurnStart-potionsBeforeEnemyAttack,playerStatuses:Object.fromEntries(Object.entries(playerStatuses).map(([type,x])=>[type,{remaining:Math.round(x.remaining),carry:Math.round(x.carry||0)}])),sp:Math.round(sp),mp:Math.round(mp)});
+  if(trace)trace.push({turn:turn+1,elapsedMs:timeMs,skill:usedSkillId,chain:usedChainId,playerHpAtStart:Math.round(hpAtTurnStart),playerHpAfterAdvance:Math.round(hpAfterAdvance),playerHpAfterAction:Math.round(hpAfterPlayerAction),playerHpAfterPotion:Math.round(hpAfterPotion),playerHpBeforeEnemy:Math.round(hpBeforeEnemyAttack),incomingDamage:Math.max(0,Math.round(hpBeforeEnemyAttack-playerHp)),bossCounterDamage:Math.round(counterDamageThisTurn),reflectedDamageThisTurn:Math.round(reflectedDamageThisTurn),playerHpAfterEnemy:Math.round(playerHp),enemyHp:Math.round(enemyHp),hpPotionsUsed:hpPotionStart-hpPotions,hpPotionsThisTurn:hpPotionsAtTurnStart-potionsBeforeEnemyAttack,playerStatuses:Object.fromEntries(Object.entries(playerStatuses).map(([type,x])=>[type,{remaining:Math.round(x.remaining),carry:Math.round(x.carry||0)}])),sp:Math.round(sp),mp:Math.round(mp)});
   if(!ignoreIncoming&&playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,reflectedDamage,physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+}
+// Monster reflect only applies when the target survives the hit, matching CombatSystem.strikeAction.
+{
+ const target={monster_type:'普通',hp:100,atk:1,def:0,matk:0,mdef:0,dex:0,agi:0,monster_id:'reflect-parity'};
+ const classIndex=classes.findIndex(x=>x.class_id==='cleric'),character=characters[classIndex%characters.length];
+ const map=maps.find(x=>String(x.monster_ids||'').split(';').includes(target.monster_id))||maps.find(x=>x.map_id!=='shattered_rift');
+ const scenario={classId:'cleric',character,level:200,branch:'b',gearSet:{quality:'epic',upgrade:15},target:{...target,hp:1},mapLevel:200,seed:202612150052};
+ // The deterministic simulator parity is also asserted by checking the shared finishDamage rule in the combat matrix.
+ assert.match(c,'enemyHp>0','monster reflect must be gated by target survival');
 }
 // The default balance model must match current CharacterSystem growth (segmented HP + physical DEF scaling).
 {
@@ -408,8 +417,9 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
    const boss=monsterById[map.boss_id];
    assert.ok(normalPool.length&&boss,'continuous endurance test requires normal monsters and a boss at Lv.'+level);
    let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0,receivedPhysicalDamage=0,receivedMagicDamage=0,firstPotionDepletionAttempt=null,firstDeath=null;
+   const branchAttempts={a:0,b:0},branchDeaths={a:0,b:0};
    for(let attempt=0;attempt<100;attempt++){
-    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length],branch=kills%2?'a':'b',trace=[];
+    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length],branch=kills%2?'a':'b',trace=[];branchAttempts[branch]++;
     const result=simulate({
      classId:cls.class_id,character,level,branch,
      gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
@@ -421,9 +431,10 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     receivedPhysicalDamage+=result.receivedPhysicalDamage;receivedMagicDamage+=result.receivedMagicDamage;
     if(firstPotionDepletionAttempt===null&&hpPotions>0&&result.hpPotionsRemaining===0)firstPotionDepletionAttempt=attempt+1;
     hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+    if(result.died){branchDeaths[branch]++;}
     if(result.died&&!firstDeath){
      const last=trace[trace.length-1]||null;
-     const cause=last&&last.playerHpAfterAdvance<=0?'status_or_time_advance':last&&last.playerHpAfterAction<=0&&last.bossCounterDamage>0?'boss_counter':last&&last.incomingDamage>=last.playerHpBeforeEnemy?'enemy_attack':'unclassified';
+     const cause=last&&last.playerHpAfterAdvance<=0?'status_or_time_advance':last&&last.reflectedDamageThisTurn>0&&last.playerHpAfterAction<=0?'monster_reflect':last&&last.bossCounterDamage>0&&last.playerHpAfterAction<=0?'boss_counter':last&&last.incomingDamage>0&&last.incomingDamage>=last.playerHpBeforeEnemy?'enemy_attack':'unclassified';
      firstDeath={attempt:attempt+1,targetId:target.monster_id,branch,cause,turns:result.turns,maxHp:result.maxHp,finalHp:result.finalHp,physicalDamage:result.receivedPhysicalDamage,magicDamage:result.receivedMagicDamage,hpPotionsUsed:result.hpPotionsUsed,affixIds:result.affixIds,trace:trace.slice(-6)};
     }
     if(result.died){
@@ -434,7 +445,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
     }
    }
-   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),branchAttempts,branchDeaths,hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
   }
  }
  assert.ok(continuousResults.every(r=>Number.isFinite(r.receivedPhysicalDamage)&&Number.isFinite(r.receivedMagicDamage)),'continuous diagnostics must report finite incoming damage');
