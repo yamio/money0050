@@ -430,7 +430,7 @@ function executeSkillHits(skill,multiplier,isMagic,lockedTarget){
  for(let i=0;i<hitCount;i++){
   if(getCurrentFoe()!==lockedTarget||getEnemyHp()<=0)break;
   const before=getEnemyHp();
-  const previousSkillContext=state.passiveSkillContext;state.passiveSkillContext=skill;
+  const previousSkillContext=state.passiveSkillContext;state.passiveSkillContext={...skill,hitCount};
   const result=strike(multiplier/hitCount,isMagic,skill.intScaling);
   state.passiveSkillContext=previousSkillContext;
   totalDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
