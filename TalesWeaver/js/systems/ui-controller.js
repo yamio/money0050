@@ -197,21 +197,18 @@ function renderSkillTree(){
    const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
    heading.append(name,rankText);
    const meta=document.createElement('div');meta.className='skill-node-meta';meta.textContent='熟練 Lv.'+node.requiredMasteryLevel+'｜消耗 '+node.pointCost+' 點｜'+({active:'主動',passive:'被動',chain:'連鎖',support:'輔助',ultimate:'終極'}[node.type]||node.type);
-   const description=document.createElement('div');description.className='skill-node-description';
-   description.textContent=node.type==='passive'?'被動能力｜點選「技能詳情」查看實際屬性加成與階級成長。':'職業技能｜點選「技能詳情」查看倍率、消耗、冷卻與實際效果。';
-   card.append(heading,meta,description);
+   card.append(heading,meta);
    if(node.prerequisiteNodeId){
     const parent=skillTreeSystem.nodes[node.prerequisiteNodeId],parentRank=Number(data.nodeRanks[node.prerequisiteNodeId])||0;
-    const prerequisite=document.createElement('div');prerequisite.className='skill-node-meta skill-node-prerequisite';
-    prerequisite.textContent='前置：'+(parent?parent.name:node.prerequisiteNodeId)+' Rank '+node.prerequisiteRank+'（目前 '+parentRank+'）';card.append(prerequisite);
-   }else if(node.branchId!=='core'){
-    const prerequisite=document.createElement('div');prerequisite.className='skill-node-meta skill-node-prerequisite';
-    prerequisite.textContent='前置：核心主幹最後節點';card.append(prerequisite);
+    if(parentRank<node.prerequisiteRank){
+     const prerequisite=document.createElement('div');prerequisite.className='skill-node-meta skill-node-prerequisite';
+     prerequisite.textContent='前置：'+(parent?parent.name:node.prerequisiteNodeId)+' Rank '+node.prerequisiteRank+'（目前 '+parentRank+'）';card.append(prerequisite);
+    }
    }
    const stateLabel=document.createElement('div');stateLabel.className='skill-tree-node-state';
    stateLabel.textContent=rank>0?'已投入 Rank '+rank:check.ok?'條件符合，可投資':check.reason;
    card.append(stateLabel);
-   const detailButton=document.createElement('button');detailButton.type='button';detailButton.dataset.skillDetail=node.id;detailButton.setAttribute('aria-expanded','false');detailButton.textContent='技能詳情';detailButton.setAttribute('aria-controls','skillDetail_'+node.id);
+   const detailButton=document.createElement('button');detailButton.type='button';detailButton.dataset.skillDetail=node.id;detailButton.setAttribute('aria-expanded','false');detailButton.textContent='詳情';detailButton.setAttribute('aria-controls','skillDetail_'+node.id);
    const detail=createSkillDetail(node,rank);detail.id='skillDetail_'+node.id;
    card.append(detailButton,detail);
    const actions=document.createElement('div');actions.className='skill-node-actions';
