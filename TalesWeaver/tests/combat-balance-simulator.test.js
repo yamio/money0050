@@ -409,6 +409,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  const continuousResults=[];
  for(let ci=0;ci<classes.length;ci++){
   const cls=classes[ci],character=characters[ci%characters.length];
+  for(const branch of ['a','b']){
   for(const level of enduranceLevels){
    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level)
     .sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
@@ -417,9 +418,8 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
    const boss=monsterById[map.boss_id];
    assert.ok(normalPool.length&&boss,'continuous endurance test requires normal monsters and a boss at Lv.'+level);
    let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0,receivedPhysicalDamage=0,receivedMagicDamage=0,reflectedDamage=0,firstPotionDepletionAttempt=null,firstDeath=null;
-   const branchAttempts={a:0,b:0},branchDeaths={a:0,b:0};
    for(let attempt=0;attempt<100;attempt++){
-    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length],branch=kills%2?'a':'b',trace=[];branchAttempts[branch]++;
+    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length],trace=[];
     const result=simulate({
      classId:cls.class_id,character,level,branch,
      gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
@@ -431,7 +431,6 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     receivedPhysicalDamage+=result.receivedPhysicalDamage;receivedMagicDamage+=result.receivedMagicDamage;reflectedDamage+=result.reflectedDamage;
     if(firstPotionDepletionAttempt===null&&hpPotions>0&&result.hpPotionsRemaining===0)firstPotionDepletionAttempt=attempt+1;
     hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
-    if(result.died){branchDeaths[branch]++;}
     if(result.died&&!firstDeath){
      const last=trace[trace.length-1]||null;
      const cause=last&&last.playerHpAfterAdvance<=0?'status_or_time_advance':last&&last.reflectedDamageThisTurn>0&&last.playerHpAfterAction<=0?'monster_reflect':last&&last.bossCounterDamage>0&&last.playerHpAfterAction<=0?'boss_counter':last&&last.incomingDamage>0&&last.incomingDamage>=last.playerHpBeforeEnemy?'enemy_attack':'unclassified';
@@ -445,31 +444,35 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
     }
    }
-   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),branchAttempts,branchDeaths,hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+   continuousResults.push({classId:cls.class_id,branch,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+  }
   }
  }
  assert.ok(continuousResults.every(r=>Number.isFinite(r.receivedPhysicalDamage)&&Number.isFinite(r.receivedMagicDamage)),'continuous diagnostics must report finite incoming damage');
  assert.ok(continuousResults.every(r=>(r.deaths===0)===(r.firstDeath===null)),'each group must retain a first-death trace exactly when deaths occur');
  assert.ok(continuousResults.every(r=>r.firstPotionDepletionAttempt===null||(r.firstPotionDepletionAttempt>=1&&r.firstPotionDepletionAttempt<=r.attempts)),'potion depletion attempt must be within the group');
- console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
- console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
+ console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/specialization/level; 16 locked Builds; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
+ console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,specializations:2,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
  // HP growth curve comparison: B=current segmented growth; A=legacy linear counterfactual; C=smooth power counterfactual.
  // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
  const hpCurveResults=[];
  for(const hpGrowthModel of ['A','B','C']){
   for(let ci=0;ci<classes.length;ci++){
    const cls=classes[ci],character=characters[ci%characters.length];
+   for(const branch of ['a','b']){
    for(const level of enduranceLevels){
     const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
     const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0;
     for(let attempt=0;attempt<100;attempt++){
      const target=normalPool[(attempt+ci+level)%normalPool.length];
-     const result=simulate({classId:cls.class_id,character,level,branch:kills%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612140000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel});
+     const result=simulate({classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612140000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel});
      attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
      if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
     }
-    hpCurveResults.push({model:hpGrowthModel,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+    hpCurveResults.push({model:hpGrowthModel,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+    }
+   }
    }
   }
  }
@@ -488,18 +491,21 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  for(const defenseGrowthModel of ['A','B','C','D']){
   for(let ci=0;ci<classes.length;ci++){
    const cls=classes[ci],character=characters[ci%characters.length];
+   for(const branch of ['a','b']){
    for(const level of enduranceLevels){
     const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
     const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0,magicDamage=0,bossDamage=0;
     for(let attempt=0;attempt<100;attempt++){
      const target=normalPool[(attempt+ci+level)%normalPool.length];
-     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel});
+     const result=simulate({classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel});
      attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
      physicalDamage+=result.receivedPhysicalDamage;magicDamage+=result.receivedMagicDamage;bossDamage+=result.bossReceivedDamage;
      if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
     }
-    defenseGrowthResults.push({model:defenseGrowthModel,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,magicDamage,bossDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+    defenseGrowthResults.push({model:defenseGrowthModel,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,magicDamage,bossDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+    }
+   }
    }
   }
  }
@@ -523,18 +529,20 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  for(const config of combinedGrowthConfigs){
   for(let ci=0;ci<classes.length;ci++){
    const cls=classes[ci],character=characters[ci%characters.length];
+   for(const branch of ['a','b']){
    for(const level of enduranceLevels){
     const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
     const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0;
     for(let attempt=0;attempt<100;attempt++){
      const target=normalPool[(attempt+ci+level)%normalPool.length];
-     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612160000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:config.hpGrowthModel,defenseGrowthModel:config.defenseGrowthModel});
+     const result=simulate({classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612160000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:config.hpGrowthModel,defenseGrowthModel:config.defenseGrowthModel});
      attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
      physicalDamage+=result.receivedPhysicalDamage;
      if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
     }
-    combinedGrowthResults.push({model:config.id,classId:cls.class_id,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+    combinedGrowthResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,physicalDamage,averageTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),stalled});
+   }
    }
   }
  }
@@ -546,7 +554,9 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
 
 
 
- assert.equal(continuousResults.length,classes.length*enduranceLevels.length,'continuous test must cover all eight classes at all ten levels');
+ assert.equal(continuousResults.length,classes.length*2*enduranceLevels.length,'continuous test must cover all 16 locked class/specialization Builds at all ten levels');
+ assert.equal(new Set(continuousResults.map(r=>r.classId+'|'+r.branch+'|'+r.level)).size,continuousResults.length,'each continuous endurance group must represent one unique locked Build and level');
+ assert.ok(continuousResults.every(r=>r.branch==='a'||r.branch==='b'),'continuous endurance runs must never switch mutually exclusive specializations');
  assert.ok(continuousResults.every(r=>r.attempts<=100&&r.hpPotionsUsed<=50&&r.hpPotionsRemaining>=0),'each class/level group must conserve its 50-potion inventory');
  assert.ok(continuousResults.every(r=>r.deaths+r.kills<=r.attempts),'continuous test fight accounting must be internally consistent');
 
