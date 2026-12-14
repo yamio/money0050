@@ -46,7 +46,89 @@ const STAT_LABELS={hp:'HP',sp:'SP',mp:'MP',atk:'物理攻擊 ATK',matk:'魔法�
 const PERCENT_STATS=new Set(['critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct']);
 function skillValue(value){return Number(Number(value).toFixed(2)).toString();}
 function formatEffectValue(target,value){return (PERCENT_STATS.has(target)?skillValue(value*100)+'%':skillValue(value))+(PERCENT_STATS.has(target)?'':' 點');}
-function createSkillDetail(node,rank){
+
+const PASSIVE_TRIGGER_LABELS={before_skill_damage:'造成職業技能傷害前',before_damage_taken:'受到傷害前',on_skill_hit:'職業技能命中時',on_critical:'職業技能暴擊時',on_kill:'擊殺目標時',on_damage_taken:'受到傷害後',on_dodge:'成功閃避時',on_status_applied:'成功施加狀態時',on_trap_trigger:'陷阱觸發時',before_heal:'治療前',on_heal:'治療後',on_counter:'成功反擊後',on_shield_gain:'獲得護盾時'};
+const CLASS_EFFECT_TRIGGER_LABELS={before_damage:'造成傷害前',on_cast:'施放時',after_damage:'造成傷害後',on_trap_trigger:'陷阱觸發時'};
+const PASSIVE_EFFECT_LABELS={stat_flat:'屬性加成',damage_bonus:'技能傷害增幅',damage_reduction:'受到傷害減免',next_skill_bonus:'下次技能增幅',resource_restore:'資源恢復',apply_status:'施加狀態',counter_damage:'反擊傷害',heal:'擊殺／暴擊治療',heal_bonus:'治療增幅',shield_absorb:'額外護盾'};
+const CLASS_EFFECT_LABELS={execute_bonus:'斬殺增傷',guard_reduction:'防禦減傷',heal_max_hp:'生命治療',lifesteal:'傷害吸血',deploy_trap:'部署陷阱',apply_status:'施加狀態',shield_absorb:'護盾吸收',cleanse_status:'淨化狀態',evade_chance:'閃避機率',counter_damage:'反擊傷害',reflect_damage:'傷害反射',restore_resource:'資源恢復',charge_next_attack:'蓄力增幅',combo_hit_bonus:'連擊段數'};
+const STATUS_LABELS={bleed_dot:'流血',burn_dot:'灼傷',poison_dot:'毒傷',stun:'暈眩',bind:'束縛',silence:'沉默',fear:'恐懼',slow:'緩速',poison:'中毒',weaken_atk:'攻擊弱化',weaken_def:'防禦弱化'};
+function conditionLabel(condition){
+ if(!condition||condition==='always')return'無額外條件';
+ let m=condition.match(/^player_hp_pct_lte:(\d+(?:\.\d+)?)$/);if(m)return'自身 HP ≤ '+m[1]+'%';
+ m=condition.match(/^target_hp_pct_lte:(\d+(?:\.\d+)?)$/);if(m)return'目標 HP ≤ '+m[1]+'%';
+ m=condition.match(/^target_hp_pct_gte:(\d+(?:\.\d+)?)$/);if(m)return'目標 HP ≥ '+m[1]+'%';
+ m=condition.match(/^skill_hit_count_gte:(\d+)$/);if(m)return'技能總段數 ≥ '+m[1]+' 段';
+ m=condition.match(/^target_status:([a-z_]+)$/);if(m)return m[1]==='any_control'?'目標處於暈眩、束縛、恐懼或沉默':'目標處於'+(STATUS_LABELS[m[1]]||m[1]);
+ if(condition==='target_is_boss')return'目標為首領';
+ if(condition==='guard_active')return'防禦架勢生效中';
+ if(condition==='shield_active')return'自身護盾存在期間';
+ return condition;
+}
+function chanceLabel(chance){return skillValue(Math.max(0,Math.min(1,Number(chance)||0))*100)+'%';}
+function durationLabel(ms,turns,type){
+ if(Number(ms)>0)return skillValue(Number(ms)/1000)+' 秒';
+ if(Number(turns)>0)return type==='shield_absorb'?'吸收 '+turns+' 次敵方攻擊':turns+' 回合';
+ return'即時／不適用';
+}
+function passiveValueLabel(effect,value){
+ const v=Number(value)||0,pct=skillValue(v*100)+'%';
+ switch(effect.type){
+  case'damage_bonus':return'職業技能傷害 +'+pct;
+  case'damage_reduction':return'受到傷害 -'+pct;
+  case'next_skill_bonus':return'下一次職業技能傷害 +'+pct;
+  case'resource_restore':return'恢復 '+skillValue(v)+' '+String(effect.target||'').toUpperCase();
+  case'apply_status':return'施加'+(STATUS_LABELS[effect.statusType]||effect.statusType||'狀態')+'（強度係數 '+skillValue(v)+'）';
+  case'counter_damage':return'反擊造成 '+skillValue(v)+' 倍 ATK';
+  case'heal':return'恢復最大 HP 的 '+pct;
+  case'heal_bonus':return'治療量 +'+pct;
+  case'shield_absorb':return'額外獲得最大 HP '+pct+' 的護盾';
+  default:return(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,v);
+ }
+}
+function passiveEffectSummary(effect,rank){
+ const value=Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*rank);
+ const chance=Number(effect.chance||0)+Number(effect.chancePerRank||0)*rank;
+ return(PASSIVE_TRIGGER_LABELS[effect.trigger]||effect.trigger)+'｜'+passiveValueLabel(effect,value)+'｜機率 '+chanceLabel(chance)+
+  (effect.durationMs>0?'｜持續 '+durationLabel(effect.durationMs,0,effect.type):'')+
+  (effect.condition&&effect.condition!=='always'?'｜條件 '+conditionLabel(effect.condition):'');
+}
+function classSkillValueLabel(effect,value){
+ const v=Number(value)||0,pct=skillValue(v*100)+'%';
+ switch(effect.type){
+  case'execute_bonus':case'guard_reduction':case'lifesteal':case'heal_max_hp':case'shield_absorb':case'evade_chance':case'reflect_damage':case'charge_next_attack':return pct;
+  case'counter_damage':return skillValue(v)+' 倍 ATK';
+  case'combo_hit_bonus':return'+'+Math.floor(v)+' 段';
+  case'restore_resource':return'恢復量 '+skillValue(v);
+  case'apply_status':return'狀態強度 '+skillValue(v);
+  case'deploy_trap':case'cleanse_status':return'依技能說明';
+  default:return skillValue(v);
+ }
+}
+function classSkillEffectSummary(effect,rank){
+ const value=Number(effect.value||0)+Number(effect.perRankValue||0)*(rank-1);
+ const parts=[CLASS_EFFECT_LABELS[effect.type]||effect.type,classSkillValueLabel(effect,value)];
+ if(Number(effect.chance)<1)parts.push('機率 '+chanceLabel(effect.chance));
+ if(Number(effect.durationMs)>0||Number(effect.durationTurns)>0)parts.push('持續 '+durationLabel(effect.durationMs,effect.durationTurns,effect.type));
+ if(effect.condition)parts.push(conditionLabel(effect.condition));
+ return parts.filter(Boolean).join(' ');
+}
+function appendClassSkillEffectDetails(addLine,effects,rank){
+ (Array.isArray(effects)?effects:[]).forEach((effect,index)=>{
+  const value=Number(effect.value||0)+Number(effect.perRankValue||0)*(rank-1);
+  addLine('效果 '+(index+1)+'｜'+(CLASS_EFFECT_LABELS[effect.type]||effect.type),effect.description||'');
+  addLine('觸發時機',CLASS_EFFECT_TRIGGER_LABELS[effect.trigger]||effect.trigger||'未指定');
+  addLine('作用目標',({self:'自身',enemy:'敵方',ally:'友方',party:'隊伍'}[effect.target]||effect.target||'未指定'));
+  addLine('效果數值',classSkillValueLabel(effect,value));
+  if(Number(effect.perRankValue)>0)addLine('每階成長','+'+classSkillValueLabel(effect,Number(effect.perRankValue)));
+  addLine('觸發機率',chanceLabel(effect.chance));
+  if(Number(effect.durationMs)>0||Number(effect.durationTurns)>0)addLine('持續時間',durationLabel(effect.durationMs,effect.durationTurns,effect.type));
+  if(Number(effect.tickIntervalMs)>0)addLine('DOT 間隔',skillValue(Number(effect.tickIntervalMs)/1000)+' 秒');
+  if(Number(effect.tickDamageScale)>0)addLine('DOT 傷害係數',skillValue(effect.tickDamageScale)+' 倍');
+  if(Number(effect.stackLimit)>1)addLine('最大疊加',String(effect.stackLimit)+' 層');
+  if(effect.condition)addLine('觸發條件',conditionLabel(effect.condition));
+ });
+}
+function createSkillDetail(node,rank,build){
  const panel=document.createElement('div');panel.className='skill-detail-panel';panel.hidden=true;panel.dataset.skillDetailPanel=node.id;
  const addLine=(label,value)=>{const line=document.createElement('div');line.className='skill-detail-line';const key=document.createElement('strong');key.textContent=label;const val=document.createElement('span');val.textContent=value;line.append(key,val);panel.append(line);};
  const currentRank=Math.max(0,Math.min(node.maxRank,rank)),previewRank=currentRank||1;
@@ -57,13 +139,29 @@ function createSkillDetail(node,rank){
  if(node.exclusiveGroup)addLine('分支限制','此終極技能與另一分支的終極技能互斥，只能選擇其一。');
  if(node.type==='passive'){
   const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
+  addLine('技能說明',node.description||'');
   if(effect){
    const valueAt=r=>Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*r);
    const current=currentRank?valueAt(currentRank):0,next=currentRank<node.maxRank?valueAt(Math.max(1,currentRank+1)):null;
-   addLine('被動效果',STAT_LABELS[effect.target]+'增加 '+formatEffectValue(effect.target,valueAt(previewRank))+'（每階成長 '+formatEffectValue(effect.target,effect.perRankValue)+'，上限 '+formatEffectValue(effect.target,effect.maxValue)+'）');
-   if(currentRank)addLine('目前實際加成','+'+formatEffectValue(effect.target,current));
-   if(next!==null)addLine(currentRank?'升級後加成':'學習後加成','+'+formatEffectValue(effect.target,next));
-   const note=document.createElement('p');note.className='skill-detail-note';note.textContent='被動效果會依已投資階級自動套用，不需要放入主動技能輪替。';panel.append(note);
+   if(effect.type==='stat_flat'){
+    addLine('被動效果',(STAT_LABELS[effect.target]||effect.target)+'增加 '+formatEffectValue(effect.target,valueAt(previewRank))+'（每階成長 '+formatEffectValue(effect.target,effect.perRankValue)+'，上限 '+formatEffectValue(effect.target,effect.maxValue)+'）');
+    if(currentRank)addLine('目前實際加成','+'+formatEffectValue(effect.target,current));
+    if(next!==null)addLine(currentRank?'升級後加成':'學習後加成','+'+formatEffectValue(effect.target,next));
+   }else{
+    addLine('效果機制',PASSIVE_EFFECT_LABELS[effect.type]||effect.type);
+    addLine('觸發時機',PASSIVE_TRIGGER_LABELS[effect.trigger]||effect.trigger);
+    addLine('觸發條件',conditionLabel(effect.condition));
+    addLine('效果數值',passiveValueLabel(effect,valueAt(previewRank)));
+    addLine('觸發機率',chanceLabel(Number(effect.chance||0)+Number(effect.chancePerRank||0)*previewRank));
+    if(Number(effect.perRankValue)>0)addLine('每階成長','+'+passiveValueLabel(effect,effect.perRankValue));
+    addLine('數值上限',passiveValueLabel(effect,effect.maxValue));
+    if(Number(effect.durationMs)>0||Number(effect.durationTurns)>0)addLine('持續時間',durationLabel(effect.durationMs,effect.durationTurns,effect.type));
+    if(Number(effect.cooldownTurns)>0)addLine('觸發冷卻','每個玩家行動最多觸發 '+effect.cooldownTurns+' 次');
+    if(currentRank)addLine('目前 Rank '+currentRank+' 效果',passiveValueLabel(effect,current));
+    if(next!==null)addLine(currentRank?'升級後效果':'學習後效果',passiveValueLabel(effect,next));
+   }
+   addLine('目前配置',build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id)?'已啟用，此被動目前生效':'未啟用，需在目前配置切換 ON 才會生效');
+   const note=document.createElement('p');note.className='skill-detail-note';note.textContent='被動不佔主動技能輪替；只有目前 Build 中 ON 的被動才會生效。';panel.append(note);
   }else addLine('效果狀態','找不到對應的被動效果資料，請檢查 skill_effects.csv。');
  }else{
   const skill=classSkillSystem&&classSkillSystem.byNode[node.id];
@@ -98,9 +196,8 @@ function createSkillDetail(node,rank){
     const extraHits=Math.max(0,Math.min(9,Math.floor((Number(comboEffect.value)||0)+(Number(comboEffect.perRankValue)||0)*(previewRank-1))));
     addLine('連擊效果','額外增加 '+extraHits+' 段攻擊；總技能倍率不變，平均分配至所有攻擊段。');
    }
-   const effectDescriptions=effects.map(effect=>effect.description).filter(Boolean);
-   if(effectDescriptions.length)addLine('效果細節',effectDescriptions.join('；'));
-   else if(!setupOnly)addLine('特殊效果','直接造成物理或魔法傷害；傷害仍受攻擊、防禦、命中與暴擊計算影響。');
+   appendClassSkillEffectDetails(addLine,effects,previewRank);
+   if(!effects.length&&!setupOnly)addLine('特殊效果','直接造成物理或魔法傷害；傷害仍受攻擊、防禦、命中與暴擊計算影響。');
    if(node.type==='chain'){const note=document.createElement('p');note.className='skill-detail-note';note.textContent='連鎖技能：前置路徑中的主動技能成功命中後自動觸發；自訂 Build 必須將此技能加入配置，預設輪替則會自動啟用已解鎖的連鎖技能。';panel.append(note);}
    addLine('自動施放優先序',String(skill.priority)+'（未自訂 Build 輪替時，數值較高者優先）');
   }else addLine('效果狀態','找不到對應的職業技能資料，請檢查 class_skills.csv。');
@@ -218,14 +315,15 @@ function renderSkillTree(){
      const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
      if(effect){
       const previewRank=rank||1,value=Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*previewRank);
-      effectSummary.textContent='效果｜'+(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,value)+(effect.perRankValue?'（每階 +'+formatEffectValue(effect.target,effect.perRankValue)+'）':'');
+      effectSummary.textContent='效果｜'+(effect.type==='stat_flat'?(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,value)+(effect.perRankValue?'（每階 +'+formatEffectValue(effect.target,effect.perRankValue)+'）':''):passiveEffectSummary(effect,previewRank));
      }else effectSummary.textContent='效果｜被動效果資料尚未設定';
     }else{
      const skill=classSkillSystem&&classSkillSystem.byNode[node.id];
      if(skill){
       const previewRank=rank||1,power=skill.powerMultiplier+skill.perRankMultiplier*(previewRank-1);
       const attackType=skill.resourceType==='MP'?'魔法':'物理';
-      effectSummary.textContent='效果｜'+attackType+'傷害 '+skillValue(power)+' 倍｜'+skill.hitCount+' 段｜消耗 '+skill.resourceCost+' '+skill.resourceType+'｜冷卻 '+skill.cooldownTurns+' 回合';
+      const effectPreview=(Array.isArray(skill.effects)?skill.effects:[]).map(effect=>classSkillEffectSummary(effect,previewRank)).filter(Boolean).join('；');
+      effectSummary.textContent='效果｜'+attackType+'傷害 '+skillValue(power)+' 倍｜'+skill.hitCount+' 段｜消耗 '+skill.resourceCost+' '+skill.resourceType+'｜冷卻 '+skill.cooldownTurns+' 回合'+(effectPreview?'｜'+effectPreview:'');
      }else effectSummary.textContent='效果｜技能效果資料尚未設定';
     }
     card.append(effectSummary);
@@ -240,7 +338,7 @@ function renderSkillTree(){
    stateLabel.textContent=rank>0?'已投入 Rank '+rank:check.ok?'條件符合，可投資':check.reason;
    card.append(stateLabel);
    const detailButton=document.createElement('button');detailButton.type='button';detailButton.dataset.skillDetail=node.id;detailButton.setAttribute('aria-expanded','false');detailButton.textContent='詳情';detailButton.setAttribute('aria-controls','skillDetail_'+node.id);
-   const detail=createSkillDetail(node,rank);detail.id='skillDetail_'+node.id;
+   const detail=createSkillDetail(node,rank,build);detail.id='skillDetail_'+node.id;
    card.append(detail);
    const actions=document.createElement('div');actions.className='skill-node-actions';
    actions.append(detailButton);
