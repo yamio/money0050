@@ -241,13 +241,16 @@
           delete next.nodeRanks[id];
         }
       }
-      next.skillPoints += refunded;
-      for (const build of next.builds || []) {
-        build.activeSkills = (build.activeSkills || []).filter(skillId =>
-          !(activeSkillNodesByClass[classId][skillId] || []).some(node => node.branchId === 'a' || node.branchId === 'b'));
-        build.passiveSkills = (build.passiveSkills || []).filter(nodeId =>
-          !nodes[nodeId] || nodes[nodeId].branchId === 'core');
-        if (!build.activeSkills.length) build.activeSkillsConfigured = false;
+      next.skillPoints = integer(next.skillPoints) + refunded;
+      if (Array.isArray(next.builds)) {
+        for (const build of next.builds) {
+          if (!build || typeof build !== 'object') continue;
+          build.activeSkills = (Array.isArray(build.activeSkills) ? build.activeSkills : []).filter(skillId =>
+            !(activeSkillNodesByClass[classId][skillId] || []).some(node => node.branchId === 'a' || node.branchId === 'b'));
+          build.passiveSkills = (Array.isArray(build.passiveSkills) ? build.passiveSkills : []).filter(nodeId =>
+            !nodes[nodeId] || nodes[nodeId].branchId === 'core');
+          if (!build.activeSkills.length) build.activeSkillsConfigured = false;
+        }
       }
       return next;
     }
