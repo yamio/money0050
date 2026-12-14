@@ -5,11 +5,9 @@ function create(sharedEngine){
  const activeTargetKeys=new Set();
  const ownerKey=target=>target&&target.id?'monster:'+String(target.id):null;
  const DOT_TYPES=new Set(['bleed_dot','burn_dot','poison_dot']);
- function apply(target,effects,actionIntervalMs=2500){
+ function apply(target,effects){
   const key=ownerKey(target);if(!key||!Array.isArray(effects)||!effects.length)return 0;
-  const interval=Math.max(850,Number(actionIntervalMs)||2500);
-  const allowed=effects.filter(effect=>effect&&['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear'].includes(effect.type))
-   .map(effect=>({...effect,durationMs:Number.isFinite(Number(effect.durationMs))?Number(effect.durationMs):Math.max(1,Number(effect.duration)||1)*interval,tickDamageScale:1000/interval}));
+  const allowed=effects.filter(effect=>effect&&['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear'].includes(effect.type)&&Number(effect.durationMs)>0);
   const accepted=engine.apply(key,allowed,{maxEffects:8,maxMagnitude:.5});
   if(accepted)activeTargetKeys.add(key);
   return accepted;
