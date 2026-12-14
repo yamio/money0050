@@ -37,7 +37,7 @@ gd_a_01,guardian,a,鋼壁護盾,active,5,1,40,gd_core_08,1,cs_gd_a_01,,,9,鋼壁
 gd_a_02,guardian,a,堅甲,passive,5,1,45,gd_a_01,1,,eff_gd_a_02,,10,堅甲：每投資 1 Rank，HP 上限 +4；Rank 5 最高 +20。
 gd_a_03,guardian,a,守護領域,chain,5,1,50,gd_a_02,1,cs_gd_a_03,,,11,守護領域：前置技能命中後自動觸發，造成 2 段、總倍率 0.892 倍的追擊，並使下一次承受的敵方攻擊傷害降低 20%。冷卻 2 回合。
 gd_a_04,guardian,a,不動如山,active,5,1,55,gd_a_03,1,cs_gd_a_04,,,12,不動如山：消耗 24 SP，造成 1.05 倍物理傷害，並使下一次承受的敵方攻擊傷害降低 35%。冷卻 3 回合。
-gd_a_05,guardian,a,鐵壁專精,passive,5,1,60,gd_a_04,1,,eff_gd_a_05,,13,堅甲：獲得職業技能護盾時，額外增加最大 HP 2%／Rank 的護盾；Rank 5 額外增加 10%。
+gd_a_05,guardian,a,鐵壁專精,passive,5,1,60,gd_a_04,1,,eff_gd_a_05,,13,堅甲：獲得職業技能護盾時，額外增加最大 HP 2%／Rank 的護盾；Rank 5 額外增加 10%，每個玩家行動最多觸發一次。
 gd_a_06,guardian,a,壁壘延展,passive,5,1,65,gd_a_05,1,,eff_gd_a_06,,14,壁壘延展：護盾存在期間，受到傷害降低 2%／Rank；Rank 5 最高降低 10%。
 gd_a_07,guardian,a,守護回響,active,5,1,70,gd_a_06,1,cs_gd_a_07,,,15,守護回響：消耗 24 SP，造成 1.05 倍物理傷害；下一次受到攻擊後，反射實際承受傷害的 20%。冷卻 3 回合。
 gd_a_08,guardian,a,絕對防線,passive,5,1,75,gd_a_07,1,,eff_gd_a_08,,16,絕對防線：每投資 1 Rank，DEF +0.4；Rank 5 最高 +2。
@@ -47,7 +47,7 @@ gd_b_02,guardian,b,盾反,passive,5,1,45,gd_b_01,1,,eff_gd_b_02,,18,盾反：每
 gd_b_03,guardian,b,挑釁,chain,5,1,50,gd_b_02,1,cs_gd_b_03,,,19,挑釁：前置技能命中後自動觸發 2 段、總倍率 0.977 倍追擊；下一次承受攻擊且存活後，以自身攻擊力 0.90 倍反擊。冷卻 2 回合。
 gd_b_04,guardian,b,反震,active,5,1,55,gd_b_03,1,cs_gd_b_04,,,20,反震：消耗 24 SP，造成 1.15 倍物理傷害；下一次承受攻擊後，反射實際承受傷害的 35%。冷卻 3 回合。
 gd_b_05,guardian,b,破綻掌握,passive,5,1,60,gd_b_04,1,,eff_gd_b_05,,21,破綻掌握：受到傷害後有 10%／Rank 機率反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 50% 機率、1.0 倍 ATK。
-gd_b_06,guardian,b,反擊架勢,passive,5,1,65,gd_b_05,1,,eff_gd_b_06,,22,反擊架勢：成功反擊後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%。
+gd_b_06,guardian,b,反擊架勢,passive,5,1,65,gd_b_05,1,,eff_gd_b_06,,22,反擊架勢：成功反擊後，下一次職業技能傷害提高 2%／Rank；Rank 5 為 +10%，每個玩家行動最多觸發一次。
 gd_b_07,guardian,b,守勢轉攻,active,5,1,70,gd_b_06,1,cs_gd_b_07,,,23,守勢轉攻：消耗 24 SP，造成 1.15 倍物理傷害；下一次承受攻擊後，以自身攻擊力 1.25 倍反擊，並反射實際承受傷害的 25%。冷卻 3 回合。
 gd_b_08,guardian,b,制裁反擊,passive,5,1,75,gd_b_07,1,,eff_gd_b_08,,24,制裁反擊：每投資 1 Rank，傷害減免 +0.2%；Rank 5 最高 +1%。
 gd_ult_b,guardian,b,王者反擊,ultimate,1,1,80,gd_b_08,1,cs_gd_ult_b,,guardian_ultimate,26,王者反擊：消耗 58 SP，造成 3 段、總倍率 1.65 倍傷害；下一次承受攻擊後，以自身攻擊力 1.80 倍反擊，並反射實際承受傷害的 40%。冷卻 7 回合。
