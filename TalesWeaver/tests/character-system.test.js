@@ -20,6 +20,10 @@ assert.equal(character.maxHp(),220);assert.equal(character.maxSp(),65);assert.eq
 assert.equal(character.attackPower(),45);assert.equal(character.magicAttackPower(),38);assert.equal(character.defense(),2);assert.equal(character.magicDefense(),2);
 assert.equal(character.expNeeded(),110);
 assert.equal(character.applyPlayerStatus('slow',4000,.25),true);assert.equal(character.playerStatusMagnitude('slow'),.25);
+assert.equal(character.applyPlayerStatus('weaken_atk',5000,.1,3),true);
+character.applyPlayerStatus('weaken_atk',5000,.1,3);
+assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_atk').stacks,2,'player status adapter must preserve stack metadata');
+assert.equal(character.playerStatusMagnitude('weaken_atk'),.2);
 assert.equal(character.applyPlayerStatus('stun',2500,.1),false,'unsupported player status types must be rejected explicitly');
 character.applyPlayerStatus('poison',1000,.1);
 assert.ok(Math.abs(character.attackInterval()-2734.375)<.001);
