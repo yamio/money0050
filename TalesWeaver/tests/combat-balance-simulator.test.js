@@ -538,3 +538,5 @@ for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic'
  }
 }
 assert.ok(results.some(r=>r.chainUses>0),'at least one simulated Build must exercise its unlocked chain skill');
+
+// CI trigger: execute the equipment-status Boss TTK A/B diagnostic on this revision.
