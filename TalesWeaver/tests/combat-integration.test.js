@@ -106,6 +106,13 @@ try{
  combat.enemyRetaliates(magicBoss);
  assert.equal(hp,200-expectedBossDamage,'silence lockout must not interfere with physical Boss attacks');
  assert.equal(state.bossTurn,1,'a physical Boss action advances the action counter');
+ const stunnedBoss={id:'stunned_action_counter_boss',name:'暈眩計數首領',level:200,isBoss:true,specialAbilities:{},stats:{atk:1000,matk:0,def:0,mdef:0}};
+ state.bossTurn=7;hp=200;
+ countedTargetStatuses.apply(stunnedBoss,[{type:'stun',durationMs:2000,magnitude:0}]);
+ combat.enemyRetaliates(stunnedBoss);
+ assert.equal(hp,200,'a stunned Boss cannot execute its physical action');
+ assert.equal(state.bossTurn,7,'a skipped Boss action does not consume its action counter');
+ countedTargetStatuses.clear(stunnedBoss);
  actionOrder.length=0;nextSkill=null;enemyHp=10000;hp=10;sp=100;
  combat.performSelectedSkill(false);
  assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'automatic potion check must occur before enemy retaliation');
