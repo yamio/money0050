@@ -75,4 +75,10 @@ assert.match(main,/advanceCombatTime = ms => combatClock\.tick\(ms\)/,'combat ac
 assert.match(main,/offlineBossTick:\s*\(ms\) =>[\s\S]{0,350}?currentSp =/,'offline boss pause path must retain resource regeneration');
 
 
-console.log('Combat status cleanup and stun action-lock tests passed.');
+
+enemyHp=30;
+targetStatuses.apply(foe,[{type:'burn_dot',durationMs:1000,magnitude:.5,tickDamageScale:1}]);
+combat.advanceMonsterStatusEffects(1000);
+assert.equal(enemyHp,0,'combined monster DOT effects can defeat a target through the combat status time path');
+assert.deepEqual(targetStatuses.getActive(foe),[],'monster status effects are cleared immediately when DOT defeats the target');
+\nconsole.log('Combat status cleanup and stun action-lock tests passed.');
