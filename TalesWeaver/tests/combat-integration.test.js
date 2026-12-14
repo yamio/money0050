@@ -106,6 +106,24 @@ try{
  nextChain=null;enemyHp=10000;mp=990;combat.performSelectedSkill(false);
  assert.equal(mp,1000,'resource restoration must respect the maximum MP cap');
 
+
+ nextSkill={id:'test_charge',type:'active',name:'蓄力',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'charge',trigger:'on_cast',type:'charge_next_attack',target:'self',value:.5,chance:1}]};
+ nextChain=null;enemyHp=10000;sp=100;state.classChargeMultiplier=1;
+ const chargeStartHp=enemyHp;combat.performSelectedSkill(false);
+ assert.equal(enemyHp,chargeStartHp,'charging must not deal damage during the preparation action');
+ assert.equal(state.classChargeMultiplier,1.5,'charge effect must store its configured next-attack multiplier');
+ nextSkill={id:'test_charged_strike',type:'active',name:'蓄力斬',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;sp=100;const unchargedDamage=actionDamage();
+ state.classChargeMultiplier=1.5;enemyHp=10000;sp=100;const chargedDamage=actionDamage();
+ assert.ok(chargedDamage>unchargedDamage,'the next damaging skill must consume and apply the stored charge multiplier');
+ assert.equal(state.classChargeMultiplier,1,'charge must be consumed exactly once');
+ nextSkill={id:'test_combo',type:'active',name:'連擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'combo',trigger:'on_cast',type:'combo_hit_bonus',target:'self',value:2,chance:1}]};
+ nextChain=null;enemyHp=10000;sp=100;const comboDamage=actionDamage();
+ nextSkill={id:'test_single_hit',type:'active',name:'單段攻擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;enemyHp=10000;sp=100;const singleDamage=actionDamage();
+ assert.ok(comboDamage>singleDamage,'combo hit bonus must add actual attack hits to the current skill');
+ assert.equal(state.classComboBonusHits,0,'combo hit bonus must be consumed by the current skill');
+
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;state.classGuardTurns=0;state.classGuardRate=0;
  combat.performSelectedSkill(false);
