@@ -109,7 +109,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='B',defenseGrowthModel='B',trace=null}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='B',defenseGrowthModel='B',trace=null,monsterAffixIdsOverride=null}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -130,7 +130,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const boss=String(target.monster_type).toUpperCase()==='BOSS',abilities=boss?parseBossAbilities(target.special_abilities):{},runtimeTarget={...target,isBoss:boss};
  let enemyStats={hp:enemyHp,atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),accuracyPct:0,critPct:0,armorPenPct:0,damagePct:0,damageReductionPct:0,evasionPct:0,attackSpeedPct:0};
  let affixIds=[],affixRows=[];
- if(!boss){const generated=monsterGenerator.generate({id:target.monster_id,level:num(target.level),hp:num(target.hp),atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),exp:num(target.exp),goldMin:num(target.gold_min),goldMax:num(target.gold_max),monsterType:target.monster_type},{seed,mapLevel:Math.max(1,num(mapLevel,num(target.level)))});enemyStats={...enemyStats,...generated.stats};enemyHp=enemyMaxHp=enemyStats.hp;affixIds=generated.affixIds;affixRows=affixIds.map(id=>monsterAffixes.find(a=>a.affix_id===id)).filter(Boolean);}
+ if(!boss){const generated=monsterGenerator.generate({id:target.monster_id,level:num(target.level),hp:num(target.hp),atk:num(target.atk),def:num(target.def),matk:num(target.matk),mdef:num(target.mdef),dex:num(target.dex),agi:num(target.agi),exp:num(target.exp),goldMin:num(target.gold_min),goldMax:num(target.gold_max),monsterType:target.monster_type},{seed,mapLevel:Math.max(1,num(mapLevel,num(target.level)))});enemyStats={...enemyStats,...generated.stats};enemyHp=enemyMaxHp=enemyStats.hp;affixIds=Array.isArray(monsterAffixIdsOverride)?monsterAffixIdsOverride:generated.affixIds;affixRows=affixIds.map(id=>monsterAffixes.find(a=>a.affix_id===id)).filter(Boolean);}
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
@@ -276,12 +276,11 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
 }
 // Monster reflect only applies when the target survives the hit, matching CombatSystem.strikeAction.
 {
- const target={monster_type:'普通',hp:100,atk:1,def:0,matk:0,mdef:0,dex:0,agi:0,monster_id:'reflect-parity'};
- const classIndex=classes.findIndex(x=>x.class_id==='cleric'),character=characters[classIndex%characters.length];
- const map=maps.find(x=>String(x.monster_ids||'').split(';').includes(target.monster_id))||maps.find(x=>x.map_id!=='shattered_rift');
- const scenario={classId:'cleric',character,level:200,branch:'b',gearSet:{quality:'epic',upgrade:15},target:{...target,hp:1},mapLevel:200,seed:202612150052};
- // The deterministic simulator parity is also asserted by checking the shared finishDamage rule in the combat matrix.
- assert.match(c,'enemyHp>0','monster reflect must be gated by target survival');
+ const classIndex=classes.findIndex(x=>x.class_id==='swordsman'),character=characters[classIndex%characters.length];
+ const target={monster_id:'phase7_reflect_parity_target',monster_type:'普通',level:200,hp:1,atk:1,def:0,matk:0,mdef:0,dex:0,agi:0,exp:0,gold_min:0,gold_max:0};
+ const result=simulate({classId:'swordsman',character,level:200,branch:'a',gearSet:{quality:'epic',upgrade:15},target,mapLevel:200,seed:202612150052,monsterAffixIdsOverride:['def_reflect']});
+ assert.ok(result.killed,'one-hit test target must be defeated');
+ assert.equal(result.reflectedDamage,0,'a monster killed by the hit must not reflect damage');
 }
 // The default balance model must match current CharacterSystem growth (segmented HP + physical DEF scaling).
 {
