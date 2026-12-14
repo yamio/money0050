@@ -407,18 +407,25 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
    const boss=monsterById[map.boss_id];
    assert.ok(normalPool.length&&boss,'continuous endurance test requires normal monsters and a boss at Lv.'+level);
-   let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0;
+   let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0,receivedPhysicalDamage=0,receivedMagicDamage=0,firstPotionDepletionAttempt=null,firstDeath=null;
    for(let attempt=0;attempt<100;attempt++){
-    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length];
+    const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length],branch=kills%2?'a':'b',trace=[];
     const result=simulate({
-     classId:cls.class_id,character,level,branch:kills%2?'a':'b',
+     classId:cls.class_id,character,level,branch,
      gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
      seed:202612130000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
      initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,
-     mpPotionStock:0,spPotionStock:0,allocationMode:'balanced'
+     mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',trace
     });
     completedAttempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;
+    receivedPhysicalDamage+=result.receivedPhysicalDamage;receivedMagicDamage+=result.receivedMagicDamage;
+    if(firstPotionDepletionAttempt===null&&hpPotions>0&&result.hpPotionsRemaining===0)firstPotionDepletionAttempt=attempt+1;
     hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+    if(result.died&&!firstDeath){
+     const last=trace[trace.length-1]||null;
+     const cause=last&&last.playerHpAfterAdvance<=0?'status_or_time_advance':last&&last.playerHpAfterAction<=0&&last.bossCounterDamage>0?'boss_counter':last&&last.incomingDamage>=last.playerHpBeforeEnemy?'enemy_attack':'unclassified';
+     firstDeath={attempt:attempt+1,targetId:target.monster_id,branch,cause,turns:result.turns,maxHp:result.maxHp,finalHp:result.finalHp,physicalDamage:result.receivedPhysicalDamage,magicDamage:result.receivedMagicDamage,hpPotionsUsed:result.hpPotionsUsed,affixIds:result.affixIds,trace:trace.slice(-6)};
+    }
     if(result.died){
      deaths++;currentStreak=0;hp=result.maxHp; // 死亡後回滿 HP，紅色藥水不補充；同一隻魔物下次重新挑戰。
     }else if(result.killed){
@@ -427,9 +434,12 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
     }
    }
-   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+   continuousResults.push({classId:cls.class_id,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
   }
  }
+ assert.ok(continuousResults.every(r=>Number.isFinite(r.receivedPhysicalDamage)&&Number.isFinite(r.receivedMagicDamage)),'continuous diagnostics must report finite incoming damage');
+ assert.ok(continuousResults.every(r=>(r.deaths===0)===(r.firstDeath===null)),'each group must retain a first-death trace exactly when deaths occur');
+ assert.ok(continuousResults.every(r=>r.firstPotionDepletionAttempt===null||(r.firstPotionDepletionAttempt>=1&&r.firstPotionDepletionAttempt<=r.attempts)),'potion depletion attempt must be within the group');
  console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
  console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
  // HP growth curve comparison: B=current segmented growth; A=legacy linear counterfactual; C=smooth power counterfactual.
