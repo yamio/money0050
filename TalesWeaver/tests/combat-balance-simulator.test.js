@@ -512,6 +512,15 @@ for(const cls of classes)for(const branch of ['a','b']){
  }));
  buildMatrix.push({classId:cls.class_id,branch,scenarios:group.length,summaries});
 }
+// Compare A/B specialization medians side by side; report differences without assuming equal TTK is desirable.
+const specializationComparisons=[];
+for(const cls of classes)for(const targetType of ['普通','BOSS'])for(const gear of GEAR_SETS){
+ const a=results.filter(r=>r.classId===cls.class_id&&r.branch==='a'&&r.targetType===targetType&&r.gearQuality===gear.quality);
+ const b=results.filter(r=>r.classId===cls.class_id&&r.branch==='b'&&r.targetType===targetType&&r.gearQuality===gear.quality);
+ const medianA=medianOf(a.map(r=>r.estimatedTtkMs)),medianB=medianOf(b.map(r=>r.estimatedTtkMs));
+ specializationComparisons.push({classId:cls.class_id,targetType,gear:gear.quality,medianASec:Number((medianA/1000).toFixed(1)),medianBSec:Number((medianB/1000).toFixed(1)),bToARatio:Number((medianB/Math.max(1,medianA)).toFixed(3))});
+}
+console.log('PHASE 7 A/B SPECIALIZATION COMPARISON: '+JSON.stringify(specializationComparisons));
 assert.equal(buildMatrix.length,16,'Phase 7 must validate exactly 16 class/specialization Builds');
 assert.ok(buildMatrix.every(build=>build.summaries.length===6&&build.summaries.every(s=>s.n===TARGET_LEVELS.length)),'each Build must report normal/Boss TTK across all three gear tiers');
 console.log('PHASE 7 BUILD MATRIX (16 Builds): '+JSON.stringify(buildMatrix));
