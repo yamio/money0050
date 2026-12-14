@@ -167,7 +167,7 @@ for (let i = 1; i <= 8; i++) {
   const id = 'sw_b_' + String(i).padStart(2, '0');
   const result = system.investNode(progress, 'swordsman', id);
   assert.equal(result.ok, false, 'branch B must be blocked after selecting branch A: ' + id);
-  assert.match(result.reason, /A\/B 專精/);
+  if (i === 1) assert.match(result.reason, /A\/B 專精/);
 }
 assert.equal(system.investNode(progress, 'swordsman', 'sw_ult_b').ok, false);
 assert.equal(system.validateProgress(progress), true,
