@@ -13,15 +13,17 @@ function create(sharedEngine){
  }
  function advanceTime(target,ms,maxHp){
   const key=ownerKey(target);if(!key)return{damage:0,expired:[],active:[]};
-  let damage=0;
+  let damage=0;const damageByType={},activeMsByType={};
   const result=engine.advanceTime(key,ms,(effect,elapsed)=>{
+   activeMsByType[effect.type]=(activeMsByType[effect.type]||0)+elapsed;
    if(engine.definition(effect.type)?.kind!=='dot')return;
    const dot=engine.calculateDotDamage(effect.type,maxHp,effect.magnitude,elapsed,effect.damageCarry||0,{tickDamageScale:effect.tickDamageScale});
    effect.damageCarry=dot.carry;
+   damageByType[effect.type]=(damageByType[effect.type]||0)+dot.damage;
    damage+=dot.damage;
   });
   if(!result.active.length)activeTargetKeys.delete(key);
-  return{damage,expired:result.expired,active:result.active};
+  return{damage,damageByType,activeMsByType,expired:result.expired,active:result.active};
  }
  function resolveAction(target){
   const key=ownerKey(target);if(!key)return{skipTurn:false,damageMultiplier:1,active:[]};
