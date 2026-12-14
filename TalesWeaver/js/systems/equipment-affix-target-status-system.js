@@ -2,10 +2,12 @@
 (function(root){'use strict';
 function create(sharedEngine){
  const engine=sharedEngine||root.TalesWeaverStatusEffectEngine.create();
+ const activeTargetKeys=new Set();
  const ownerKey=target=>target&&target.id?'monster:'+String(target.id):null;
  function apply(target,effects){
   const key=ownerKey(target);if(!key||!Array.isArray(effects)||!effects.length)return 0;
   const accepted=engine.apply(key,effects,{durationUnit:'turn',maxEffects:8,maxMagnitude:.5});
+  if(accepted)activeTargetKeys.add(key);
   return accepted;
  }
  function tick(target,maxHp){
