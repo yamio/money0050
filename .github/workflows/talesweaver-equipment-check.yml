@@ -51,6 +51,8 @@ jobs:
         run: node TalesWeaver/tests/equipment-controller.test.js
       - name: Test shared status effect engine
         run: node TalesWeaver/tests/status-effect-engine.test.js
+      - name: Test Boss status effect matrix
+        run: node TalesWeaver/tests/boss-status-matrix.test.js
       - name: Test character system
         run: node TalesWeaver/tests/character-system.test.js
       - name: Test reward system
