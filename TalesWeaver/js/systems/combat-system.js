@@ -198,6 +198,7 @@ function effectValue(effect,skill){
  return Math.max(0,Number(effect.value)||0)+Math.max(0,Number(effect.perRankValue)||0)*(rank-1);
 }
 function effectChance(effect){const chance=Number(effect.chance);return Number.isFinite(chance)?Math.max(0,Math.min(1,chance)):1;}
+function effectRoll(effect){const chance=effectChance(effect);return chance>=1||(chance>0&&Math.random()<chance);}
 function hasSkillEffect(skill,type,trigger){
  return skillEffects(skill,trigger).some(effect=>effect.type===type);
 }
@@ -232,7 +233,7 @@ function triggerScoutTrap(target){
  if(!getSuppressLog())pushLog('魔物觸發「'+trap.name+'」！');
  const result=strike(trap.multiplier,false,0);
  if(result&&!result.missed&&getEnemyHp()>0&&equipmentAffixTargetStatusSystem){
-  const effects=trap.effects.filter(effect=>effect.type==='apply_status'&&effectChance(effect)>0&&Math.random()<effectChance(effect))
+  const effects=trap.effects.filter(effect=>effect.type==='apply_status'&&effectRoll(effect))
    .map(effect=>{
     const condition=String(effect.condition||''),status=(condition.match(/^status:(.+)$/)||[])[1];
     return status?{type:status,durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,trap),tickDamageScale:Math.max(0,Number(effect.tickDamageScale)||0)}:null;
@@ -245,7 +246,7 @@ function triggerScoutTrap(target){
 function performEnemyResponse(target){if(getPlayerDefeatedThisAction()||!target||getCurrentFoe()!==target||getEnemyHp()<=0)return;beforeRetaliation(target);triggerScoutTrap(target);if(!getPlayerDefeatedThisAction()&&getCurrentFoe()===target&&getEnemyHp()>0){runEnemyRetaliate(target);runEnemyBonusAttacks(target);}}
 function applySkillPreHitEffect(skill,showHealingLog){
  for(const effect of skillEffects(skill,'on_cast')){
-  if(!effectConditionMatches(effect,getCurrentFoe())||Math.random()>=effectChance(effect))continue;
+  if(!effectConditionMatches(effect,getCurrentFoe())||!effectRoll(effect))continue;
   const value=effectValue(effect,skill);
   if(effect.type==='guard_reduction'){
    state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,Math.max(1,Number(effect.durationTurns)||1));
@@ -260,7 +261,7 @@ function applySkillPreHitEffect(skill,showHealingLog){
 function resolveSkillMultiplier(skill,target){
  let multiplier=Number(skill.effectivePower)||Number(skill.powerMultiplier)||1;
  for(const effect of skillEffects(skill,'before_damage')){
-  if(effect.type==='execute_bonus'&&effectConditionMatches(effect,target)&&Math.random()<effectChance(effect))
+  if(effect.type==='execute_bonus'&&effectConditionMatches(effect,target)&&effectRoll(effect))
    multiplier*=1+Math.min(.75,effectValue(effect,skill));
  }
  return multiplier;
@@ -280,7 +281,7 @@ function applySkillDrain(skill,totalDamage,showHealingLog){
  if(totalDamage<=0)return 0;
  let totalHealed=0;
  for(const effect of skillEffects(skill,'after_damage')){
-  if(effect.type!=='lifesteal'||Math.random()>=effectChance(effect))continue;
+  if(effect.type!=='lifesteal'||!effectRoll(effect))continue;
   const healed=Math.max(1,Math.floor(totalDamage*effectValue(effect,skill)));
   const before=getCurrentHp();setCurrentHp(Math.min(maxHp(),before+healed));totalHealed+=getCurrentHp()-before;
  }
