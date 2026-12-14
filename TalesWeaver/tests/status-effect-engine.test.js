@@ -70,7 +70,7 @@ assert.equal(dot2.damage,25,'DOT damage is stable across elapsed-time slices');
 assert.deepEqual(monsterStatuses.getActive(dotTarget),[]);
 
 const coexist=TalesWeaverStatusEffectEngine.create();
-assert.equal(coexist.apply('monster:stack',[{type:'stun',durationMs:1000,magnitude:0},{type:'bind',durationMs:2000,magnitude:0},{type:'fear',durationMs:3000,magnitude:0},{type:'burn_dot',durationMs:4000,magnitude:.1}],{targetType:'monster',maxEffects:8,maxMagnitude:.5}),4,'different status types coexist on one target');
+assert.equal(coexist.apply('monster:stack',[{type:'stun',durationMs:5000,magnitude:0},{type:'bind',durationMs:2000,magnitude:0},{type:'fear',durationMs:3000,magnitude:0},{type:'burn_dot',durationMs:4000,magnitude:.1}],{targetType:'monster',maxEffects:8,maxMagnitude:.5}),4,'different status types coexist on one target');
 assert.equal(coexist.getActive('monster:stack').length,4);
 assert.equal(coexist.apply('monster:stack',[{type:'burn_dot',durationMs:1500,magnitude:.05}],{targetType:'monster',maxEffects:8,maxMagnitude:.5}),1);
 let stacked=coexist.getActive('monster:stack').find(x=>x.type==='burn_dot');
