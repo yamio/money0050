@@ -498,64 +498,74 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  assert.equal(defMrHpBonusResults.length,2*classes.length*2*defMrHpBonusLevels.length,'DEF/MR HP bonus comparison must cover both coefficients across all classes, locked specializations and high levels');
  assert.ok(defMrHpBonusResults.every(r=>r.deaths+r.kills<=r.attempts&&r.hpPotionsUsed<=50),'DEF/MR HP bonus comparison must conserve encounters and potion inventory');
  // Free attribute points comparison: current 3 per level versus proposed 5 per level.
- // Keep DEF/MR HP conversion at the current 4/2 coefficients; paired scenarios share seeds and targets.
+ // Compare a realistic partial mixed-upgrade loadout against the old idealized full Epic +15 baseline.
  const freePointResults=[];
  const freePointLevels=[160,180,200];
- for(const config of [{id:'current_3',pointsPerLevel:3},{id:'proposed_5',pointsPerLevel:5}]){
-  for(let ci=0;ci<classes.length;ci++){
-   const cls=classes[ci],character=characters[ci%characters.length];
-   for(const branch of ['a','b']){
-    for(const level of freePointLevels){
-     const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
-     assert.ok(map,'free attribute point comparison requires a map for Lv.'+level);
-     const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
-     assert.ok(normalPool.length,'free attribute point comparison requires normal monsters at Lv.'+level);
-     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0,totalElapsedMs=0,totalTurns=0;const attemptDeathFlags=[];
-     for(let attempt=0;attempt<100;attempt++){
-      const target=normalPool[(attempt+ci+level)%normalPool.length];
-      const result=simulate({
-       classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),
-       seed:202612180000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
-       initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,
-       allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:1,attributePointsPerLevel:config.pointsPerLevel
-      });
-      attempts++;attemptDeathFlags.push(Boolean(result.died));usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
-      totalMaxHp+=result.maxHp;totalDamage+=result.damageDone;totalPhysicalDamage+=result.receivedPhysicalDamage;totalMagicDamage+=result.receivedMagicDamage;totalElapsedMs+=result.elapsedMs;totalTurns+=result.turns;
-      if(result.died){deaths++;hp=result.maxHp;}
-      else if(result.killed){kills++;hp=result.finalHp;}
-      else{stalled=true;hp=result.finalHp;break;}
+ const freePointGearProfiles=[
+  {id:'partial_mixed_5slots',gearSet:{equippedSlots:['weapon','head','body','hands','feet'],qualityBySlot:{weapon:'rare',head:'common',body:'uncommon',hands:'common',feet:'uncommon'},upgradeBySlot:{weapon:5,head:0,body:3,hands:0,feet:3}}},
+  {id:'full_epic15',gearSet:{quality:'epic',upgrade:15}}
+ ];
+ for(const gearProfile of freePointGearProfiles){
+  for(const config of [{id:'current_3',pointsPerLevel:3},{id:'proposed_5',pointsPerLevel:5}]){
+   for(let ci=0;ci<classes.length;ci++){
+    const cls=classes[ci],character=characters[ci%characters.length];
+    for(const branch of ['a','b']){
+     for(const level of freePointLevels){
+      const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+      assert.ok(map,'free attribute point comparison requires a map for Lv.'+level);
+      const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+      assert.ok(normalPool.length,'free attribute point comparison requires normal monsters at Lv.'+level);
+      let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0,totalElapsedMs=0,totalTurns=0;const attemptDeathFlags=[];
+      for(let attempt=0;attempt<100;attempt++){
+       const target=normalPool[(attempt+ci+level)%normalPool.length];
+       const result=simulate({
+        classId:cls.class_id,character,level,branch,gearSet:gearProfile.gearSet,target,mapLevel:num(map.min_level),
+        seed:202612180000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,
+        initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,
+        allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:1,attributePointsPerLevel:config.pointsPerLevel
+       });
+       attempts++;attemptDeathFlags.push(Boolean(result.died));usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+       totalMaxHp+=result.maxHp;totalDamage+=result.damageDone;totalPhysicalDamage+=result.receivedPhysicalDamage;totalMagicDamage+=result.receivedMagicDamage;totalElapsedMs+=result.elapsedMs;totalTurns+=result.turns;
+       if(result.died){deaths++;hp=result.maxHp;}
+       else if(result.killed){kills++;hp=result.finalHp;}
+       else{stalled=true;hp=result.finalHp;break;}
+      }
+      freePointResults.push({gearProfile:gearProfile.id,model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),meanTtkSec:Number((totalElapsedMs/Math.max(1,attempts)/1000).toFixed(2)),meanTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled,attemptDeathFlags});
      }
-     freePointResults.push({model:config.id,classId:cls.class_id,branch,level,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,meanMaxHp:Number((totalMaxHp/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((totalDamage/Math.max(1,attempts)).toFixed(1)),meanTtkSec:Number((totalElapsedMs/Math.max(1,attempts)/1000).toFixed(2)),meanTurns:Number((totalTurns/Math.max(1,attempts)).toFixed(2)),receivedPhysicalDamage:totalPhysicalDamage,receivedMagicDamage:totalMagicDamage,stalled,attemptDeathFlags});
     }
    }
   }
  }
  const pairedFreePointResults=[];
- for(let ci=0;ci<classes.length;ci++){
-  const cls=classes[ci];
-  for(const branch of ['a','b']){
-   for(const level of freePointLevels){
-    const current=freePointResults.find(r=>r.model==='current_3'&&r.classId===cls.class_id&&r.branch===branch&&r.level===level);
-    const proposed=freePointResults.find(r=>r.model==='proposed_5'&&r.classId===cls.class_id&&r.branch===branch&&r.level===level);
-    const pairedAttempts=Math.min(current.attemptDeathFlags.length,proposed.attemptDeathFlags.length);
-    const currentDeaths=current.attemptDeathFlags.slice(0,pairedAttempts).filter(Boolean).length;
-    const proposedDeaths=proposed.attemptDeathFlags.slice(0,pairedAttempts).filter(Boolean).length;
-    pairedFreePointResults.push({classId:cls.class_id,branch,level,pairedAttempts,currentDeaths,proposedDeaths,currentDeathRatePct:Number((currentDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),proposedDeathRatePct:Number((proposedDeaths/Math.max(1,pairedAttempts)*100).toFixed(2))});
+ for(const gearProfile of freePointGearProfiles){
+  for(let ci=0;ci<classes.length;ci++){
+   const cls=classes[ci];
+   for(const branch of ['a','b']){
+    for(const level of freePointLevels){
+     const current=freePointResults.find(r=>r.gearProfile===gearProfile.id&&r.model==='current_3'&&r.classId===cls.class_id&&r.branch===branch&&r.level===level);
+     const proposed=freePointResults.find(r=>r.gearProfile===gearProfile.id&&r.model==='proposed_5'&&r.classId===cls.class_id&&r.branch===branch&&r.level===level);
+     const pairedAttempts=Math.min(current.attemptDeathFlags.length,proposed.attemptDeathFlags.length);
+     const currentDeaths=current.attemptDeathFlags.slice(0,pairedAttempts).filter(Boolean).length;
+     const proposedDeaths=proposed.attemptDeathFlags.slice(0,pairedAttempts).filter(Boolean).length;
+     pairedFreePointResults.push({gearProfile:gearProfile.id,classId:cls.class_id,branch,level,pairedAttempts,currentDeaths,proposedDeaths,currentDeathRatePct:Number((currentDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),proposedDeathRatePct:Number((proposedDeaths/Math.max(1,pairedAttempts)*100).toFixed(2))});
+    }
    }
   }
  }
- const pairedAttempts=pairedFreePointResults.reduce((sum,r)=>sum+r.pairedAttempts,0);
- const pairedCurrentDeaths=pairedFreePointResults.reduce((sum,r)=>sum+r.currentDeaths,0);
- const pairedProposedDeaths=pairedFreePointResults.reduce((sum,r)=>sum+r.proposedDeaths,0);
- console.log('FREE ATTRIBUTE POINTS PAIRED SUMMARY: '+JSON.stringify({groups:pairedFreePointResults.length,pairedAttempts,current3Deaths:pairedCurrentDeaths,current3DeathRatePct:Number((pairedCurrentDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),proposed5Deaths:pairedProposedDeaths,proposed5DeathRatePct:Number((pairedProposedDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),relativeDeathRateReductionPct:Number(((1-pairedProposedDeaths/Math.max(1,pairedProposedDeaths===0?1:pairedCurrentDeaths))*100).toFixed(2)),unmatchedAttempts:freePointResults.reduce((sum,r)=>sum+r.attempts,0)-2*pairedAttempts}));
- console.log('FREE ATTRIBUTE POINTS PAIRED BY LEVEL: '+JSON.stringify(freePointLevels.map(level=>{const g=pairedFreePointResults.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.pairedAttempts,0),d3=g.reduce((sum,r)=>sum+r.currentDeaths,0),d5=g.reduce((sum,r)=>sum+r.proposedDeaths,0);return{level,pairedAttempts:a,current3Deaths:d3,current3DeathRatePct:Number((d3/Math.max(1,a)*100).toFixed(2)),proposed5Deaths:d5,proposed5DeathRatePct:Number((d5/Math.max(1,a)*100).toFixed(2))};})));
- for(const config of [{id:'current_3'},{id:'proposed_5'}]){
-  const group=freePointResults.filter(r=>r.model===config.id),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
-  console.log('FREE ATTRIBUTE POINTS COMPARISON SUMMARY: '+JSON.stringify({model:config.id,pointsPerLevel:config.id==='current_3'?3:5,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((group.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((group.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
-  console.log('FREE ATTRIBUTE POINTS BY BUILD '+config.id+': '+JSON.stringify(group.map(r=>({classId:r.classId,branch:r.branch,level:r.level,attempts:r.attempts,deaths:r.deaths,deathRatePct:r.deathRatePct,meanMaxHp:r.meanMaxHp,meanDamageDone:r.meanDamageDone,meanTtkSec:r.meanTtkSec,meanTurns:r.meanTurns,hpPotionsUsed:r.hpPotionsUsed,stalled:r.stalled}))));
-  console.log('FREE ATTRIBUTE POINTS BY LEVEL '+config.id+': '+JSON.stringify(freePointLevels.map(level=>{const g=group.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((g.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,a)).toFixed(1)),meanDamageDone:Number((g.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,a)).toFixed(1)),meanTtkSec:Number((g.reduce((sum,r)=>sum+r.meanTtkSec*r.attempts,0)/Math.max(1,a)).toFixed(2))};})));
+ for(const gearProfile of freePointGearProfiles){
+  const paired=pairedFreePointResults.filter(r=>r.gearProfile===gearProfile.id);
+  const pairedAttempts=paired.reduce((sum,r)=>sum+r.pairedAttempts,0);
+  const currentDeaths=paired.reduce((sum,r)=>sum+r.currentDeaths,0);
+  const proposedDeaths=paired.reduce((sum,r)=>sum+r.proposedDeaths,0);
+  console.log('FREE ATTRIBUTE POINTS PAIRED SUMMARY '+gearProfile.id+': '+JSON.stringify({groups:paired.length,pairedAttempts,current3Deaths:currentDeaths,current3DeathRatePct:Number((currentDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),proposed5Deaths:proposedDeaths,proposed5DeathRatePct:Number((proposedDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),relativeDeathRateReductionPct:Number(((1-proposedDeaths/Math.max(1,currentDeaths))*100).toFixed(2)),unmatchedAttempts:freePointResults.filter(r=>r.gearProfile===gearProfile.id).reduce((sum,r)=>sum+r.attempts,0)-2*pairedAttempts}));
+  for(const model of ['current_3','proposed_5']){
+   const group=freePointResults.filter(r=>r.gearProfile===gearProfile.id&&r.model===model),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
+   console.log('FREE ATTRIBUTE POINTS BY BUILD '+gearProfile.id+' '+model+': '+JSON.stringify(group.map(r=>({classId:r.classId,branch:r.branch,level:r.level,attempts:r.attempts,deaths:r.deaths,deathRatePct:r.deathRatePct,meanMaxHp:r.meanMaxHp,meanDamageDone:r.meanDamageDone,meanTtkSec:r.meanTtkSec,meanTurns:r.meanTurns,hpPotionsUsed:r.hpPotionsUsed,stalled:r.stalled}))));
+   console.log('FREE ATTRIBUTE POINTS SUMMARY '+gearProfile.id+' '+model+': '+JSON.stringify({pointsPerLevel:model==='current_3'?3:5,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((group.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((group.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
+  }
+  console.log('FREE ATTRIBUTE POINTS PAIRED BY LEVEL '+gearProfile.id+': '+JSON.stringify(freePointLevels.map(level=>{const g=paired.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.pairedAttempts,0),d3=g.reduce((sum,r)=>sum+r.currentDeaths,0),d5=g.reduce((sum,r)=>sum+r.proposedDeaths,0);return{level,pairedAttempts:a,current3Deaths:d3,current3DeathRatePct:Number((d3/Math.max(1,a)*100).toFixed(2)),proposed5Deaths:d5,proposed5DeathRatePct:Number((d5/Math.max(1,a)*100).toFixed(2))};})));
  }
- assert.equal(freePointResults.length,2*classes.length*2*freePointLevels.length,'free attribute point comparison must cover both point rates across all classes, locked specializations and high levels');
+ assert.equal(freePointResults.length,freePointGearProfiles.length*2*classes.length*2*freePointLevels.length,'free attribute point comparison must cover both gear profiles and point rates across all classes, locked specializations and high levels');
  assert.ok(freePointResults.every(r=>r.deaths+r.kills<=r.attempts&&r.hpPotionsUsed<=50),'free attribute point comparison must conserve encounters and potion inventory');
  // HP growth curve comparison: B=current segmented growth; A=legacy linear counterfactual; C=smooth power counterfactual.
  // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
