@@ -45,7 +45,11 @@ function enemyRetaliatesAction(target) {
           const heavyInterval = Math.max(1, Math.floor(heavy[1] || 3));
           const useHeavy = state.bossTurn % heavyInterval === 0;
           const heavyMultiplier = useHeavy ? (heavy[0] || 1.65) : 1;
-          incoming = Math.max(1, Math.floor((Number(effectiveFoeStats(target).atk) || 0) * enrageMultiplier * heavyMultiplier - defense()));
+          const bossStats = effectiveFoeStats(target);
+          const bossAttackType = String(target.attackType || 'physical').toLowerCase() === 'magic' ? 'magic' : 'physical';
+          const bossAttackPower = Math.max(0, Number(bossAttackType === 'magic' ? bossStats.matk : bossStats.atk) || 0);
+          const bossDefense = bossAttackType === 'magic' ? magicDefense() : defense();
+          incoming = Math.max(1, Math.floor(bossAttackPower * enrageMultiplier * heavyMultiplier - bossDefense));
           if (useHeavy) {
             const bleed = abilities.bleed || [3, .025];
             state.bossBleedTurns = Math.max(state.bossBleedTurns, Math.floor(bleed[0] || 3));
@@ -154,7 +158,9 @@ function enemyRetaliatesAction(target) {
         const affixDefense=triggerEquipmentAffixes('on_damage_taken',{foe:target,damage:incoming});incoming=Math.max(0,Math.floor(incoming*(1-(Number(affixDefense.damageReduction)||0))));
         setCurrentHp(getCurrentHp() - incoming);
         // 記錄本次行動的魔物承傷狀態；自動戰鬥批次結束時再恢復顯示。
-        const isMagicAttack = !target.isBoss && Number(effectiveFoeStats(target).matk) > 0;
+        const isMagicAttack = target.isBoss
+          ? String(target.attackType || 'physical').toLowerCase() === 'magic'
+          : Number(effectiveFoeStats(target).matk) > 0;
         actionEnemyBattleStatus = (target.isBoss ? '首領「' + target.name + '」' : '魔物「' + target.name + '」') +
           (critical ? ' 發動暴擊，' : ' ') + '對你造成 ' + incoming + ' 點' + (isMagicAttack ? '魔法' : '物理') + '傷害。';
         if (!getSuppressLog()) setBattleStatus(actionEnemyBattleStatus);
