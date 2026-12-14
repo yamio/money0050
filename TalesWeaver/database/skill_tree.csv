@@ -2,7 +2,7 @@ node_id,class_id,branch_id,node_name,node_type,max_rank,skill_point_cost,require
 sw_core_01,swordsman,core,劍術基礎,passive,5,1,1,,0,,eff_sw_core_01,,1,劍術基礎：每投資 1 Rank，ATK +0.4；Rank 5 最高 +2。
 sw_core_02,swordsman,core,戰鬥節奏,passive,5,1,5,sw_core_01,1,,eff_sw_core_02,,2,劍士連段：命中段數至少 3 段的職業技能，總傷害提高 1%／Rank；Rank 5 為 +5%。
 sw_core_03,swordsman,core,劍氣掌握,active,5,1,10,sw_core_02,1,cs_sw_core_03,,,3,劍氣掌握：消耗 22 SP，造成 1.25 倍物理傷害；每提升 1 階，技能倍率 +0.12。冷卻 2 回合。
-sw_core_04,swordsman,core,破勢技巧,passive,5,1,15,sw_core_03,1,,eff_sw_core_04,,4,暴擊蓄勢：職業技能暴擊後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
+sw_core_04,swordsman,core,破勢技巧,passive,5,1,15,sw_core_03,1,,eff_sw_core_04,,4,暴擊蓄勢：職業技能暴擊後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%，每個玩家行動最多觸發一次。
 sw_core_05,swordsman,core,攻守轉換,passive,5,1,20,sw_core_04,1,,eff_sw_core_05,,5,攻守轉換：每投資 1 Rank，攻擊速度 +0.2%；Rank 5 最高 +1%。
 sw_core_06,swordsman,core,劍意凝聚,active,5,1,25,sw_core_05,1,cs_sw_core_06,,,6,劍意凝聚：消耗 22 SP，造成 1.25 倍物理傷害；每提升 1 階，技能倍率 +0.12。冷卻 2 回合。
 sw_core_07,swordsman,core,武器精通,passive,5,1,30,sw_core_06,1,,eff_sw_core_07,,7,武器精通：每投資 1 Rank，傷害減免 +0.2%；Rank 5 最高 +1%。
