@@ -9,6 +9,17 @@ assert.equal(engine.supports('freeze','monster'),false,'target-specific status s
 assert.equal(engine.supports('silence','player'),true);
 assert.equal(engine.supports('silence','monster'),true,'silence is shared but resolves differently by target');
 assert.equal(engine.definition('bind').multiplier,.85,'control tuning is stored centrally');
+const poisonWhole=engine.calculateDotDamage('poison',1000,0.1,2000,0);
+assert.deepEqual(poisonWhole,{damage:20,carry:0},'player poison keeps its existing 1% max-HP per second rule');
+const poisonSplitA=engine.calculateDotDamage('poison',1000,0.1,700,0);
+const poisonSplitB=engine.calculateDotDamage('poison',1000,0.1,1300,poisonSplitA.carry);
+assert.equal(poisonSplitA.damage+poisonSplitB.damage,poisonWhole.damage,'player poison is invariant to elapsed-time slicing');
+const monsterDotWhole=engine.calculateDotDamage('bleed_dot',1000,0.1,2000,0,{tickDamageScale:1});
+const monsterDotA=engine.calculateDotDamage('bleed_dot',1000,0.1,700,0,{tickDamageScale:1});
+const monsterDotB=engine.calculateDotDamage('bleed_dot',1000,0.1,1300,monsterDotA.carry,{tickDamageScale:1});
+assert.equal(monsterDotWhole.damage,50,'monster DOT retains its magnitude-scaled damage rate');
+assert.equal(monsterDotA.damage+monsterDotB.damage,monsterDotWhole.damage,'monster DOT is invariant to elapsed-time slicing');
+
 assert.equal(engine.apply('player',[{type:'bleed_dot',durationMs:1000,magnitude:.1}],{targetType:'player'}),0,'shared engine rejects monster-only statuses on players');
 assert.equal(engine.apply('monster:invalid',[{type:'freeze',durationMs:1000,magnitude:.1}],{targetType:'monster'}),0,'shared engine rejects player-only statuses on monsters');
 assert.equal(engine.apply('player',[{type:'poison',durationMs:5000,magnitude:.1}],{maxEffects:6,maxMagnitude:.8}),1);
