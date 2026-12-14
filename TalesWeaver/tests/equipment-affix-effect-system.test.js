@@ -21,12 +21,13 @@ affixes.push({name:'暈擊 I',effect_type:'proc',trigger:'on_hit',effect_code:'s
 const control=system.trigger('on_hit',{damage:10,log:false});
 assert.equal(control.statusEffects.length,1);
 assert.equal(control.statusEffects[0].type,'stun');
-assert.equal(control.statusEffects[0].duration,1,'stun is limited to one enemy action');
+assert.equal(control.statusEffects[0].durationMs,2500,'stun action duration is normalized to milliseconds');
+assert.equal(control.statusEffects[0].tickDamageScale,.4,'DOT damage rate is normalized to preserve per-action damage');
 console.log('Equipment affix effect system tests passed.');
 
 const targetStatus=TalesWeaverEquipmentAffixTargetStatusSystem.create();
 const foe={id:'status_test',name:'狀態測試魔物',isBoss:false};
-targetStatus.apply(foe,[{type:'bleed_dot',magnitude:.12,duration:3},{type:'stun',magnitude:.1,duration:1},{type:'fear',magnitude:.1,duration:2}],2500);
+targetStatus.apply(foe,[{type:'bleed_dot',magnitude:.12,durationMs:7500,tickDamageScale:.4},{type:'stun',magnitude:.1,durationMs:2500,tickDamageScale:.4},{type:'fear',magnitude:.1,durationMs:5000,tickDamageScale:.4}]);
 let action=targetStatus.resolveAction(foe);
 assert.equal(action.skipTurn,true,'stun cancels the target action while active');
 assert.equal(action.damageMultiplier,.8,'fear reduces target damage while active');
