@@ -5,6 +5,22 @@ const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strik
 const EFFECT_TRIGGERS=new Set(['before_damage','on_cast','after_damage','on_trap_trigger']);
 const EFFECT_TARGETS=new Set(['self','enemy','ally','party']);
 const EFFECT_KINDS=new Set(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status','shield_absorb','cleanse_status','evade_chance','counter_damage','reflect_damage','restore_resource','charge_next_attack','combo_hit_bonus']);
+const EFFECT_COMPATIBILITY=Object.freeze({
+ execute_bonus:{before_damage:['enemy']},
+ guard_reduction:{on_cast:['self']},
+ heal_max_hp:{on_cast:['self']},
+ lifesteal:{after_damage:['self']},
+ deploy_trap:{on_cast:['enemy']},
+ apply_status:{on_cast:['self','enemy'],after_damage:['self','enemy'],on_trap_trigger:['enemy']},
+ shield_absorb:{on_cast:['self']},
+ cleanse_status:{on_cast:['self','enemy']},
+ evade_chance:{on_cast:['self']},
+ counter_damage:{on_cast:['self']},
+ reflect_damage:{on_cast:['self']},
+ restore_resource:{on_cast:['self']},
+ charge_next_attack:{on_cast:['self']},
+ combo_hit_bonus:{on_cast:['self']}
+});
 const LEGACY_EFFECT_KIND=Object.freeze({execute:'execute_bonus',guard_strike:'guard_reduction',shield_strike:'shield_absorb',freeze_strike:'apply_status',heal_strike:'heal_max_hp',drain_strike:'lifesteal',trap_deploy:'deploy_trap',trap_poison:'apply_status'});
 function create(config={}){
  const rows=Array.isArray(config.skills)?config.skills:[],effectRows=Array.isArray(config.effects)?config.effects:[],tree=config.skillTreeSystem,skills=Object.create(null),byNode=Object.create(null),effects=Object.create(null);
@@ -39,7 +55,7 @@ function create(config={}){
    !Number.isFinite(value)||value<0||!Number.isFinite(perRank)||perRank<0||
    !Number.isFinite(durationMs)||durationMs<0||!Number.isFinite(durationTurns)||durationTurns<0||
    !Number.isFinite(tickIntervalMs)||tickIntervalMs<0||!Number.isFinite(tickDamageScale)||tickDamageScale<0||
-   !Number.isFinite(chance)||chance<0||chance>1||!Number.isSafeInteger(stackLimit)||stackLimit<1||stackLimit>20){
+   !Number.isFinite(chance)||chance<0||chance>1||!Number.isSafeInteger(stackLimit)||stackLimit<1||stackLimit>20||!(EFFECT_COMPATIBILITY[type]&&Array.isArray(EFFECT_COMPATIBILITY[type][trigger])&&EFFECT_COMPATIBILITY[type][trigger].includes(target))){
    throw new Error('class_skill_effects.csv 效果資料無效、重複或引用不存在技能：'+(id||'empty'));
   }
   const effect=Object.freeze({id,skillId,trigger,type,target,value,perRankValue:perRank,durationMs,durationTurns,
