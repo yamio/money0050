@@ -273,18 +273,23 @@ function performSelectedSkill(showFeedback){
    :executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
   const hitCount=primaryResult.hitCount,totalDamage=primaryResult.totalDamage;
   applySkillDrain(skill,totalDamage,true);
-  if(totalDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
+  if((totalDamage>0||skill.effectType==='trap_deploy')&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
    const chainSkill=getClassSkillChain(skill);
    if(chainSkill){
     const chainResource=chainSkill.resourceType==='MP'?getCurrentMp():getCurrentSp();
     if(chainResource>=chainSkill.resourceCost){
      if(chainSkill.resourceType==='MP')setCurrentMp(chainResource-chainSkill.resourceCost);else setCurrentSp(chainResource-chainSkill.resourceCost);
      if(typeof recordClassSkillChainUse==='function')recordClassSkillChainUse(chainSkill);else if(typeof recordClassSkillUse==='function')recordClassSkillUse(chainSkill);
-     applySkillPreHitEffect(chainSkill,false);
-     const chainMagic=chainSkill.resourceType==='MP';
-     const chainResult=executeSkillHits(chainSkill,resolveSkillMultiplier(chainSkill,lockedTarget),chainMagic,lockedTarget);
-     const chainHits=chainResult.hitCount,chainDamage=chainResult.totalDamage;
-     applySkillDrain(chainSkill,chainDamage,false);
+     let chainHits=0,chainDamage=0;
+     if(chainSkill.effectType==='trap_poison'){
+      if(addScoutTrapPoison(chainSkill,lockedTarget))chainHits=1;
+     }else{
+      applySkillPreHitEffect(chainSkill,false);
+      const chainMagic=chainSkill.resourceType==='MP';
+      const chainResult=executeSkillHits(chainSkill,resolveSkillMultiplier(chainSkill,lockedTarget),chainMagic,lockedTarget);
+      chainHits=chainResult.hitCount;chainDamage=chainResult.totalDamage;
+      applySkillDrain(chainSkill,chainDamage,false);
+     }
      if(!getSuppressLog())pushLog('連鎖觸發「'+chainSkill.name+'」'+(chainHits>1?'，追加 '+chainHits+' 段攻擊':'')+'。');
     }
    }
