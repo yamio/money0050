@@ -268,7 +268,9 @@ function performSelectedSkill(showFeedback){
   retaliationTarget=getCurrentFoe();
   applySkillPreHitEffect(skill,true);
   const isMagic=skill.resourceType==='MP',lockedTarget=getCurrentFoe();
-  const primaryResult=executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
+  const primaryResult=skill.effectType==='trap_deploy'
+   ?(deployScoutTrap(skill,lockedTarget),{hitCount:0,totalDamage:0})
+   :executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
   const hitCount=primaryResult.hitCount,totalDamage=primaryResult.totalDamage;
   applySkillDrain(skill,totalDamage,true);
   if(totalDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
