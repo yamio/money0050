@@ -71,18 +71,18 @@ cs_sc_b_03,scout,sc_b_03,衰弱毒霧,chain,SP,30,1.232,0.1,0,2,1,trap_poison,0.
 cs_sc_b_04,scout,sc_b_04,連鎖機關,active,SP,22,1.45,0.1,0,1,2,trap_deploy,0.25,20,連鎖機關：消耗 22 SP，部署倍率 1.45 的陷阱；魔物下次行動前觸發並束縛 2.5 秒。每階陷阱倍率 +0.10。冷卻 2 回合；新陷阱會取代舊陷阱。
 cs_sc_b_07,scout,sc_b_07,毒性調製,active,SP,22,1.45,0.1,0,1,2,trap_deploy,0.25,23,毒性調製：消耗 22 SP，部署倍率 1.45 的毒陷阱；觸發時施加 5 秒中毒，每階技能倍率 +0.10。冷卻 2 回合。
 cs_sc_ult_b,scout,sc_ult_b,絕境獵場,ultimate,SP,53,2.755,0,0,3,7,trap_deploy,0.5,26,絕境獵場：消耗 53 SP，部署倍率 2.755 的終極陷阱；觸發時施加 5 秒中毒與 3 秒束縛。冷卻 7 回合。
-cs_el_core_03,elementalist,el_core_03,元素控制,active,MP,26,1.45,0.14,4,1,3,damage,0,3,職業核心能力：元素控制。實際數值效果待效果模組完成後定義。
-cs_el_core_06,elementalist,el_core_06,魔力調諧,active,MP,26,1.45,0.14,4,1,3,damage,0,6,職業核心能力：魔力調諧。實際數值效果待效果模組完成後定義。
-cs_el_a_01,elementalist,el_a_01,烈焰術,active,MP,26,1.6,0.14,4,1,3,damage,0,9,專精分支：烈焰術。實際數值效果待效果模組完成後定義。
-cs_el_a_03,elementalist,el_a_03,雷擊術,chain,MP,35,1.36,0.14,4,1,2,damage,0,11,專精分支：雷擊術。前置技能成功命中後自動觸發連鎖效果。
-cs_el_a_04,elementalist,el_a_04,元素過載,active,MP,26,1.6,0.14,4,1,3,damage,0,12,專精分支：元素過載。實際數值效果待效果模組完成後定義。
-cs_el_a_07,elementalist,el_a_07,雷鳴共振,active,MP,26,1.6,0.14,4,1,3,damage,0,15,專精分支：雷鳴共振。實際數值效果待效果模組完成後定義。
-cs_el_ult_a,elementalist,el_ult_a,元素風暴,ultimate,MP,62,2.4,0,4,4,7,damage,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
-cs_el_b_01,elementalist,el_b_01,冰霜術,active,MP,26,1.7,0.14,4,1,3,freeze_strike,0.25,17,冰霜術：造成魔法傷害，命中後有 25% 機率使目標暈眩 2.5 秒，取消其下一次行動。
-cs_el_b_03,elementalist,el_b_03,奧術飛彈,chain,MP,35,1.445,0.14,4,1,2,guard_strike,0.15,19,專精分支：奧術飛彈。前置技能成功命中後自動觸發連鎖效果。
-cs_el_b_04,elementalist,el_b_04,魔力護盾,active,MP,26,1.7,0.14,4,1,3,shield_strike,0.15,20,獲得最大 HP 15% 的護盾；最多吸收 2 次敵方攻擊的傷害，護盾耗盡或期限結束即消失。
-cs_el_b_07,elementalist,el_b_07,奧術折射,active,MP,26,1.7,0.14,4,1,3,guard_strike,0.15,23,專精分支：奧術折射。實際數值效果待效果模組完成後定義。
-cs_el_ult_b,elementalist,el_ult_b,原初元素,ultimate,MP,62,2.4,0,4,4,7,shield_strike,0.35,26,獲得最大 HP 35% 的強化護盾；最多吸收 3 次敵方攻擊的傷害，護盾耗盡或期限結束即消失。
+cs_el_core_03,elementalist,el_core_03,元素控制,active,MP,26,1.45,0.14,4,1,3,damage,0,3,元素控制：消耗 26 MP，造成 1.45 倍魔法傷害；每階技能倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_core_06,elementalist,el_core_06,魔力調諧,active,MP,26,1.45,0.14,4,1,3,damage,0,6,魔力調諧：消耗 26 MP，造成 1.45 倍魔法傷害；每階技能倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_a_01,elementalist,el_a_01,烈焰術,active,MP,26,1.6,0.14,4,1,3,damage,0,9,烈焰術：消耗 26 MP，造成 1.60 倍魔法傷害；命中後施加 4 秒灼傷，每秒造成目標最大 HP 的 0.5%。每階技能倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_a_03,elementalist,el_a_03,雷擊術,chain,MP,35,1.36,0.14,4,1,2,damage,0,11,雷擊術：前置技能命中後自動追加 1 段雷擊，倍率 1.36 倍；每階倍率 +0.14 倍，INT 加成係數 4。冷卻 2 回合。
+cs_el_a_04,elementalist,el_a_04,元素過載,active,MP,26,1.6,0.14,4,1,3,damage,0,12,元素過載：消耗 26 MP，造成 1.60 倍魔法傷害，並恢復 8 MP（每階 +1 MP）。每階技能倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_a_07,elementalist,el_a_07,雷鳴共振,active,MP,26,1.6,0.14,4,1,3,damage,0,15,雷鳴共振：消耗 26 MP，造成 1.60 倍魔法傷害；命中後有 20% 機率使目標暈眩 1.5 秒。每階技能倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_ult_a,elementalist,el_ult_a,元素風暴,ultimate,MP,62,2.4,0,4,4,7,damage,0,25,元素風暴：消耗 62 MP，施展 4 段終極魔法，總倍率 2.40 倍；命中後施加 4 秒灼傷，每秒造成目標最大 HP 的 0.5%。INT 加成係數 4。冷卻 7 回合。
+cs_el_b_01,elementalist,el_b_01,冰霜術,active,MP,26,1.7,0.14,4,1,3,freeze_strike,0.25,17,冰霜術：消耗 26 MP，造成 1.70 倍魔法傷害；命中後有 25% 機率使目標暈眩 2.5 秒，取消其下一次行動。每階倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_b_03,elementalist,el_b_03,奧術飛彈,chain,MP,35,1.445,0.14,4,1,2,damage,0.15,19,奧術飛彈：前置技能命中後自動追加 1 段奧術飛彈，倍率 1.445 倍；命中後有 20% 機率使目標緩速 3.5 秒。每階倍率 +0.14 倍，INT 加成係數 4。冷卻 2 回合。
+cs_el_b_04,elementalist,el_b_04,魔力護盾,active,MP,26,1.7,0.14,4,1,3,shield_strike,0.15,20,魔力護盾：消耗 26 MP，造成 1.70 倍魔法傷害，並獲得最大 HP 15% 的護盾；最多吸收 2 次敵方攻擊。每階倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_b_07,elementalist,el_b_07,奧術折射,active,MP,26,1.7,0.14,4,1,3,damage,0.15,23,奧術折射：消耗 26 MP，造成 1.70 倍魔法傷害；下一次受到攻擊後，反射實際承受傷害的 20%。每階倍率 +0.14 倍，INT 加成係數 4。冷卻 3 回合。
+cs_el_ult_b,elementalist,el_ult_b,原初元素,ultimate,MP,62,2.4,0,4,4,7,shield_strike,0.35,26,原初元素：消耗 62 MP，施展 4 段終極魔法，總倍率 2.40 倍，並獲得最大 HP 35% 的護盾；最多吸收 3 次敵方攻擊。INT 加成係數 4。冷卻 7 回合。
 cs_cl_core_03,cleric,cl_core_03,治癒基礎,active,MP,24,1.05,0.1,4,1,3,heal_strike,0.08,3,治癒基礎：消耗 24 MP，造成 1.05 倍魔法傷害，並恢復自身最大 HP 的 8%。每階技能倍率 +0.10 倍。冷卻 3 回合。
 cs_cl_core_06,cleric,cl_core_06,神聖調和,active,MP,24,1.05,0.1,4,1,3,heal_strike,0.08,6,神聖調和：消耗 24 MP，造成 1.05 倍魔法傷害，並恢復自身最大 HP 的 8%。每階技能倍率 +0.10 倍。冷卻 3 回合。
 cs_cl_a_01,cleric,cl_a_01,強效治癒,active,MP,24,1.2,0.1,4,1,3,heal_strike,0.08,9,強效治癒：消耗 24 MP，造成 1.20 倍魔法傷害，並恢復自身最大 HP 的 12%。每階技能倍率 +0.10 倍。冷卻 3 回合。
