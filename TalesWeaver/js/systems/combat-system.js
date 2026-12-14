@@ -2,6 +2,13 @@
 const {isOfflineBoss,offlineBossTick,isAutoBattle,advanceCombatTime,attackInterval,getAttackRemainder,setAttackRemainder,performAction,getSuppressLog,setSuppressLog,log,
 state,skillsById,getClassSkill,getClassSkillChain,recordClassSkillUse,recordClassSkillChainUse,advanceClassSkillTurn,getCurrentFoe,effectiveFoeStats,effectiveStat,equipmentBonuses,CombatRules,magicAttackPower,attackPower,monsterAffixEffect,triggerMonsterThresholdEffects,applyMonsterDefenses,foeMaxHp,tryMonsterSplit,currentMonsterRewardGold,defeatEnemy,handlePlayerDefeat,getEnemyHp,setEnemyHp: setEnemyHpRaw,getCurrentHp,setCurrentHp: setCurrentHpRaw,getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getCurrentMonsterInstance,monsterRuntimeFlag,monsterEffectValue,setMonsterRuntimeFlag,runEnemyRetaliate,strike,playerStatusMagnitude,pushLog,toast,triggerEquipmentAffixes=()=>({}),getLastResourceFallbackMessage,setLastResourceFallbackMessage,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,runEnemyBonusAttacks,setBattleStatus,defense,magicDefense,maxHp,monsterFlagValue,applyPlayerStatus,safeInt,equipmentAffixTargetStatusSystem,recordCombatMetric=()=>{},recordCombatTime=()=>{},beforeRetaliation=()=>{}}=d;
 function setEnemyHp(value){const before=Math.max(0,Number(getEnemyHp())||0),next=Number(value)||0;setEnemyHpRaw(value);if(next<before)recordCombatMetric('damageDealt',Math.min(before,before-Math.max(0,next)));}
+function applyClassSkillStatus(skill,target){
+ if(!skill||skill.effectType!=='apply_status'||!target||!equipmentAffixTargetStatusSystem||!skill.statusType||!(Number(skill.statusDurationMs)>0))return 0;
+ const accepted=equipmentAffixTargetStatusSystem.apply(target,[{type:skill.statusType,durationMs:skill.statusDurationMs,magnitude:skill.effectValue}]);
+ if(accepted&&!getSuppressLog())pushLog('「'+skill.name+'」對 '+target.name+' 施加 '+(statusEffectLabel(skill.statusType))+'。');
+ return accepted;
+}
+function statusEffectLabel(type){const labels={bleed_dot:'流血',burn_dot:'灼傷',poison_dot:'中毒',stun:'暈眩',bind:'束縛',silence:'沉默',fear:'恐懼'};return labels[type]||type;}
 function setCurrentHp(value){const before=Math.max(0,Number(getCurrentHp())||0),next=Number(value)||0;setCurrentHpRaw(value);if(next<before)recordCombatMetric('damageTaken',Math.min(before,before-Math.max(0,next)));else if(next>before)recordCombatMetric('healing',Math.min(Math.max(0,maxHp()-before),next-before));}
 let enemyActionStunned=false;
  let actionEnemyBattleStatus=null;
@@ -219,6 +226,7 @@ function performSelectedSkill(showFeedback){
    const result=strike(multiplier/hitCount,isMagic,skill.intScaling);
    totalDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
   }
+  if(totalDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0)applyClassSkillStatus(skill,lockedTarget);
   if(skill.effectType==='drain_strike'&&totalDamage>0){const healed=Math.max(1,Math.floor(totalDamage*skill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));if(!getSuppressLog())pushLog('吸取生命，恢復 '+healed+' HP。');}
   if(totalDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
    const chainSkill=getClassSkillChain(skill);
@@ -238,6 +246,7 @@ function performSelectedSkill(showFeedback){
       const before=getEnemyHp(),result=strike(chainMultiplier/chainHits,chainMagic,chainSkill.intScaling);
       chainDamage+=Number(result&&result.damage)||Math.max(0,before-getEnemyHp());
      }
+     if(chainDamage>0&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0)applyClassSkillStatus(chainSkill,lockedTarget);
      if(chainSkill.effectType==='drain_strike'&&chainDamage>0){const healed=Math.max(1,Math.floor(chainDamage*chainSkill.effectValue));setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));}
      if(!getSuppressLog())pushLog('連鎖觸發「'+chainSkill.name+'」'+(chainHits>1?'，追加 '+chainHits+' 段攻擊':'')+'。');
     }
