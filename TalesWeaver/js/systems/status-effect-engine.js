@@ -12,7 +12,7 @@ function create(){
  const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
  function apply(owner,effects,options={}){
   if(owner===undefined||owner===null||!Array.isArray(effects))return 0;
-  const key=keyOf(owner),unit=options.durationUnit==='turn'?'turn':'ms',maxEffects=Math.max(1,Math.floor(Number(options.maxEffects)||8)),maxMagnitude=clamp(options.maxMagnitude===undefined?.8:options.maxMagnitude,0,1);
+  const key=keyOf(owner),unit=options.durationUnit==='turn'?'turn':'ms',maxEffects=Math.max(1,Math.floor(Number(options.maxEffects)||8)),maxMagnitude=clamp(options.maxMagnitude===undefined ? .8 : options.maxMagnitude,0,1);
   const list=listOf(key);let accepted=0;
   for(const raw of effects){
    const type=String(raw&&raw.type||'');if(!STATUS_DEFINITIONS[type])continue;
