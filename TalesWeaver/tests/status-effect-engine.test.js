@@ -9,6 +9,8 @@ assert.equal(engine.supports('freeze','monster'),false,'target-specific status s
 assert.equal(engine.supports('silence','player'),true);
 assert.equal(engine.supports('silence','monster'),true,'silence is shared but resolves differently by target');
 assert.equal(engine.definition('bind').multiplier,.85,'control tuning is stored centrally');
+assert.equal(engine.apply('player',[{type:'bleed_dot',durationMs:1000,magnitude:.1}],{targetType:'player'}),0,'shared engine rejects monster-only statuses on players');
+assert.equal(engine.apply('monster:invalid',[{type:'freeze',durationMs:1000,magnitude:.1}],{targetType:'monster'}),0,'shared engine rejects player-only statuses on monsters');
 assert.equal(engine.apply('player',[{type:'poison',durationMs:5000,magnitude:.1}],{maxEffects:6,maxMagnitude:.8}),1);
 assert.equal(engine.apply('player',[{type:'poison',durationMs:3000,magnitude:.2}],{maxEffects:6,maxMagnitude:.8}),1);
 let player=engine.getActive('player');
