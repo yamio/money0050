@@ -233,6 +233,26 @@ for (let i = 0; i < 5; i++) {
 assert.equal(system.investNode(progress, 'swordsman', 'sw_core_01').ok, false);
 assert.equal(system.validateProgress(progress), true);
 
+for (const classId of Object.keys(system.classes)) {
+  const classNodes = system.nodesByClass[classId];
+  const coreNodes = classNodes.filter(node => node.branchId === 'core').sort((a, b) => a.sortOrder - b.sortOrder);
+  const branchA = classNodes.filter(node => node.branchId === 'a').sort((a, b) => a.sortOrder - b.sortOrder)[0];
+  const branchB = classNodes.filter(node => node.branchId === 'b').sort((a, b) => a.sortOrder - b.sortOrder)[0];
+  for (const [first, blocked] of [[branchA, branchB], [branchB, branchA]]) {
+    let probe = system.grantMasteryLevel(system.createProgress('boris'), classId, 100).progress;
+    for (const node of coreNodes) {
+      const result = system.investNode(probe, classId, node.id);
+      assert.equal(result.ok, true, classId + ' core prerequisite should unlock: ' + node.id);
+      probe = result.progress;
+    }
+    const selected = system.investNode(probe, classId, first.id);
+    assert.equal(selected.ok, true, classId + ' should allow first specialization: ' + first.id);
+    const rejected = system.investNode(selected.progress, classId, blocked.id);
+    assert.equal(rejected.ok, false, classId + ' must reject opposite specialization: ' + blocked.id);
+    assert.match(rejected.reason, /A\/B 專精/);
+  }
+}
+
 const legacyTalentSave=system.createProgress('boris');delete legacyTalentSave.characterTalentProgress.earnedPoints;
 const legacyTalentProgress=system.normalizeProgress(legacyTalentSave,'boris',25);
 const missingTalentProgress=system.normalizeProgress(null,'boris',25);
