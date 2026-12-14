@@ -36,7 +36,7 @@ const combat=TalesWeaverCombatSystem.create({
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
  strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
- playerStatusMagnitude:characterSystem.playerStatusMagnitude,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
+ playerStatusMagnitude:characterSystem.playerStatusMagnitude,hasPlayerStatus:characterSystem.hasPlayerStatus,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
  maxHp:characterSystem.maxHp,maxSp:()=>1000,maxMp:()=>1000,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude,stackLimit)=>{appliedPlayerStatuses.push({type,duration,magnitude,stackLimit});return characterSystem.applyPlayerStatus(type,duration,magnitude,stackLimit);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
