@@ -16,11 +16,9 @@ function create(sharedEngine){
   let damage=0;
   const result=engine.advanceTime(key,ms,(effect,elapsed)=>{
    if(engine.definition(effect.type)?.kind!=='dot')return;
-   const damagePerSecond=Math.max(1,Number(maxHp)||1)*Math.min(.04,effect.magnitude*.25)*Math.max(0,Number(effect.tickDamageScale)||1);
-   const accumulated=(Number(effect.damageCarry)||0)+damagePerSecond*elapsed/1000;
-   const dealt=Math.floor(accumulated);
-   effect.damageCarry=accumulated-dealt;
-   damage+=dealt;
+   const dot=engine.calculateDotDamage(effect.type,maxHp,effect.magnitude,elapsed,effect.damageCarry||0,{tickDamageScale:effect.tickDamageScale});
+   effect.damageCarry=dot.carry;
+   damage+=dot.damage;
   });
   if(!result.active.length)activeTargetKeys.delete(key);
   return{damage,expired:result.expired,active:result.active};
