@@ -260,6 +260,14 @@
     .skill-tree-branch h3 { width:100%; margin:0 0 8px; padding:8px; text-align:center; color:var(--text); border:1px solid var(--line); border-radius:7px; background:var(--panel); font-size:12px; }
     .skill-tree-fork { position:relative; margin:10px 0 12px; padding:10px 8px 16px; text-align:center; color:var(--muted); font-size:10px; }
     .skill-tree-fork:before { content:""; position:absolute; top:0; left:25%; right:25%; height:9px; border-top:2px solid #9aafa3; border-left:2px solid #9aafa3; border-right:2px solid #9aafa3; border-radius:7px 7px 0 0; }
+    .skill-tree-fork:after { content:""; position:absolute; left:50%; top:-12px; height:12px; border-left:2px solid #9aafa3; }
+    #classSkillPanel { margin-bottom:13px; }
+    @media (max-width:620px) {
+      .skill-tree-graph { padding:10px 6px 12px; }
+      .skill-tree-branches { grid-template-columns:minmax(0,1fr); gap:12px; }
+      .skill-tree-branch h3 { position:sticky; top:0; z-index:1; }
+      .skill-tree-core { width:100%; }
+    }
     .skill-tree-node { position:relative; width:100%; max-width:440px; margin:0 auto 13px; border-radius:8px; box-shadow:0 2px 5px #314b3810; }
     .skill-tree-node:before { content:""; position:absolute; left:50%; top:-14px; height:13px; border-left:2px solid #aabbb0; }
     .skill-tree-core .skill-tree-node:first-of-type:before { display:none; }
