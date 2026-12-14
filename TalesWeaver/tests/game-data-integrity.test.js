@@ -254,6 +254,24 @@ assert.match(mainSource,/職業已選定，無法更改/,'main must reject attem
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
+const passiveNodes=skillTree.filter(node=>node.node_type==='passive');
+assert.equal(passiveNodes.length,112,'all 112 class passive nodes must be explicitly covered');
+assert.ok(passiveNodes.every(node=>node.description&&/Rank 5/.test(node.description)&&!node.description.includes('被動效果已資料化')),'all class passive nodes must show concrete Rank scaling and mechanics');
+const effectById=new Map(skillEffects.map(effect=>[effect.effect_id,effect]));
+const dynamicPassiveEffects=passiveNodes.map(node=>effectById.get(node.effect_id));
+assert.equal(dynamicPassiveEffects.filter(effect=>effect.effect_type!=='stat_flat').length,48,'48 class passives must use event-driven mechanics');
+assert.ok(new Set(dynamicPassiveEffects.map(effect=>effect.effect_type)).size>=7,'passive system must support diverse effect types');
+const passiveTriggers=new Set(['always','before_skill_damage','before_damage_taken','on_skill_hit','on_critical','on_kill','on_damage_taken','on_dodge','on_status_applied','on_trap_trigger','before_heal','on_heal','on_counter','on_shield_gain']);
+for(const effect of dynamicPassiveEffects){
+ assert.ok(effect&&passiveTriggers.has(effect.trigger),'passive must declare a supported trigger: '+(effect&&effect.effect_id));
+ assert.ok(Number.isFinite(Number(effect.per_rank_value))&&Number(effect.per_rank_value)>=0,'passive Rank growth must be numeric: '+effect.effect_id);
+ assert.ok(Number(effect.chance)>=0&&Number(effect.chance)<=1&&Number(effect.chance_per_rank)>=0&&Number(effect.chance_per_rank)<=1,'passive proc chance must be bounded: '+effect.effect_id);
+}
+for(const cls of classMastery){
+ const branchSignature=branch=>passiveNodes.filter(node=>node.class_id===cls.class_id&&node.branch_id===branch).map(node=>{const e=effectById.get(node.effect_id);return [e.effect_type,e.trigger,e.condition,e.target].join(':');}).sort().join('|');
+ assert.notEqual(branchSignature('a'),branchSignature('b'),'A/B passive mechanics must differ for '+cls.class_id);
+}
+
 assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
 assert.equal(classSkillEffects.length, 108, 'expected 108 normalized class skill effect definitions');
 assert.ok(classSkills.every(skill => skill.description && !/待效果模組完成|實際數值效果待/.test(skill.description)), 'all class skills must have concrete descriptions instead of placeholders');
