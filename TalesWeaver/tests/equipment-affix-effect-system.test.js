@@ -18,6 +18,7 @@ const drop=system.trigger('on_drop',{log:false});assert.equal(drop.dropMultiplie
 const revive=system.trigger('on_lethal',{log:false});assert.equal(revive.revive,true);assert.equal(revive.healing,20);
 assert.equal(system.getActiveCount(),4);
 affixes.push({name:'暈擊 I',effect_type:'proc',trigger:'on_hit',effect_code:'stun',proc_chance:1,effect_value:.1});
+assert.equal(system.getActiveCount(),5,'active affix count reflects equipment changes without a stale cache');
 const control=system.trigger('on_hit',{damage:10,log:false});
 assert.equal(control.statusEffects.length,1);
 assert.equal(control.statusEffects[0].type,'stun');

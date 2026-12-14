@@ -9,11 +9,11 @@
   const getMaxHp=config.maxHp||(()=>1),getMp=config.getCurrentMp||(()=>0),setMp=config.setCurrentMp||(()=>{});
   const getMaxMp=config.maxMp||(()=>1),getSp=config.getCurrentSp||(()=>0),setSp=config.setCurrentSp||(()=>{});
   const getMaxSp=config.maxSp||(()=>1),log=typeof config.pushLog==='function'?config.pushLog:()=>{};
-  function active(){return (getAffixes()||[]).filter(a=>a&&a.effect_type==='proc'&&a.effect_code);}
+  function isActiveAffix(affix){return !!(affix&&affix.effect_type==='proc'&&affix.effect_code);}
   function trigger(event,context={}){
    const result={bonusDamage:0,damageReduction:0,healing:0,mpRestore:0,spRestore:0,goldMultiplier:0,dropMultiplier:0,revive:false,statusEffects:[],procs:[]};
-   for(const affix of active()){
-    if(affix.trigger!==event)continue;
+   for(const affix of getAffixes()||[]){
+    if(!isActiveAffix(affix)||affix.trigger!==event)continue;
     const chance=clamp(affix.proc_chance,0,.75);
     if(chance<=0||random()>=chance)continue;
     const value=clamp(affix.effect_value,0,.5),code=String(affix.effect_code);
@@ -38,7 +38,8 @@
    if(result.procs.length&&context.log!==false)log('裝備詞綴觸發：'+result.procs.join('、')+'。');
    return result;
   }
-  return Object.freeze({trigger,getActiveCount:()=>active().length});
+  function getActiveCount(){let count=0;for(const affix of getAffixes()||[])if(isActiveAffix(affix))count++;return count;}
+  return Object.freeze({trigger,getActiveCount});
  }
  root.TalesWeaverEquipmentAffixEffectSystem=Object.freeze({create});
 })(window);
