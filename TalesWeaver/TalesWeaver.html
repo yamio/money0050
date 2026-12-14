@@ -244,10 +244,35 @@
     .skill-nav-link { display:inline-flex; align-items:center; justify-content:center; padding:6px 9px; color:#fff; background:#548d86; border:1px solid #548d86; border-radius:4px; font-size:10px; font-weight:800; text-decoration:none; white-space:nowrap; }
     .skill-nav-link:hover { background:#427972; }
     .skill-note,.skill-build-summary,.skill-talent-summary { color:var(--muted); font-size:9px; margin-top:5px; line-height:1.5; }
-    .skill-branch-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:10px 0; }
-    .skill-branch-tabs button { padding:6px 3px; font-size:10px; }
-    .skill-branch-tabs button.active { color:#fff; background:var(--cyan); border-color:var(--cyan); }
+    .skill-branch-tabs { display:flex; flex-wrap:wrap; gap:9px; margin:10px 0; }
+    .skill-tree-legend { display:flex; flex-wrap:wrap; gap:9px 15px; margin:10px 0; }
+    .skill-tree-legend-item { display:inline-flex; align-items:center; gap:5px; color:var(--muted); font-size:10px; }
+    .skill-tree-legend-item i { width:9px; height:9px; border:1px solid #9aa9a0; border-radius:50%; background:#eef1ed; }
+    .skill-tree-legend-item.invested i { border-color:#57946b; background:#8ac99b; }
+    .skill-tree-legend-item.available i { border-color:#b18a36; background:#f4d77d; }
+    .skill-tree-legend-item.blocked-points i { border-color:#c16d54; background:#e7a18b; }
     .skill-node-list { display:grid; gap:7px; }
+    .skill-tree-graph { gap:0; padding:12px 8px 16px; border:1px solid var(--line); border-radius:9px; background:linear-gradient(180deg,#f8faf6,#fffdf8); }
+    .skill-tree-lane { display:grid; justify-items:center; gap:0; min-width:0; }
+    .skill-tree-core { width:min(100%,440px); margin:0 auto; }
+    .skill-tree-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(10px,3vw,28px); position:relative; }
+    .skill-tree-branch { position:relative; align-content:start; }
+    .skill-tree-branch h3 { width:100%; margin:0 0 8px; padding:8px; text-align:center; color:var(--text); border:1px solid var(--line); border-radius:7px; background:var(--panel); font-size:12px; }
+    .skill-tree-fork { position:relative; margin:10px 0 12px; padding:10px 8px 16px; text-align:center; color:var(--muted); font-size:10px; }
+    .skill-tree-fork:before { content:""; position:absolute; top:0; left:25%; right:25%; height:9px; border-top:2px solid #9aafa3; border-left:2px solid #9aafa3; border-right:2px solid #9aafa3; border-radius:7px 7px 0 0; }
+    .skill-tree-node { position:relative; width:100%; max-width:440px; margin:0 auto 13px; border-radius:8px; box-shadow:0 2px 5px #314b3810; }
+    .skill-tree-node:before { content:""; position:absolute; left:50%; top:-14px; height:13px; border-left:2px solid #aabbb0; }
+    .skill-tree-core .skill-tree-node:first-of-type:before { display:none; }
+    .skill-tree-node.invested { border-color:#78ad87; background:#eff8ef; }
+    .skill-tree-node.available { border-color:#d5b45e; background:#fff9e8; }
+    .skill-tree-node.locked { border-color:#cbd2cc; background:#f1f3f0; }
+    .skill-tree-node.blocked-points { border-color:#d69a83; background:#fff2ed; }
+    .skill-tree-node-state { margin-top:6px; color:var(--muted); font-size:10px; font-weight:700; }
+    .skill-tree-node.invested .skill-tree-node-state { color:#39734c; }
+    .skill-tree-node.available .skill-tree-node-state { color:#8a681e; }
+    .skill-tree-node.locked .skill-tree-node-state { color:#68756d; }
+    .skill-tree-node.blocked-points .skill-tree-node-state { color:#a34e38; }
+    .skill-node-prerequisite { padding-top:4px; border-top:1px dashed #cbd6ce; }
     .skill-node-card { min-width:0; padding:8px; border:1px solid #d4dfd7; background:#fbfcf8; }
     .skill-node-card.invested { border-color:#9dbdad; background:#f0f7f0; }
     .skill-node-heading { display:flex; justify-content:space-between; gap:7px; font-size:10px; }
@@ -365,6 +390,18 @@
       <div class="metric"><span class="label">擊退魔物</span><span class="value" id="killsValue">0</span></div>
     </section>
 
+        <details class="panel fold-list" id="classSkillPanel">
+          <summary>職業&技能樹</summary>
+          <div class="fold-content">
+            <div class="subtitle">選擇一個職業後即永久鎖定，再投入技能點。</div>
+            <div class="class-choice-list" id="classChoiceList" aria-label="選擇職業"></div>
+            <div id="classMasterySummary" aria-live="polite">尚未選擇職業。</div>
+            <div class="skill-build-summary" id="skillBuildSummary"></div>
+            <div class="skill-branch-tabs" id="skillBranchTabs" aria-label="技能樹分支"></div>
+            <div class="skill-node-list" id="skillNodeList"></div>
+            <div class="skill-talent-summary" id="characterTalentSummary"></div>
+          </div>
+        </details>
     <section class="layout">
       <div class="left-col">
         <details class="panel fold-list" open>
@@ -395,18 +432,6 @@
           </div><div class="stat-points-summary" id="statPointsSummary">自由點數：0</div>
             </div>
           </details>
-        </details>
-        <details class="panel fold-list" id="classSkillPanel">
-          <summary>職業&技能樹</summary>
-          <div class="fold-content">
-            <div class="subtitle">選擇一個職業後即永久鎖定，再投入技能點。</div>
-            <div class="class-choice-list" id="classChoiceList" aria-label="選擇職業"></div>
-            <div id="classMasterySummary" aria-live="polite">尚未選擇職業。</div>
-            <div class="skill-build-summary" id="skillBuildSummary"></div>
-            <div class="skill-branch-tabs" id="skillBranchTabs" aria-label="技能樹分支"></div>
-            <div class="skill-node-list" id="skillNodeList"></div>
-            <div class="skill-talent-summary" id="characterTalentSummary"></div>
-          </div>
         </details>
         <details class="panel fold-list">
           <summary>裝備欄</summary>
