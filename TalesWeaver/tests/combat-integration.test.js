@@ -12,7 +12,7 @@ const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').pro
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0,classShieldHp:0,classShieldTurns:0};
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
-let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
+let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0,strikeCount=0;
 const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[],removedEnemyStatuses=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
@@ -35,7 +35,7 @@ const combat=TalesWeaverCombatSystem.create({
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
- strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
+ strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
@@ -118,11 +118,12 @@ try{
  assert.ok(chargedDamage>unchargedDamage,'the next damaging skill must consume and apply the stored charge multiplier');
  assert.equal(state.classChargeMultiplier,1,'charge must be consumed exactly once');
  nextSkill={id:'test_combo',type:'active',name:'連擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'combo',trigger:'on_cast',type:'combo_hit_bonus',target:'self',value:2,chance:1}]};
- nextChain=null;enemyHp=10000;sp=100;const comboDamage=actionDamage();
- nextSkill={id:'test_single_hit',type:'active',name:'單段攻擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
- nextChain=null;enemyHp=10000;sp=100;const singleDamage=actionDamage();
- assert.ok(comboDamage>singleDamage,'combo hit bonus must add actual attack hits to the current skill');
+ nextChain=null;enemyHp=10000;sp=100;strikeCount=0;combat.performSelectedSkill(false);
+ assert.equal(strikeCount,3,'combo hit bonus must add the configured number of real attack hits');
  assert.equal(state.classComboBonusHits,0,'combo hit bonus must be consumed by the current skill');
+ nextSkill={id:'test_single_hit',type:'active',name:'單段攻擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;enemyHp=10000;sp=100;strikeCount=0;combat.performSelectedSkill(false);
+ assert.equal(strikeCount,1,'a normal single-hit skill must retain its original hit count');
 
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;state.classGuardTurns=0;state.classGuardRate=0;
