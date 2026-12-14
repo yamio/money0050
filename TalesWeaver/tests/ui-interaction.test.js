@@ -122,6 +122,7 @@ const chargeLines=chargePanel.children.map(line=>line.children?.map(child=>child
 assert.ok(chargeLines.some(line=>line.includes('技能型態:蓄力（不直接造成傷害）')),'charge skills must not be presented as direct-damage skills');
 assert.ok(chargeLines.some(line=>line.includes('蓄力效果:下一次施放的職業技能傷害提高 10%')),'charge skill preview must show its next-skill multiplier');
 assert.ok(chargeLines.some(line=>line.includes('技能說明:蓄力測試說明')),'skill detail must display its concrete description');
+assert.ok(chargeLines.some(line=>line.includes('專精限制:A 專精；A／B 擇一')),'skill details must disclose mutually exclusive A/B specialization');
 const trapSkill={...chargeSkill,id:'trap_test',name:'陷阱測試',description:'陷阱測試說明',effects:[{type:'deploy_trap',value:0,description:'部署陷阱。'},{type:'apply_status',trigger:'on_trap_trigger',description:'觸發時束縛。'}]};
 classSkillSystem.byNode[branchNodeA.id]=trapSkill;
 branchNodeA.description=trapSkill.description;
