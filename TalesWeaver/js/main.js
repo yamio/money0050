@@ -358,7 +358,7 @@
         character: 'boris', startingType: 0, characterSelectionLocked: false, level: 1, exp: 0, gold: 50, kills: 0, statPoints: 0,
         stats: { stab: 3, hack: 4, dex: 1, agi: 1, int: 1, mr: 2, def: 3 },
         weapon: 0, potions: 5, inTown: false, potionSettings: {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}}, map: 'crandia1', skill: 'slash', autoBattle: true,
-        inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
+        inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, focusKillsRemaining: 0, playerStatusEffects: [], classSkillCooldowns: {}, classSkillTurn: 0, classGuardTurns: 0, classGuardRate: 0, classShieldHp: 0, classShieldTurns: 0, lastSeen: Date.now(), currentHp: null, currentSp: null, currentMp: null,
         foeIndex: null, enemyHp: null, monsterInstance: null, attackRemainder: 0, currentEnemyKind: 'normal', bossId: null, bossTurn: 0, bossPhase: 1, bossBleedTurns: 0,
         combatStats: { damageDealt: 0, dpsDamageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0, kills: 0, goldEarned: 0, goldFees: 0, expGained: 0, lootItems: 0, potionsUsed: 0 }, currentCombatStats: { damageDealt: 0, damageTaken: 0, healing: 0, combatTimeMs: 0, kills: 0, goldEarned: 0, goldFees: 0, expGained: 0, lootItems: 0, potionsUsed: 0 }, combatEncounterSerial: 0, currentCombatTargetKey: null, bossClears: [], bossCooldowns: {}, mapsVisited: ['crandia1'], activeQuestId: null, questProgress: 0, completedQuests: 0, completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '', craftedCount: 0, bossKills: 0, achievementsUnlocked: [], skillProgressByCharacter: Object.fromEntries(Object.keys(characters).map(characterId => [characterId, skillTreeSystem.createProgress(characterId)]))
       };
@@ -384,6 +384,8 @@
       state.classSkillTurn = safeInt(state.classSkillTurn, 0, 0, Number.MAX_SAFE_INTEGER);
       state.classGuardTurns = safeInt(state.classGuardTurns, 0, 0, 100);
       state.classGuardRate = Math.max(0, Math.min(.8, Number(state.classGuardRate) || 0));
+      state.classShieldHp = Math.max(0, Math.min(1000000000, Number(state.classShieldHp) || 0));
+      state.classShieldTurns = safeInt(state.classShieldTurns, 0, 0, 100);
       const combatMetricKeys=['damageDealt','dpsDamageDealt','damageTaken','healing','combatTimeMs','kills','goldEarned','goldFees','expGained','lootItems','potionsUsed'];
       for(const bucket of ['combatStats','currentCombatStats']){
         if(!state[bucket]||typeof state[bucket]!=='object'||Array.isArray(state[bucket]))state[bucket]={};
