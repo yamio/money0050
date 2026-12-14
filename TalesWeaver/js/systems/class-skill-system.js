@@ -4,7 +4,7 @@ const TYPES=new Set(['active','chain','ultimate']);
 const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike','shield_strike','freeze_strike','trap_deploy','trap_poison']);
 const EFFECT_TRIGGERS=new Set(['before_damage','on_cast','after_damage','on_trap_trigger']);
 const EFFECT_TARGETS=new Set(['self','enemy','ally','party']);
-const EFFECT_KINDS=new Set(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status','shield_absorb','cleanse_status','evade_chance','counter_damage','reflect_damage']);
+const EFFECT_KINDS=new Set(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status','shield_absorb','cleanse_status','evade_chance','counter_damage','reflect_damage','restore_resource']);
 const LEGACY_EFFECT_KIND=Object.freeze({execute:'execute_bonus',guard_strike:'guard_reduction',shield_strike:'shield_absorb',freeze_strike:'apply_status',heal_strike:'heal_max_hp',drain_strike:'lifesteal',trap_deploy:'deploy_trap',trap_poison:'apply_status'});
 function create(config={}){
  const rows=Array.isArray(config.skills)?config.skills:[],effectRows=Array.isArray(config.effects)?config.effects:[],tree=config.skillTreeSystem,skills=Object.create(null),byNode=Object.create(null),effects=Object.create(null);
