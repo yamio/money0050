@@ -28,6 +28,7 @@ function removePlayerStatus(type){
  return true;
 }
 function playerStatusMagnitude(type){return statusEngine.magnitude('player',type);}
+function hasPlayerStatus(type){return statusEngine.getActive('player').some(effect=>effect.type===type&&effect.remainingMs>0);}
 function advancePlayerStatusEffects(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
  const result=statusEngine.advanceTime('player',ms,(effect,elapsed)=>{
@@ -52,5 +53,5 @@ function advanceResources(ms){
 }
 function expNeeded(){return Progression.expRequired(state.level);}
 function attackInterval(){const haste=Math.min(.7,(effectiveStat('agi')+effectiveStat('dex')*.5)*.015+Math.max(0,equipmentBonuses().attackSpeedPct)),slow=playerStatusMagnitude('slow');return Math.max(850,2500*(1-haste)*(1+slow));}
-return Object.freeze({maxHp,maxSp,maxMp,attackPower,magicAttackPower,defense,magicDefense,applyPlayerStatus,removePlayerStatus,playerStatusMagnitude,advancePlayerStatusEffects,advanceResources,expNeeded,attackInterval});
+return Object.freeze({maxHp,maxSp,maxMp,attackPower,magicAttackPower,defense,magicDefense,applyPlayerStatus,removePlayerStatus,playerStatusMagnitude,hasPlayerStatus,advancePlayerStatusEffects,advanceResources,expNeeded,attackInterval});
 }g.TalesWeaverCharacterSystem=Object.freeze({create});})(window);
