@@ -405,7 +405,9 @@
       function makeEquipmentInstance(itemId,legacy=false,dropLevel=state.level){const item=itemDefinitions[itemId];if(!item||!item.equipSlot)return null;const def={item_id:itemId,equipSlot:item.equipSlot,...item.stats};return legacy?equipmentSystem.createInstance(def,{instanceId:newEquipmentInstanceId(),quality:'common',affixes:[],durability:100,maxDurability:100}):equipmentSystem.generateInstance(def,{instanceId:newEquipmentInstanceId(),level:Math.max(item.requiredLevel,Math.min(200,Number(dropLevel)||state.level))});}
       if(!Array.isArray(state.equipmentInstances)){state.equipmentInstances=[];const oldSlots={...state.equipment};Object.entries(state.inventory||{}).forEach(([id,count])=>{if(!itemDefinitions[id]?.equipSlot)return;const quantity=safeInt(count,0,0,100000),reserved=Object.values(oldSlots).filter(Boolean).length,room=Math.max(0,5000-state.equipmentInstances.length-reserved),converted=Math.min(quantity,room);for(let i=0;i<converted;i++){const inst=makeEquipmentInstance(id,true);if(inst)state.equipmentInstances.push(inst);}if(converted>=quantity)delete state.inventory[id];else state.inventory[id]=quantity-converted;});state.equipment=emptyEquipment();equipmentSlots.forEach(([slot])=>{const id=oldSlots[slot];if(itemDefinitions[id]?.equipSlot===slot){const inst=makeEquipmentInstance(id,true);if(inst){state.equipmentInstances.push(inst);state.equipment[slot]=inst.instanceId;}}});}
       else{state.equipmentInstances=state.equipmentInstances.filter(inst=>equipmentSystem.validateInstance(inst,itemDefinitions));equipmentSlots.forEach(([slot])=>{const id=state.equipment[slot];if(id&&!state.equipmentInstances.some(inst=>inst.instanceId===id))state.equipment[slot]=null;});}
+      const statusEffectEngine = window.TalesWeaverStatusEffectEngine.create();
       const characterSystem = window.TalesWeaverCharacterSystem.create({
+        statusEffectEngine,
         state, characters, Progression, startFor, effectiveStat, equipmentBonuses,
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; },
         getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
@@ -757,7 +759,7 @@
       function checkAchievements() { achievementSystem.check(); }
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
       function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
-      equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create();
+      equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEffectEngine);
       const combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
         offlineBossTick: (ms) => {
