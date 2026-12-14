@@ -4,10 +4,9 @@ function create(sharedEngine){
  const engine=sharedEngine||root.TalesWeaverStatusEffectEngine.create();
  const activeTargetKeys=new Set();
  const ownerKey=target=>target&&target.id?'monster:'+String(target.id):null;
- const DOT_TYPES=new Set(['bleed_dot','burn_dot','poison_dot']);
  function apply(target,effects){
   const key=ownerKey(target);if(!key||!Array.isArray(effects)||!effects.length)return 0;
-  const allowed=effects.filter(effect=>effect&&['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear'].includes(effect.type)&&Number(effect.durationMs)>0);
+  const allowed=effects.filter(effect=>effect&&engine.supports(effect.type,'monster')&&Number(effect.durationMs)>0);
   const accepted=engine.apply(key,allowed,{maxEffects:8,maxMagnitude:.5});
   if(accepted)activeTargetKeys.add(key);
   return accepted;
@@ -16,7 +15,7 @@ function create(sharedEngine){
   const key=ownerKey(target);if(!key)return{damage:0,expired:[],active:[]};
   let damage=0;
   const result=engine.advanceTime(key,ms,(effect,elapsed)=>{
-   if(!DOT_TYPES.has(effect.type))return;
+   if(engine.definition(effect.type)?.kind!=='dot')return;
    const damagePerSecond=Math.max(1,Number(maxHp)||1)*Math.min(.04,effect.magnitude*.25)*Math.max(0,Number(effect.tickDamageScale)||1);
    const accumulated=(Number(effect.damageCarry)||0)+damagePerSecond*elapsed/1000;
    const dealt=Math.floor(accumulated);
@@ -31,10 +30,10 @@ function create(sharedEngine){
   const active=engine.getActive(key);
   let skipTurn=false,damageMultiplier=1;
   active.forEach(effect=>{
-   if(effect.type==='stun')skipTurn=true;
-   else if(effect.type==='bind')damageMultiplier=Math.min(damageMultiplier,.85);
-   else if(effect.type==='fear')damageMultiplier=Math.min(damageMultiplier,.8);
-   else if(effect.type==='silence'&&target.isBoss)damageMultiplier=Math.min(damageMultiplier,.9);
+   const definition=engine.definition(effect.type);if(!definition)return;
+   if(definition.action==='skip_action')skipTurn=true;
+   else if(definition.action==='damage_multiplier')damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
+   else if(definition.action==='boss_damage_multiplier'&&target.isBoss)damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
   });
   return{skipTurn,damageMultiplier,active:active.map(effect=>effect.type)};
  }
