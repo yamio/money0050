@@ -8,6 +8,16 @@ const parse=context.window.TalesWeaverData.parseCSV,read=n=>fs.readFileSync(path
 const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds:['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya']});
 const system=context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),skillTreeSystem:tree});
 assert.equal(Object.keys(system.skills).length,96);
+const statusSkillRows=parse(read('class_skills.csv'));
+statusSkillRows[0]={...statusSkillRows[0],effect_type:'apply_status',status_type:'burn_dot',status_duration_ms:'4500',effect_value:'0.2'};
+const statusSkillSystem=context.window.TalesWeaverClassSkillSystem.create({skills:statusSkillRows,skillTreeSystem:tree});
+assert.equal(statusSkillSystem.getSkill(statusSkillRows[0].skill_id).effectType,'apply_status');
+assert.equal(statusSkillSystem.getSkill(statusSkillRows[0].skill_id).statusType,'burn_dot');
+assert.equal(statusSkillSystem.getSkill(statusSkillRows[0].skill_id).statusDurationMs,4500);
+const invalidStatusRows=parse(read('class_skills.csv'));
+invalidStatusRows[0]={...invalidStatusRows[0],effect_type:'apply_status',status_type:'',status_duration_ms:''};
+assert.throws(()=>context.window.TalesWeaverClassSkillSystem.create({skills:invalidStatusRows,skillTreeSystem:tree}),/無效或重複/,'status skills require an explicit target status and duration');
+
 let p=tree.createProgress('boris','swordsman');
 assert.equal(tree.setActiveBuild(p,'swordsman','build_2').progress.classProgress.swordsman.activeBuildId,'build_2','second Build can be selected');
 assert.equal(tree.setActiveBuild(p,'swordsman','invalid').ok,false,'invalid Build IDs are rejected');
