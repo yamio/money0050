@@ -30,6 +30,8 @@ jobs:
         run: node TalesWeaver/tests/save-normalizer.test.js
       - name: Test save round-trip
         run: node TalesWeaver/tests/save-roundtrip.test.js
+      - name: Test Phase 7 eight-class A/B Build save regression matrix
+        run: node TalesWeaver/tests/phase7-build-regression-matrix.test.js
       - name: Test level 200 progression
         run: node TalesWeaver/tests/progression-system.test.js
       - name: Test class skill trees and character talents
