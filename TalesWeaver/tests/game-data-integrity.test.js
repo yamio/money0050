@@ -313,6 +313,7 @@ assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
 assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261214-5'), 'HTML must load skill effect system before main');
 assert.ok(htmlSource.includes('systems/combat-system.js?v=20261214-8'), 'HTML must load updated passive combat integration');
+assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261214-3'), 'HTML must load complete skill effect detail UI');
 assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261213-46'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
@@ -353,7 +354,7 @@ assert.match(uiControllerSource, /node\.requiredMasteryLevel/, 'skill details mu
 assert.match(uiControllerSource, /node\.prerequisiteNodeId/, 'skill details must show prerequisite nodes');
 assert.match(mainSource, /classSkillPanel: \$\('classSkillPanel'\), skillTreeSystem, skillEffectSystem, classSkillSystem/, 'UI must receive actual passive effect data');
 assert.ok(htmlSource.includes('.skill-detail-panel[hidden]'), 'skill detail panels must support collapsed state');
-assert.match(htmlSource, /systems\/ui-controller\.js\?v=20261213-\d+/, 'HTML must load the detailed skill UI version with a dated cache key');
+assert.match(htmlSource, /systems\/ui-controller\.js\?v=20261214-\d+/, 'HTML must load the detailed skill UI version with a dated cache key');
 assert.match(uiControllerSource, /dataset\.buildSkill/, 'skill tree UI must expose Build rotation actions');
 assert.match(mainSource, /investClassNode:/, 'main must connect skill node investment');
 assert.match(mainSource, /selectClass:/, 'main must connect class selection');

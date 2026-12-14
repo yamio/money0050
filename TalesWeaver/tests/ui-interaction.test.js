@@ -41,7 +41,7 @@ const progress={
 const talentNode={id:'boris_talent_a_01',characterId:'boris',branchId:'a',name:'劍士之魂基礎',maxRank:3,pointCost:1,requiredCharacterLevel:1,prerequisiteTalentId:null,effectId:null,description:'測試角色天賦'};
 progress.characterTalentProgress={points:1,earnedPoints:1,nodeRanks:{}};
 const node={id:'sw_core_01',name:'基本斬擊',classId:'swordsman',branchId:'core',type:'active',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
-const passiveNode={id:'sw_passive_01',name:'被動測試',classId:'swordsman',branchId:'core',type:'passive',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
+const passiveNode={id:'sw_passive_01',name:'被動測試',classId:'swordsman',branchId:'core',type:'passive',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:'eff_test_passive',description:'被動測試：技能命中時有 5%／Rank 機率施加流血 3 秒。'};
 const branchNodeA={id:'sw_a_01',name:'猛攻測試',classId:'swordsman',branchId:'a',type:'active',maxRank:5,requiredMasteryLevel:2,pointCost:1,prerequisiteNodeId:node.id,prerequisiteRank:1,exclusiveGroup:null,effectId:null};
 const branchNodeB={id:'sw_b_01',name:'防禦測試',classId:'swordsman',branchId:'b',type:'passive',maxRank:5,requiredMasteryLevel:2,pointCost:1,prerequisiteNodeId:node.id,prerequisiteRank:1,exclusiveGroup:null,effectId:null};
 const calls=[];
@@ -51,9 +51,9 @@ const skillTreeSystem={
  masteryExpRequired:()=>100,
  canInvest:(p,c,n)=>({ok:true,reason:''}),canInvestTalent:(p,l,id)=>({ok:true,reason:''})
 };
-const testSkill={id:'slash_1',classId:'swordsman',nodeId:node.id,name:'基本斬擊',type:'active',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10};
+const testSkill={id:'slash_1',classId:'swordsman',nodeId:node.id,name:'基本斬擊',type:'active',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10,effects:[{id:'slash_execute',type:'execute_bonus',trigger:'before_damage',target:'enemy',value:.2,perRankValue:.05,chance:1,condition:'target_hp_pct_lte:30',description:'斬殺增傷 20%'},{id:'slash_burn',type:'apply_status',trigger:'after_damage',target:'enemy',value:.2,perRankValue:.05,durationMs:2500,chance:.25,stackLimit:2,condition:'always',description:'附加灼傷 2.5 秒'}]};
 const classSkillSystem={skills:{slash_1:testSkill},byNode:{[node.id]:testSkill}};
-const skillEffectSystem={effects:{}};
+const skillEffectSystem={effects:{eff_test_passive:{id:'eff_test_passive',type:'apply_status',target:'enemy',baseValue:0,perRankValue:.005,maxValue:.025,trigger:'on_skill_hit',chance:0,chancePerRank:.05,condition:'always',cooldownTurns:1,statusType:'bleed_dot',durationMs:3000,durationTurns:0}}};
 classSkillPanel.append(...Object.values(roots));
 const ctx={window:{},document,Math,Number,Object,String,Set};
 vm.createContext(ctx);vm.runInContext(source,ctx);
@@ -92,6 +92,14 @@ assert.equal(detailPanel.hidden,true);
 classSkillPanel.handlers.click.at(-1)({target:detailButton});
 assert.equal(detailPanel.hidden,false,'delegated skill detail click must expand details');
 assert.equal(detailButton.attributes['aria-expanded'],'true');
+const activeDetailLines=detailPanel.children.map(line=>line.children?.map(child=>child.textContent).join(':')||'');
+assert.ok(activeDetailLines.some(line=>line.includes('觸發時機:造成傷害前')),'active skill details must show normalized effect trigger');
+assert.ok(activeDetailLines.some(line=>line.includes('效果數值:20%')),'active skill details must show normalized effect multiplier');
+assert.ok(activeDetailLines.some(line=>line.includes('每階成長:+5%')),'active skill details must show normalized effect Rank growth');
+assert.ok(activeDetailLines.some(line=>line.includes('觸發條件:目標 HP ≤ 30%')),'active skill details must translate effect conditions');
+assert.ok(activeDetailLines.some(line=>line.includes('觸發機率:25%')),'active skill details must show proc chance');
+assert.ok(activeDetailLines.some(line=>line.includes('持續時間:2.5 秒')),'active skill details must show effect duration');
+assert.ok(activeDetailLines.some(line=>line.includes('最大疊加:2 層')),'active skill details must show stack limit');
 classSkillPanel.handlers.click.at(-1)({target:detailButton});
 assert.equal(detailPanel.hidden,true,'second detail click must collapse details');
 
@@ -114,6 +122,7 @@ const chargeLines=chargePanel.children.map(line=>line.children?.map(child=>child
 assert.ok(chargeLines.some(line=>line.includes('技能型態:蓄力（不直接造成傷害）')),'charge skills must not be presented as direct-damage skills');
 assert.ok(chargeLines.some(line=>line.includes('蓄力效果:下一次施放的職業技能傷害提高 10%')),'charge skill preview must show its next-skill multiplier');
 assert.ok(chargeLines.some(line=>line.includes('技能說明:蓄力測試說明')),'skill detail must display its concrete description');
+assert.ok(chargeLines.some(line=>line.includes('專精限制:A 專精；A／B 擇一')),'skill details must disclose mutually exclusive A/B specialization');
 const trapSkill={...chargeSkill,id:'trap_test',name:'陷阱測試',description:'陷阱測試說明',effects:[{type:'deploy_trap',value:0,description:'部署陷阱。'},{type:'apply_status',trigger:'on_trap_trigger',description:'觸發時束縛。'}]};
 classSkillSystem.byNode[branchNodeA.id]=trapSkill;
 branchNodeA.description=trapSkill.description;
@@ -157,7 +166,20 @@ const enabledPassiveToggle=roots.skillNodeList.find(el=>el.dataset&&el.dataset.b
 assert.equal(enabledPassiveToggle.textContent,'ON','enabled passive toggle must use the requested label');
 const passiveSummary=roots.skillBuildSummary.children.find(el=>String(el.textContent).startsWith('職業被動：'));
 assert.ok(passiveSummary,'passive summary must render');
+
 assert.equal(passiveSummary.textContent,'職業被動：已學會 1 項｜目前配置啟用 1 項','passive summary must reflect enabled count for active Build');
+const passiveDetailButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetail===passiveNode.id);
+const passiveDetailPanel=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetailPanel===passiveNode.id);
+assert.ok(passiveDetailPanel,'passive detail panel must render');
+classSkillPanel.handlers.click.at(-1)({target:passiveDetailButton});
+const passiveDetailLines=passiveDetailPanel.children.map(line=>line.children?.map(child=>child.textContent).join(':')||'');
+assert.ok(passiveDetailLines.some(line=>line.includes('觸發時機:職業技能命中時')),'passive details must show event trigger');
+assert.ok(passiveDetailLines.some(line=>line.includes('效果數值:施加流血（強度係數 0.005）')),'passive details must show its actual mechanic and value');
+assert.ok(passiveDetailLines.some(line=>line.includes('觸發機率:5%')),'passive details must show Rank-scaled proc chance');
+assert.ok(passiveDetailLines.some(line=>line.includes('機率成長:每階 +5%')),'passive details must show per-Rank proc chance growth');
+assert.ok(passiveDetailLines.some(line=>line.includes('持續時間:3 秒')),'passive details must show status duration');
+assert.ok(passiveDetailLines.some(line=>line.includes('觸發冷卻:每個玩家行動最多觸發 1 次')),'passive details must show per-action cooldown');
+assert.ok(passiveDetailLines.some(line=>line.includes('目前配置:已啟用')),'passive details must indicate whether it is enabled in the active Build');
 enabledPassiveToggle.click();
 assert.deepEqual(calls.shift(),['toggleBuildPassive',passiveNode.id],'enabled passive button must remain switchable');
 const resetButton=roots.classMasterySummary.children.find(el=>el.dataset.skillReset==='true');
