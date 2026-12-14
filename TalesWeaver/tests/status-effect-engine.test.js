@@ -12,6 +12,8 @@ assert.equal(player[0].magnitude,.2,'reapplication keeps the stronger magnitude'
 engine.advanceTime('player',2000);
 assert.equal(engine.getActive('player')[0].remainingMs,3000,'all statuses advance in milliseconds');
 assert.equal(engine.getActive('player')[0].magnitude,.2);
+assert.equal(engine.apply('zero-tick',[{type:'bind',durationMs:1000,magnitude:.15,tickDamageScale:0}],{maxEffects:8,maxMagnitude:.8}),1);
+assert.equal(engine.getActive('zero-tick')[0].tickDamageScale,0,'an explicit zero tick scale must remain zero when stored and cloned');
 assert.equal(engine.apply('monster:slime',[{type:'stun',durationMs:2000,magnitude:0}],{maxEffects:8,maxMagnitude:.5}),1);
 engine.advanceTime('monster:slime',1000);
 assert.equal(engine.getActive('monster:slime')[0].remainingMs,1000,'monster duration uses the same millisecond clock');
