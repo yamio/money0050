@@ -67,7 +67,7 @@ cs_sc_a_04,scout,sc_a_04,乘隙追擊,active,SP,22,1.35,0.1,0,1,2,execute,0.25,1
 cs_sc_a_07,scout,sc_a_07,弱點追蹤,active,SP,22,1.35,0.1,0,1,2,execute,0.25,15,專精分支：弱點追蹤。實際數值效果待效果模組完成後定義。
 cs_sc_ult_a,scout,sc_ult_a,暗影處刑,ultimate,SP,53,2.565,0,0,3,7,execute,0.5,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
 cs_sc_b_01,scout,sc_b_01,捕獸陷阱,active,SP,22,1.45,0.1,0,1,2,trap_deploy,0,17,專精分支：部署陷阱；魔物下次行動前觸發。
-cs_sc_b_03,scout,sc_b_03,衰弱毒霧,chain,SP,30,1.232,0.1,0,2,1,execute,0.25,19,專精分支：衰弱毒霧。前置技能成功命中後自動觸發連鎖效果。
+cs_sc_b_03,scout,sc_b_03,衰弱毒霧,chain,SP,30,1.232,0.1,0,2,1,trap_poison,0.25,19,專精分支：陷阱連鎖效果；觸發時追加毒霧持續傷害。
 cs_sc_b_04,scout,sc_b_04,連鎖機關,active,SP,22,1.45,0.1,0,1,2,execute,0.25,20,專精分支：連鎖機關。實際數值效果待效果模組完成後定義。
 cs_sc_b_07,scout,sc_b_07,毒性調製,active,SP,22,1.45,0.1,0,1,2,execute,0.25,23,專精分支：毒性調製。實際數值效果待效果模組完成後定義。
 cs_sc_ult_b,scout,sc_ult_b,絕境獵場,ultimate,SP,53,2.755,0,0,3,7,execute,0.5,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
