@@ -5,6 +5,7 @@ const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strik
 const EFFECT_TRIGGERS=new Set(['before_damage','on_cast','after_damage','on_trap_trigger']);
 const EFFECT_TARGETS=new Set(['self','enemy','ally','party']);
 const EFFECT_KINDS=new Set(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status']);
+const LEGACY_EFFECT_KIND=Object.freeze({execute:'execute_bonus',guard_strike:'guard_reduction',heal_strike:'heal_max_hp',drain_strike:'lifesteal',trap_deploy:'deploy_trap',trap_poison:'apply_status'});
 function create(config={}){
  const rows=Array.isArray(config.skills)?config.skills:[],effectRows=Array.isArray(config.effects)?config.effects:[],tree=config.skillTreeSystem,skills=Object.create(null),byNode=Object.create(null),effects=Object.create(null);
  if(!tree||!tree.nodes)throw new Error('職業技能系統缺少技能樹定義。');
@@ -45,7 +46,13 @@ function create(config={}){
    tickIntervalMs,tickDamageScale,chance,stackLimit,condition:String(row.condition||''),description:String(row.description||'')});
   effects[id]=effect;skills[skillId].effects.push(effect);
  }
- for(const skill of Object.values(skills)){skill.effects=Object.freeze(skill.effects.slice());Object.freeze(skill);}
+ for(const skill of Object.values(skills)){
+  const expectedEffect=LEGACY_EFFECT_KIND[skill.effectType];
+  if(expectedEffect&&!skill.effects.some(effect=>effect.type===expectedEffect)){
+   throw new Error('class_skill_effects.csv 缺少技能效果定義：'+skill.id+' ('+expectedEffect+')');
+  }
+  skill.effects=Object.freeze(skill.effects.slice());Object.freeze(skill);
+ }
  const expected=Object.values(tree.nodes).filter(n=>TYPES.has(n.type)).length;
  if(Object.keys(skills).length!==expected)throw new Error('class_skills.csv 必須完整定義所有主動、連鎖及終極技能：預期 '+expected+'，實際 '+Object.keys(skills).length);
  for(const node of Object.values(tree.nodes)){
