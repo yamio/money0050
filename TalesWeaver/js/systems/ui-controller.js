@@ -110,6 +110,7 @@ function classSkillEffectSummary(effect,rank){
  if(Number(effect.chance)<1)parts.push('機率 '+chanceLabel(effect.chance));
  if(Number(effect.durationMs)>0||Number(effect.durationTurns)>0)parts.push('持續 '+durationLabel(effect.durationMs,effect.durationTurns,effect.type));
  if(effect.condition)parts.push(conditionLabel(effect.condition));
+ if(['apply_status','deploy_trap','cleanse_status','restore_resource'].includes(effect.type)&&effect.description)parts.push(effect.description);
  return parts.filter(Boolean).join(' ');
 }
 function appendClassSkillEffectDetails(addLine,effects,rank){
