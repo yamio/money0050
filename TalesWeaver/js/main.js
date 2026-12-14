@@ -430,7 +430,8 @@
       const applyPlayerStatus = (...args) => characterSystem.applyPlayerStatus(...args);
       const playerStatusMagnitude = (...args) => characterSystem.playerStatusMagnitude(...args);
       const advancePlayerStatusEffects = (...args) => characterSystem.advancePlayerStatusEffects(...args);
-      const advanceResources = (...args) => characterSystem.advanceResources(...args);
+      let combatSystem = null;
+      const advanceResources = (ms) => { characterSystem.advanceResources(ms); if (combatSystem) combatSystem.advanceMonsterStatusEffects(ms); };
       const expNeeded = () => characterSystem.expNeeded();
       const attackInterval = () => characterSystem.attackInterval();
       let pendingCharacter = state.character;
@@ -760,14 +761,9 @@
       function strike(multiplier, isMagic, intScaling = 4) { return combatSystem.strike(multiplier, isMagic, intScaling); }
       function performSelectedSkill(showFeedback) { return combatSystem.performSelectedSkill(showFeedback); }
       equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEffectEngine);
-      const combatSystem = window.TalesWeaverCombatSystem.create({
+      combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
-        offlineBossTick: (ms) => {
-          const seconds = ms / 1000;
-          currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
-          currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
-          characterSystem.advancePlayerStatusEffects(ms);
-        },
+        offlineBossTick: (ms) => { advanceResources(ms); },
         isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false), beforeRetaliation: autoUsePotions,
