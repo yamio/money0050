@@ -216,7 +216,7 @@ assert.match(shopControllerSource, /stab:'STAB',hack:'HACK',int:'INT',dex:'DEX',
 assert.match(shopControllerSource, /formatEquipmentStats\(equipmentInstanceStats\(inst\)\)/, 'NPC equipment service and buyback views must display complete calculated stats');
 assert.equal(equipmentPoolPairs.size, equipmentDropPools.length, 'map/item drop pool pairs must be unique');
 const classMastery = csv('class_mastery.csv'), masteryProgression = csv('class_mastery_progression.csv'), skillTree = csv('skill_tree.csv'), characterTalents = csv('character_talents.csv'), talentProgression = csv('character_talent_progression.csv'), skillEffects = csv('skill_effects.csv');
-const classSkills = csv('class_skills.csv');
+const classSkills = csv('class_skills.csv'), classSkillEffects = csv('class_skill_effects.csv');
 const classIds = unique(classMastery, 'class_id'), skillNodeIds = unique(skillTree, 'node_id');
 const talentIds = unique(characterTalents, 'talent_id'), effectIds = unique(skillEffects, 'effect_id'), classSkillIds = unique(classSkills, 'skill_id');
 const characterIds = new Set(csv('characters.csv').map(row => row.character_id));
@@ -255,13 +255,16 @@ assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
 assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
+assert.equal(classSkillEffects.length, 70, 'expected 70 normalized class skill effect definitions');
+for (const effect of classSkillEffects) { assert.ok(classSkillIds.has(effect.skill_id), 'class skill effect references unknown skill ' + effect.skill_id); assert.ok(['before_damage','on_cast','after_damage','on_trap_trigger'].includes(effect.trigger)); assert.ok(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status'].includes(effect.effect_type)); assert.ok(Number(effect.chance) >= 0 && Number(effect.chance) <= 1); }
 const classSkillByNode = new Map(classSkills.map(skill => [skill.node_id, skill]));
 for (const node of skillTree) { if (['active','chain','ultimate'].includes(node.node_type)) { assert.ok(classSkillIds.has(node.skill_id), 'active node missing class skill ' + node.node_id); assert.equal(classSkillByNode.get(node.node_id).class_id, node.class_id); } else assert.equal(node.skill_id, '', 'passive node must not reference an active skill'); }
 for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].includes(skill.skill_type)); assert.ok(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike','trap_deploy','trap_poison'].includes(skill.effect_type)); assert.ok(Number(skill.resource_cost) >= 0 && Number(skill.power_multiplier) > 0 && Number(skill.cooldown_turns) >= 1); }
-assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
+assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv','class_skill_effects.csv'"), 'loader must require normalized class skill effect data');
+assert.ok(mainSource.includes("loadCSV('class_skill_effects.csv')"), 'main must load normalized class skill effects');
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
-assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261213-46'), 'HTML must load class skill runtime');
+assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261214-7'), 'HTML must load updated class skill runtime');
 for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
 assert.ok(loaderSource.includes("'class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','character_talent_progression.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.equal(talentProgression.length,200,'character talent progression must cover levels 1–200');

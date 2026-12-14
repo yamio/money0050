@@ -41,7 +41,7 @@
         }
         return result;
       }
-      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, equipmentAffixPoolRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows, townRows] = await Promise.all([
+      const [classRows, masteryProgressionRows, skillTreeRows, characterTalentRows, talentProgressionRows, skillEffectRows, classSkillRows, classSkillEffectRows, characters, monsterRows, mapRows, skillRows, economyRows, questRows, recipeRows, achievementRows, itemRows, equipmentRows, equipmentDropPoolRows, levelProgressionRows, monsterAffixRows, monsterAffixEffectRows, monsterAffixRuleRows, monsterAffixCompatibilityRows, equipmentQualityRows, equipmentAffixRows, equipmentAffixPoolRows, upgradeRateRows, upgradeProtectionRows, durabilityRows, equipmentUpgradeCostRows, equipmentRepairRows, npcRows, shopInventoryRows, townRows] = await Promise.all([
         loadCSV('class_mastery.csv'),
         loadCSV('class_mastery_progression.csv'),
         loadCSV('skill_tree.csv'),
@@ -49,6 +49,7 @@
         loadCSV('character_talent_progression.csv'),
         loadCSV('skill_effects.csv'),
         loadCSV('class_skills.csv'),
+        loadCSV('class_skill_effects.csv'),
         loadCharacters(),
         loadCSV('monsters.csv'),
         loadCSV('maps.csv'),
@@ -76,7 +77,7 @@
         effects: skillEffectRows, skillTreeSystem
       });
       const classSkillSystem = window.TalesWeaverClassSkillSystem.create({
-        skills: classSkillRows, skillTreeSystem
+        skills: classSkillRows, effects: classSkillEffectRows, skillTreeSystem
       });
       const monsterAffixGenerator = window.TalesWeaverMonsterAffixSystem.create({
         affixes: monsterAffixRows,
