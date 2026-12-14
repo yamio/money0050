@@ -5,14 +5,13 @@ const STATUS_DEFINITIONS=Object.freeze({
  freeze:Object.freeze({label:'凍結',kind:'control',targets:Object.freeze(['player']),action:'skip_action'}),
  weaken_atk:Object.freeze({label:'攻擊弱化',kind:'debuff',targets:Object.freeze(['player']),action:'weaken_atk'}),
  weaken_def:Object.freeze({label:'防禦弱化',kind:'debuff',targets:Object.freeze(['player']),action:'weaken_def'}),
- silence:Object.freeze({label:'沉默',kind:'control',targets:Object.freeze(['player']),action:'silence'}),
+ silence:Object.freeze({label:'沉默',kind:'control',targets:Object.freeze(['player','monster']),actions:Object.freeze({player:'silence',monster:'boss_damage_multiplier'}),multiplier:.9}),
  bleed_dot:Object.freeze({label:'流血',kind:'dot',targets:Object.freeze(['monster']),action:'dot'}),
  burn_dot:Object.freeze({label:'灼傷',kind:'dot',targets:Object.freeze(['monster']),action:'dot'}),
  poison_dot:Object.freeze({label:'中毒',kind:'dot',targets:Object.freeze(['monster']),action:'dot'}),
  stun:Object.freeze({label:'暈眩',kind:'control',targets:Object.freeze(['monster']),action:'skip_action'}),
  bind:Object.freeze({label:'束縛',kind:'control',targets:Object.freeze(['monster']),action:'damage_multiplier',multiplier:.85}),
- fear:Object.freeze({label:'恐懼',kind:'debuff',targets:Object.freeze(['monster']),action:'damage_multiplier',multiplier:.8}),
- monster_silence:Object.freeze({label:'沉默',kind:'control',targets:Object.freeze(['monster']),action:'boss_damage_multiplier',multiplier:.9})
+ fear:Object.freeze({label:'恐懼',kind:'debuff',targets:Object.freeze(['monster']),action:'damage_multiplier',multiplier:.8})
 });
 function create(){
  const owners=new Map();
