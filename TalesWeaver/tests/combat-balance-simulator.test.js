@@ -109,7 +109,7 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',trace=null}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='B',defenseGrowthModel='B',trace=null}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
@@ -423,7 +423,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  }
  console.log('CONTINUOUS LEVEL-BY-LEVEL TEST (Lv.20-200 step 20; 100 attempts per class/level; 50 red potions per group; 35% max HP; HP <= 50%): '+JSON.stringify(continuousResults));
  console.log('CONTINUOUS TEST TOTALS: '+JSON.stringify({classes:classes.length,levels:enduranceLevels,groups:continuousResults.length,attempts:continuousResults.reduce((s,r)=>s+r.attempts,0),kills:continuousResults.reduce((s,r)=>s+r.kills,0),deaths:continuousResults.reduce((s,r)=>s+r.deaths,0),hpPotionsUsed:continuousResults.reduce((s,r)=>s+r.hpPotionsUsed,0),stalledGroups:continuousResults.filter(r=>r.stalled).map(r=>r.classId+' Lv.'+r.level)}));
- // HP growth curve comparison: A=current linear; B=segmented acceleration; C=smooth power acceleration.
+ // HP growth curve comparison: B=current segmented growth; A=legacy linear counterfactual; C=smooth power counterfactual.
  // B/C are anchored to the same level-growth values at Lv.40 (390) and Lv.200 (2290).
  const hpCurveResults=[];
  for(const hpGrowthModel of ['A','B','C']){
@@ -450,7 +450,8 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
   console.log('HP GROWTH MODEL BY LEVEL '+model+': '+JSON.stringify(enduranceLevels.map(level=>{const g=group.filter(r=>r.level===level);const a=g.reduce((sum,r)=>sum+r.attempts,0),d=g.reduce((sum,r)=>sum+r.deaths,0);return{level,attempts:a,deaths:d,deathRatePct:Number((d/Math.max(1,a)*100).toFixed(2)),hpPotionsUsed:g.reduce((sum,r)=>sum+r.hpPotionsUsed,0)};})));
  }
  console.log('HP GROWTH CURVE VALUES: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>{const n=level-1;const b=10*Math.min(n,39)+11*Math.max(0,Math.min(n-39,60))+12*Math.max(0,Math.min(n-99,60))+13*Math.max(0,n-159);const c=n<=39?n*10:390+1900*Math.pow(Math.max(0,Math.min(1,(n-39)/160)),1.35);return{level,A:n*10,B:Math.round(b),C:Math.round(c)};})));
- // DEF/MDEF scaling comparison: A=current; B=physical DEF +0-25% by Lv.200;
+ // DEF/MDEF scaling comparison: B=current physical DEF growth; A=no growth; C/D are MDEF growth counterfactuals.
+ // HP uses the current segmented growth curve (B) in every defense comparison.
  // C=MDEF +0-25%; D=both. Equipment MDEF remains a flat bonus.
  // Same seed, target order, branch, gear, HP curve and consumables across models.
  const defenseGrowthResults=[];
@@ -463,7 +464,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,stalled=false,attempts=0,totalTurns=0,physicalDamage=0,magicDamage=0,bossDamage=0;
     for(let attempt=0;attempt<100;attempt++){
      const target=normalPool[(attempt+ci+level)%normalPool.length];
-     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'A',defenseGrowthModel});
+     const result=simulate({classId:cls.class_id,character,level,branch:attempt%2?'a':'b',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150000+ci*1000000+level*1000+attempt,potionStock:50,potionRestore:redPotionRestore,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel});
      attempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
      physicalDamage+=result.receivedPhysicalDamage;magicDamage+=result.receivedMagicDamage;bossDamage+=result.bossReceivedDamage;
      if(result.died){deaths++;hp=result.maxHp;}else if(result.killed){kills++;hp=result.finalHp;}else{stalled=true;hp=result.finalHp;break;}
@@ -479,8 +480,8 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
  }
  console.log('DEFENSE GROWTH SCALE: '+JSON.stringify([20,40,60,80,100,120,140,160,180,200].map(level=>({level,physicalAndMagicMultiplier:Number((1+(level-1)/199*.25).toFixed(3))}))));
 
- // Combined HP + physical DEF growth comparison.
- // AA=current baseline; BA=DEF growth only; AB=HP growth only; BB=both.
+ // Combined HP + physical DEF growth counterfactuals.
+ // Only BB matches the current runtime; AA is legacy linear/no-DEF-growth, BA/AB isolate each growth change.
  // HP model B is the segmented curve; DEF model B scales physical DEF to +25% at Lv.200.
  const combinedGrowthConfigs=[
   {id:'AA',hpGrowthModel:'A',defenseGrowthModel:'A'},
