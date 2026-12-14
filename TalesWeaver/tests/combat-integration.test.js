@@ -2,12 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
 global.window=global;global.document={getElementById:()=>null};
 require('../js/data-loader.js');require('../js/systems/skill-tree-system.js');
-require('../js/systems/skill-effect-system.js');require('../js/systems/status-effect-engine.js');require('../js/systems/character-system.js');
+require('../js/systems/skill-effect-system.js');require('../js/systems/class-skill-system.js');require('../js/systems/status-effect-engine.js');require('../js/systems/character-system.js');
 require('../js/systems/combat-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),parse=TalesWeaverData.parseCSV;
 const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
 const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds});
 const effectSystem=TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
+const classSkillSystem=TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:parse(read('class_skill_effects.csv')),skillTreeSystem:tree});
+const actualSkill=id=>{const skill=classSkillSystem.getSkill(id);assert.ok(skill,'actual class skill exists: '+id);return {...skill,rank:1,effectivePower:skill.powerMultiplier};};
 const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').progress;
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0,classShieldHp:0,classShieldTurns:0};
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
@@ -27,7 +29,7 @@ const CombatRules={playerAccuracy:()=>1,enemyAccuracy:()=>1,enemyCriticalChance:
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
- getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},skillEffectSystem:effectSystem,getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap')?nextChain:null,
+ getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},skillEffectSystem:effectSystem,getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap'||source.id==='cs_sc_b_01')?nextChain:null,
  recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
  effectiveStat,equipmentBonuses:bonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
  monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
@@ -279,5 +281,46 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  }finally{
   CombatRules.incomingDamage=originalIncomingDamage;CombatRules.enemyAccuracy=originalEnemyAccuracy;CombatRules.hit=originalHit;
  }
-}finally{Math.random=originalRandom;}
+
+ // Phase 7: feed the real normalized class_skills.csv + class_skill_effects.csv
+ // definitions into CombatSystem rather than hand-authored effect fixtures.
+ nextSkill=actualSkill('cs_sc_b_01');
+ nextChain=actualSkill('cs_sc_b_03');
+ enemyHp=10000;sp=100;actionOrder.length=0;appliedTrapEffects.length=0;Math.random=()=>0.5;
+ combat.performSelectedSkill(false);
+ assert.ok(enemyHp<10000,'real Scout B trap data must deploy and trigger through CombatSystem');
+ const trapStatuses=appliedTrapEffects.flatMap(entry=>entry.effects);
+ assert.ok(trapStatuses.some(effect=>effect.type==='bind'&&effect.durationMs===2000),'real Scout B trap must bind for 2 seconds');
+ assert.ok(trapStatuses.some(effect=>effect.type==='poison_dot'&&effect.durationMs===5000&&effect.tickDamageScale===1),'real Scout B chain must attach the configured 5-second poison status');
+ assert.deepEqual(actionOrder,['potion-check','trap-status','enemy-retaliation'],'real Scout B trap statuses must resolve before enemy retaliation');
+
+ nextSkill=actualSkill('cs_el_b_01');nextChain=null;
+ enemyHp=10000;mp=100;appliedTrapEffects.length=0;Math.random=()=>0.1;
+ combat.performSelectedSkill(false);
+ const realIceStatus=appliedTrapEffects.flatMap(entry=>entry.effects).find(effect=>effect.type==='stun');
+ assert.ok(realIceStatus,'real Elementalist B ice skill must proc stun through the shared status adapter');
+ assert.equal(realIceStatus.durationMs,2500,'real Elementalist B stun duration must be 2.5 seconds');
+
+ nextSkill=actualSkill('cs_el_a_01');nextChain=null;
+ enemyHp=10000;mp=100;appliedTrapEffects.length=0;Math.random=()=>0.5;
+ combat.performSelectedSkill(false);
+ const realBurnStatus=appliedTrapEffects.flatMap(entry=>entry.effects).find(effect=>effect.type==='burn_dot');
+ assert.ok(realBurnStatus,'real Elementalist A fire skill must apply burn through the shared status adapter');
+ assert.equal(realBurnStatus.durationMs,4000,'real Elementalist A burn duration must be 4 seconds');
+ assert.equal(realBurnStatus.tickDamageScale,1,'real Elementalist A burn must retain its configured tick scale');
+
+ nextSkill=actualSkill('cs_gd_a_01');nextChain=null;
+ enemyHp=10000;sp=100;state.classShieldHp=0;state.classShieldTurns=0;Math.random=()=>0.5;
+ combat.performSelectedSkill(false);
+ assert.equal(state.classShieldHp,24,'real Guardian A shield skill must grant 12% of 200 maximum HP');
+ assert.equal(state.classShieldTurns,2,'real Guardian A shield must absorb up to two enemy attacks');
+
+ nextSkill=actualSkill('cs_gd_b_01');nextChain=null;
+ enemyHp=10000;sp=100;hp=200;state.classCounterMultiplier=0;state.classCounterTurns=0;Math.random=()=>0.5;
+ combat.performSelectedSkill(false);
+ assert.equal(state.classCounterMultiplier,.75,'real Guardian B skill must arm its 0.75x counter');
+ const guardianCounterHp=enemyHp;
+ combat.enemyRetaliates(foe);
+ assert.ok(enemyHp<guardianCounterHp,'real Guardian B counter must deal damage after surviving an enemy attack');
+ }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
