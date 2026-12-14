@@ -20,7 +20,7 @@ function create(){
    const duration=Math.max(0,Number(durationRaw)||0);if(duration<=0)continue;
    const magnitude=clamp(raw.magnitude,0,maxMagnitude),old=list.find(item=>item.type===type);
    if(old){old.remainingMs=Math.max(old.remainingMs,duration);old.magnitude=Math.max(old.magnitude,magnitude);if(Number.isFinite(Number(raw.tickDamageScale)))old.tickDamageScale=Math.max(0,Number(raw.tickDamageScale));}
-   else if(list.length<maxEffects)list.push({type,remainingMs:duration,magnitude,carryMs:0,damageCarry:0,tickDamageScale:Math.max(0,Number(raw.tickDamageScale)||1)});
+   else if(list.length<maxEffects)list.push({type,remainingMs:duration,magnitude,carryMs:0,damageCarry:0,tickDamageScale:Number.isFinite(Number(raw.tickDamageScale))?Math.max(0,Number(raw.tickDamageScale)):1});
    else continue;
    accepted++;
   }
