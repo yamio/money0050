@@ -255,13 +255,13 @@ function renderSkillTree(){
  });
  talentSummary.append(talentNodes);
 }
-function renderStatusBadges(root,effects,kind){
+function renderStatusBadges(root,effects){
  root.replaceChildren();
  const labels={poison:'中毒',slow:'緩速',freeze:'凍結',weaken_atk:'攻擊弱化',weaken_def:'防禦弱化',silence:'沉默',bleed_dot:'流血',burn_dot:'灼傷',poison_dot:'中毒',stun:'暈眩',bind:'束縛',fear:'恐懼'};
  const icons={poison:'☠',slow:'⌛',freeze:'❄',weaken_atk:'↓ATK',weaken_def:'↓DEF',silence:'🔇',bleed_dot:'🩸',burn_dot:'🔥',poison_dot:'☠',stun:'✦',bind:'⛓',fear:'！'};
  (Array.isArray(effects)?effects:[]).filter(effect=>effect&&effect.type&&(Number(effect.remainingMs)>0||Number(effect.remaining)>0)).forEach(effect=>{
   const badge=document.createElement('span');badge.className='status-badge status-'+effect.type;
-  const duration=kind==='player'?Math.ceil(Number(effect.remainingMs)/1000)+'秒':Number(effect.remaining)+'回合';
+  const duration=Math.ceil(Number(effect.remainingMs)/1000)+'秒';
   badge.textContent=(icons[effect.type]||'•')+' '+(labels[effect.type]||effect.type)+' '+duration;
   badge.title=(labels[effect.type]||effect.type)+'，剩餘 '+duration;
   root.append(badge);
@@ -344,8 +344,8 @@ function renderGame(){
         $('spFill').style.width = Math.max(0, Math.min(100, currentSp / maxSp() * 100)) + '%';
         $('mpText').textContent = Math.floor(currentMp) + ' / ' + Math.floor(maxMp());
         $('mpFill').style.width = Math.max(0, Math.min(100, currentMp / maxMp() * 100)) + '%';
-        renderStatusBadges($('playerStatusBadges'),state.playerStatusEffects||[],'player');
-        renderStatusBadges($('enemyStatusBadges'),getEnemyStatusEffects()||[],'enemy');
+        renderStatusBadges($('playerStatusBadges'),state.playerStatusEffects||[]);
+        renderStatusBadges($('enemyStatusBadges'),getEnemyStatusEffects()||[]);
         renderCombatStats();
         $('locationName').textContent = map.name + (map.townName ? '｜' + map.townName : '');
         $('townStatus').textContent = (state.inTown ? '安全城鎮：' : '最近城鎮：') + (map.townName || '未知') + '｜' + (state.inTown ? '戰鬥已暫停，可使用當地 NPC 服務。' : (map.townDescription || '可進入城鎮休整並使用當地 NPC 服務。'));
