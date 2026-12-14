@@ -47,18 +47,18 @@ cs_du_b_03,duelist,du_b_03,迅步閃避,chain,SP,27,1.19,0.1,0,2,1,damage,0.25,1
 cs_du_b_04,duelist,du_b_04,反制節奏,active,SP,20,1.4,0.1,0,1,2,damage,0.25,20,反制節奏：消耗 20 SP，造成 1.40 倍物理傷害；下一次承受攻擊且存活後，以自身攻擊力 0.80 倍反擊。每階技能倍率 +0.10 倍。冷卻 2 回合。
 cs_du_b_07,duelist,du_b_07,反擊洞察,active,SP,20,1.4,0.1,0,1,2,damage,0.25,23,反擊洞察：消耗 20 SP，造成 1.40 倍物理傷害；下一次承受攻擊且存活後，以自身攻擊力 1.10 倍反擊。每階技能倍率 +0.10 倍。冷卻 2 回合。
 cs_du_ult_b,duelist,du_ult_b,無懈決鬥,ultimate,SP,48,2.66,0,0,3,7,damage,0.5,26,無懈決鬥：消耗 48 SP，施展 3 段終結攻擊，總倍率 2.66 倍；下一次敵方攻擊有 50% 機率閃避，若未閃避且存活則以自身攻擊力 1.50 倍反擊。冷卻 7 回合。
-cs_ma_core_03,martial_artist,ma_core_03,起手訓練,active,SP,25,1.05,0.1,0,3,2,multi_hit,0,3,職業核心能力：起手訓練。實際數值效果待效果模組完成後定義。
-cs_ma_core_06,martial_artist,ma_core_06,力量傳導,active,SP,25,1.05,0.1,0,3,2,multi_hit,0,6,職業核心能力：力量傳導。實際數值效果待效果模組完成後定義。
-cs_ma_a_01,martial_artist,ma_a_01,旋身連踢,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,9,專精分支：旋身連踢。實際數值效果待效果模組完成後定義。
-cs_ma_a_03,martial_artist,ma_a_03,追身打擊,chain,SP,34,1.02,0.1,0,3,1,multi_hit,0,11,專精分支：追身打擊。前置技能成功命中後自動觸發連鎖效果。
-cs_ma_a_04,martial_artist,ma_a_04,破空拳,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,12,專精分支：破空拳。實際數值效果待效果模組完成後定義。
-cs_ma_a_07,martial_artist,ma_a_07,氣勁迴流,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,15,專精分支：氣勁迴流。實際數值效果待效果模組完成後定義。
-cs_ma_ult_a,martial_artist,ma_ult_a,百裂奧義,ultimate,SP,60,2.7,0,0,6,7,multi_hit,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
-cs_ma_b_01,martial_artist,ma_b_01,剛身架勢,active,SP,25,1.3,0.1,0,3,2,multi_hit,0,17,專精分支：剛身架勢。實際數值效果待效果模組完成後定義。
-cs_ma_b_03,martial_artist,ma_b_03,鐵骨,chain,SP,34,1.105,0.1,0,3,1,multi_hit,0,19,專精分支：鐵骨。前置技能成功命中後自動觸發連鎖效果。
-cs_ma_b_04,martial_artist,ma_b_04,破防連拳,active,SP,25,1.3,0.1,0,3,2,multi_hit,0,20,專精分支：破防連拳。實際數值效果待效果模組完成後定義。
-cs_ma_b_07,martial_artist,ma_b_07,不動氣脈,active,SP,25,1.3,0.1,0,3,2,multi_hit,0,23,專精分支：不動氣脈。實際數值效果待效果模組完成後定義。
-cs_ma_ult_b,martial_artist,ma_ult_b,崩山擊,ultimate,SP,60,2.7,0,0,6,7,multi_hit,0,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_ma_core_03,martial_artist,ma_core_03,起手訓練,active,SP,25,1.05,0.1,0,3,2,multi_hit,0,3,起手訓練：消耗 25 SP，施展 3 段連擊，總倍率 1.05 倍；每階技能倍率 +0.10 倍。冷卻 2 回合。
+cs_ma_core_06,martial_artist,ma_core_06,力量傳導,active,SP,25,1.05,0.1,0,3,2,multi_hit,0,6,力量傳導：消耗 25 SP，施展 3 段連擊，總倍率 1.05 倍；每階技能倍率 +0.10 倍。冷卻 2 回合。
+cs_ma_a_01,martial_artist,ma_a_01,旋身連踢,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,9,旋身連踢：消耗 25 SP，施展 3 段連擊，總倍率 1.20 倍；每階額外增加 1 段攻擊，總倍率平均分配。技能倍率每階 +0.10 倍。冷卻 2 回合。
+cs_ma_a_03,martial_artist,ma_a_03,追身打擊,chain,SP,34,1.02,0.1,0,3,1,multi_hit,0,11,追身打擊：前置技能命中後自動追加 3 段追擊，總倍率 1.02 倍；每階額外增加 1 段追擊，總倍率平均分配。每階倍率 +0.10 倍。冷卻 1 回合。
+cs_ma_a_04,martial_artist,ma_a_04,破空拳,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,12,破空拳：消耗 25 SP，施展 3 段連擊，總倍率 1.20 倍；每階額外增加 1 段攻擊，總倍率平均分配。技能倍率每階 +0.10 倍。冷卻 2 回合。
+cs_ma_a_07,martial_artist,ma_a_07,氣勁迴流,active,SP,25,1.2,0.1,0,3,2,multi_hit,0,15,氣勁迴流：消耗 25 SP，施展 3 段連擊，總倍率 1.20 倍；每階額外增加 1 段攻擊，總倍率平均分配。技能倍率每階 +0.10 倍。冷卻 2 回合。
+cs_ma_ult_a,martial_artist,ma_ult_a,百裂奧義,ultimate,SP,60,2.7,0,0,6,7,multi_hit,0,25,百裂奧義：消耗 60 SP，施展 6 段終結連擊，總倍率 2.70 倍；額外追加 2 段，合計 8 段。總倍率平均分配。冷卻 7 回合。
+cs_ma_b_01,martial_artist,ma_b_01,剛身架勢,active,SP,25,1.3,0.1,0,1,2,multi_hit,0,17,剛身架勢：消耗 25 SP，施展單次重擊，倍率 1.30 倍；並使下一次承受的敵方攻擊傷害降低 25%。每階倍率 +0.10 倍。冷卻 2 回合。
+cs_ma_b_03,martial_artist,ma_b_03,鐵骨,chain,SP,34,1.105,0.1,0,1,1,multi_hit,0,19,鐵骨：前置技能命中後自動追加一次 1.105 倍重擊；下一次承受攻擊且存活後，以自身攻擊力 0.75 倍反擊。冷卻 1 回合。
+cs_ma_b_04,martial_artist,ma_b_04,破防連拳,active,SP,25,1.3,0.1,0,1,2,multi_hit,0,20,破防連拳：消耗 25 SP，施展單次重擊，倍率 1.30 倍；下一次承受攻擊且存活後，以自身攻擊力 1.00 倍反擊。每階倍率 +0.10 倍。冷卻 2 回合。
+cs_ma_b_07,martial_artist,ma_b_07,不動氣脈,active,SP,25,1.3,0.1,0,1,2,multi_hit,0,23,不動氣脈：消耗 25 SP，施展單次重擊，倍率 1.30 倍；下一次承受的敵方攻擊傷害降低 35%，並在存活時以自身攻擊力 0.80 倍反擊。每階倍率 +0.10 倍。冷卻 2 回合。
+cs_ma_ult_b,martial_artist,ma_ult_b,崩山擊,ultimate,SP,60,2.7,0,0,1,7,multi_hit,0,26,崩山擊：消耗 60 SP，施展一次 2.70 倍終結重擊；下一次承受攻擊且存活後，以自身攻擊力 1.80 倍反擊，並反射實際承受傷害的 25%。冷卻 7 回合。
 cs_sc_core_03,scout,sc_core_03,快速突襲,active,SP,22,1.2,0.1,0,1,2,execute,0.25,3,職業核心能力：快速突襲。實際數值效果待效果模組完成後定義。
 cs_sc_core_06,scout,sc_core_06,機動技巧,active,SP,22,1.2,0.1,0,1,2,execute,0.25,6,職業核心能力：機動技巧。實際數值效果待效果模組完成後定義。
 cs_sc_a_01,scout,sc_a_01,影刃,active,SP,22,1.35,0.1,0,1,2,execute,0.25,9,專精分支：影刃。實際數值效果待效果模組完成後定義。
