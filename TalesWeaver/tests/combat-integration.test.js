@@ -150,6 +150,13 @@ try{
  assert.equal(hp,200,'last shield point must absorb the final point of damage');
  combat.enemyRetaliates(foe);
  assert.equal(hp,199,'damage must reach HP after shield depletion');
+ state.combatEncounterSerial=1;state.classDefenseEncounter=0;state.classGuardTurns=2;state.classGuardRate=.5;state.classShieldHp=100;state.classShieldTurns=2;hp=200;
+ combat.enemyRetaliates(foe);
+ assert.equal(state.classGuardTurns,0,'guard must not leak into a new combat encounter');
+ assert.equal(state.classGuardRate,0,'guard reduction must reset with its encounter');
+ assert.equal(state.classShieldHp,0,'shield HP must not leak into a new combat encounter');
+ assert.equal(state.classShieldTurns,0,'shield duration must reset with its encounter');
+ assert.equal(hp,199,'a stale shield must not absorb damage in a new encounter');
  nextSkill={id:'test_heal',type:'active',name:'治癒',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=100;
  combat.performSelectedSkill(false);
