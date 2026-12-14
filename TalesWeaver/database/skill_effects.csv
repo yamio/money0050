@@ -15,7 +15,7 @@ eff_sw_b_06,apply_status,enemy,0,0.005,0.025,on_skill_hit,0,0.05,always,1,bleed_
 eff_sw_b_08,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,斷鋼之力：每階提升 attackSpeedPct。
 eff_gd_core_01,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,守護訓練：每階提升 def。
 eff_gd_core_02,damage_reduction,incoming_damage,0,0.005,0.025,before_damage_taken,0,0,always,0,,0,0,堅定意志：受到攻擊時，該次傷害降低 0.5%／Rank；Rank 5 最高減傷 2.5%。
-eff_gd_core_04,counter_damage,enemy,0,0.2,1,on_damage_taken,0,0.1,always,1,,0,0,守勢累積：受到傷害後有 10%／Rank 機率反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 50% 機率、1.0 倍 ATK。
+eff_gd_core_04,resource_restore,sp,0,1,5,on_damage_taken,1,0,always,1,,0,0,守勢累積：受到傷害後有 10%／Rank 機率反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 50% 機率、1.0 倍 ATK。
 eff_gd_core_05,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,鋼鐵體魄：每階提升 damageReductionPct。
 eff_gd_core_07,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,守護專精：每階提升 def。
 eff_gd_core_08,stat_flat,def,0,0.4,2,always,1,0,always,0,,0,0,守護誓約：每階提升 def。
