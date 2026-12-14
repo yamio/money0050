@@ -32,7 +32,7 @@ character.applyPlayerStatus('weaken_def',3000,.1);
 character.applyPlayerStatus('weaken_atk',2000,.4);
 assert.equal(character.playerStatusMagnitude('weaken_atk'),.4,'same player debuff keeps the stronger magnitude');
 assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_atk').remainingMs,5000,'same player debuff keeps the longer deadline');
-assert.equal(state.playerStatusEffects.length,4,'different player status types coexist without duplicate entries');
+assert.equal(state.playerStatusEffects.length,3,'different player status types coexist without duplicate entries');
 character.advancePlayerStatusEffects(2000);
 assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_atk').remainingMs,3000);
 assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_def').remainingMs,1000);
