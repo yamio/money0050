@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require
 global.window=global;global.document={getElementById:()=>null};
 require('../js/data-loader.js');require('../js/systems/skill-tree-system.js');
 require('../js/systems/skill-effect-system.js');require('../js/systems/status-effect-engine.js');require('../js/systems/character-system.js');
-require('../js/systems/combat-system.js');
+require('../js/systems/equipment-affix-target-status-system.js');require('../js/systems/combat-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),parse=TalesWeaverData.parseCSV;
 const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
 const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds});
@@ -16,8 +16,10 @@ let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chai
 const actionOrder=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
+const statusEngine=TalesWeaverStatusEffectEngine.create();
+const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEngine);
 const characterSystem=TalesWeaverCharacterSystem.create({
- state,characters:{boris:{bonus:1,starts:[{hp:200,sp:100,mp:100}]}},Progression,
+ state,statusEffectEngine:statusEngine,characters:{boris:{bonus:1,starts:[{hp:200,sp:100,mp:100}]}},Progression,
  startFor:()=>({hp:200,sp:100,mp:100}),effectiveStat,equipmentBonuses:bonuses,
  getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},monsterAffixEffect:()=>null,
@@ -39,7 +41,7 @@ const combat=TalesWeaverCombatSystem.create({
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},equipmentAffixTargetStatusSystem:targetStatuses,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -66,6 +68,12 @@ try{
  combat.performSelectedSkill(false);
  assert.equal(chainTriggered,1,'a successful prerequisite skill hit must trigger its chain skill in the same action');
  assert.equal(turn,1,'a chain follow-up must not advance the global skill turn twice');
+ nextSkill={id:'test_status',type:'active',name:'狀態測試技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:1,effectType:'apply_status',effectValue:.2,statusType:'burn_dot',statusDurationMs:4500};
+ nextChain=null;enemyHp=10000;sp=100;turn=0;
+ combat.performSelectedSkill(false);
+ assert.equal(targetStatuses.getActive(foe).find(effect=>effect.type==='burn_dot')?.remainingMs,4500,'a successful class skill hit must apply status through the shared monster adapter');
+ targetStatuses.clear(foe);
+
  const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
  state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;state.classGuardTurns=0;enemyHp=5000;hp=200;
  const expectedBossDamage=Math.max(1,Math.floor(1000-characterSystem.defense()));
