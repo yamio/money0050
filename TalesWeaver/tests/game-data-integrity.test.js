@@ -254,6 +254,24 @@ assert.match(mainSource,/職業已選定，無法更改/,'main must reject attem
 assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
+const passiveNodes=skillTree.filter(node=>node.node_type==='passive');
+assert.equal(passiveNodes.length,112,'all 112 class passive nodes must be explicitly covered');
+assert.ok(passiveNodes.every(node=>node.description&&/Rank 5/.test(node.description)&&!node.description.includes('被動效果已資料化')),'all class passive nodes must show concrete Rank scaling and mechanics');
+const effectById=new Map(skillEffects.map(effect=>[effect.effect_id,effect]));
+const dynamicPassiveEffects=passiveNodes.map(node=>effectById.get(node.effect_id));
+assert.equal(dynamicPassiveEffects.filter(effect=>effect.effect_type!=='stat_flat').length,48,'48 class passives must use event-driven mechanics');
+assert.ok(new Set(dynamicPassiveEffects.map(effect=>effect.effect_type)).size>=7,'passive system must support diverse effect types');
+const passiveTriggers=new Set(['always','before_skill_damage','before_damage_taken','on_skill_hit','on_critical','on_kill','on_damage_taken','on_dodge','on_status_applied','on_trap_trigger','before_heal','on_heal','on_counter','on_shield_gain']);
+for(const effect of dynamicPassiveEffects){
+ assert.ok(effect&&passiveTriggers.has(effect.trigger),'passive must declare a supported trigger: '+(effect&&effect.effect_id));
+ assert.ok(Number.isFinite(Number(effect.per_rank_value))&&Number(effect.per_rank_value)>=0,'passive Rank growth must be numeric: '+effect.effect_id);
+ assert.ok(Number(effect.chance)>=0&&Number(effect.chance)<=1&&Number(effect.chance_per_rank)>=0&&Number(effect.chance_per_rank)<=1,'passive proc chance must be bounded: '+effect.effect_id);
+}
+for(const cls of classMastery){
+ const branchSignature=branch=>passiveNodes.filter(node=>node.class_id===cls.class_id&&node.branch_id===branch).map(node=>{const e=effectById.get(node.effect_id);return [e.effect_type,e.trigger,e.condition,e.target].join(':');}).sort().join('|');
+ assert.notEqual(branchSignature('a'),branchSignature('b'),'A/B passive mechanics must differ for '+cls.class_id);
+}
+
 assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
 assert.equal(classSkillEffects.length, 108, 'expected 108 normalized class skill effect definitions');
 assert.ok(classSkills.every(skill => skill.description && !/待效果模組完成|實際數值效果待/.test(skill.description)), 'all class skills must have concrete descriptions instead of placeholders');
@@ -274,7 +292,13 @@ assert.ok(mainSource.includes("loadCSV('class_skill_effects.csv')"), 'main must 
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');
 assert.ok(htmlSource.includes('systems/class-skill-system.js?v=20261214-7'), 'HTML must load updated class skill runtime');
-for (const effect of skillEffects) { assert.equal(effect.effect_type, 'stat_flat'); assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target)); assert.ok(Number(effect.per_rank_value) >= 0 && Number(effect.max_value) >= 0); }
+const passiveEffectTypes=new Set(['stat_flat','damage_bonus','damage_reduction','next_skill_bonus','resource_restore','apply_status','counter_damage','heal','heal_bonus','shield_absorb']);
+for(const effect of skillEffects){
+ assert.ok(passiveEffectTypes.has(effect.effect_type),'unsupported passive effect type '+effect.effect_type);
+ if(effect.effect_type==='stat_flat')assert.ok(['hp','sp','mp','atk','matk','def','mdef','stab','hack','int','dex','agi','mr','critPct','evasionPct','accuracyPct','attackSpeedPct','damageReductionPct'].includes(effect.target));
+ else assert.ok(passiveTriggers.has(effect.trigger),'dynamic passive must declare a supported trigger: '+effect.effect_id);
+ assert.ok(Number(effect.per_rank_value)>=0&&Number(effect.max_value)>=0,'passive effect values must be nonnegative: '+effect.effect_id);
+}
 assert.ok(loaderSource.includes("'class_mastery.csv','class_mastery_progression.csv','skill_tree.csv','character_talents.csv','character_talent_progression.csv','skill_effects.csv'"), 'data loader must require class and talent tables');
 assert.equal(talentProgression.length,200,'character talent progression must cover levels 1–200');
 let talentPointTotal=0;talentProgression.forEach((row,index)=>{assert.equal(Number(row.character_level),index+1);assert.equal(Number(row.points_awarded),index%10===9?1:0);talentPointTotal+=Number(row.points_awarded);assert.equal(Number(row.cumulative_points),talentPointTotal);});
@@ -287,7 +311,8 @@ assert.ok(uiControllerSource.includes('resetCharacterTalentTree'),'talent UI mus
 assert.ok(mainSource.includes('TalesWeaverSkillTreeSystem.create'), 'main must validate skill tree tables during initialization');
 assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must initialize skill effect system');
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
-assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261213-46'), 'HTML must load skill effect system before main');
+assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261214-5'), 'HTML must load skill effect system before main');
+assert.ok(htmlSource.includes('systems/combat-system.js?v=20261214-8'), 'HTML must load updated passive combat integration');
 assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261213-46'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');

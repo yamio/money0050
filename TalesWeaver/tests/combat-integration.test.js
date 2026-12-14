@@ -27,14 +27,14 @@ const CombatRules={playerAccuracy:()=>1,enemyAccuracy:()=>1,enemyCriticalChance:
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
- getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap')?nextChain:null,
+ getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},skillEffectSystem:effectSystem,getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap')?nextChain:null,
  recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
  effectiveStat,equipmentBonuses:bonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
  monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
- monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
+ monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},clear:()=>{},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
  strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
  playerStatusMagnitude:characterSystem.playerStatusMagnitude,hasPlayerStatus:characterSystem.hasPlayerStatus,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
@@ -51,6 +51,19 @@ try{
  state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_01');
  const classPassiveDamage=actionDamage();
  assert.ok(classPassiveDamage>baseline,'invested class passive must increase real combat damage through CharacterSystem.attackPower');
+for(let level=3;level<=5;level++){const extraMastery=tree.grantMasteryLevel(state.skillProgressByCharacter.boris,'swordsman',20);assert.equal(extraMastery.ok,true);state.skillProgressByCharacter.boris=extraMastery.progress;}
+let passiveNode=tree.investNode(state.skillProgressByCharacter.boris,'swordsman','sw_core_02');
+assert.equal(passiveNode.ok,true,'multi-hit passive node must be investable after its prerequisite');
+state.skillProgressByCharacter.boris=passiveNode.progress;
+state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_02');
+nextSkill={id:'test_passive_combo',type:'active',name:'被動連段測試',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:3,effectType:'damage',effects:[]};
+enemyHp=10000;sp=100;const passiveComboDamage=actionDamage();
+state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills=
+ state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.filter(id=>id!=='sw_core_02');
+enemyHp=10000;sp=100;const noPassiveComboDamage=actionDamage();
+assert.ok(passiveComboDamage>noPassiveComboDamage,'multi-hit passive must increase real combat damage through the combat runtime');
+state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_02');
+
  state.skillProgressByCharacter.boris.characterTalentProgress.points=9;state.skillProgressByCharacter.boris.characterTalentProgress.earnedPoints=9;
  let talentProgress=state.skillProgressByCharacter.boris;
  for(const talentId of ['boris_talent_a_01','boris_talent_a_02','boris_talent_a_03']){
@@ -59,7 +72,7 @@ try{
  state.skillProgressByCharacter.boris=talentProgress;
  const talentDamage=actionDamage();
  assert.ok(talentDamage>classPassiveDamage,'invested character talent must increase real combat damage');
- assert.equal(turn,3,'each basic combat action must advance the class-skill turn once');
+ assert.equal(turn,5,'each completed combat action, including passive damage comparisons, must advance the class-skill turn once');
  nextSkill={id:'test_source',type:'active',name:'前置技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[]};
  nextChain={id:'test_chain',type:'chain',name:'連鎖技能',resourceType:'SP',resourceCost:1,effectivePower:1.5,powerMultiplier:1.5,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[]};
  enemyHp=10000;sp=100;turn=0;chainTriggered=0;
@@ -206,5 +219,65 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'automatic potion check must occur before enemy retaliation');
  assert.equal(hp,80,'pre-retaliation potion check must restore HP before the enemy response');
 
+
+ const originalIncomingDamage=CombatRules.incomingDamage,originalEnemyAccuracy=CombatRules.enemyAccuracy,originalHit=CombatRules.hit;
+ function activatePassives(classId,entries){
+  let p=tree.setActiveClass(tree.createProgress('boris'),classId).progress;
+  const data=p.classProgress[classId];
+  data.nodeRanks=Object.fromEntries(entries.map(([id,rank])=>[id,rank]));
+  data.builds[0].passiveSkills=entries.map(([id])=>id);
+  state.skillProgressByCharacter.boris=p;
+  state.classDefenseEncounter=state.combatEncounterSerial;
+  state.classGuardTurns=0;state.classGuardRate=0;state.classShieldHp=0;state.classShieldTurns=0;
+  state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;
+  state.classReflectRate=0;state.classReflectTurns=0;state.passiveNextSkillBonus=0;
+  effectSystem.resetEncounter();
+ }
+ try{
+  CombatRules.hit=accuracy=>Math.random()<accuracy;
+  CombatRules.enemyAccuracy=()=>1;
+  CombatRules.incomingDamage=()=>100;
+  activatePassives('guardian',[['gd_core_02',1],['gd_core_04',1]]);
+  hp=200;sp=50;enemyHp=10000;Math.random=()=>0.5;
+  combat.enemyRetaliates(foe);
+  assert.equal(hp,101,'Guardian core mitigation must reduce a 100-point incoming hit to 99');
+  assert.equal(sp,51,'Guardian core passive must restore 1 SP after taking damage');
+
+  activatePassives('guardian',[['gd_b_05',5],['gd_b_06',1]]);
+  hp=200;sp=50;enemyHp=10000;Math.random=()=>0;
+  combat.enemyRetaliates(foe);
+  assert.ok(enemyHp<10000,'Guardian B counter passive must deal real counterattack damage');
+  assert.equal(state.passiveNextSkillBonus,.02,'Guardian B counter follow-up must empower the next class skill by 2%');
+  nextSkill={id:'test_guardian_followup',type:'active',name:'反擊後追擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+  enemyHp=10000;sp=100;const empoweredFollowup=actionDamage();
+  state.passiveNextSkillBonus=0;enemyHp=10000;sp=100;const plainFollowup=actionDamage();
+  assert.ok(empoweredFollowup>plainFollowup,'stored next-skill passive bonus must be consumed by and increase the next real class skill');
+
+  activatePassives('duelist',[['du_core_04',1]]);
+  hp=200;sp=50;enemyHp=10000;CombatRules.enemyAccuracy=()=>0;Math.random=()=>0.5;
+  combat.enemyRetaliates(foe);
+  assert.equal(state.passiveNextSkillBonus,.02,'Duelist core passive must store a 2% next-skill bonus after evasion');
+
+  activatePassives('swordsman',[['sw_b_06',5]]);
+  CombatRules.enemyAccuracy=()=>1;nextSkill={id:'test_passive_bleed',type:'active',name:'被動流血測試',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+  nextChain=null;enemyHp=10000;sp=100;appliedTrapEffects.length=0;Math.random=()=>0;
+  combat.performSelectedSkill(false);
+  assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='bleed_dot')),'Sword B passive must apply its configured bleed status through the shared status adapter');
+
+  activatePassives('berserker',[['bz_core_04',5]]);
+  nextSkill={id:'test_passive_kill_heal',type:'active',name:'擊殺回血測試',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+  nextChain=null;enemyHp=1;sp=100;hp=100;Math.random=()=>0.5;
+  combat.performSelectedSkill(false);
+  assert.ok(hp>100,'Berserker core passive must heal 5% maximum HP on kill');
+
+  activatePassives('cleric',[['cl_a_05',5],['cl_a_06',5]]);
+  nextSkill={id:'test_passive_heal_shield',type:'active',name:'被動治療護盾測試',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'passive_heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
+  nextChain=null;enemyHp=10000;mp=100;hp=100;state.classShieldHp=0;state.classShieldTurns=0;Math.random=()=>0.5;
+  combat.performSelectedSkill(false);
+  assert.ok(hp>100+Math.floor(characterSystem.maxHp()*.08),'Cleric A passive must increase actual healing by 10%');
+  assert.equal(state.classShieldHp,Math.floor(characterSystem.maxHp()*.05),'Cleric A passive must grant a 5%-maximum-HP shield after healing');
+ }finally{
+  CombatRules.incomingDamage=originalIncomingDamage;CombatRules.enemyAccuracy=originalEnemyAccuracy;CombatRules.hit=originalHit;
+ }
 }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');
