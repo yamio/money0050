@@ -326,12 +326,13 @@ for(let ci=0;ci<classes.length;ci++){
    const scenario={classId:cls.class_id,character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length,ignoreIncoming:true};
    const withStatuses=simulate(scenario),withoutStatuses=simulate({...scenario,disableEquipmentStatusEffects:true});
    const estimate=result=>result.ttkMs===null?result.elapsedMs*result.enemyMaxHp/Math.max(1,result.enemyMaxHp-result.enemyHpRemaining):result.ttkMs;
-   bossStatusDiagnostic.push({classId:cls.class_id,level,branch,withMs:estimate(withStatuses),withoutMs:estimate(withoutStatuses),withExact:withStatuses.ttkMs!==null,withoutExact:withoutStatuses.ttkMs!==null});
+   const dotDamage=Object.values(withStatuses.statusDamageByType).reduce((sum,value)=>sum+value,0);bossStatusDiagnostic.push({classId:cls.class_id,level,branch,withMs:estimate(withStatuses),withoutMs:estimate(withoutStatuses),withExact:withStatuses.ttkMs!==null,withoutExact:withoutStatuses.ttkMs!==null,gearAffixIds:withStatuses.gearAffixIds,statusProcCounts:withStatuses.statusProcCounts,statusDamageByType:withStatuses.statusDamageByType,statusActiveMsByType:withStatuses.statusActiveMsByType,dotDamage,directDamage:withStatuses.damageDone,dotDamageSharePct:Number((dotDamage/Math.max(1,dotDamage+withStatuses.damageDone)*100).toFixed(2))});
   }
  }
 }
 const diagnosticMedian=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)];};
 console.log('BOSS EPIC +15 EQUIPMENT STATUS A/B: '+JSON.stringify({scenarios:bossStatusDiagnostic.length,withStatusesMedianSec:Number((diagnosticMedian(bossStatusDiagnostic.map(r=>r.withMs))/1000).toFixed(2)),withoutStatusesMedianSec:Number((diagnosticMedian(bossStatusDiagnostic.map(r=>r.withoutMs))/1000).toFixed(2)),medianDeltaSec:Number(((diagnosticMedian(bossStatusDiagnostic.map(r=>r.withoutMs))-diagnosticMedian(bossStatusDiagnostic.map(r=>r.withMs)))/1000).toFixed(2)),fasterWithStatuses:bossStatusDiagnostic.filter(r=>r.withMs<r.withoutMs).length,identical:bossStatusDiagnostic.filter(r=>r.withMs===r.withoutMs).length,byLevel:TARGET_LEVELS.map(level=>{const g=bossStatusDiagnostic.filter(r=>r.level===level);return{level,n:g.length,withSec:Number((diagnosticMedian(g.map(r=>r.withMs))/1000).toFixed(2)),withoutSec:Number((diagnosticMedian(g.map(r=>r.withoutMs))/1000).toFixed(2))};})}));
+console.log('BOSS EPIC +15 ORIGINAL ANOMALY TRACE (Lv.129/Lv.189; paired original seeds): '+JSON.stringify(bossStatusDiagnostic.filter(r=>r.level===129||r.level===189)));
 // DOT diagnostic: sample naturally generated Epic +15 gear, then compare matched status subsets.
 const DOT_TYPES=['bleed_dot','burn_dot','poison_dot'];
 const DOT_COMBINATIONS=[[],['bleed_dot'],['burn_dot'],['poison_dot'],['bleed_dot','burn_dot'],['bleed_dot','poison_dot'],['burn_dot','poison_dot'],DOT_TYPES];
@@ -349,7 +350,7 @@ for(const level of [129,189]){
    const gear=gearFor(level,{quality:'epic',upgrade:15},()=>0,stats,gearSeed);
    const activeDots=[...new Set(gear.affixes.map(affix=>affix.effect_code).filter(type=>DOT_TYPES.includes(type)))];
    dotGearSamples.push({level,classId:cls.class_id,gearSeed,activeDots,affixIds:gear.affixes.map(affix=>affix.affix_id)});
-   if(sample>=109)continue; // 16 matched combat samples per class and level.
+   if(sample<109)continue; // 使用每職業最後 16 組種子，與下方 combatGearSets 統計一致。
    const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
    const target=monsterById[map.boss_id];
    for(const combo of DOT_COMBINATIONS){
@@ -364,7 +365,7 @@ const dotMedian=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sor
 const gearProbabilitySummary=[129,189].map(level=>{const g=dotGearSamples.filter(r=>r.level===level),has=type=>g.filter(r=>r.activeDots.includes(type)).length;return{level,n:g.length,anyDot:g.filter(r=>r.activeDots.length>0).length,bleed:has('bleed_dot'),burn:has('burn_dot'),poison:has('poison_dot'),twoOrMore:g.filter(r=>r.activeDots.length>=2).length,allThree:g.filter(r=>r.activeDots.length===3).length};});
 console.log('NATURAL EPIC+15 DOT GEAR MONTE CARLO (1000 generated gear sets per level): '+JSON.stringify(gearProbabilitySummary));
 console.log('DOT COMBINATION MATCHED TTK: '+JSON.stringify([129,189].flatMap(level=>DOT_COMBINATIONS.map(combo=>{const g=dotCombatSamples.filter(r=>r.level===level&&r.combo===(combo.join('+')||'none'));return{level,combo:combo.join('+')||'none',n:g.length,medianSec:Number((dotMedian(g.map(r=>r.ttkMs))/1000).toFixed(2)),meanDotDamage:Object.fromEntries(DOT_TYPES.map(type=>[type,Number((g.reduce((sum,r)=>sum+(r.statusDamageByType[type]||0),0)/Math.max(1,g.length)).toFixed(1))])),meanDotUptimeSec:Object.fromEntries(DOT_TYPES.map(type=>[type,Number((g.reduce((sum,r)=>sum+(r.statusActiveMsByType[type]||0),0)/Math.max(1,g.length)/1000).toFixed(2))]))};}))));
-console.log('DOT COMBINATION SAMPLE SIZE: '+JSON.stringify({gearSets:dotGearSamples.length,matchedCombatRuns:dotCombatSamples.length,combatGearSets:dotGearSamples.filter(r=>r.gearSeed%1000>=109).length}));
+console.log('DOT COMBINATION SAMPLE SIZE: '+JSON.stringify({gearSets:dotGearSamples.length,matchedCombatRuns:dotCombatSamples.length,combatGearSets:new Set(dotCombatSamples.map(r=>r.gearSeed)).size,expectedMatchedRuns:2*classes.length*16*DOT_COMBINATIONS.length}));
 const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied);
 // Ordinary-monster TTK is intentionally fast-paced: enforce only an upper ceiling, not a minimum duration. Boss TTK keeps gear-tier-specific windows.
 const TTK_TARGETS={普通:{rare:[0,120000],epic:[0,90000],mythic:[0,75000]},BOSS:{rare:[180000,600000],epic:[150000,540000],mythic:[90000,480000]}};
