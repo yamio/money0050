@@ -489,3 +489,31 @@ assert.ok(combatSource.includes("triggerEquipmentAffixes('on_lethal'"),'combat m
 assert.ok(rewardSource.includes("triggerEquipmentAffixes('on_kill'"),'rewards must execute kill-triggered affixes');
 assert.ok(equipmentAffixEffectSource.includes("case 'lifesteal'"),'affix runtime must implement life-steal');
 assert.ok(equipmentAffixEffectSource.includes("case 'revive'"),'affix runtime must implement revive');
+
+
+const crystalCaveIndex = maps.findIndex(map => map.map_id === 'crystalcave');
+assert.notEqual(crystalCaveIndex, -1, 'Crystal Cave must exist in map data');
+const reducedMonsterIds = new Set(maps.slice(crystalCaveIndex).flatMap(map => [
+  ...String(map.monster_ids || '').split(';').filter(Boolean),
+  map.boss_id
+].filter(Boolean)));
+const monsterById = new Map(monsters.map(monster => [monster.monster_id, monster]));
+const reducedCombatStats = ['hp', 'atk', 'def', 'matk', 'mdef', 'dex', 'agi'];
+assert.equal(reducedMonsterIds.size, 98, 'Crystal Cave onward must cover 98 unique monsters and regional bosses');
+for (const id of reducedMonsterIds) {
+  const monster = monsterById.get(id);
+  assert.ok(monster, 'missing Crystal Cave onward monster: ' + id);
+  for (const stat of reducedCombatStats) {
+    assert.ok(Number.isFinite(Number(monster[stat])) && Number(monster[stat]) >= 0,
+      id + ' must have a valid reduced ' + stat);
+  }
+}
+assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('mon_crystal_bug')[stat])),
+  [2800, 35, 3, 0, 2, 16, 13], 'Crystal Cave regular monster stats must be reduced by 20%');
+assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('crystal_colossus')[stat])),
+  [49600, 77, 8, 0, 3, 26, 26], 'Crystal Cave boss stats must be reduced by 20%');
+assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('eternal_core')[stat])),
+  [814258, 184, 41, 212, 33, 160, 160], 'final-map boss stats must be reduced by 20%');
+assert.equal(Number(monsterById.get('mon_crystal_bug').exp), 290, 'monster EXP must remain unchanged');
+assert.equal(Number(monsterById.get('mon_crystal_bug').gold_min), 55, 'monster gold must remain unchanged');
+assert.equal(Number(monsterById.get('mon_jelly_chicken').hp), 110, 'monsters before Crystal Cave must remain unchanged');
