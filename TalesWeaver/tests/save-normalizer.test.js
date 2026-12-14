@@ -23,8 +23,10 @@ const normalizer = TalesWeaverSaveNormalizer.createSaveNormalizer({
   statsFromStart: () => ({ ...defaults.stats }), safeInt,
   isRecord: value => value !== null && typeof value === 'object' && !Array.isArray(value),
   maps: [{ id: 'test_map', requirement: 1, foes: [], boss: null }],
-  itemDefinitions: {}, itemIdByName: {}, equipmentSlots: [['weapon', '武器']],
-  emptyEquipment: () => ({ weapon: null }), economyConfig: { weapon_upgrade_cap: 30 },
+  itemDefinitions: {
+    sword: { equipSlot: 'weapon' }, armor: { equipSlot: 'armor' }
+  }, itemIdByName: {}, equipmentSlots: [['weapon', '武器'], ['armor', '防具']],
+  emptyEquipment: () => ({ weapon: null, armor: null }), economyConfig: { weapon_upgrade_cap: 30 },
   skillsById: { slash: { duration: 0 } }, questDefinitions: [], achievementDefinitions: [],
   skillTreeSystem: { normalizeProgress: (saved, characterId) => saved && saved.characterId === characterId
     ? { ...saved } : { schemaVersion: 1, characterId, marker: 'fresh' } }
@@ -53,6 +55,18 @@ assert.deepEqual(combatState.combatStats, { damageDealt: 12345, damageTaken: 456
 assert.deepEqual(combatState.currentCombatStats, { damageDealt: 1200, damageTaken: 300, healing: 150 }, 'current encounter statistics must survive save normalization');
 assert.equal(combatState.combatEncounterSerial, 12, 'encounter serial must survive save normalization');
 assert.equal(combatState.currentCombatTargetKey, '12|test_map|slime', 'current encounter identity must survive save normalization');
+const equipmentInstances = normalizer.normalize({
+  character: 'boris', level: 10, gold: 10,
+  equipment: { weapon: 'duplicate-id', armor: 'armor-instance' },
+  equipmentInstances: [
+    { instanceId: 'duplicate-id', equipmentId: 'sword' },
+    { instanceId: 'duplicate-id', equipmentId: 'armor' },
+    { instanceId: 'armor-instance', equipmentId: 'armor' }
+  ]
+});
+assert.equal(equipmentInstances.equipment.weapon, 'duplicate-id', 'the first valid duplicate instance ID must retain Array.find semantics');
+assert.equal(equipmentInstances.equipment.armor, 'armor-instance', 'indexed equipment lookup must resolve the matching equipment slot');
+
 const locked = normalizer.normalize({ character: 'boris', startingType: 0, characterSelectionLocked: true, level: 10, gold: 10 });
 assert.equal(locked.characterSelectionLocked, true, 'the character and starting type lock must survive save normalization');
 const retained = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'boris', marker: 'retained' } } });
