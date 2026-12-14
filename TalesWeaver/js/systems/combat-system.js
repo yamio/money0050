@@ -304,6 +304,11 @@ function applySkillPreHitEffect(skill,showHealingLog){
    const healed=Math.max(1,Math.floor(maxHp()*value));
    setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
    if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+  }else if(effect.type==='charge_next_attack'){
+   state.classChargeMultiplier=Math.max(Number(state.classChargeMultiplier)||1,1+Math.max(0,Math.min(3,value)));
+   if(!getSuppressLog())pushLog('施放「'+skill.name+'」，蓄力完成；下一次攻擊傷害提高 '+Math.round((state.classChargeMultiplier-1)*100)+'%。');
+  }else if(effect.type==='combo_hit_bonus'){
+   state.classComboBonusHits=Math.max(Number(state.classComboBonusHits)||0,Math.max(0,Math.min(9,Math.floor(value))));
   }else if(effect.type==='restore_resource'){
    const resource=String(effect.condition||'').toLowerCase();
    if(resource==='resource:sp'&&typeof maxSp==='function'){
@@ -338,6 +343,8 @@ function applySkillPreHitEffect(skill,showHealingLog){
 }
 function resolveSkillMultiplier(skill,target){
  let multiplier=Number(skill.effectivePower)||Number(skill.powerMultiplier)||1;
+ const charged=Number(state.classChargeMultiplier)||1;
+ if(charged>1){multiplier*=charged;state.classChargeMultiplier=1;}
  for(const effect of skillEffects(skill,'before_damage')){
   if(effect.type==='execute_bonus'&&effectConditionMatches(effect,target)&&effectRoll(effect))
    multiplier*=1+Math.min(.75,effectValue(effect,skill));
@@ -345,7 +352,8 @@ function resolveSkillMultiplier(skill,target){
  return multiplier;
 }
 function executeSkillHits(skill,multiplier,isMagic,lockedTarget){
- const hitCount=Math.max(1,Math.min(10,Number(skill.hitCount)||1));
+ const bonusHits=Math.max(0,Math.min(9,Number(state.classComboBonusHits)||0));state.classComboBonusHits=0;
+ const hitCount=Math.max(1,Math.min(10,(Number(skill.hitCount)||1)+bonusHits));
  let totalDamage=0;
  for(let i=0;i<hitCount;i++){
   if(getCurrentFoe()!==lockedTarget||getEnemyHp()<=0)break;
@@ -385,9 +393,11 @@ function performSelectedSkill(showFeedback){
   retaliationTarget=getCurrentFoe();
   applySkillPreHitEffect(skill,true);
   const isMagic=skill.resourceType==='MP',lockedTarget=getCurrentFoe();
-  const primaryResult=hasSkillEffect(skill,'deploy_trap','on_cast')
-   ?(deployScoutTrap(skill,lockedTarget),{hitCount:0,totalDamage:0})
-   :executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
+  const primaryResult=hasSkillEffect(skill,'charge_next_attack','on_cast')
+   ?{hitCount:0,totalDamage:0}
+   :hasSkillEffect(skill,'deploy_trap','on_cast')
+    ?(deployScoutTrap(skill,lockedTarget),{hitCount:0,totalDamage:0})
+    :executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
   const hitCount=primaryResult.hitCount,totalDamage=primaryResult.totalDamage;
   applySkillDrain(skill,totalDamage,true);
   if(totalDamage>0)applyStatusEffects(skillEffects(skill,'after_damage'),lockedTarget,skill);
