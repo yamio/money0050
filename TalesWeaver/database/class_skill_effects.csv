@@ -6,16 +6,6 @@ eff_cs_sw_b_07,cs_sw_b_07,before_damage,execute_bonus,enemy,0.2,0,0,0,0,0,1,1,ta
 eff_cs_sw_ult_b,cs_sw_ult_b,before_damage,execute_bonus,enemy,0.45,0,0,0,0,0,1,1,target_hp_pct_lte:30,天崩斬：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_gd_core_03,cs_gd_core_03,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,防禦架勢：施放後獲得 1 回合防禦減傷。
 eff_cs_gd_core_06,cs_gd_core_06,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,傷害調節：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_a_01,cs_gd_a_01,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,鋼壁護盾：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_a_03,cs_gd_a_03,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,守護領域：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_a_04,cs_gd_a_04,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,不動如山：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_a_07,cs_gd_a_07,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,守護回響：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_ult_a,cs_gd_ult_a,on_cast,guard_reduction,self,0.55,0,0,1,0,0,1,1,,絕對壁壘：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_b_01,cs_gd_b_01,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,精準格擋：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_b_03,cs_gd_b_03,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,挑釁：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_b_04,cs_gd_b_04,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,反震：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_b_07,cs_gd_b_07,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,守勢轉攻：施放後獲得 1 回合防禦減傷。
-eff_cs_gd_ult_b,cs_gd_ult_b,on_cast,guard_reduction,self,0.55,0,0,1,0,0,1,1,,王者反擊：施放後獲得 1 回合防禦減傷。
 eff_cs_bz_core_03,cs_bz_core_03,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,狂暴姿態：依造成傷害比例恢復生命。
 eff_cs_bz_core_06,cs_bz_core_06,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,怒意控制：依造成傷害比例恢復生命。
 eff_cs_bz_a_01,cs_bz_a_01,after_damage,lifesteal,self,0.12,0,0,0,0,0,1,1,,血怒斬：依造成傷害比例恢復生命。
@@ -76,3 +66,15 @@ eff_cs_sw_a_03_combo,cs_sw_a_03,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,�
 eff_cs_sw_a_04_combo,cs_sw_a_04,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,疾風劍幕：每階額外增加 1 段連擊；總倍率平均分配。
 eff_cs_sw_a_07_combo,cs_sw_a_07,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,劍舞節奏：每階額外增加 1 段連擊；總倍率平均分配。
 eff_cs_sw_ult_a_combo,cs_sw_ult_a,on_cast,combo_hit_bonus,self,2,0,0,0,0,0,1,1,,無雙劍舞：終極技能額外追加 2 段攻擊。
+eff_cs_gd_a_01,cs_gd_a_01,on_cast,shield_absorb,self,0.12,0,0,2,0,0,1,1,,鋼壁護盾：獲得最大 HP 12% 的護盾，最多吸收 2 次敵方攻擊。
+eff_cs_gd_a_03,cs_gd_a_03,on_cast,guard_reduction,self,0.2,0,0,1,0,0,1,1,,守護領域：下一次承受的敵方攻擊傷害降低 20%。
+eff_cs_gd_a_04,cs_gd_a_04,on_cast,guard_reduction,self,0.35,0,0,1,0,0,1,1,,不動如山：下一次承受的敵方攻擊傷害降低 35%。
+eff_cs_gd_a_07,cs_gd_a_07,on_cast,reflect_damage,self,0.2,0,0,1,0,0,1,1,,守護回響：下一次受到攻擊後反射實際承受傷害的 20%。
+eff_cs_gd_ult_a,cs_gd_ult_a,on_cast,shield_absorb,self,0.4,0,0,3,0,0,1,1,,絕對壁壘：獲得最大 HP 40% 的護盾，最多吸收 3 次敵方攻擊。
+eff_cs_gd_b_01,cs_gd_b_01,on_cast,counter_damage,self,0.75,0,0,1,0,0,1,1,,精準格擋：下一次承受攻擊且存活後，以自身攻擊力 0.75 倍反擊。
+eff_cs_gd_b_03,cs_gd_b_03,on_cast,counter_damage,self,0.9,0,0,1,0,0,1,1,,挑釁：下一次承受攻擊且存活後，以自身攻擊力 0.90 倍反擊。
+eff_cs_gd_b_04,cs_gd_b_04,on_cast,reflect_damage,self,0.35,0,0,1,0,0,1,1,,反震：下一次受到攻擊後反射實際承受傷害的 35%。
+eff_cs_gd_b_07_counter,cs_gd_b_07,on_cast,counter_damage,self,1.25,0,0,1,0,0,1,1,,守勢轉攻：下一次承受攻擊且存活後，以自身攻擊力 1.25 倍反擊。
+eff_cs_gd_b_07_reflect,cs_gd_b_07,on_cast,reflect_damage,self,0.25,0,0,1,0,0,1,1,,守勢轉攻：下一次受到攻擊後反射實際承受傷害的 25%。
+eff_cs_gd_ult_b_counter,cs_gd_ult_b,on_cast,counter_damage,self,1.8,0,0,1,0,0,1,1,,王者反擊：下一次承受攻擊且存活後，以自身攻擊力 1.80 倍反擊。
+eff_cs_gd_ult_b_reflect,cs_gd_ult_b,on_cast,reflect_damage,self,0.4,0,0,1,0,0,1,1,,王者反擊：下一次受到攻擊後反射實際承受傷害的 40%。
