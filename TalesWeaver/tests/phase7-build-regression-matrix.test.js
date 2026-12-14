@@ -72,7 +72,7 @@ function createSpecializationProgress(characterId, classId, branchId) {
   assert.ok(oppositeNode, classId + ' opposite branch exists');
   const rejected = tree.canInvest(progress, classId, oppositeNode.id);
   assert.equal(rejected.ok, false, classId + ' must reject simultaneous A/B specialization');
-  assert.match(rejected.reason, /A\/B 專精分支必須互斥/);
+  assert.ok(rejected.reason.includes('A/B 專精必須互斥'), rejected.reason);
 
   assert.equal(tree.validateProgress(progress), true, classId + ' ' + branchId + ' valid progress');
   return progress;
