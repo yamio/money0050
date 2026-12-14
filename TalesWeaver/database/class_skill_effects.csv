@@ -80,3 +80,15 @@ eff_cs_du_b_04,cs_du_b_04,on_cast,counter_damage,self,0.8,0,0,1,0,0,1,1,,反制�
 eff_cs_du_b_07,cs_du_b_07,on_cast,counter_damage,self,1.1,0,0,1,0,0,1,1,,反擊洞察：下一次承受攻擊且存活後，以自身攻擊力 1.10 倍反擊。
 eff_cs_du_ult_b_evade,cs_du_ult_b,on_cast,evade_chance,self,0.5,0,0,1,0,0,1,1,,無懈決鬥：下一次敵方攻擊有 50% 機率完全閃避。
 eff_cs_du_ult_b_counter,cs_du_ult_b,on_cast,counter_damage,self,1.5,0,0,1,0,0,1,1,,無懈決鬥：未能閃避且存活時，以自身攻擊力 1.50 倍反擊。
+eff_cs_ma_a_01_combo,cs_ma_a_01,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,旋身連踢：消耗 25 SP，施展 3 段連擊，總倍率 1.20 倍；每階額外增加 1 段攻擊，總倍率平均分配。技能倍率每階 +0.10 倍。冷卻 2 回合。
+eff_cs_ma_a_03_combo,cs_ma_a_03,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,追身打擊：前置技能命中後自動追加 3 段追擊，總倍率 1.02 倍；每階額外增加 1 段追擊，總倍率平均分配。每階倍率 +0.10 倍。冷卻 1 回合。
+eff_cs_ma_a_04_combo,cs_ma_a_04,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,破空拳：消耗 25 SP，施展 3 段連擊，總倍率 1.20 倍；每階額外增加 1 段攻擊，總倍率平均分配。技能倍率每階 +0.10 倍。冷卻 2 回合。
+eff_cs_ma_a_07_combo,cs_ma_a_07,on_cast,combo_hit_bonus,self,1,1,0,0,0,0,1,1,,氣勁迴流：消耗 25 SP，施展 3 段連擊，總倍率 1.20 倍；每階額外增加 1 段攻擊，總倍率平均分配。技能倍率每階 +0.10 倍。冷卻 2 回合。
+eff_cs_ma_ult_a_combo,cs_ma_ult_a,on_cast,combo_hit_bonus,self,2,0,0,0,0,0,1,1,,百裂奧義：消耗 60 SP，施展 6 段終結連擊，總倍率 2.70 倍；額外追加 2 段，合計 8 段。總倍率平均分配。冷卻 7 回合。
+eff_cs_ma_b_01_guard,cs_ma_b_01,on_cast,guard_reduction,self,0.25,0,0,1,0,0,1,1,,剛身架勢：下一次承受的敵方攻擊傷害降低 25%。
+eff_cs_ma_b_03_counter,cs_ma_b_03,on_cast,counter_damage,self,0.75,0,0,1,0,0,1,1,,鐵骨：下一次承受攻擊且存活後，以自身攻擊力 0.75 倍反擊。
+eff_cs_ma_b_04_counter,cs_ma_b_04,on_cast,counter_damage,self,1,0,0,1,0,0,1,1,,破防連拳：下一次承受攻擊且存活後，以自身攻擊力 1.00 倍反擊。
+eff_cs_ma_b_07_guard,cs_ma_b_07,on_cast,guard_reduction,self,0.35,0,0,1,0,0,1,1,,不動氣脈：下一次承受的敵方攻擊傷害降低 35%。
+eff_cs_ma_b_07_counter,cs_ma_b_07,on_cast,counter_damage,self,0.8,0,0,1,0,0,1,1,,不動氣脈：下一次承受攻擊且存活後，以自身攻擊力 0.80 倍反擊。
+eff_cs_ma_ult_b_counter,cs_ma_ult_b,on_cast,counter_damage,self,1.8,0,0,1,0,0,1,1,,崩山擊：下一次承受攻擊且存活後，以自身攻擊力 1.80 倍反擊。
+eff_cs_ma_ult_b_reflect,cs_ma_ult_b,on_cast,reflect_damage,self,0.25,0,0,1,0,0,1,1,,崩山擊：下一次受到攻擊後反射實際承受傷害的 25%。
