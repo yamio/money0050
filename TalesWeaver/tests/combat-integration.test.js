@@ -137,7 +137,24 @@ try{
  nextSkill={id:'test_plain',type:'active',name:'普通技能',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
  enemyHp=3000;sp=100;const hpBeforePlain=enemyHp;combat.performSelectedSkill(false);const plainDamage=hpBeforePlain-enemyHp;
  assert.ok(executeDamage>plainDamage,'execute bonus must apply only when the target HP condition is met');
- const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
+ 
+  nextSkill={id:'test_evade_stance',type:'active',name:'閃避架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'evade',trigger:'on_cast',type:'evade_chance',target:'self',value:.75,durationTurns:1,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;state.classEvadeChance=0;state.classEvadeTurns=0;state.classDefenseEncounter=0;combat.performSelectedSkill(false);
+  const evadeHp=hp;combat.enemyRetaliates(foe);
+  assert.equal(hp,evadeHp,'successful defensive evasion must prevent incoming damage');
+  assert.equal(state.classEvadeTurns,0,'one-attack evasion stance must expire after the enemy attack');
+  nextSkill={id:'test_reflect_stance',type:'active',name:'反射架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'reflect',trigger:'on_cast',type:'reflect_damage',target:'self',value:.5,durationTurns:1,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;hp=200;state.classReflectRate=0;state.classReflectTurns=0;combat.performSelectedSkill(false);
+  const reflectTargetHp=enemyHp;combat.enemyRetaliates(foe);
+  assert.ok(enemyHp<reflectTargetHp,'reflect stance must return a percentage of damage actually taken to the attacker');
+  assert.equal(state.classReflectTurns,0,'one-attack reflect stance must expire after the enemy attack');
+  nextSkill={id:'test_counter_stance',type:'active',name:'反擊架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'counter',trigger:'on_cast',type:'counter_damage',target:'self',value:.75,durationTurns:1,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;hp=200;state.classCounterMultiplier=0;state.classCounterTurns=0;combat.performSelectedSkill(false);
+  const counterTargetHp=enemyHp;combat.enemyRetaliates(foe);
+  assert.ok(enemyHp<counterTargetHp,'counter stance must launch a counterattack after surviving an enemy hit');
+  assert.equal(state.classCounterTurns,0,'one-attack counter stance must expire after the enemy attack');
+
+const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
  state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;state.classGuardTurns=0;enemyHp=5000;hp=200;
  const expectedBossDamage=Math.max(1,Math.floor(1000-characterSystem.defense()));
  combat.enemyRetaliates(boss);
