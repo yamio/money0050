@@ -137,6 +137,7 @@ function createSkillDetail(node,rank,build){
  addLine('學習狀態',currentRank?'已學習 Rank '+currentRank+'/'+node.maxRank:'尚未學習｜以下顯示 Rank 1 效果預覽');
  addLine('解鎖條件','職業熟練度 Lv.'+node.requiredMasteryLevel+'｜每階消耗 '+node.pointCost+' 技能點');
  if(node.prerequisiteNodeId){const parent=skillTreeSystem.nodes[node.prerequisiteNodeId];addLine('前置技能',(parent?parent.name:node.prerequisiteNodeId)+' Rank '+node.prerequisiteRank);}
+ if(node.branchId==='a'||node.branchId==='b')addLine('專精限制',''+(node.branchId==='a'?'A':'B')+' 專精；A／B 擇一，投資此分支後不可投資另一分支。');
  if(node.exclusiveGroup)addLine('分支限制','此終極技能與另一分支的終極技能互斥，只能選擇其一。');
  if(node.type==='passive'){
   const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
