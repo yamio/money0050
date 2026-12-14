@@ -12,9 +12,9 @@ function attackPower(){return Math.max(1,(6+state.level*2+(effectiveStat('stab')
 function magicAttackPower(intScaling=4){return(8+state.level*2+effectiveStat('int')*intScaling+equipmentBonuses().matk)*(1-playerStatusMagnitude('weaken_atk'));}
 function defense(){const growthScale=1+Math.max(0,state.level-1)/199*.25;return Math.max(0,Math.floor((1+Math.floor(effectiveStat('def')/3))*growthScale*(1-playerStatusMagnitude('weaken_def'))));}
 function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('mr')/3)+equipmentBonuses().mdef)*(1-playerStatusMagnitude('weaken_def'))));}
-function applyPlayerStatus(type,durationMs,magnitude=0){
- if(!['poison','slow','freeze','weaken_atk','weaken_def','silence'].includes(type))return false;
- const accepted=statusEngine.apply('player',[{type,durationMs,magnitude}],{durationUnit:'ms',maxEffects:6,maxMagnitude:.8});
+function applyPlayerStatus(type,durationMs,magnitude=0,stackLimit=1){
+ if(!['poison','slow','freeze','stun','weaken_atk','weaken_def','silence'].includes(type))return false;
+ const accepted=statusEngine.apply('player',[{type,durationMs,magnitude,stackLimit}],{durationUnit:'ms',maxEffects:6,maxMagnitude:.8});
  if(!accepted)return false;
  syncPlayerStatuses();
  pushLog('你受到狀態效果：'+(statusEngine.definitions[type]?.label||type)+'。');
@@ -28,6 +28,7 @@ function removePlayerStatus(type){
  return true;
 }
 function playerStatusMagnitude(type){return statusEngine.magnitude('player',type);}
+function hasPlayerStatus(type){return statusEngine.getActive('player').some(effect=>effect.type===type&&effect.remainingMs>0);}
 function advancePlayerStatusEffects(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
  const result=statusEngine.advanceTime('player',ms,(effect,elapsed)=>{
@@ -52,5 +53,5 @@ function advanceResources(ms){
 }
 function expNeeded(){return Progression.expRequired(state.level);}
 function attackInterval(){const haste=Math.min(.7,(effectiveStat('agi')+effectiveStat('dex')*.5)*.015+Math.max(0,equipmentBonuses().attackSpeedPct)),slow=playerStatusMagnitude('slow');return Math.max(850,2500*(1-haste)*(1+slow));}
-return Object.freeze({maxHp,maxSp,maxMp,attackPower,magicAttackPower,defense,magicDefense,applyPlayerStatus,removePlayerStatus,playerStatusMagnitude,advancePlayerStatusEffects,advanceResources,expNeeded,attackInterval});
+return Object.freeze({maxHp,maxSp,maxMp,attackPower,magicAttackPower,defense,magicDefense,applyPlayerStatus,removePlayerStatus,playerStatusMagnitude,hasPlayerStatus,advancePlayerStatusEffects,advanceResources,expNeeded,attackInterval});
 }g.TalesWeaverCharacterSystem=Object.freeze({create});})(window);

@@ -31,6 +31,8 @@ const multiEffectSystem=context.window.TalesWeaverClassSkillSystem.create({skill
 assert.equal(multiEffectSystem.getEffects('cs_sw_core_03').length,3,'a single skill can own multiple independent effects');
 assert.equal(multiEffectSystem.getEffects('cs_sw_core_03')[0].type,'cleanse_status','normalized cleanse effects must be accepted');
 assert.throws(()=>context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:[{effect_id:'orphan',skill_id:'missing_skill',trigger:'on_cast',effect_type:'heal_max_hp',target:'self',value:'0.1',chance:'1',stack_limit:'1'}],skillTreeSystem:tree}),/class_skill_effects.csv/);
+assert.throws(()=>context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:[{effect_id:'invalid_trigger',skill_id:'cs_sw_core_03',trigger:'after_damage',effect_type:'guard_reduction',target:'self',value:'0.2',chance:'1',stack_limit:'1'}],skillTreeSystem:tree}),/class_skill_effects.csv/,'unsupported effect triggers must be rejected instead of silently ignored');
+assert.throws(()=>context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:[{effect_id:'invalid_target',skill_id:'cs_sw_core_03',trigger:'on_cast',effect_type:'guard_reduction',target:'enemy',value:'0.2',chance:'1',stack_limit:'1'}],skillTreeSystem:tree}),/class_skill_effects.csv/,'unsupported effect targets must be rejected instead of silently redirected');
 let p=tree.createProgress('boris','swordsman');
 assert.equal(tree.setActiveBuild(p,'swordsman','build_2').progress.classProgress.swordsman.activeBuildId,'build_2','second Build can be selected');
 assert.equal(tree.setActiveBuild(p,'swordsman','invalid').ok,false,'invalid Build IDs are rejected');

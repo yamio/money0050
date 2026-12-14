@@ -34,7 +34,8 @@ assert.match(combatSource, /equipmentAffixTargetStatusSystem\.resolveAction\(tar
 assert.doesNotMatch(combatSource, /equipmentAffixTargetStatusSystem\.tick\(/, 'monster status duration must not use action-turn ticks');
 assert.match(main, /combatSystem\.advanceMonsterStatusEffects\(ms\)/, 'main must route elapsed time to monster statuses');
 
-assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
+assert.match(combatSource, /hasPlayerStatus\('silence'\)/, 'silence must block skill casts based on active status presence');
+assert.match(combatSource, /hasPlayerStatus\('stun'\)/, 'stun must block player actions even when its magnitude is zero');
 assert.match(validator, /'silence'/, 'silence must be accepted by save import validation');
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
 assert.match(combatSource, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
@@ -49,4 +50,26 @@ assert.match(monsterRuntime, /ratio<=\.4&&apocalypse>0/, 'apocalypse summon must
 assert.match(main, /pageWasHidden[\s\S]*simulate\(hiddenDuration, \{ offline: true \}\)/, 'background tab catch-up must use offline mode');
 const defenseBody = monsterRuntime.slice(monsterRuntime.indexOf('function applyMonsterDefenses'), monsterRuntime.indexOf('function tryMonsterSplit'));
 assert.ok(!defenseBody.includes('handlePlayerDefeat()'), 'defeat resolution must occur after incoming damage is fully applied');
+
+const vm = require('node:vm');
+const runtimeContext = { window: {}, Math, Number, Object, String };
+vm.createContext(runtimeContext);
+vm.runInContext(monsterRuntime, runtimeContext);
+const defeatState = { playerStatusEffects: [{ type: 'stun' }], gold: 0, level: 1, bossPhase: 1, bossTurn: 0, bossBleedTurns: 0 };
+let defeatHp = 0, defeatEnemyHp = 5, clearedSharedStatuses = 0;
+const runtime = runtimeContext.window.TalesWeaverMonsterRuntimeSystem.create({
+  monstersById: {}, monsterAffixDefinitions: {}, monsterAffixEffectRows: [], monsterAffixRuleRows: [],
+  monsterAffixGenerator: {}, state: defeatState, economyConfig: { recovery_fee_rate: 0 },
+  getCurrentMap: () => ({}), getCurrentFoe: () => ({ id: 'test-rat', name: '測試怪', hp: 10, isBoss: false }),
+  getCurrentMonsterInstance: () => null, setCurrentMonsterInstance: () => {},
+  getEnemyHp: () => defeatEnemyHp, setEnemyHp: value => { defeatEnemyHp = value; },
+  getCurrentHp: () => defeatHp, setCurrentHp: value => { defeatHp = value; }, maxHp: () => 100,
+  clearPlayerStatuses: () => { clearedSharedStatuses++; },
+  getPlayerDefeatedThisAction: () => false, setPlayerDefeatedThisAction: () => {},
+  getSuppressLog: () => true, setBattleStatus: () => {}, pushLog: () => {}, onRecoveryFee: () => {}
+});
+assert.equal(runtime.handlePlayerDefeat(), true, 'direct combat defeat must be handled');
+assert.equal(clearedSharedStatuses, 1, 'every player defeat must clear the shared status engine');
+assert.equal(defeatState.playerStatusEffects.length, 0, 'player defeat must clear persisted status snapshots too');
+
 console.log('Monster affix audit passed: 60 definitions, 43 effect codes, ' + required.length + ' critical proc integrations.');

@@ -12,7 +12,7 @@ const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').pro
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0,classShieldHp:0,classShieldTurns:0};
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
-let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
+let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0,strikeCount=0;
 const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[],removedEnemyStatuses=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
@@ -35,11 +35,11 @@ const combat=TalesWeaverCombatSystem.create({
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
- strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
- playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
+ strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
+ playerStatusMagnitude:characterSystem.playerStatusMagnitude,hasPlayerStatus:characterSystem.hasPlayerStatus,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return characterSystem.applyPlayerStatus(type,duration,magnitude);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,maxSp:()=>1000,maxMp:()=>1000,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude,stackLimit)=>{appliedPlayerStatuses.push({type,duration,magnitude,stackLimit});return characterSystem.applyPlayerStatus(type,duration,magnitude,stackLimit);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -87,7 +87,14 @@ try{
   nextChain=null;enemyHp=10000;sp=100;appliedPlayerStatuses.length=0;combat.performSelectedSkill(false);
   assert.deepEqual(appliedPlayerStatuses.map(effect=>effect.type),['slow'],'on_cast self statuses must route through the player status adapter');
   assert.equal(characterSystem.applyPlayerStatus('poison',5000,.1),true);
-  nextSkill={id:'test_cleanse',type:'active',name:'淨化術',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'cleanse_poison',trigger:'on_cast',type:'cleanse_status',target:'self',value:0,chance:1,condition:'status:poison'}]};
+  characterSystem.applyPlayerStatus('stun',2500,0);
+ nextSkill={id:'test_stunned_action',type:'active',name:'暈眩中技能',resourceType:'SP',resourceCost:10,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;enemyHp=10000;sp=100;const stunnedEnemyHp=enemyHp;const stunnedStrikeCount=strikeCount;combat.performSelectedSkill(false);
+ assert.equal(enemyHp,stunnedEnemyHp,'player stun must prevent the selected skill from dealing damage');
+ assert.equal(sp,100,'player stun must prevent skill resource consumption');
+ assert.equal(strikeCount,stunnedStrikeCount,'player stun must prevent the normal attack fallback');
+ characterSystem.removePlayerStatus('stun');
+ nextSkill={id:'test_cleanse',type:'active',name:'淨化術',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'cleanse_poison',trigger:'on_cast',type:'cleanse_status',target:'self',value:0,chance:1,condition:'status:poison'}]};
   nextChain=null;enemyHp=10000;mp=100;combat.performSelectedSkill(false);
   assert.equal(characterSystem.playerStatusMagnitude('poison'),0,'on_cast cleanse effects must remove the specified player status');
   assert.equal(characterSystem.playerStatusMagnitude('slow'),.2,'cleansing one status must preserve unrelated statuses');
@@ -97,6 +104,33 @@ try{
 
 
 
+
+
+ nextSkill={id:'test_restore_sp',type:'active',name:'戰技回復',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'restore_sp',trigger:'on_cast',type:'restore_resource',target:'self',value:25,chance:1,condition:'resource:sp'}]};
+ nextChain=null;enemyHp=10000;sp=50;combat.performSelectedSkill(false);
+ assert.equal(sp,74,'resource restoration must restore the configured SP amount after skill cost');
+ nextSkill={id:'test_restore_mp',type:'active',name:'魔力回復',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'restore_mp',trigger:'on_cast',type:'restore_resource',target:'self',value:25,chance:1,condition:'resource:mp'}]};
+ nextChain=null;enemyHp=10000;mp=990;combat.performSelectedSkill(false);
+ assert.equal(mp,1000,'resource restoration must respect the maximum MP cap');
+
+
+ nextSkill={id:'test_charge',type:'active',name:'蓄力',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'charge',trigger:'on_cast',type:'charge_next_attack',target:'self',value:.5,chance:1}]};
+ nextChain=null;enemyHp=10000;sp=100;state.classChargeMultiplier=1;
+ const chargeStartHp=enemyHp;combat.performSelectedSkill(false);
+ assert.equal(enemyHp,chargeStartHp,'charging must not deal damage during the preparation action');
+ assert.equal(state.classChargeMultiplier,1.5,'charge effect must store its configured next-attack multiplier');
+ nextSkill={id:'test_charged_strike',type:'active',name:'蓄力斬',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;sp=100;state.classChargeMultiplier=1;const unchargedDamage=actionDamage();
+ state.classChargeMultiplier=1.5;enemyHp=10000;sp=100;const chargedDamage=actionDamage();
+ assert.ok(chargedDamage>unchargedDamage,'the next damaging skill must consume and apply the stored charge multiplier');
+ assert.equal(state.classChargeMultiplier,1,'charge must be consumed exactly once');
+ nextSkill={id:'test_combo',type:'active',name:'連擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'combo',trigger:'on_cast',type:'combo_hit_bonus',target:'self',value:2,chance:1}]};
+ nextChain=null;enemyHp=10000;sp=100;strikeCount=0;combat.performSelectedSkill(false);
+ assert.equal(strikeCount,3,'combo hit bonus must add the configured number of real attack hits');
+ assert.equal(state.classComboBonusHits,0,'combo hit bonus must be consumed by the current skill');
+ nextSkill={id:'test_single_hit',type:'active',name:'單段攻擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;enemyHp=10000;sp=100;strikeCount=0;combat.performSelectedSkill(false);
+ assert.equal(strikeCount,1,'a normal single-hit skill must retain its original hit count');
 
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;state.classGuardTurns=0;state.classGuardRate=0;
@@ -123,6 +157,13 @@ try{
  assert.equal(hp,200,'last shield point must absorb the final point of damage');
  combat.enemyRetaliates(foe);
  assert.equal(hp,199,'damage must reach HP after shield depletion');
+ state.combatEncounterSerial=1;state.classDefenseEncounter=0;state.classGuardTurns=2;state.classGuardRate=.5;state.classShieldHp=100;state.classShieldTurns=2;hp=200;
+ combat.enemyRetaliates(foe);
+ assert.equal(state.classGuardTurns,0,'guard must not leak into a new combat encounter');
+ assert.equal(state.classGuardRate,0,'guard reduction must reset with its encounter');
+ assert.equal(state.classShieldHp,0,'shield HP must not leak into a new combat encounter');
+ assert.equal(state.classShieldTurns,0,'shield duration must reset with its encounter');
+ assert.equal(hp,199,'a stale shield must not absorb damage in a new encounter');
  nextSkill={id:'test_heal',type:'active',name:'治癒',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=100;
  combat.performSelectedSkill(false);
@@ -137,7 +178,24 @@ try{
  nextSkill={id:'test_plain',type:'active',name:'普通技能',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
  enemyHp=3000;sp=100;const hpBeforePlain=enemyHp;combat.performSelectedSkill(false);const plainDamage=hpBeforePlain-enemyHp;
  assert.ok(executeDamage>plainDamage,'execute bonus must apply only when the target HP condition is met');
- const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
+ 
+  nextSkill={id:'test_evade_stance',type:'active',name:'閃避架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'evade',trigger:'on_cast',type:'evade_chance',target:'self',value:.75,durationTurns:1,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;state.classEvadeChance=0;state.classEvadeTurns=0;state.classDefenseEncounter=0;combat.performSelectedSkill(false);
+  const evadeHp=hp;combat.enemyRetaliates(foe);
+  assert.equal(hp,evadeHp,'successful defensive evasion must prevent incoming damage');
+  assert.equal(state.classEvadeTurns,0,'one-attack evasion stance must expire after the enemy attack');
+  nextSkill={id:'test_reflect_stance',type:'active',name:'反射架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'reflect',trigger:'on_cast',type:'reflect_damage',target:'self',value:.5,durationTurns:1,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;hp=200;state.classReflectRate=0;state.classReflectTurns=0;combat.performSelectedSkill(false);
+  const reflectTargetHp=enemyHp;combat.enemyRetaliates(foe);
+  assert.ok(enemyHp<reflectTargetHp,'reflect stance must return a percentage of damage actually taken to the attacker');
+  assert.equal(state.classReflectTurns,0,'one-attack reflect stance must expire after the enemy attack');
+  nextSkill={id:'test_counter_stance',type:'active',name:'反擊架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'counter',trigger:'on_cast',type:'counter_damage',target:'self',value:.75,durationTurns:1,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;hp=200;state.classCounterMultiplier=0;state.classCounterTurns=0;combat.performSelectedSkill(false);
+  const counterTargetHp=enemyHp;combat.enemyRetaliates(foe);
+  assert.ok(enemyHp<counterTargetHp,'counter stance must launch a counterattack after surviving an enemy hit');
+  assert.equal(state.classCounterTurns,0,'one-attack counter stance must expire after the enemy attack');
+
+const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
  state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;state.classGuardTurns=0;enemyHp=5000;hp=200;
  const expectedBossDamage=Math.max(1,Math.floor(1000-characterSystem.defense()));
  combat.enemyRetaliates(boss);
