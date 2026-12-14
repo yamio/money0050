@@ -239,7 +239,9 @@ for (const classId of Object.keys(system.classes)) {
   const branchA = classNodes.filter(node => node.branchId === 'a').sort((a, b) => a.sortOrder - b.sortOrder)[0];
   const branchB = classNodes.filter(node => node.branchId === 'b').sort((a, b) => a.sortOrder - b.sortOrder)[0];
   for (const [first, blocked] of [[branchA, branchB], [branchB, branchA]]) {
-    let probe = system.grantMasteryLevel(system.createProgress('boris'), classId, 100).progress;
+    let probe = system.createProgress('boris');
+    probe.classProgress[classId].masteryLevel = 100;
+    probe.classProgress[classId].skillPoints = 99;
     for (const node of coreNodes) {
       const result = system.investNode(probe, classId, node.id);
       assert.equal(result.ok, true, classId + ' core prerequisite should unlock: ' + node.id);
