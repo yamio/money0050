@@ -9,7 +9,7 @@ const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin
 const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds});
 const effectSystem=TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
 const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').progress;
-const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0};
+const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0,classShieldHp:0,classShieldTurns:0};
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
 let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
@@ -23,7 +23,7 @@ const characterSystem=TalesWeaverCharacterSystem.create({
  getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},monsterAffixEffect:()=>null,
  monsterRuntimeFlag:()=>false,setMonsterRuntimeFlag:()=>{},foeMaxHp:()=>10000,handlePlayerDefeat:()=>{},getSuppressLog:()=>true,pushLog:()=>{}
 });
-const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
+const CombatRules={playerAccuracy:()=>1,enemyAccuracy:()=>1,enemyCriticalChance:()=>0,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
@@ -88,6 +88,20 @@ try{
  combat.enemyRetaliates(guardBoss);
  assert.equal(hp,200-Math.max(1,Math.floor(rawGuardDamage*.75)),'normalized guard effect must reduce the next incoming attack by 25%');
  assert.equal(state.classGuardTurns,0,'one-turn guard duration must expire after the incoming attack');
+ nextSkill={id:'test_shield',type:'active',name:'魔力護盾',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'shield',trigger:'on_cast',type:'shield_absorb',target:'self',value:.15,durationTurns:2,chance:1}]};
+ nextChain=null;enemyHp=10000;sp=100;hp=200;state.classShieldHp=0;state.classShieldTurns=0;
+ combat.performSelectedSkill(false);
+ combat.enemyRetaliates(foe);
+ assert.equal(state.classShieldHp,Math.floor(characterSystem.maxHp()*.15)-1,'shield must absorb incoming damage from its maximum-HP pool');
+ assert.equal(state.classShieldTurns,1,'shield duration must count enemy attacks');
+ assert.equal(hp,200,'fully absorbed damage must not reduce player HP');
+ state.classShieldHp=1;state.classShieldTurns=1;hp=200;
+ combat.enemyRetaliates(foe);
+ assert.equal(state.classShieldHp,0,'shield must disappear when depleted');
+ assert.equal(state.classShieldTurns,0,'depleted shield must clear its duration');
+ assert.equal(hp,200,'last shield point must absorb the final point of damage');
+ combat.enemyRetaliates(foe);
+ assert.equal(hp,199,'damage must reach HP after shield depletion');
  nextSkill={id:'test_heal',type:'active',name:'治癒',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=100;
  combat.performSelectedSkill(false);

@@ -54,9 +54,9 @@ eff_cs_sc_b_07,cs_sc_b_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,t
 eff_cs_sc_ult_b,cs_sc_ult_b,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,1,1,target_hp_pct_lte:30,絕境獵場：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_el_b_01,cs_el_b_01,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,冰霜術：施放後獲得 1 回合防禦減傷。
 eff_cs_el_b_03,cs_el_b_03,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,奧術飛彈：施放後獲得 1 回合防禦減傷。
-eff_cs_el_b_04,cs_el_b_04,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,魔力護盾：施放後獲得 1 回合防禦減傷。
+eff_cs_el_b_04,cs_el_b_04,on_cast,shield_absorb,self,0.15,0,0,2,0,0,1,1,,魔力護盾：獲得相當於最大 HP 15% 的護盾，最多承受 2 次敵方攻擊或吸收完畢。
 eff_cs_el_b_07,cs_el_b_07,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,奧術折射：施放後獲得 1 回合防禦減傷。
-eff_cs_el_ult_b,cs_el_ult_b,on_cast,guard_reduction,self,0.35,0,0,1,0,0,1,1,,原初元素：施放後獲得 1 回合防禦減傷。
+eff_cs_el_ult_b,cs_el_ult_b,on_cast,shield_absorb,self,0.35,0,0,3,0,0,1,1,,原初元素：獲得相當於最大 HP 35% 的護盾，最多承受 3 次敵方攻擊或吸收完畢。
 eff_cs_cl_core_03,cs_cl_core_03,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,1,1,,治癒基礎：施放時依最大 HP 比例治療。
 eff_cs_cl_core_06,cs_cl_core_06,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,1,1,,神聖調和：施放時依最大 HP 比例治療。
 eff_cs_cl_a_01,cs_cl_a_01,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,1,1,,強效治癒：施放時依最大 HP 比例治療。
