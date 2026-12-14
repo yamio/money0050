@@ -51,7 +51,7 @@ const skillTreeSystem={
  masteryExpRequired:()=>100,
  canInvest:(p,c,n)=>({ok:true,reason:''}),canInvestTalent:(p,l,id)=>({ok:true,reason:''})
 };
-const testSkill={id:'slash_1',classId:'swordsman',nodeId:node.id,name:'基本斬擊',type:'active',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10,effects:[{id:'slash_execute',type:'execute_bonus',trigger:'before_damage',target:'enemy',value:.2,perRankValue:.05,chance:1,condition:'target_hp_pct_lte:30',description:'斬殺增傷 20%'}]};
+const testSkill={id:'slash_1',classId:'swordsman',nodeId:node.id,name:'基本斬擊',type:'active',resourceType:'SP',resourceCost:2,cooldownTurns:1,hitCount:1,powerMultiplier:1.5,perRankMultiplier:.2,intScaling:0,effectValue:0,effectType:'damage',priority:10,effects:[{id:'slash_execute',type:'execute_bonus',trigger:'before_damage',target:'enemy',value:.2,perRankValue:.05,chance:1,condition:'target_hp_pct_lte:30',description:'斬殺增傷 20%'},{id:'slash_burn',type:'apply_status',trigger:'after_damage',target:'enemy',value:.2,perRankValue:.05,durationMs:2500,chance:.25,stackLimit:2,condition:'always',description:'附加灼傷 2.5 秒'}]};
 const classSkillSystem={skills:{slash_1:testSkill},byNode:{[node.id]:testSkill}};
 const skillEffectSystem={effects:{eff_test_passive:{id:'eff_test_passive',type:'apply_status',target:'enemy',baseValue:0,perRankValue:.005,maxValue:.025,trigger:'on_skill_hit',chance:0,chancePerRank:.05,condition:'always',cooldownTurns:1,statusType:'bleed_dot',durationMs:3000,durationTurns:0}}};
 classSkillPanel.append(...Object.values(roots));
@@ -97,6 +97,9 @@ assert.ok(activeDetailLines.some(line=>line.includes('觸發時機:造成傷害�
 assert.ok(activeDetailLines.some(line=>line.includes('效果數值:20%')),'active skill details must show normalized effect multiplier');
 assert.ok(activeDetailLines.some(line=>line.includes('每階成長:+5%')),'active skill details must show normalized effect Rank growth');
 assert.ok(activeDetailLines.some(line=>line.includes('觸發條件:目標 HP ≤ 30%')),'active skill details must translate effect conditions');
+assert.ok(activeDetailLines.some(line=>line.includes('觸發機率:25%')),'active skill details must show proc chance');
+assert.ok(activeDetailLines.some(line=>line.includes('持續時間:2.5 秒')),'active skill details must show effect duration');
+assert.ok(activeDetailLines.some(line=>line.includes('最大疊加:2 層')),'active skill details must show stack limit');
 classSkillPanel.handlers.click.at(-1)({target:detailButton});
 assert.equal(detailPanel.hidden,true,'second detail click must collapse details');
 
