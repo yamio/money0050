@@ -22,7 +22,14 @@ const control=system.trigger('on_hit',{damage:10,log:false});
 assert.equal(control.statusEffects.length,1);
 assert.equal(control.statusEffects[0].type,'stun');
 assert.equal(control.statusEffects[0].durationMs,2500,'stun action duration is normalized to milliseconds');
-assert.equal(control.statusEffects[0].tickDamageScale,.4,'DOT damage rate is normalized to preserve per-action damage');
+const burnFast=system.trigger('on_hit',{damage:10,actionIntervalMs:850,log:false}).statusEffects.find(x=>x.type==='burn_dot');
+const burnSlowAffix={name:'灼傷 I',effect_type:'proc',trigger:'on_hit',effect_code:'burn_dot',proc_chance:1,effect_value:.1};
+affixes.push(burnSlowAffix);
+const burnSlow=system.trigger('on_hit',{damage:10,actionIntervalMs:2500,log:false}).statusEffects.find(x=>x.type==='burn_dot');
+assert.equal(burnFast.tickDamageScale,undefined,'DOT rate must not scale with attack interval');
+assert.equal(burnSlow.tickDamageScale,undefined,'DOT rate must remain independent of attack interval');
+assert.equal(burnFast.durationMs,2550,'DOT duration still follows three action intervals');
+assert.equal(burnSlow.durationMs,7500,'DOT duration still follows three action intervals');
 console.log('Equipment affix effect system tests passed.');
 
 const targetStatus=TalesWeaverEquipmentAffixTargetStatusSystem.create();
