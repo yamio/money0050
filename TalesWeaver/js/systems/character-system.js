@@ -24,9 +24,10 @@ function advancePlayerStatusEffects(ms){
  if(!Number.isFinite(ms)||ms<=0)return;
  const result=statusEngine.advanceTime('player',ms,(effect,elapsed)=>{
   if(effect.type!=='poison')return;
-  const total=(Number(effect.carryMs)||0)+elapsed,ticks=Math.floor(total/1000);effect.carryMs=total%1000;
-  if(ticks>0&&getCurrentHp()>0){
-   const damage=Math.max(1,Math.floor(maxHp()*.01))*ticks;
+  const dot=statusEngine.calculateDotDamage(effect.type,maxHp(),effect.magnitude,elapsed,effect.carryMs||0);
+  effect.carryMs=dot.carry;
+  if(dot.damage>0&&getCurrentHp()>0){
+   const damage=dot.damage;
    setCurrentHp(Math.max(0,getCurrentHp()-damage));
    if(!getSuppressLog())pushLog('中毒持續造成 '+damage+' 點傷害。');
    if(getCurrentHp()<=0){handlePlayerDefeat();return false;}
