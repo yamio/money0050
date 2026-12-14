@@ -67,4 +67,6 @@ assert.ok(htmlSource.includes('id="questTabs"'),'quest tab container exists in H
 assert.ok(htmlSource.includes('data-quest-tab="inProgress"')&&htmlSource.includes('data-quest-tab="complete"'),'both quest tabs exist in HTML');
 assert.ok(mainSource.includes('uiController.bindGameEvents('),'main delegates DOM event registration');
 assert.ok(mainSource.includes('uiController.renderQuests()'),'main delegates quest rendering');
+assert.match(uiSource, /const duration=Math\.ceil\(Number\(effect\.remainingMs\)\/1000\)\+'秒'/, 'all player and monster statuses must display the shared millisecond duration');
+assert.doesNotMatch(uiSource, /Number\(effect\.remaining\)\+'回合'/, 'status badges must not read the removed turn-count field');
 console.log('UI controller quest tabs, equipment action layout and event delegation tests passed.');
