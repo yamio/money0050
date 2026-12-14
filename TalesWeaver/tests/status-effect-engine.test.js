@@ -29,7 +29,7 @@ engine.apply(stackTarget,[{type:'weaken_atk',durationMs:5000,magnitude:.1,stackL
 engine.apply(stackTarget,[{type:'weaken_atk',durationMs:6000,magnitude:.1,stackLimit:3}],{maxEffects:6,maxMagnitude:.8});
 stacked=engine.getActive(stackTarget)[0];
 assert.equal(stacked.stacks,3,'status stacks must stop at their configured limit');
-assert.equal(stacked.magnitude,.3,'status magnitude must stop increasing at the stack limit');
+assert.ok(Math.abs(stacked.magnitude-.3)<1e-9,'status magnitude must stop increasing at the stack limit');
 assert.equal(stacked.remainingMs,6000,'reapplication refreshes duration without exceeding stack limit');
 engine.remove(stackTarget,'weaken_atk');
 assert.deepEqual(engine.getActive(stackTarget),[],'removing a stacked status must clear all of its stacks');
