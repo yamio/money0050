@@ -49,7 +49,7 @@ function create(config={}){
   const selected=new Set(Array.isArray(build.passiveSkills)?build.passiveSkills:[]);
   return Object.entries(data.nodeRanks||{}).flatMap(([id,rank])=>{
    const node=tree.nodes[id],effect=node&&effects[node.effectId],r=Math.max(0,Math.floor(number(rank)));
-   return node&&node.classId===classId&&node.type==='passive'&&selected.has(id)&&r>0&&effect&&effect.type!=='stat_flat'
+   return node&&node.classId===classId&&node.type==='passive'&&selected.has(id)&&r>0&&effect
     ?[{...effect,rank:r,nodeId:id,value:Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*r)}]:[];
   });
  }
@@ -90,7 +90,7 @@ function create(config={}){
  function resolvePassives(progress,trigger,context={}){
   const out=[];
   for(const effect of activePassives(progress)){
-   if(effect.trigger!==trigger||!conditionMatches(effect.condition,context))continue;
+   if(effect.type==='stat_flat'||effect.trigger!==trigger||!conditionMatches(effect.condition,context))continue;
    if(number(cooldowns[effect.id],-1)>turn)continue;
    const procChance=clamp(effect.chance+effect.chancePerRank*effect.rank,0,1);
    if(procChance<1&&Math.random()>=procChance)continue;
