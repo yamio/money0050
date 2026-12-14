@@ -243,6 +243,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  while(turn<400&&timeMs<900000){
   const hpAtTurnStart=playerHp,hpPotionsAtTurnStart=hpPotions;
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
+  const hpAfterAdvance=playerHp;
   if(enemyHp<=0){killed=true;break;}
   let usedSkillId=null,usedChainId=null;
   if(status('freeze')<=0){
@@ -255,17 +256,18 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    let damage=playerAttack(skill);damageDone+=damage;
    if(skill&&damage>0&&enemyHp>0){const chain=classSkillSystem.selectChain(progress,skill.id,cooldowns,turn);if(chain&&((chain.resourceType==='SP'?sp:mp)>=chain.resourceCost)){if(chain.resourceType==='SP')sp-=chain.resourceCost;else mp-=chain.resourceCost;Object.assign(cooldowns,classSkillSystem.commit(chain,cooldowns,turn));if(chain.effectType==='guard_strike'){playerGuardTurns=Math.max(playerGuardTurns,1);playerGuardRate=Math.max(playerGuardRate,chain.effectValue);}usedChainId=chain.id;chainUses++;damageDone+=playerAttack(chain);}}
   }
+  const hpAfterPlayerAction=playerHp;
   if(enemyHp<=0){killed=true;break;}
   if(playerHp>0){
    if(playerHp/maxHp<=.5&&hpPotions>0){playerHp=Math.min(maxHp,playerHp+Math.floor(maxHp*potionRestore));hpPotions--;}
    if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*potionRestore));mpPotions--;}
    if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*potionRestore));spPotions--;}
   }
-  const hpBeforeEnemyAttack=playerHp,potionsBeforeEnemyAttack=hpPotions;
+  const hpAfterPotion=playerHp,hpBeforeEnemyAttack=playerHp,potionsBeforeEnemyAttack=hpPotions;
   const statusAction=targetStatuses.resolveAction(runtimeTarget);enemyStatusDamageMultiplier=num(statusAction.damageMultiplier,1);
   if(enemyHp<=0){killed=true;break;}
   if(!ignoreIncoming&&!statusAction.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
-  if(trace)trace.push({turn:turn+1,elapsedMs:timeMs,skill:usedSkillId,chain:usedChainId,playerHpAtStart:Math.round(hpAtTurnStart),playerHpBeforeEnemy:Math.round(hpBeforeEnemyAttack),incomingDamage:Math.max(0,Math.round(hpBeforeEnemyAttack-playerHp)),playerHpAfterEnemy:Math.round(playerHp),enemyHp:Math.round(enemyHp),hpPotionsUsed:hpPotionStart-hpPotions,hpPotionsThisTurn:potionsBeforeEnemyAttack-hpPotionsAtTurnStart,sp:Math.round(sp),mp:Math.round(mp)});
+  if(trace)trace.push({turn:turn+1,elapsedMs:timeMs,skill:usedSkillId,chain:usedChainId,playerHpAtStart:Math.round(hpAtTurnStart),playerHpAfterAdvance:Math.round(hpAfterAdvance),playerHpAfterAction:Math.round(hpAfterPlayerAction),playerHpAfterPotion:Math.round(hpAfterPotion),playerHpBeforeEnemy:Math.round(hpBeforeEnemyAttack),incomingDamage:Math.max(0,Math.round(hpBeforeEnemyAttack-playerHp)),playerHpAfterEnemy:Math.round(playerHp),enemyHp:Math.round(enemyHp),hpPotionsUsed:hpPotionStart-hpPotions,hpPotionsThisTurn:hpPotionsAtTurnStart-potionsBeforeEnemyAttack,playerStatuses:Object.fromEntries(Object.entries(playerStatuses).map(([type,x])=>[type,{remaining:Math.round(x.remaining),carry:Math.round(x.carry||0)}])),sp:Math.round(sp),mp:Math.round(mp)});
   if(!ignoreIncoming&&playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
