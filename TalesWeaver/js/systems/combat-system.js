@@ -235,9 +235,9 @@ function applyStatusEffects(effects,target,skill){
  for(const effect of Array.isArray(effects)?effects:[]){
   if(!effect||effect.type!=='apply_status'||!effectRoll(effect))continue;
   const match=String(effect.condition||'').match(/^status:([a-z_]+)$/);if(!match)continue;
-  const status={type:match[1],durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,skill),tickDamageScale:Number.isFinite(Number(effect.tickDamageScale))?Math.max(0,Number(effect.tickDamageScale)):1};
+  const status={type:match[1],durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,skill),tickDamageScale:Number.isFinite(Number(effect.tickDamageScale))?Math.max(0,Number(effect.tickDamageScale)):1,stackLimit:Math.max(1,Math.min(20,Number(effect.stackLimit)||1))};
   if(effect.target==='enemy'&&target&&equipmentAffixTargetStatusSystem)enemyStatuses.push(status);
-  else if(effect.target==='self'&&typeof applyPlayerStatus==='function'&&applyPlayerStatus(status.type,status.durationMs,status.magnitude)){applied.push(status.type);}
+  else if(effect.target==='self'&&typeof applyPlayerStatus==='function'&&applyPlayerStatus(status.type,status.durationMs,status.magnitude,status.stackLimit)){applied.push(status.type);}
  }
  if(enemyStatuses.length&&equipmentAffixTargetStatusSystem.apply(target,enemyStatuses))applied.push(...enemyStatuses.map(effect=>effect.type));
  if(applied.length&&!getSuppressLog())pushLog('施加狀態效果：'+applied.join('、')+'。');
