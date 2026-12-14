@@ -176,7 +176,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,num(enemyStats.damageReductionPct))))));
    const proc=equipmentProcs.trigger('on_hit',{foe:lockedTarget,damage,targetHpPct:enemyHp/Math.max(1,enemyMaxHp),isCritical:critical,log:false});
    damage+=Math.max(0,num(proc.bonusDamage));
-   if(proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects);
+   if(proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects,interval());
    total+=finishDamage(damage);
    if(!ignoreIncoming&&boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0])))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));
   }
@@ -221,6 +221,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
  }
  function advance(ms){
+  const statusAdvance=targetStatuses.advanceTime(runtimeTarget,ms,enemyMaxHp);if(statusAdvance.damage>0)enemyHp=Math.max(0,enemyHp-statusAdvance.damage);
   const seconds=ms/1000;sp=Math.min(maxSp,sp+(3+stats.mr*.2)*seconds);mp=Math.min(maxMp,mp+(1+stats.mr*.1)*seconds);
   for(const [type,x] of Object.entries(playerStatuses)){
    if(x.remaining<=0)continue;const elapsed=Math.min(ms,x.remaining);
@@ -241,6 +242,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
  while(turn<400&&timeMs<900000){
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
+  if(enemyHp<=0){killed=true;break;}
   if(status('freeze')<=0){
    const silence=status('silence')>0;
    let skill=(silence||disableSkills)?null:classSkillSystem.select(progress,cooldowns,turn);
@@ -256,10 +258,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*potionRestore));mpPotions--;}
    if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*potionRestore));spPotions--;}
   }
-  const statusTick=targetStatuses.tick(runtimeTarget,enemyMaxHp);enemyStatusDamageMultiplier=num(statusTick.damageMultiplier,1);
-  if(statusTick.damage>0)enemyHp=Math.max(0,enemyHp-statusTick.damage);
+  const statusAction=targetStatuses.resolveAction(runtimeTarget);enemyStatusDamageMultiplier=num(statusAction.damageMultiplier,1);
   if(enemyHp<=0){killed=true;break;}
-  if(!ignoreIncoming&&!statusTick.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
+  if(!ignoreIncoming&&!statusAction.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
   if(!ignoreIncoming&&playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
