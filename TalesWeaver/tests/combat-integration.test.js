@@ -88,7 +88,7 @@ try{
  nextSkill={id:'test_heal',type:'active',name:'治癒',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=100;
  combat.performSelectedSkill(false);
- assert.equal(hp,116,'healing must use normalized maximum-HP percentage');
+ assert.equal(hp,100+Math.floor(characterSystem.maxHp()*.08),'healing must use normalized maximum-HP percentage');
  nextSkill={id:'test_lifesteal',type:'active',name:'吸血',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'lifesteal',trigger:'after_damage',type:'lifesteal',target:'self',value:.12,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=100;
  combat.performSelectedSkill(false);
