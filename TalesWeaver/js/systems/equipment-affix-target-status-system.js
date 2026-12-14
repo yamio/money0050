@@ -31,9 +31,10 @@ function create(sharedEngine){
   let skipTurn=false,damageMultiplier=1;
   active.forEach(effect=>{
    const definition=engine.definition(effect.type);if(!definition)return;
-   if(definition.action==='skip_action')skipTurn=true;
-   else if(definition.action==='damage_multiplier')damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
-   else if(definition.action==='boss_damage_multiplier'&&target.isBoss)damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
+   const action=definition.actions?.monster||definition.action;
+   if(action==='skip_action')skipTurn=true;
+   else if(action==='damage_multiplier')damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
+   else if(action==='boss_damage_multiplier'&&target.isBoss)damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
   });
   return{skipTurn,damageMultiplier,active:active.map(effect=>effect.type)};
  }
