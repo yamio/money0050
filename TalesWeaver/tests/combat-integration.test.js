@@ -17,7 +17,7 @@ const actionOrder=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
 const statusEngine=TalesWeaverStatusEffectEngine.create();
-const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEngine);
+const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEngine);\nlet statusApplicationCalls=0;\nconst countedTargetStatuses={apply:(...args)=>{statusApplicationCalls++;return targetStatuses.apply(...args);},advanceTime:(...args)=>targetStatuses.advanceTime(...args),resolveAction:(...args)=>targetStatuses.resolveAction(...args),clear:(...args)=>targetStatuses.clear(...args),clearAll:(...args)=>targetStatuses.clearAll(...args),getActive:(...args)=>targetStatuses.getActive(...args)};
 const characterSystem=TalesWeaverCharacterSystem.create({
  state,statusEffectEngine:statusEngine,characters:{boris:{bonus:1,starts:[{hp:200,sp:100,mp:100}]}},Progression,
  startFor:()=>({hp:200,sp:100,mp:100}),effectiveStat,equipmentBonuses:bonuses,
@@ -41,7 +41,7 @@ const combat=TalesWeaverCombatSystem.create({
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},equipmentAffixTargetStatusSystem:targetStatuses,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},equipmentAffixTargetStatusSystem:countedTargetStatuses,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -68,11 +68,24 @@ try{
  combat.performSelectedSkill(false);
  assert.equal(chainTriggered,1,'a successful prerequisite skill hit must trigger its chain skill in the same action');
  assert.equal(turn,1,'a chain follow-up must not advance the global skill turn twice');
- nextSkill={id:'test_status',type:'active',name:'狀態測試技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:1,effectType:'apply_status',effectValue:.2,statusType:'burn_dot',statusDurationMs:4500};
- nextChain=null;enemyHp=10000;sp=100;turn=0;
+ nextSkill={id:'test_status',type:'active',name:'狀態測試技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:3,effectType:'apply_status',effectValue:.2,statusType:'burn_dot',statusDurationMs:4500};
+ nextChain=null;enemyHp=10000;sp=100;turn=0;statusApplicationCalls=0;
  combat.performSelectedSkill(false);
  assert.equal(targetStatuses.getActive(foe).find(effect=>effect.type==='burn_dot')?.remainingMs,4500,'a successful class skill hit must apply status through the shared monster adapter');
+ assert.equal(statusApplicationCalls,1,'a multi-hit class skill applies its configured status once per skill action, not once per hit');
  targetStatuses.clear(foe);
+ nextSkill={id:'test_source',type:'active',name:'連鎖前置技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:1,effectType:'damage',effectValue:0};
+ nextChain={id:'test_chain_status',type:'chain',name:'狀態連鎖技能',resourceType:'SP',resourceCost:1,effectivePower:1.2,powerMultiplier:1.2,intScaling:0,hitCount:2,effectType:'apply_status',effectValue:.3,statusType:'stun',statusDurationMs:2500};
+ enemyHp=10000;sp=100;turn=0;statusApplicationCalls=0;
+ combat.performSelectedSkill(false);
+ assert.equal(statusApplicationCalls,1,'a chain skill applies its status once for the chain action, not once per hit');
+ assert.equal(targetStatuses.getActive(foe).find(effect=>effect.type==='stun')?.remainingMs,2500,'chain status is applied only after its successful hits');
+ targetStatuses.clear(foe);
+ nextSkill={id:'test_status_miss',type:'active',name:'未命中狀態技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:1,effectType:'apply_status',effectValue:.2,statusType:'burn_dot',statusDurationMs:4500};
+ nextChain=null;enemyHp=10000;sp=100;turn=0;statusApplicationCalls=0;
+ const originalHit=CombatRules.hit;CombatRules.hit=()=>false;
+ try{combat.performSelectedSkill(false);}finally{CombatRules.hit=originalHit;}
+ assert.equal(statusApplicationCalls,0,'a missed class skill must not apply its status effect');
 
  const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
  state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;state.classGuardTurns=0;enemyHp=5000;hp=200;
