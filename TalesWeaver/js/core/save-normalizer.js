@@ -69,18 +69,24 @@
           }
           const equipment = emptyEquipment();
           if (isRecord(saved.equipment)) {
-            const instanceIds = new Set(Array.isArray(saved.equipmentInstances)
-              ? saved.equipmentInstances.filter(instance => isRecord(instance) &&
-                  typeof instance.instanceId === 'string' && typeof instance.equipmentId === 'string' &&
-                  itemDefinitions[instance.equipmentId] && itemDefinitions[instance.equipmentId].equipSlot)
-                .map(instance => instance.instanceId) : []);
+            const equipmentInstanceById = new Map();
+            if (Array.isArray(saved.equipmentInstances)) {
+              for (const instance of saved.equipmentInstances) {
+                if (!isRecord(instance) || typeof instance.instanceId !== 'string' ||
+                    typeof instance.equipmentId !== 'string' ||
+                    !itemDefinitions[instance.equipmentId] || !itemDefinitions[instance.equipmentId].equipSlot ||
+                    equipmentInstanceById.has(instance.instanceId)) continue;
+                // Preserve Array.find() semantics when malformed saves contain duplicate IDs.
+                equipmentInstanceById.set(instance.instanceId, instance);
+              }
+            }
             equipmentSlots.forEach(([slot]) => {
               const savedId = saved.equipment[slot];
               if (typeof savedId !== 'string') return;
               const legacyItem = itemDefinitions[savedId];
               if (legacyItem && legacyItem.equipSlot === slot) equipment[slot] = savedId;
-              else if (instanceIds.has(savedId) && Array.isArray(saved.equipmentInstances)) {
-                const instance = saved.equipmentInstances.find(entry => entry.instanceId === savedId);
+              else {
+                const instance = equipmentInstanceById.get(savedId);
                 if (instance && itemDefinitions[instance.equipmentId].equipSlot === slot) equipment[slot] = savedId;
               }
             });
