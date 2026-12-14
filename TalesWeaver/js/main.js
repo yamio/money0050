@@ -430,6 +430,7 @@
       const defense = () => characterSystem.defense();
       const magicDefense = () => characterSystem.magicDefense();
       const applyPlayerStatus = (...args) => characterSystem.applyPlayerStatus(...args);
+      const removePlayerStatus = (...args) => characterSystem.removePlayerStatus(...args);
       const playerStatusMagnitude = (...args) => characterSystem.playerStatusMagnitude(...args);
       const advancePlayerStatusEffects = (...args) => characterSystem.advancePlayerStatusEffects(...args);
       let combatSystem = null;
@@ -787,7 +788,7 @@
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, recordCombatMetric,
         monsterAffixEffect, triggerMonsterThresholdEffects, applyMonsterDefenses, foeMaxHp,
         tryMonsterSplit, currentMonsterRewardGold, defeatEnemy, handlePlayerDefeat,
-        defense, magicDefense, maxHp, monsterFlagValue, applyPlayerStatus, safeInt,
+        defense, magicDefense, maxHp, monsterFlagValue, applyPlayerStatus, removePlayerStatus, safeInt,
         runEnemyRetaliate: target => combatSystem.enemyRetaliates(target),
         getPlayerDefeatedThisAction: () => playerDefeatedThisAction,
         setPlayerDefeatedThisAction: value => { playerDefeatedThisAction = value; },
