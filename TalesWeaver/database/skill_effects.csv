@@ -1,7 +1,7 @@
 effect_id,effect_type,target,base_value,per_rank_value,max_value,trigger,chance,chance_per_rank,condition,cooldown_turns,status_type,duration_ms,duration_turns,description
 eff_sw_core_01,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,劍術基礎：每階提升 atk。
 eff_sw_core_02,damage_bonus,outgoing_damage,0,0.01,0.05,before_skill_damage,0,0,skill_hit_count_gte:3,0,,0,0,劍士連段：命中段數至少 3 段的職業技能，總傷害提高 1%／Rank；Rank 5 為 +5%。
-eff_sw_core_04,next_skill_bonus,next_skill_damage,0,0.01,0.05,on_critical,0,0,always,0,,0,0,暴擊蓄勢：職業技能暴擊後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
+eff_sw_core_04,next_skill_bonus,next_skill_damage,0,0.01,0.05,on_critical,0,0,always,1,,0,0,暴擊蓄勢：職業技能暴擊後，下一次職業技能傷害提高 1%／Rank；Rank 5 為 +5%。
 eff_sw_core_05,stat_flat,attackSpeedPct,0,0.002,0.01,always,1,0,always,0,,0,0,攻守轉換：每階提升 attackSpeedPct。
 eff_sw_core_07,stat_flat,damageReductionPct,0,0.002,0.01,always,1,0,always,0,,0,0,武器精通：每階提升 damageReductionPct。
 eff_sw_core_08,stat_flat,atk,0,0.4,2,always,1,0,always,0,,0,0,劍士奧義：每階提升 atk。
