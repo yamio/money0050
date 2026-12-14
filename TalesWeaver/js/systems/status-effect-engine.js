@@ -25,7 +25,7 @@ function create(){
   const key=keyOf(owner),maxEffects=Math.max(1,Math.floor(Number(options.maxEffects)||8)),maxMagnitude=clamp(options.maxMagnitude===undefined ? .8 : options.maxMagnitude,0,1);
   const list=listOf(key);let accepted=0;
   for(const raw of effects){
-   const type=String(raw&&raw.type||'');if(!STATUS_DEFINITIONS[type])continue;
+   const type=String(raw&&raw.type||'');if(!STATUS_DEFINITIONS[type]||(options.targetType&&!supports(type,options.targetType)))continue;
    const durationRaw=raw&&(raw.durationMs!==undefined?raw.durationMs:raw.remainingMs);
    const duration=Math.max(0,Number(durationRaw)||0);if(duration<=0)continue;
    const magnitude=clamp(raw.magnitude,0,maxMagnitude),old=list.find(item=>item.type===type);
