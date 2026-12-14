@@ -10,6 +10,7 @@ require('../js/systems/class-skill-system.js');
 require('../js/systems/equipment-system.js');
 require('../js/systems/monster-affix-system.js');
 require('../js/systems/equipment-affix-effect-system.js');
+require('../js/systems/combat-clock.js');
 require('../js/systems/status-effect-engine.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),csv=TalesWeaverData.parseCSV;
@@ -220,7 +221,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   const lethal=!ignoreIncoming&&playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:runtimeTarget,damage:0,log:false}):null;
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
  }
- function advance(ms){
+ function advanceTick(ms){
   const statusAdvance=targetStatuses.advanceTime(runtimeTarget,ms,enemyMaxHp);if(statusAdvance.damage>0)enemyHp=Math.max(0,enemyHp-statusAdvance.damage);
   const seconds=ms/1000;sp=Math.min(maxSp,sp+(3+stats.mr*.2)*seconds);mp=Math.min(maxMp,mp+(1+stats.mr*.1)*seconds);
   for(const [type,x] of Object.entries(playerStatuses)){
@@ -239,6 +240,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(runtime.hasteRemaining>0)runtime.hasteRemaining--;
   if(effectValue('proc_dread_aura')>0){runtime.dreadTurn++;if(runtime.dreadTurn%4===0){applyPlayerStatus('weaken_atk',4000,Math.min(.5,effectValue('proc_dread_aura')));applyPlayerStatus('weaken_def',4000,Math.min(.5,effectValue('proc_dread_aura')));}}
  }
+ const combatClock=TalesWeaverCombatClock.create();
+ combatClock.register('simulator-systems',10,advanceTick);
+ function advance(ms){combatClock.tick(ms);}
  let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
  while(turn<400&&timeMs<900000){
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
