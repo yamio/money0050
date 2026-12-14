@@ -27,7 +27,7 @@ const characterSystem=TalesWeaverCharacterSystem.create({
  getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},monsterAffixEffect:()=>null,
  monsterRuntimeFlag:()=>false,setMonsterRuntimeFlag:()=>{},foeMaxHp:()=>10000,handlePlayerDefeat:()=>{},getSuppressLog:()=>true,pushLog:()=>{}
 });
-const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
+const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:(base,defense)=>Math.max(1,Math.floor(base-defense))};
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceCombatTime:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
@@ -102,9 +102,14 @@ try{
  assert.equal(hp,200,'silence must prevent a Boss magic attack from dealing damage');
  assert.equal(state.bossTurn,0,'a silenced magic action does not consume a Boss action counter');
  countedTargetStatuses.clear(magicBoss);
- magicBoss.attackType='physical';
  combat.enemyRetaliates(magicBoss);
- assert.equal(hp,200-expectedBossDamage,'silence lockout must not interfere with physical Boss attacks');
+ const expectedMagicBossDamage=Math.max(1,Math.floor(1200-characterSystem.magicDefense()));
+ assert.equal(hp,200-expectedMagicBossDamage,'a magic Boss uses MATK against player MDEF');
+ assert.equal(state.bossTurn,1,'a successful magic Boss action advances the action counter');
+ magicBoss.attackType='physical';
+ hp=200;state.bossTurn=0;
+ combat.enemyRetaliates(magicBoss);
+ assert.equal(hp,200-expectedBossDamage,'physical Boss attacks continue to use ATK against player DEF');
  assert.equal(state.bossTurn,1,'a physical Boss action advances the action counter');
  const stunnedBoss={id:'stunned_action_counter_boss',name:'暈眩計數首領',level:200,isBoss:true,specialAbilities:{},stats:{atk:1000,matk:0,def:0,mdef:0}};
  state.bossTurn=7;hp=200;
