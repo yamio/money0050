@@ -312,7 +312,7 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  nextSkill=actualSkill('cs_gd_a_01');nextChain=null;
  enemyHp=10000;sp=100;state.classShieldHp=0;state.classShieldTurns=0;Math.random=()=>0.5;
  combat.performSelectedSkill(false);
- assert.equal(state.classShieldHp,24,'real Guardian A shield skill must grant 12% of 200 maximum HP');
+ assert.equal(state.classShieldHp,Math.floor(characterSystem.maxHp()*.12),'real Guardian A shield skill must grant 12% of the actual maximum HP');
  assert.equal(state.classShieldTurns,2,'real Guardian A shield must absorb up to two enemy attacks');
 
  nextSkill=actualSkill('cs_gd_b_01');nextChain=null;
