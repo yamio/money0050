@@ -19,7 +19,7 @@ assert.equal(statuses.resolveAction(second).skipTurn,true,'stun must suppress th
 let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0;
 const foe={id:'stunned_foe',name:'暈眩測試魔物',isBoss:false,stats:{atk:1,def:0,agi:0},specialAbilities:{}};
 const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
-targetStatuses.apply(foe,[{type:'stun',duration:2,magnitude:0}],1000);
+targetStatuses.apply(foe,[{type:'stun',durationMs:2000,magnitude:0}]);
 let combat;
 combat=TalesWeaverCombatSystem.create({
  state:{classGuardTurns:0,classGuardRate:0},getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},
@@ -40,7 +40,7 @@ combat=TalesWeaverCombatSystem.create({
  recordCombatMetric:()=>{},applyPlayerStatus:()=>{},triggerEquipmentAffixes:()=>({}),getCurrentSp:()=>0,getCurrentMp:()=>0,
  getCurrentFoe:()=>foe,getCurrentHp:()=>currentHp,getEnemyHp:()=>enemyHp
 });
-targetStatuses.apply(foe,[{type:'bleed_dot',duration:2,magnitude:.1}],1000);
+targetStatuses.apply(foe,[{type:'bleed_dot',durationMs:2000,magnitude:.1,tickDamageScale:1}]);
 combat.advanceMonsterStatusEffects(1000);
 assert.equal(enemyHp,75,'combat clock must apply monster DOT damage from elapsed milliseconds');
 assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'status time advances independently of action resolution');
