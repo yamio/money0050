@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 global.window=global;
+require('../js/systems/status-effect-engine.js');
 require('../js/systems/equipment-affix-effect-system.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 let hp=40,mp=10;
