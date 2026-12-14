@@ -366,8 +366,10 @@
       if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return fresh;
       if (saved && saved.characterId === characterId) {
         const candidate = cloneProgress(saved);
-        for (const classId of Object.keys(classes)) {
-          candidate.classProgress[classId] = migrateMixedSpecialization(classId, candidate.classProgress[classId]);
+        if (candidate.classProgress && typeof candidate.classProgress === 'object') {
+          for (const classId of Object.keys(classes)) {
+            candidate.classProgress[classId] = migrateMixedSpecialization(classId, candidate.classProgress[classId]);
+          }
         }
         candidate.characterTalentProgress = normalizeTalentProgress(candidate.characterTalentProgress, characterId, characterLevel);
         if (validateProgress(candidate) === true) return candidate;
