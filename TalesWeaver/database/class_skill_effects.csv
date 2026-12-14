@@ -1,0 +1,71 @@
+effect_id,skill_id,trigger,effect_type,target,value,per_rank_value,duration_ms,duration_turns,tick_interval_ms,tick_damage_scale,chance,stack_limit,condition,description
+eff_cs_sw_b_01,cs_sw_b_01,before_damage,execute_bonus,enemy,0.2,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,蓄力斬：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sw_b_03,cs_sw_b_03,before_damage,execute_bonus,enemy,0.2,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,裂甲一擊：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sw_b_04,cs_sw_b_04,before_damage,execute_bonus,enemy,0.2,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,穩定架勢：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sw_b_07,cs_sw_b_07,before_damage,execute_bonus,enemy,0.2,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,重刃蓄勢：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sw_ult_b,cs_sw_ult_b,before_damage,execute_bonus,enemy,0.45,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,天崩斬：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_gd_core_03,cs_gd_core_03,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,防禦架勢：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_core_06,cs_gd_core_06,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,傷害調節：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_a_01,cs_gd_a_01,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,鋼壁護盾：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_a_03,cs_gd_a_03,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,守護領域：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_a_04,cs_gd_a_04,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,不動如山：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_a_07,cs_gd_a_07,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,守護回響：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_ult_a,cs_gd_ult_a,on_cast,guard_reduction,self,0.55,0,0,1,0,0,0,1,1,,絕對壁壘：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_b_01,cs_gd_b_01,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,精準格擋：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_b_03,cs_gd_b_03,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,挑釁：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_b_04,cs_gd_b_04,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,反震：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_b_07,cs_gd_b_07,on_cast,guard_reduction,self,0.25,0,0,1,0,0,0,1,1,,守勢轉攻：施放後獲得 1 回合防禦減傷。
+eff_cs_gd_ult_b,cs_gd_ult_b,on_cast,guard_reduction,self,0.55,0,0,1,0,0,0,1,1,,王者反擊：施放後獲得 1 回合防禦減傷。
+eff_cs_bz_core_03,cs_bz_core_03,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,狂暴姿態：依造成傷害比例恢復生命。
+eff_cs_bz_core_06,cs_bz_core_06,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,怒意控制：依造成傷害比例恢復生命。
+eff_cs_bz_a_01,cs_bz_a_01,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,血怒斬：依造成傷害比例恢復生命。
+eff_cs_bz_a_03,cs_bz_a_03,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,嗜血連斬：依造成傷害比例恢復生命。
+eff_cs_bz_a_04,cs_bz_a_04,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,狂戰續航：依造成傷害比例恢復生命。
+eff_cs_bz_a_07,cs_bz_a_07,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,狂怒延燒：依造成傷害比例恢復生命。
+eff_cs_bz_ult_a,cs_bz_ult_a,after_damage,lifesteal,self,0.32,0,0,0,0,0,0,1,1,,血色終焉：依造成傷害比例恢復生命。
+eff_cs_bz_b_01,cs_bz_b_01,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,魔刃灌注：依造成傷害比例恢復生命。
+eff_cs_bz_b_03,cs_bz_b_03,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,侵蝕斬：依造成傷害比例恢復生命。
+eff_cs_bz_b_04,cs_bz_b_04,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,吞噬能量：依造成傷害比例恢復生命。
+eff_cs_bz_b_07,cs_bz_b_07,after_damage,lifesteal,self,0.12,0,0,0,0,0,0,1,1,,魔刃擴散：依造成傷害比例恢復生命。
+eff_cs_bz_ult_b,cs_bz_ult_b,after_damage,lifesteal,self,0.32,0,0,0,0,0,0,1,1,,深淵魔劍：依造成傷害比例恢復生命。
+eff_cs_du_core_03,cs_du_core_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,試探攻擊：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_core_06,cs_du_core_06,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,破綻辨識：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_a_01,cs_du_a_01,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,穿心刺：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_a_03,cs_du_a_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,致命標記：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_a_04,cs_du_a_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,精準連刺：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_a_07,cs_du_a_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,致命校準：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_ult_a,cs_du_ult_a,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,絕命突刺：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_b_01,cs_du_b_01,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,招架姿態：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_b_03,cs_du_b_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,迅步閃避：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_b_04,cs_du_b_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,反制節奏：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_b_07,cs_du_b_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,反擊洞察：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_du_ult_b,cs_du_ult_b,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,無懈決鬥：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_core_03,cs_sc_core_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,快速突襲：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_core_06,cs_sc_core_06,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,機動技巧：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_a_01,cs_sc_a_01,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,影刃：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_a_03,cs_sc_a_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,標記獵殺：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_a_04,cs_sc_a_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,乘隙追擊：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_a_07,cs_sc_a_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,弱點追蹤：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_ult_a,cs_sc_ult_a,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,暗影處刑：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_b_01,cs_sc_b_01,on_cast,deploy_trap,enemy,0,0,0,0,0,0,0,1,1,,捕獸陷阱：部署陷阱，於魔物行動前觸發。
+eff_cs_sc_b_03,cs_sc_b_03,on_trap_trigger,apply_status,enemy,0.01,0,5000,0,1000,1,1,1,1,status:poison_dot,衰弱毒霧：陷阱觸發時施加 5 秒中毒；目前 Runtime 強度為 0.01。
+eff_cs_sc_b_04,cs_sc_b_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,連鎖機關：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_b_07,cs_sc_b_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,毒性調製：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_sc_ult_b,cs_sc_ult_b,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,0,1,1,target_hp_pct_lte:30,絕境獵場：目標生命低於或等於 30% 時提高技能傷害。
+eff_cs_el_b_01,cs_el_b_01,on_cast,guard_reduction,self,0.15,0,0,1,0,0,0,1,1,,冰霜術：施放後獲得 1 回合防禦減傷。
+eff_cs_el_b_03,cs_el_b_03,on_cast,guard_reduction,self,0.15,0,0,1,0,0,0,1,1,,奧術飛彈：施放後獲得 1 回合防禦減傷。
+eff_cs_el_b_04,cs_el_b_04,on_cast,guard_reduction,self,0.15,0,0,1,0,0,0,1,1,,魔力護盾：施放後獲得 1 回合防禦減傷。
+eff_cs_el_b_07,cs_el_b_07,on_cast,guard_reduction,self,0.15,0,0,1,0,0,0,1,1,,奧術折射：施放後獲得 1 回合防禦減傷。
+eff_cs_el_ult_b,cs_el_ult_b,on_cast,guard_reduction,self,0.35,0,0,1,0,0,0,1,1,,原初元素：施放後獲得 1 回合防禦減傷。
+eff_cs_cl_core_03,cs_cl_core_03,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,治癒基礎：施放時依最大 HP 比例治療。
+eff_cs_cl_core_06,cs_cl_core_06,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,神聖調和：施放時依最大 HP 比例治療。
+eff_cs_cl_a_01,cs_cl_a_01,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,強效治癒：施放時依最大 HP 比例治療。
+eff_cs_cl_a_03,cs_cl_a_03,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,聖光護盾：施放時依最大 HP 比例治療。
+eff_cs_cl_a_04,cs_cl_a_04,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,淨化術：施放時依最大 HP 比例治療。
+eff_cs_cl_a_07,cs_cl_a_07,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,庇護延展：施放時依最大 HP 比例治療。
+eff_cs_cl_ult_a,cs_cl_ult_a,on_cast,heal_max_hp,self,0.28,0,0,0,0,0,0,1,1,,神聖救贖：施放時依最大 HP 比例治療。
+eff_cs_cl_b_01,cs_cl_b_01,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,聖光箭：施放時依最大 HP 比例治療。
+eff_cs_cl_b_03,cs_cl_b_03,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,懲戒之錘：施放時依最大 HP 比例治療。
+eff_cs_cl_b_04,cs_cl_b_04,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,神聖共鳴：施放時依最大 HP 比例治療。
+eff_cs_cl_b_07,cs_cl_b_07,on_cast,heal_max_hp,self,0.08,0,0,0,0,0,0,1,1,,聖光穿透：施放時依最大 HP 比例治療。
+eff_cs_cl_ult_b,cs_cl_ult_b,on_cast,heal_max_hp,self,0.28,0,0,0,0,0,0,1,1,,天罰降臨：施放時依最大 HP 比例治療。
