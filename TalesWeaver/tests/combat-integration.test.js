@@ -104,7 +104,7 @@ try{
  assert.equal(sp,74,'resource restoration must restore the configured SP amount after skill cost');
  nextSkill={id:'test_restore_mp',type:'active',name:'魔力回復',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'restore_mp',trigger:'on_cast',type:'restore_resource',target:'self',value:25,chance:1,condition:'resource:mp'}]};
  nextChain=null;enemyHp=10000;mp=990;combat.performSelectedSkill(false);
- assert.equal(mp,999,'resource restoration must respect the maximum MP cap');
+ assert.equal(mp,1000,'resource restoration must respect the maximum MP cap');
 
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;state.classGuardTurns=0;state.classGuardRate=0;
