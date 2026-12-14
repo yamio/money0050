@@ -109,6 +109,3 @@ eff_cs_cl_ult_a_weaken_def,cs_cl_ult_a,on_cast,cleanse_status,self,0,0,0,0,0,0,1
 eff_cs_el_a_04_mp,cs_el_a_04,on_cast,restore_resource,self,8,1,0,0,0,0,1,1,resource:mp,元素過載：恢復 8 MP，每階額外恢復 1 MP。
 eff_cs_el_a_07_stun,cs_el_a_07,after_damage,apply_status,enemy,0.1,0,1500,0,0,1,0.2,1,status:stun,雷鳴共振：命中後有 20% 機率暈眩目標 1.5 秒。
 eff_cs_el_ult_a_burn,cs_el_ult_a,after_damage,apply_status,enemy,0.02,0,4000,0,1000,1,1,1,status:burn_dot,元素風暴：命中後施加 4 秒灼傷，每秒造成目標最大 HP 的 0.5%。
-eff_cs_cl_a_04_weaken_def,cs_cl_a_04,on_cast,cleanse_status,self,0,0,0,0,0,0,1,1,status:weaken_def,淨化術：解除自身防禦弱化。
-eff_cs_cl_ult_a_weaken_atk,cs_cl_ult_a,on_cast,cleanse_status,self,0,0,0,0,0,0,1,1,status:weaken_atk,神聖救贖：解除自身攻擊弱化。
-eff_cs_cl_ult_a_weaken_def,cs_cl_ult_a,on_cast,cleanse_status,self,0,0,0,0,0,0,1,1,status:weaken_def,神聖救贖：解除自身防禦弱化。
