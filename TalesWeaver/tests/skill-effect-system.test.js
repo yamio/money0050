@@ -16,7 +16,7 @@ assert.equal(dynamicPassives.length,48,'48 passives must use event-driven mechan
 assert.ok(new Set(dynamicPassives.map(effect=>effect.type)).size>=7,'passives must use multiple distinct effect mechanics');
 
 let p=tree.createProgress('boris');assert.equal(Object.keys(effects.getBonuses(p)).length,0);
-p=tree.setActiveClass(p,'swordsman').progress;p=tree.grantMasteryLevel(p,'swordsman',2).progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
+p=tree.setActiveClass(p,'swordsman').progress;for(let level=2;level<=5;level++)p=tree.grantMasteryLevel(p,'swordsman',level).progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
 const passive=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.type==='passive');
 assert.ok(passive,'class must define passive nodes');
 p.classProgress.swordsman.nodeRanks[passive.id]=1;
