@@ -39,4 +39,5 @@ assert.equal(state.playerStatusEffects.find(x=>x.type==='weaken_def').remainingM
 character.advancePlayerStatusEffects(1000);
 assert.equal(character.playerStatusMagnitude('weaken_def'),0,'player debuff expires at its exact elapsed-time deadline');
 assert.equal(character.playerStatusMagnitude('weaken_atk'),.4);
-\nconsole.log('Character stat, status, resource regeneration and attack interval tests passed.');
+
+console.log('Character stat, status, resource regeneration and attack interval tests passed.');
