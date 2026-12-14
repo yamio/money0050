@@ -39,7 +39,7 @@ const combat=TalesWeaverCombatSystem.create({
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return true;},safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return true;},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -86,6 +86,12 @@ try{
   nextSkill={id:'test_on_cast_self_status',type:'active',name:'自我緩速',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'on_cast_slow',trigger:'on_cast',type:'apply_status',target:'self',condition:'status:slow',value:.2,durationMs:3000,tickDamageScale:0,chance:1}]};
   nextChain=null;enemyHp=10000;sp=100;appliedPlayerStatuses.length=0;combat.performSelectedSkill(false);
   assert.deepEqual(appliedPlayerStatuses.map(effect=>effect.type),['slow'],'on_cast self statuses must route through the player status adapter');
+  assert.equal(characterSystem.applyPlayerStatus('poison',5000,.1),true);
+  nextSkill={id:'test_cleanse',type:'active',name:'淨化術',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'cleanse_poison',trigger:'on_cast',type:'cleanse_status',target:'self',value:0,chance:1,condition:'status:poison'}]};
+  nextChain=null;enemyHp=10000;mp=100;combat.performSelectedSkill(false);
+  assert.equal(characterSystem.playerStatusMagnitude('poison'),0,'on_cast cleanse effects must remove the specified player status');
+  assert.equal(characterSystem.playerStatusMagnitude('slow'),.2,'cleansing one status must preserve unrelated statuses');
+
 
 
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
