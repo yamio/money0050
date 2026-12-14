@@ -11,6 +11,22 @@
       monsterDefinitions = {}, monsterAffixDefinitions = {}, monsterAffixRuleDefinitions = {}
     } = dependencies;
 
+    // Definition data is immutable after initialization; index IDs once instead of
+    // rescanning the same arrays for every imported or restored save.
+    const mapIds = new Set();
+    const bossIds = new Set();
+    for (const mapDefinition of maps) {
+      mapIds.add(mapDefinition.id);
+      if (mapDefinition.boss) bossIds.add(mapDefinition.boss.id);
+    }
+    const questById = new Map();
+    const repeatableQuestIds = new Set();
+    for (const quest of questDefinitions) {
+      if (!questById.has(quest.id)) questById.set(quest.id, quest);
+      if (quest.repeatable) repeatableQuestIds.add(quest.id);
+    }
+    const achievementIds = new Set(achievementDefinitions.map(achievement => achievement.id));
+
     function cloneDefaults() {
       return { ...defaults, inTown: false, potionSettings: JSON.parse(JSON.stringify(defaults.potionSettings || {hp:{enabled:true,threshold:50},mp:{enabled:true,threshold:30},sp:{enabled:true,threshold:30}})), stats: { ...defaults.stats }, combatStats: { ...(defaults.combatStats || {}) }, currentCombatStats: { ...(defaults.currentCombatStats || {}) }, inventory: {}, equipment: emptyEquipment(), equipmentInstances: null, monsterInstance: null, playerStatusEffects: [], skillProgressByCharacter: defaults.skillProgressByCharacter ? JSON.parse(JSON.stringify(defaults.skillProgressByCharacter)) : {} };
     }
@@ -195,18 +211,18 @@
             bossTurn: safeInt(saved.bossTurn, 0, 0, 1000000),
             bossPhase: safeInt(saved.bossPhase, 1, 1, 2),
             bossBleedTurns: safeInt(saved.bossBleedTurns, 0, 0, 3),
-            bossClears: Array.isArray(saved.bossClears) ? [...new Set(saved.bossClears.filter((id) => maps.some((m) => m.boss && m.boss.id === id)))].slice(0, 20) : [],
-            bossCooldowns: isRecord(saved.bossCooldowns) ? Object.fromEntries(Object.entries(saved.bossCooldowns).filter(([id, until]) => maps.some(m => m.boss && m.boss.id === id) && Number.isFinite(until) && until > 0).slice(0, 20).map(([id, until]) => [id, safeInt(until, 0, 0, Number.MAX_SAFE_INTEGER)])) : {},
-            mapsVisited: Array.isArray(saved.mapsVisited) ? [...new Set(saved.mapsVisited.filter((id) => maps.some((m) => m.id === id)))].slice(0, maps.length) : [map.id],
-            activeQuestId: questDefinitions.some((q) => q.id === saved.activeQuestId) && !(Array.isArray(saved.completedQuestIds) && saved.completedQuestIds.includes(saved.activeQuestId)) ? saved.activeQuestId : null,
-            questProgress: safeInt(saved.questProgress, 0, 0, Math.max(0, (questDefinitions.find((q) => q.id === saved.activeQuestId) || { amount: 0 }).amount)),
+            bossClears: Array.isArray(saved.bossClears) ? [...new Set(saved.bossClears.filter((id) => bossIds.has(id)))].slice(0, 20) : [],
+            bossCooldowns: isRecord(saved.bossCooldowns) ? Object.fromEntries(Object.entries(saved.bossCooldowns).filter(([id, until]) => bossIds.has(id) && Number.isFinite(until) && until > 0).slice(0, 20).map(([id, until]) => [id, safeInt(until, 0, 0, Number.MAX_SAFE_INTEGER)])) : {},
+            mapsVisited: Array.isArray(saved.mapsVisited) ? [...new Set(saved.mapsVisited.filter((id) => mapIds.has(id)))].slice(0, maps.length) : [map.id],
+            activeQuestId: questById.has(saved.activeQuestId) && !(Array.isArray(saved.completedQuestIds) && saved.completedQuestIds.includes(saved.activeQuestId)) ? saved.activeQuestId : null,
+            questProgress: safeInt(saved.questProgress, 0, 0, Math.max(0, (questById.get(saved.activeQuestId) || { amount: 0 }).amount)),
             completedQuests: safeInt(saved.completedQuests, 0, 0, 1000000),
-            completedQuestIds: Array.isArray(saved.completedQuestIds) ? [...new Set(saved.completedQuestIds.filter((id) => questDefinitions.some((q) => q.id === id)))].slice(0, questDefinitions.length) : [],
-            dailyQuestCompletions: isRecord(saved.dailyQuestCompletions) ? Object.fromEntries(Object.entries(saved.dailyQuestCompletions).filter(([id, count]) => questDefinitions.some(q => q.id === id && q.repeatable) && Number.isInteger(count) && count >= 0).slice(0, 50).map(([id, count]) => [id, Math.min(10, count)])) : {},
+            completedQuestIds: Array.isArray(saved.completedQuestIds) ? [...new Set(saved.completedQuestIds.filter((id) => questById.has(id)))].slice(0, questDefinitions.length) : [],
+            dailyQuestCompletions: isRecord(saved.dailyQuestCompletions) ? Object.fromEntries(Object.entries(saved.dailyQuestCompletions).filter(([id, count]) => repeatableQuestIds.has(id) && Number.isInteger(count) && count >= 0).slice(0, 50).map(([id, count]) => [id, Math.min(10, count)])) : {},
             dailyQuestDay: typeof saved.dailyQuestDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.dailyQuestDay) ? saved.dailyQuestDay : '',
             craftedCount: safeInt(saved.craftedCount, 0, 0, 1000000),
             bossKills: safeInt(saved.bossKills, 0, 0, 1000000),
-            achievementsUnlocked: Array.isArray(saved.achievementsUnlocked) ? [...new Set(saved.achievementsUnlocked.filter((id) => achievementDefinitions.some((a) => a.id === id)))] : [],
+            achievementsUnlocked: Array.isArray(saved.achievementsUnlocked) ? [...new Set(saved.achievementsUnlocked.filter((id) => achievementIds.has(id)))] : [],
             skillProgressByCharacter
           };
     }
