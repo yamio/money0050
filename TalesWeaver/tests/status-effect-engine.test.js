@@ -89,4 +89,17 @@ assert.equal(capped.apply('monster:cap',[{type:'stun',durationMs:1000,magnitude:
 assert.equal(capped.getActive('monster:cap').length,2,'a new status beyond capacity is rejected');
 assert.equal(capped.apply('monster:cap',[{type:'stun',durationMs:2000,magnitude:0}],{targetType:'monster',maxEffects:2,maxMagnitude:.5}),1,'refreshing an existing status remains allowed at capacity');
 assert.equal(capped.getActive('monster:cap').find(x=>x.type==='stun').remainingMs,2000);
+\n
+const controlTarget={id:'control-target',isBoss:false},controlBoss={id:'control-boss',isBoss:true};
+const controlSystem=TalesWeaverEquipmentAffixTargetStatusSystem.create();
+controlSystem.apply(controlTarget,[{type:'bind',durationMs:3000,magnitude:0},{type:'fear',durationMs:3000,magnitude:0},{type:'silence',durationMs:3000,magnitude:0}]);
+assert.equal(controlSystem.resolveAction(controlTarget).damageMultiplier,.8,'ordinary monster bind and fear use the strongest configured incoming-damage multiplier');
+controlSystem.apply(controlBoss,[{type:'stun',durationMs:3000,magnitude:0},{type:'bind',durationMs:3000,magnitude:0},{type:'fear',durationMs:3000,magnitude:0},{type:'silence',durationMs:3000,magnitude:0}]);
+const bossControl=controlSystem.resolveAction(controlBoss);
+assert.equal(bossControl.skipTurn,true,'boss stun follows the pre-refactor control rule and suppresses its action');
+assert.equal(bossControl.damageMultiplier,.8,'boss bind, fear and silence combine by the strongest reduction, not additive stacking');
+assert.equal(controlSystem.getActive(controlBoss).length,4,'resolving boss controls does not consume elapsed-time duration');
+assert.equal(controlSystem.resolveAction(controlTarget).damageMultiplier,.8,'ordinary monster silence does not add the boss-only damage reduction');
+controlSystem.advanceTime(controlBoss,3000,1000);
+assert.deepEqual(controlSystem.getActive(controlBoss),[],'all boss controls expire on the shared elapsed-time deadline');
 \nconsole.log('Shared millisecond status engine tests passed.');
