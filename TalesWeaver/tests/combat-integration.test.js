@@ -91,6 +91,7 @@ try{
  nextSkill={id:'test_shield',type:'active',name:'魔力護盾',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'shield',trigger:'on_cast',type:'shield_absorb',target:'self',value:.15,durationTurns:2,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=200;state.classShieldHp=0;state.classShieldTurns=0;
  combat.performSelectedSkill(false);
+ combat.enemyRetaliates(foe);
  assert.equal(state.classShieldHp,Math.floor(characterSystem.maxHp()*.15)-1,'shield must absorb incoming damage from its maximum-HP pool');
  assert.equal(state.classShieldTurns,1,'shield duration must count enemy attacks');
  assert.equal(hp,200,'fully absorbed damage must not reduce player HP');
