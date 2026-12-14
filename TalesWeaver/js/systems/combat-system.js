@@ -383,7 +383,7 @@ function performSelectedSkill(showFeedback){
  const basic=()=>{retaliationTarget=getCurrentFoe();strike(1,false);advanceClassSkillTurn();};
  const fallback=resource=>{const message=resource+' 不足，已改用普通攻擊。';if(showFeedback)toast(message);else if(getLastResourceFallbackMessage()!==message)setBattleStatus(message);setLastResourceFallbackMessage(message);basic();};
  if(playerStatusMagnitude('silence')>0){if(!getSuppressLog())pushLog('你受到沉默影響，無法施放職業技能，改以普通攻擊應戰。');basic();performEnemyResponse(retaliationTarget);return;}
- if(playerStatusMagnitude('freeze')>0){if(!getSuppressLog())pushLog('你受到凍結影響，無法完成本次行動。');advanceClassSkillTurn();performEnemyResponse(retaliationTarget);return;}
+ if(playerStatusMagnitude('freeze')>0||playerStatusMagnitude('stun')>0){if(!getSuppressLog())pushLog(playerStatusMagnitude('stun')>0?'你受到暈眩影響，無法完成本次行動。':'你受到凍結影響，無法完成本次行動。');advanceClassSkillTurn();performEnemyResponse(retaliationTarget);return;}
  const skill=typeof getClassSkill==='function'?getClassSkill():null;
  if(!skill){basic();performEnemyResponse(retaliationTarget);return;}
  const resource=skill.resourceType==='MP'?getCurrentMp():getCurrentSp();
