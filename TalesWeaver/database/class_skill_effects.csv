@@ -29,9 +29,6 @@ eff_cs_sc_a_07,cs_sc_a_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,t
 eff_cs_sc_ult_a,cs_sc_ult_a,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,1,1,target_hp_pct_lte:30,暗影處刑：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_sc_b_01,cs_sc_b_01,on_cast,deploy_trap,enemy,0,0,0,0,0,0,1,1,,捕獸陷阱：部署陷阱，於魔物行動前觸發。
 eff_cs_sc_b_03,cs_sc_b_03,on_trap_trigger,apply_status,enemy,0.01,0,5000,0,0,1,1,1,status:poison_dot,衰弱毒霧：陷阱觸發時施加 5 秒中毒；依目前狀態公式每秒造成目標最大 HP 的 0.25%。
-eff_cs_sc_b_04,cs_sc_b_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,連鎖機關：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_sc_b_07,cs_sc_b_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,毒性調製：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_sc_ult_b,cs_sc_ult_b,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,1,1,target_hp_pct_lte:30,絕境獵場：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_el_b_01,cs_el_b_01,after_damage,apply_status,enemy,0.1,0,2500,0,0,0,0.25,1,status:stun,冰霜術命中後有 25% 機率使目標暈眩 2.5 秒，取消其下一次行動。
 eff_cs_el_b_03,cs_el_b_03,on_cast,guard_reduction,self,0.15,0,0,1,0,0,1,1,,奧術飛彈：施放後獲得 1 回合防禦減傷。
 eff_cs_el_b_04,cs_el_b_04,on_cast,shield_absorb,self,0.15,0,0,2,0,0,1,1,,魔力護盾：獲得相當於最大 HP 15% 的護盾，最多承受 2 次敵方攻擊或吸收完畢。
@@ -92,3 +89,11 @@ eff_cs_ma_b_07_guard,cs_ma_b_07,on_cast,guard_reduction,self,0.35,0,0,1,0,0,1,1,
 eff_cs_ma_b_07_counter,cs_ma_b_07,on_cast,counter_damage,self,0.8,0,0,1,0,0,1,1,,不動氣脈：下一次承受攻擊且存活後，以自身攻擊力 0.80 倍反擊。
 eff_cs_ma_ult_b_counter,cs_ma_ult_b,on_cast,counter_damage,self,1.8,0,0,1,0,0,1,1,,崩山擊：下一次承受攻擊且存活後，以自身攻擊力 1.80 倍反擊。
 eff_cs_ma_ult_b_reflect,cs_ma_ult_b,on_cast,reflect_damage,self,0.25,0,0,1,0,0,1,1,,崩山擊：下一次受到攻擊後反射實際承受傷害的 25%。
+eff_cs_sc_b_03_bind,cs_sc_b_03,on_trap_trigger,apply_status,enemy,0.15,0,2000,0,0,1,1,1,status:bind,衰弱毒霧：陷阱觸發時額外束縛目標 2 秒。
+eff_cs_sc_b_04_deploy,cs_sc_b_04,on_cast,deploy_trap,enemy,0,0,0,0,0,0,1,1,,連鎖機關：部署倍率 1.45 的陷阱。
+eff_cs_sc_b_04_bind,cs_sc_b_04,on_trap_trigger,apply_status,enemy,0.15,0,2500,0,0,1,1,1,status:bind,連鎖機關：陷阱觸發時束縛目標 2.5 秒。
+eff_cs_sc_b_07_deploy,cs_sc_b_07,on_cast,deploy_trap,enemy,0,0,0,0,0,0,1,1,,毒性調製：部署毒陷阱。
+eff_cs_sc_b_07_poison,cs_sc_b_07,on_trap_trigger,apply_status,enemy,0.01,0,5000,0,0,1,1,1,status:poison_dot,毒性調製：陷阱觸發時施加 5 秒中毒。
+eff_cs_sc_ult_b_deploy,cs_sc_ult_b,on_cast,deploy_trap,enemy,0,0,0,0,0,0,1,1,,絕境獵場：部署終極陷阱。
+eff_cs_sc_ult_b_poison,cs_sc_ult_b,on_trap_trigger,apply_status,enemy,0.01,0,5000,0,0,1,1,1,status:poison_dot,絕境獵場：陷阱觸發時施加 5 秒中毒。
+eff_cs_sc_ult_b_bind,cs_sc_ult_b,on_trap_trigger,apply_status,enemy,0.15,0,3000,0,0,1,1,1,status:bind,絕境獵場：陷阱觸發時束縛目標 3 秒。
