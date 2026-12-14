@@ -17,15 +17,23 @@ TTK 是 Lv.1～200 的共同平衡基準；本階段優先校準 Lv.96～200。�
 
 - 物理攻擊：6 + level * 2 + (STAB + HACK) * 2 + characterBonus + equipmentATK
 - 魔法攻擊：8 + level * 2 + INT * 4 + equipmentMATK
-- 最大 HP：startingHP + (level - 1) * 10 + effectiveDEF * 4 + equipmentHP
-- 物理防禦：floor((1 + floor(effectiveDEF / 3) + equipmentDEF) * statusMultiplier)
-- 魔法防禦：floor((1 + floor(effectiveMR / 3) + equipmentMDEF) * statusMultiplier)
-- 攻擊間隔：max(850ms, 2500ms * (1 - haste))
+- 最大 HP：startingHP + 分段成長 + effectiveDEF * 4 + equipmentHP。分段成長為 `10*min(level-1,39) + 11*clamp(level-40,0,60) + 12*clamp(level-100,0,60) + 13*max(level-160,0)`。
+- 物理防禦：`floor((1 + floor(effectiveDEF / 3)) * (1 + max(0, level-1) / 199 * 0.25) * (1 - weakenDefMagnitude))`。
+- 魔法防禦：`floor((1 + floor(effectiveMR / 3) + equipmentMDEF) * (1 - weakenDefMagnitude))`；目前 Runtime 沒有套用物理防禦的等級成長倍率到 MDEF。
+- 攻擊間隔：`max(850ms, 2500ms * (1 - haste) * (1 + slowMagnitude))`；`haste = min(0.7, (AGI + DEX*0.5)*0.015 + equipmentAttackSpeedPct)`。
 - SP 回復：3 + MR * 0.2／秒；MP 回復：1 + MR * 0.1／秒。
 - 職業技能會消耗 SP／MP，技能冷卻以戰鬥行動回合計算；連鎖技能另扣資源，但不額外推進全域技能回合。
 - 多段技能會將總倍率除以命中段數後逐段計算防禦，因此不能把命中段數直接當成倍率倍數。
 
 計算 TTK 時，必須使用實際技能冷卻、命中率、暴擊率、技能資源消耗與回復；不可只用角色面板攻擊力乘上技能倍率。
+
+## 2.1 模擬器與 Runtime 公式一致性
+
+正式角色 Runtime 的 HP 成長採上述分段曲線；物理防禦另有隨等級增加、Lv.200 達 +25% 的倍率。戰鬥模擬器必須以 `hpGrowthModel='B'` 與 `defenseGrowthModel='B'` 作為現行基準。`A`（線性 HP／無物理防禦成長）及其他模型僅能作為反事實比較，不得用來代表現行遊戲。
+
+**歷史資料警示：** Phase 7 第一輪模擬器曾以 `A/A` 作為預設值，與當前 CharacterSystem 的分段 HP／物理防禦成長不一致。該輪 TTK、生存率及職業排名只能視為舊模型診斷資料，不能作為本版職業或怪物數值調整依據。修正後需重新執行完整矩陣，再依新結果判讀。
+
+目前文件的正式 TTK 目標（普通怪 8～15 秒、Boss 90～180 秒）與模擬器中的寬鬆 CI 防呆區間並非同一層級；CI 區間只用來攔截極端回歸，不代表已達成正式設計目標。重新跑完 Runtime 基準後，再另行校準各怪物類型與裝備級距的目標分布。
 
 ## 3. 裝備測試情境（工作假設）
 
@@ -89,7 +97,7 @@ equipment.csv 中 Lv.96～200 武器的 ATK／MATK 配置有交替情況。物�
 
 模擬器使用現行的職業技能系統、技能效果系統、裝備系統、裝備詞綴觸發系統、怪物詞綴產生器及 CombatRules。技能採預設優先序，技能 Rank、SP／MP、冷卻、命中、暴擊、多段傷害及 Boss 主要機制均納入。角色天賦依 character_talent_progression.csv 的等級累積點數投資，並遵守天賦等級與前置節點；裝備選擇會檢查角色等級及 STAB／HACK／INT／DEF／AGI／DEX／MR 七項需求。
 
-### 第一輪結果（尚未作為最終平衡值）
+### 第一輪歷史結果（舊模型；不得作為現行平衡依據）
 
 | 目標 | Rare +5 中位數 | Epic +15 中位數 | Mythic +30 中位數 |
 |---|---:|---:|---:|
@@ -101,8 +109,8 @@ equipment.csv 中 Lv.96～200 武器的 ATK／MATK 配置有交替情況。物�
 - 模擬上限為 250 個玩家行動；未於上限內擊殺者，以已造成的淨 HP 進度線性外推 TTK，因此表中中位數是診斷估算，不代表每一組都實際擊殺。
 - 目前固定使用測試用素質配置及角色與職業配對假設；已納入等級對應的角色天賦點數及裝備需求檢查。遊戲主程式目前只有舊存檔預設欄位 `potions: 5`，未找到實際戰鬥自動使用藥水的執行流程，因此尚不能把藥水情境當成現行玩法納入平衡結論；需先定義並實作遊戲內藥水使用規則，再加入無藥水／有藥水對照。部分怪物特殊觸發效果亦採近似模型。
 
-### 判讀與下一步
+### 舊模型判讀（已失效，僅供追溯）
 
-這一輪結果仍顯示怪物基礎 HP／Boss HP 與角色輸出目標存在顯著落差，但尚不足以直接將所有怪物 HP 乘上固定係數。角色天賦與裝備需求已納入模擬器；現有 combat-integration.test.js 也已驗證實際 CombatSystem strike 會使用 CharacterSystem 數值及職業被動、角色天賦加成。不過這是單次攻擊整合測試，尚非完整戰鬥逐回合等價驗證。下一步應先建立完整戰鬥流程的差異檢查，再定義遊戲內藥水使用規則，最後分離普通魔物、精英、Boss 的基礎輸出與詞綴增幅。
+以下舊模型觀察不能用來推導當前怪物 HP 縮放係數：模擬器的預設 HP 成長曾使用線性 A 模型，且物理防禦未套用 Runtime 的等級成長倍率。必須先以 B/B 現行基準重跑，才可判讀怪物基礎 HP／Boss HP 與職業輸出的落差。角色天賦與裝備需求已納入模擬器；現有 combat-integration.test.js 也已驗證實際 CombatSystem strike 會使用 CharacterSystem 數值及職業被動、角色天賦加成。不過這是單次攻擊整合測試，尚非完整戰鬥逐回合等價驗證。下一步應先建立完整戰鬥流程的差異檢查，再定義遊戲內藥水使用規則，最後分離普通魔物、精英、Boss 的基礎輸出與詞綴增幅。
 
 在模型通過交叉驗證前，不修改既有 monsters.csv 的基礎 HP／ATK／MATK。新增魔物目前使用同區域等級插值數值，仍屬待校準資料。
