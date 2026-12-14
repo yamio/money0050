@@ -95,6 +95,17 @@ try{
  combat.enemyRetaliates(boss);
  assert.equal(hp,200-expectedBossDamage,'boss drain test must apply the boss attack before its lifesteal');
  assert.equal(enemyHp,5000+Math.floor(expectedBossDamage*.05),'boss drain must heal 5% of damage dealt, not 5% of maximum HP');
+ const magicBoss={id:'silenced_magic_boss',name:'沉默測試首領',level:200,isBoss:true,attackType:'magic',specialAbilities:{},stats:{atk:1000,matk:1200,def:0,mdef:0}};
+ state.bossTurn=0;hp=200;enemyHp=5000;
+ countedTargetStatuses.apply(magicBoss,[{type:'silence',durationMs:3000,magnitude:0}]);
+ combat.enemyRetaliates(magicBoss);
+ assert.equal(hp,200,'silence must prevent a Boss magic attack from dealing damage');
+ assert.equal(state.bossTurn,0,'a silenced magic action does not consume a Boss action counter');
+ countedTargetStatuses.clear(magicBoss);
+ magicBoss.attackType='physical';
+ combat.enemyRetaliates(magicBoss);
+ assert.equal(hp,200-expectedBossDamage,'silence lockout must not interfere with physical Boss attacks');
+ assert.equal(state.bossTurn,1,'a physical Boss action advances the action counter');
  actionOrder.length=0;nextSkill=null;enemyHp=10000;hp=10;sp=100;
  combat.performSelectedSkill(false);
  assert.deepEqual(actionOrder,['potion-check','enemy-retaliation'],'automatic potion check must occur before enemy retaliation');
