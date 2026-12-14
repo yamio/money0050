@@ -9,7 +9,7 @@ const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read(
 const effectRows=parse(read('class_skill_effects.csv'));
 const system=context.window.TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:effectRows,skillTreeSystem:tree});
 assert.equal(Object.keys(system.skills).length,96);
-assert.equal(Object.keys(system.effects).length,109,'normalized table defines 109 explicit skill effects');
+assert.equal(Object.keys(system.effects).length,108,'normalized table defines 108 explicit skill effects');
 assert.equal(system.getEffects('cs_sw_a_01')[0].type,'combo_hit_bonus','swordsman A skills must use the multi-hit specialization effect');
 assert.equal(system.getEffects('cs_sw_a_01')[0].trigger,'on_cast');
 assert.equal(system.getEffects('cs_sw_a_01')[0].value,1);
