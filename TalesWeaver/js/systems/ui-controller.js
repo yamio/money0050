@@ -64,6 +64,7 @@ function conditionLabel(condition){
  if(condition==='shield_active')return'自身護盾存在期間';
  return condition;
 }
+function preciseSkillValue(value){return Number(Number(value).toFixed(3)).toString();}
 function chanceLabel(chance){return skillValue(Math.max(0,Math.min(1,Number(chance)||0))*100)+'%';}
 function durationLabel(ms,turns,type){
  if(Number(ms)>0)return skillValue(Number(ms)/1000)+' 秒';
@@ -77,7 +78,7 @@ function passiveValueLabel(effect,value){
   case'damage_reduction':return'受到傷害 -'+pct;
   case'next_skill_bonus':return'下一次職業技能傷害 +'+pct;
   case'resource_restore':return'恢復 '+skillValue(v)+' '+String(effect.target||'').toUpperCase();
-  case'apply_status':return'施加'+(STATUS_LABELS[effect.statusType]||effect.statusType||'狀態')+'（強度係數 '+skillValue(v)+'）';
+  case'apply_status':return'施加'+(STATUS_LABELS[effect.statusType]||effect.statusType||'狀態')+'（強度係數 '+preciseSkillValue(v)+'）';
   case'counter_damage':return'反擊造成 '+skillValue(v)+' 倍 ATK';
   case'heal':return'恢復最大 HP 的 '+pct;
   case'heal_bonus':return'治療量 +'+pct;
@@ -99,7 +100,7 @@ function classSkillValueLabel(effect,value){
   case'counter_damage':return skillValue(v)+' 倍 ATK';
   case'combo_hit_bonus':return'+'+Math.floor(v)+' 段';
   case'restore_resource':return'恢復量 '+skillValue(v);
-  case'apply_status':return'狀態強度 '+skillValue(v);
+  case'apply_status':return'狀態強度 '+preciseSkillValue(v);
   case'deploy_trap':case'cleanse_status':return'依技能說明';
   default:return skillValue(v);
  }
