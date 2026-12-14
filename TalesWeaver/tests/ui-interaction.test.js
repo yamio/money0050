@@ -42,10 +42,12 @@ const talentNode={id:'boris_talent_a_01',characterId:'boris',branchId:'a',name:'
 progress.characterTalentProgress={points:1,earnedPoints:1,nodeRanks:{}};
 const node={id:'sw_core_01',name:'基本斬擊',classId:'swordsman',branchId:'core',type:'active',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
 const passiveNode={id:'sw_passive_01',name:'被動測試',classId:'swordsman',branchId:'core',type:'passive',maxRank:5,requiredMasteryLevel:1,pointCost:1,prerequisiteNodeId:null,exclusiveGroup:null,effectId:null};
+const branchNodeA={id:'sw_a_01',name:'猛攻測試',classId:'swordsman',branchId:'a',type:'active',maxRank:5,requiredMasteryLevel:2,pointCost:1,prerequisiteNodeId:node.id,prerequisiteRank:1,exclusiveGroup:null,effectId:null};
+const branchNodeB={id:'sw_b_01',name:'防禦測試',classId:'swordsman',branchId:'b',type:'passive',maxRank:5,requiredMasteryLevel:2,pointCost:1,prerequisiteNodeId:node.id,prerequisiteRank:1,exclusiveGroup:null,effectId:null};
 const calls=[];
 const classes={swordsman:{id:'swordsman',name:'劍士',role:'近戰輸出',masteryCap:100,branchAName:'猛攻',branchBName:'防禦'}};
 const skillTreeSystem={
- classes,nodes:{[node.id]:node,[passiveNode.id]:passiveNode},nodesByClass:{swordsman:[node,passiveNode]},talents:{[talentNode.id]:talentNode},talentsByCharacter:{boris:[talentNode]},
+ classes,nodes:{[node.id]:node,[passiveNode.id]:passiveNode,[branchNodeA.id]:branchNodeA,[branchNodeB.id]:branchNodeB},nodesByClass:{swordsman:[node,passiveNode,branchNodeA,branchNodeB]},talents:{[talentNode.id]:talentNode},talentsByCharacter:{boris:[talentNode]},
  masteryExpRequired:()=>100,
  canInvest:(p,c,n)=>({ok:true,reason:''}),canInvestTalent:(p,l,id)=>({ok:true,reason:''})
 };
@@ -93,11 +95,13 @@ assert.equal(detailButton.attributes['aria-expanded'],'true');
 classSkillPanel.handlers.click.at(-1)({target:detailButton});
 assert.equal(detailPanel.hidden,true,'second detail click must collapse details');
 
-const branchButton=roots.skillBranchTabs.children.find(el=>el.dataset.skillBranch==='a');
-classSkillPanel.handlers.click.at(-1)({target:branchButton});
-assert.equal(roots.skillNodeList.children.length,0,'switching to an empty branch must update rendered nodes');
-const coreButton=roots.skillBranchTabs.children.find(el=>el.dataset.skillBranch==='core');
-classSkillPanel.handlers.click.at(-1)({target:coreButton});
+const branchGrid=roots.skillNodeList.find(el=>el.className==='skill-tree-branches');
+assert.ok(branchGrid,'class skill tree should render a visible A/B branch fork');
+const branchLaneA=branchGrid.children.find(el=>el.className.includes('skill-tree-branch-a'));
+const branchLaneB=branchGrid.children.find(el=>el.className.includes('skill-tree-branch-b'));
+assert.ok(branchLaneA.find(el=>el.dataset&&el.dataset.nodeId===branchNodeA.id),'A branch nodes should be visible without switching tabs');
+assert.ok(branchLaneB.find(el=>el.dataset&&el.dataset.nodeId===branchNodeB.id),'B branch nodes should be visible without switching tabs');
+assert.equal(roots.skillNodeList.children.length,3,'tree should contain core, fork and parallel specialization lanes');
 
 progress.classProgress.swordsman.nodeRanks[node.id]=1;
 ui.renderSkillTree();

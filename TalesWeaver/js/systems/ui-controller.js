@@ -165,14 +165,33 @@ function renderSkillTree(){
   });
   buildSummary.append(buildSwitches);
   tabs.replaceChildren();
-  const branchLabels={core:'核心',a:cls.branchAName||'分支 A',b:cls.branchBName||'分支 B'};
-  ['core','a','b'].forEach(branch=>{
-   const button=document.createElement('button');button.type='button';button.dataset.skillBranch=branch;button.className=activeSkillBranch===branch?'active':'';button.textContent=branchLabels[branch];tabs.append(button);
+  tabs.className='skill-tree-legend';
+  [['invested','已投入'],['available','可投資'],['locked','前置／熟練度未滿'],['blocked-points','技能點不足']].forEach(([status,label])=>{
+   const item=document.createElement('span');item.className='skill-tree-legend-item '+status;
+   const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');
+   const text=document.createElement('span');text.textContent=label;item.append(dot,text);tabs.append(item);
   });
-  nodesRoot.replaceChildren();
-  skillTreeSystem.nodesByClass[classId].filter(node=>node.branchId===activeSkillBranch).forEach(node=>{
+  nodesRoot.replaceChildren();nodesRoot.className='skill-node-list skill-tree-graph';
+  const coreLane=document.createElement('section');coreLane.className='skill-tree-lane skill-tree-core';coreLane.setAttribute('aria-label','核心技能主幹');
+  const fork=document.createElement('div');fork.className='skill-tree-fork';fork.textContent='核心主幹完成後，選擇專精方向';
+  const branchGrid=document.createElement('div');branchGrid.className='skill-tree-branches';
+  const branchLanes={
+   core:coreLane,
+   a:document.createElement('section'),
+   b:document.createElement('section')
+  };
+  branchLanes.a.className='skill-tree-lane skill-tree-branch skill-tree-branch-a';
+  branchLanes.b.className='skill-tree-lane skill-tree-branch skill-tree-branch-b';
+  branchLanes.a.setAttribute('aria-label',cls.branchAName||'專精分支 A');
+  branchLanes.b.setAttribute('aria-label',cls.branchBName||'專精分支 B');
+  const branchHeadingA=document.createElement('h3');branchHeadingA.textContent=cls.branchAName||'專精分支 A';branchLanes.a.append(branchHeadingA);
+  const branchHeadingB=document.createElement('h3');branchHeadingB.textContent=cls.branchBName||'專精分支 B';branchLanes.b.append(branchHeadingB);
+  branchGrid.append(branchLanes.a,branchLanes.b);
+  nodesRoot.append(coreLane,fork,branchGrid);
+  skillTreeSystem.nodesByClass[classId].slice().sort((a,b)=>a.sortOrder-b.sortOrder).forEach(node=>{
    const rank=Number(data.nodeRanks[node.id])||0,check=skillTreeSystem.canInvest(progress,classId,node.id);
-   const card=document.createElement('article');card.className='skill-node-card'+(rank?' invested':'');
+   const status=rank>0?'invested':(check.ok?'available':(check.reason==='職業技能點不足。'?'blocked-points':'locked'));
+   const card=document.createElement('article');card.className='skill-node-card skill-tree-node '+status;card.dataset.nodeId=node.id;card.dataset.status=status;
    const heading=document.createElement('div');heading.className='skill-node-heading';
    const name=document.createElement('strong');name.textContent=node.name;
    const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
@@ -181,6 +200,17 @@ function renderSkillTree(){
    const description=document.createElement('div');description.className='skill-node-description';
    description.textContent=node.type==='passive'?'被動能力｜點選「技能詳情」查看實際屬性加成與階級成長。':'職業技能｜點選「技能詳情」查看倍率、消耗、冷卻與實際效果。';
    card.append(heading,meta,description);
+   if(node.prerequisiteNodeId){
+    const parent=skillTreeSystem.nodes[node.prerequisiteNodeId],parentRank=Number(data.nodeRanks[node.prerequisiteNodeId])||0;
+    const prerequisite=document.createElement('div');prerequisite.className='skill-node-meta skill-node-prerequisite';
+    prerequisite.textContent='前置：'+(parent?parent.name:node.prerequisiteNodeId)+' Rank '+node.prerequisiteRank+'（目前 '+parentRank+'）';card.append(prerequisite);
+   }else if(node.branchId!=='core'){
+    const prerequisite=document.createElement('div');prerequisite.className='skill-node-meta skill-node-prerequisite';
+    prerequisite.textContent='前置：核心主幹最後節點';card.append(prerequisite);
+   }
+   const stateLabel=document.createElement('div');stateLabel.className='skill-tree-node-state';
+   stateLabel.textContent=rank>0?'已投入 Rank '+rank:check.ok?'條件符合，可投資':check.reason;
+   card.append(stateLabel);
    const detailButton=document.createElement('button');detailButton.type='button';detailButton.dataset.skillDetail=node.id;detailButton.setAttribute('aria-expanded','false');detailButton.textContent='技能詳情';detailButton.setAttribute('aria-controls','skillDetail_'+node.id);
    const detail=createSkillDetail(node,rank);detail.id='skillDetail_'+node.id;
    card.append(detailButton,detail);
@@ -207,7 +237,7 @@ function renderSkillTree(){
      const down=document.createElement('button');down.type='button';down.dataset.skillMove=skill.id;down.dataset.direction='down';down.textContent='↓';down.disabled=activeSkills.indexOf(skill.id)===activeSkills.length-1;actions.append(down);
     }
    }
-   card.append(actions);nodesRoot.append(card);
+   card.append(actions);branchLanes[node.branchId].append(card);
   });
  }
  if(progress.recovery){
