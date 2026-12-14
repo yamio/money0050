@@ -146,6 +146,14 @@ function enemyRetaliatesAction(target) {
           }
         }
         const affixDefense=triggerEquipmentAffixes('on_damage_taken',{foe:target,damage:incoming});incoming=Math.max(0,Math.floor(incoming*(1-(Number(affixDefense.damageReduction)||0))));
+        if(state.classShieldHp>0&&state.classShieldTurns>0){
+          const absorbed=Math.min(incoming,Math.max(0,Number(state.classShieldHp)||0));
+          state.classShieldHp=Math.max(0,Number(state.classShieldHp)-absorbed);
+          incoming-=absorbed;
+          if(!getSuppressLog()&&absorbed>0)pushLog('護盾吸收 '+absorbed+' 點傷害。');
+          state.classShieldTurns=Math.max(0,(Number(state.classShieldTurns)||0)-1);
+          if(state.classShieldHp<=0||state.classShieldTurns<=0){state.classShieldHp=0;state.classShieldTurns=0;}
+        }
         setCurrentHp(getCurrentHp() - incoming);
         // 記錄本次行動的魔物承傷狀態；自動戰鬥批次結束時再恢復顯示。
         const isMagicAttack = !target.isBoss && Number(effectiveFoeStats(target).matk) > 0;
@@ -260,6 +268,11 @@ function applySkillPreHitEffect(skill,showHealingLog){
    const healed=Math.max(1,Math.floor(maxHp()*value));
    setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
    if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+  }else if(effect.type==='shield_absorb'){
+   const shieldHp=Math.max(0,Math.floor(maxHp()*Math.max(0,value)));
+   state.classShieldHp=Math.max(Number(state.classShieldHp)||0,shieldHp);
+   state.classShieldTurns=Math.max(Number(state.classShieldTurns)||0,Math.max(1,Number(effect.durationTurns)||1));
+   if(!getSuppressLog())pushLog('施放「'+skill.name+'」，獲得 '+shieldHp+' 點護盾，持續 '+state.classShieldTurns+' 次敵方攻擊。');
   }
  }
 }
