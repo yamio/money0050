@@ -13,7 +13,7 @@ const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,de
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
 let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
-const actionOrder=[],appliedTrapEffects=[];
+const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
 const characterSystem=TalesWeaverCharacterSystem.create({
@@ -39,7 +39,7 @@ const combat=TalesWeaverCombatSystem.create({
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:()=>{},safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return true;},safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -80,6 +80,13 @@ try{
   nextSkill={id:'test_frost',type:'active',name:'冰霜術',resourceType:'MP',resourceCost:1,effectivePower:1.7,powerMultiplier:1.7,intScaling:4,hitCount:1,effectType:'damage',effects:[{id:'frost',trigger:'after_damage',type:'apply_status',target:'enemy',condition:'status:stun',value:.1,durationMs:2500,tickDamageScale:0,chance:1}]};
   nextChain=null;enemyHp=10000;mp=100;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
   assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='stun'&&effect.durationMs===2500)),'ice spell must apply a 2.5-second stun through the shared status adapter');
+  nextSkill={id:'test_on_cast_enemy_status',type:'active',name:'起手暈眩',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'on_cast_stun',trigger:'on_cast',type:'apply_status',target:'enemy',condition:'status:stun',value:.1,durationMs:2500,tickDamageScale:0,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
+  assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='stun'&&effect.durationMs===2500)),'on_cast enemy statuses must use the shared status adapter');
+  nextSkill={id:'test_on_cast_self_status',type:'active',name:'自我緩速',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'on_cast_slow',trigger:'on_cast',type:'apply_status',target:'self',condition:'status:slow',value:.2,durationMs:3000,tickDamageScale:0,chance:1}]};
+  nextChain=null;enemyHp=10000;sp=100;appliedPlayerStatuses.length=0;combat.performSelectedSkill(false);
+  assert.deepEqual(appliedPlayerStatuses.map(effect=>effect.type),['slow'],'on_cast self statuses must route through the player status adapter');
+
 
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;state.classGuardTurns=0;state.classGuardRate=0;
