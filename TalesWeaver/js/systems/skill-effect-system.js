@@ -13,9 +13,9 @@ const TRIGGER_COMPATIBILITY={
 };
 function validCondition(condition){
  if(['always','target_is_boss','guard_active','shield_active'].includes(condition))return true;
- if(/^player_hp_pct_lte:(?:100|\\d{1,2})(?:\\.\\d+)?$/.test(condition))return true;
- if(/^target_hp_pct_(?:lte|gte):(?:100|\\d{1,2})(?:\\.\\d+)?$/.test(condition))return true;
- if(/^skill_hit_count_gte:\\d+$/.test(condition))return true;
+ if(/^player_hp_pct_lte:(?:100|\d{1,2})(?:\.\d+)?$/.test(condition))return true;
+ if(/^target_hp_pct_(?:lte|gte):(?:100|\d{1,2})(?:\.\d+)?$/.test(condition))return true;
+ if(/^skill_hit_count_gte:\d+$/.test(condition))return true;
  const status=condition.match(/^target_status:([a-z_]+)$/);
  return Boolean(status&&(status[1]==='any_control'||STATUS_TYPES.has(status[1])));
 }
