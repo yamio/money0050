@@ -249,6 +249,7 @@ function hasSkillEffect(skill,type,trigger){
 function effectConditionMatches(effect,target){
  const condition=String(effect.condition||'');
  if(!condition)return true;
+ if(effect.type==='restore_resource'&&(condition==='resource:sp'||condition==='resource:mp'))return true;
  const hpCondition=condition.match(/^target_hp_pct_lte:(\d+(?:\.\d+)?)$/);
  if(hpCondition)return Boolean(target&&getEnemyHp()<=foeMaxHp(target)*Number(hpCondition[1])/100);
  return false;
