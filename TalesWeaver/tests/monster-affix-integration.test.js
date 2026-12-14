@@ -34,7 +34,8 @@ assert.match(combatSource, /equipmentAffixTargetStatusSystem\.resolveAction\(tar
 assert.doesNotMatch(combatSource, /equipmentAffixTargetStatusSystem\.tick\(/, 'monster status duration must not use action-turn ticks');
 assert.match(main, /combatSystem\.advanceMonsterStatusEffects\(ms\)/, 'main must route elapsed time to monster statuses');
 
-assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
+assert.match(combatSource, /hasPlayerStatus\('silence'\)/, 'silence must block skill casts based on active status presence');
+assert.match(combatSource, /hasPlayerStatus\('stun'\)/, 'stun must block player actions even when its magnitude is zero');
 assert.match(validator, /'silence'/, 'silence must be accepted by save import validation');
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');
 assert.match(combatSource, /summons\.turn % 3/, 'summoned units must deal actual periodic damage');
