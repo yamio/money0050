@@ -36,7 +36,7 @@ const combat=TalesWeaverCombatSystem.create({
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
  strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
- playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
+ playerStatusMagnitude:characterSystem.playerStatusMagnitude,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
  maxHp:characterSystem.maxHp,maxSp:()=>1000,maxMp:()=>1000,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude,stackLimit)=>{appliedPlayerStatuses.push({type,duration,magnitude,stackLimit});return characterSystem.applyPlayerStatus(type,duration,magnitude,stackLimit);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
@@ -87,7 +87,14 @@ try{
   nextChain=null;enemyHp=10000;sp=100;appliedPlayerStatuses.length=0;combat.performSelectedSkill(false);
   assert.deepEqual(appliedPlayerStatuses.map(effect=>effect.type),['slow'],'on_cast self statuses must route through the player status adapter');
   assert.equal(characterSystem.applyPlayerStatus('poison',5000,.1),true);
-  nextSkill={id:'test_cleanse',type:'active',name:'淨化術',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'cleanse_poison',trigger:'on_cast',type:'cleanse_status',target:'self',value:0,chance:1,condition:'status:poison'}]};
+  characterSystem.applyPlayerStatus('stun',2500,.1);
+ nextSkill={id:'test_stunned_action',type:'active',name:'暈眩中技能',resourceType:'SP',resourceCost:10,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+ nextChain=null;enemyHp=10000;sp=100;const stunnedEnemyHp=enemyHp;const stunnedStrikeCount=strikeCount;combat.performSelectedSkill(false);
+ assert.equal(enemyHp,stunnedEnemyHp,'player stun must prevent the selected skill from dealing damage');
+ assert.equal(sp,100,'player stun must prevent skill resource consumption');
+ assert.equal(strikeCount,stunnedStrikeCount,'player stun must prevent the normal attack fallback');
+ characterSystem.removePlayerStatus('stun');
+ nextSkill={id:'test_cleanse',type:'active',name:'淨化術',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'cleanse_poison',trigger:'on_cast',type:'cleanse_status',target:'self',value:0,chance:1,condition:'status:poison'}]};
   nextChain=null;enemyHp=10000;mp=100;combat.performSelectedSkill(false);
   assert.equal(characterSystem.playerStatusMagnitude('poison'),0,'on_cast cleanse effects must remove the specified player status');
   assert.equal(characterSystem.playerStatusMagnitude('slow'),.2,'cleansing one status must preserve unrelated statuses');
