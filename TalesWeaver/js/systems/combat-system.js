@@ -214,7 +214,7 @@ function applyStatusEffects(effects,target,skill){
   const match=String(effect.condition||'').match(/^status:([a-z_]+)$/);if(!match)continue;
   const status={type:match[1],durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,skill),tickDamageScale:Number.isFinite(Number(effect.tickDamageScale))?Math.max(0,Number(effect.tickDamageScale)):1};
   if(effect.target==='enemy'&&target&&equipmentAffixTargetStatusSystem)enemyStatuses.push(status);
-  else if(effect.target==='self'&&typeof applyPlayerStatus==='function'){applyPlayerStatus(status.type,status.durationMs,status.magnitude);applied.push(status.type);}
+  else if(effect.target==='self'&&typeof applyPlayerStatus==='function'&&applyPlayerStatus(status.type,status.durationMs,status.magnitude)){applied.push(status.type);}
  }
  if(enemyStatuses.length&&equipmentAffixTargetStatusSystem.apply(target,enemyStatuses))applied.push(...enemyStatuses.map(effect=>effect.type));
  if(applied.length&&!getSuppressLog())pushLog('施加狀態效果：'+applied.join('、')+'。');
@@ -258,6 +258,7 @@ function triggerScoutTrap(target){
 }
 function performEnemyResponse(target){if(getPlayerDefeatedThisAction()||!target||getCurrentFoe()!==target||getEnemyHp()<=0)return;beforeRetaliation(target);triggerScoutTrap(target);if(!getPlayerDefeatedThisAction()&&getCurrentFoe()===target&&getEnemyHp()>0){runEnemyRetaliate(target);runEnemyBonusAttacks(target);}}
 function applySkillPreHitEffect(skill,showHealingLog){
+ applyStatusEffects(skillEffects(skill,'on_cast'),getCurrentFoe(),skill);
  for(const effect of skillEffects(skill,'on_cast')){
   if(!effectConditionMatches(effect,getCurrentFoe())||!effectRoll(effect))continue;
   const value=effectValue(effect,skill);
