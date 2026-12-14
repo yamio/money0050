@@ -75,10 +75,11 @@ let chainTrigger=chainProbeNode&&tree.nodes[chainProbeNode.prerequisiteNodeId];
 while(chainTrigger&&!chainTrigger.skillId&&chainTrigger.prerequisiteNodeId)chainTrigger=tree.nodes[chainTrigger.prerequisiteNodeId];
 assert.ok(chainProbeNode&&chainTrigger&&chainTrigger.skillId,'simulator Build must resolve a chain prerequisite skill');
 assert.ok(classSkillSystem.selectChain(chainProbe,chainTrigger.skillId,{},0),'simulator Build must make its chain skill selectable after the prerequisite');
-function gearFor(level,gearSet,random,stats){
+function gearFor(level,gearSet,random,stats,gearSeed=null){
  const statKey=['stab','hack','int','def','agi','dex','mr'].map(k=>Math.floor(num(stats[k]))).join(',');
- const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade+'|'+statKey;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
- const gearRandom=seeded(level*100000+gearSet.upgrade*100+gearSet.quality.length),totals={},equippedAffixes=[];
+ const resolvedGearSeed=gearSeed===null?level*100000+gearSet.upgrade*100+gearSet.quality.length:Number(gearSeed)>>>0;
+ const cacheKey=level+'|'+gearSet.quality+'|'+gearSet.upgrade+'|'+statKey+'|'+resolvedGearSeed;if(gearCache.has(cacheKey))return gearCache.get(cacheKey);
+ const gearRandom=seeded(resolvedGearSeed),totals={},equippedAffixes=[];
  const quality=qualities.find(q=>q.quality_id===gearSet.quality);
  const slots=['weapon','head','body','hands','feet','accessory'];
  for(const slot of slots){
@@ -110,12 +111,12 @@ function gearFor(level,gearSet,random,stats){
 function parseBossAbilities(raw){
  const result={};String(raw||'').split(';').forEach(part=>{const [key,...values]=part.split(':');if(!key)return;result[key]=values.map(Number);});return result;
 }
-function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',disableEquipmentStatusEffects=false}){
+function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,ignoreIncoming=false,potionStock=99,potionRestore=.6,disableSkills=false,allocationMode='class',initialHp=null,initialMp=null,initialSp=null,initialHpPotions=null,mpPotionStock=potionStock,spPotionStock=potionStock,hpGrowthModel='A',defenseGrowthModel='A',disableEquipmentStatusEffects=false,gearSeed=null,statusFilter=null}){
  const random=seeded(seed),progress=buildProgress(character.character_id,classId,branch,level),skillBonus=skillEffectSystem.getBonuses(progress);
  const stats={stab:num(character.stab),hack:num(character.hack),int:num(character.int),dex:num(character.dex),agi:num(character.agi),mr:num(character.mr),def:num(character.def)};
  const allocation=allocationFor(classId,allocationMode),points=3*(level-1),weights=Object.entries(allocation),weightTotal=weights.reduce((sum,[,v])=>sum+v,0);let assigned=0;weights.forEach(([key,weight],index)=>{const amount=index===weights.length-1?points-assigned:Math.floor(points*weight/weightTotal);stats[key]=(stats[key]||0)+TalesWeaverProgression.effectiveAttributePoints(amount);assigned+=amount;});
  Object.entries(skillBonus).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
- const gear=gearFor(level,gearSet,random,stats);
+ const gear=gearFor(level,gearSet,random,stats,gearSeed);
  Object.entries(gear.totals).forEach(([k,v])=>{if(k in stats)stats[k]+=num(v);});
  const bonus=key=>num(gear.totals[key])+num(skillBonus[key]);
  const levelSteps=Math.max(0,level-1);
@@ -137,7 +138,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
  const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
- let classSkillStatusesApplied=0;
+ let classSkillStatusesApplied=0;const statusProcCounts={},statusDamageByType={},statusActiveMsByType={};
  function applyClassSkillStatus(skill){
   if(!skill||skill.effectType!=='apply_status'||!skill.statusType||!(Number(skill.statusDurationMs)>0)||enemyHp<=0)return 0;
   if(disableEquipmentStatusEffects)return 0;
@@ -185,7 +186,8 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,num(enemyStats.damageReductionPct))))));
    const proc=equipmentProcs.trigger('on_hit',{foe:lockedTarget,damage,targetHpPct:enemyHp/Math.max(1,enemyMaxHp),isCritical:critical,actionIntervalMs:interval(),log:false});
    damage+=Math.max(0,num(proc.bonusDamage));
-   if(!disableEquipmentStatusEffects&&proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects,interval());
+   const allowedStatusEffects=statusFilter?proc.statusEffects.filter(effect=>statusFilter.includes(effect.type)):proc.statusEffects;
+   if(!disableEquipmentStatusEffects&&allowedStatusEffects.length){const accepted=targetStatuses.apply(lockedTarget,allowedStatusEffects,interval());if(accepted)allowedStatusEffects.forEach(effect=>statusProcCounts[effect.type]=(statusProcCounts[effect.type]||0)+1);}
    total+=finishDamage(damage);
    if(!ignoreIncoming&&boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0])))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));
   }
@@ -230,7 +232,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
  }
  function advanceTick(ms){
-  const statusAdvance=disableEquipmentStatusEffects?{damage:0}:targetStatuses.advanceTime(runtimeTarget,ms,enemyMaxHp);if(statusAdvance.damage>0)enemyHp=Math.max(0,enemyHp-statusAdvance.damage);
+  const statusAdvance=disableEquipmentStatusEffects?{damage:0,damageByType:{},activeMsByType:{}}:targetStatuses.advanceTime(runtimeTarget,ms,enemyMaxHp);if(statusAdvance.damage>0)enemyHp=Math.max(0,enemyHp-statusAdvance.damage);Object.entries(statusAdvance.damageByType||{}).forEach(([type,value])=>statusDamageByType[type]=(statusDamageByType[type]||0)+value);Object.entries(statusAdvance.activeMsByType||{}).forEach(([type,value])=>statusActiveMsByType[type]=(statusActiveMsByType[type]||0)+value);
   const seconds=ms/1000;sp=Math.min(maxSp,sp+(3+stats.mr*.2)*seconds);mp=Math.min(maxMp,mp+(1+stats.mr*.1)*seconds);
   for(const [type,x] of Object.entries(playerStatuses)){
    if(x.remaining<=0)continue;const elapsed=Math.min(ms,x.remaining);
@@ -277,7 +279,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,classSkillStatusesApplied,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,classSkillStatusesApplied,statusProcCounts,statusDamageByType,statusActiveMsByType,gearAffixIds:gear.affixes.map(affix=>affix.affix_id),damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
