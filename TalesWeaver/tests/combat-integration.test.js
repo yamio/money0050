@@ -79,6 +79,12 @@ try{
  combat.performSelectedSkill(false);
  assert.equal(state.classGuardTurns,1,'guard duration must come from normalized on_cast effect');
  assert.equal(state.classGuardRate,.25,'guard reduction must come from normalized effect value');
+ const guardBoss={id:'guard_boss',name:'守勢測試首領',level:200,isBoss:true,specialAbilities:{heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
+ state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;hp=200;
+ const rawGuardDamage=Math.max(1,Math.floor(1000-characterSystem.defense()));
+ combat.enemyRetaliates(guardBoss);
+ assert.equal(hp,200-Math.max(1,Math.floor(rawGuardDamage*.75)),'normalized guard effect must reduce the next incoming attack by 25%');
+ assert.equal(state.classGuardTurns,0,'one-turn guard duration must expire after the incoming attack');
  nextSkill={id:'test_heal',type:'active',name:'治癒',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'heal',trigger:'on_cast',type:'heal_max_hp',target:'self',value:.08,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;hp=100;
  combat.performSelectedSkill(false);
