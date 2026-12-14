@@ -13,7 +13,7 @@ function magicAttackPower(intScaling=4){return(8+state.level*2+effectiveStat('in
 function defense(){const growthScale=1+Math.max(0,state.level-1)/199*.25;return Math.max(0,Math.floor((1+Math.floor(effectiveStat('def')/3))*growthScale*(1-playerStatusMagnitude('weaken_def'))));}
 function magicDefense(){return Math.max(0,Math.floor((1+Math.floor(effectiveStat('mr')/3)+equipmentBonuses().mdef)*(1-playerStatusMagnitude('weaken_def'))));}
 function applyPlayerStatus(type,durationMs,magnitude=0){
- if(!['poison','slow','freeze','weaken_atk','weaken_def','silence'].includes(type))return;
+ if(!statusEngine.supports(type,'player'))return;
  const accepted=statusEngine.apply('player',[{type,durationMs,magnitude}],{durationUnit:'ms',maxEffects:6,maxMagnitude:.8});
  if(!accepted)return;
  syncPlayerStatuses();
