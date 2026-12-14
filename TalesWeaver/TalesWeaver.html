@@ -441,6 +441,15 @@
     #classSkillPanel .skill-node-actions button:first-child {
       border-color:#d7bd83; color:#765d2e; background:#fff8e9;
     }
+    #classSkillPanel .skill-node-actions button[data-node-invest] {
+      padding:0; border:0; border-radius:0; background:transparent;
+      color:var(--gold); font-size:15px; font-weight:800; line-height:1;
+      box-shadow:none;
+    }
+    #classSkillPanel .skill-node-actions button[data-node-invest]:hover:not(:disabled) {
+      border:0; background:transparent; color:var(--gold);
+      transform:none; text-decoration:underline;
+    }
     #classSkillPanel .skill-node-actions button:hover:not(:disabled),
     #classSkillPanel .skill-node-card > [data-skill-detail]:hover { border-color:var(--cyan); background:#edf5f5; }
     #classSkillPanel .skill-detail-panel { border-color:var(--line); border-radius:6px; background:var(--panel); color:var(--text); }
