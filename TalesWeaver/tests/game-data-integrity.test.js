@@ -257,7 +257,7 @@ assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive
 assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
 const classSkillByNode = new Map(classSkills.map(skill => [skill.node_id, skill]));
 for (const node of skillTree) { if (['active','chain','ultimate'].includes(node.node_type)) { assert.ok(classSkillIds.has(node.skill_id), 'active node missing class skill ' + node.node_id); assert.equal(classSkillByNode.get(node.node_id).class_id, node.class_id); } else assert.equal(node.skill_id, '', 'passive node must not reference an active skill'); }
-for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].includes(skill.skill_type)); assert.ok(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike'].includes(skill.effect_type)); assert.ok(Number(skill.resource_cost) >= 0 && Number(skill.power_multiplier) > 0 && Number(skill.cooldown_turns) >= 1); }
+for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].includes(skill.skill_type)); assert.ok(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike','trap_deploy','trap_poison'].includes(skill.effect_type)); assert.ok(Number(skill.resource_cost) >= 0 && Number(skill.power_multiplier) > 0 && Number(skill.cooldown_turns) >= 1); }
 assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv'"), 'loader must require class skill data');
 assert.ok(mainSource.includes('TalesWeaverClassSkillSystem.create'), 'main must initialize class skill runtime');
 assert.ok(combatSource.includes('getClassSkill()') && !combatSource.includes('skillsById[state.skill]'), 'combat must use class skill runtime instead of legacy four-skill selection');

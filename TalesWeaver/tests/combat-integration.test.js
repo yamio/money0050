@@ -13,7 +13,7 @@ const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,de
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
 let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
-const actionOrder=[];
+const actionOrder=[],appliedTrapEffects=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
 const characterSystem=TalesWeaverCharacterSystem.create({
@@ -27,14 +27,14 @@ const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,
 const combat=TalesWeaverCombatSystem.create({
  isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
- getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&source.id==='test_source'?nextChain:null,
+ getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&(source.id==='test_source'||source.id==='test_trap')?nextChain:null,
  recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
  effectiveStat,equipmentBonuses:bonuses,CombatRules,magicAttackPower:characterSystem.magicAttackPower,attackPower:characterSystem.attackPower,
  monsterAffixEffect:()=>null,triggerMonsterThresholdEffects:()=>{},applyMonsterDefenses:(_foe,damage)=>damage,
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
- monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},
+ monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
  strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
@@ -66,6 +66,14 @@ try{
  combat.performSelectedSkill(false);
  assert.equal(chainTriggered,1,'a successful prerequisite skill hit must trigger its chain skill in the same action');
  assert.equal(turn,1,'a chain follow-up must not advance the global skill turn twice');
+ nextSkill={id:'test_trap',type:'active',name:'捕獸陷阱',resourceType:'SP',resourceCost:1,effectivePower:1.5,powerMultiplier:1.5,intScaling:0,hitCount:1,effectType:'trap_deploy',effectValue:0};
+ nextChain={id:'test_trap_poison',type:'chain',name:'衰弱毒霧',resourceType:'SP',resourceCost:1,effectivePower:1.2,powerMultiplier:1.2,intScaling:0,hitCount:1,effectType:'trap_poison',effectValue:0};
+ enemyHp=10000;sp=100;actionOrder.length=0;appliedTrapEffects.length=0;
+ const beforeTrap=enemyHp;combat.performSelectedSkill(false);
+ assert.ok(enemyHp<beforeTrap,'deployed scout trap must deal damage before the enemy response');
+ assert.deepEqual(actionOrder,['potion-check','trap-status','enemy-retaliation'],'trap status must resolve after potion checks and before enemy retaliation');
+ assert.ok(appliedTrapEffects[0].effects.some(effect=>effect.type==='bind'),'capture trap must apply a bind effect');
+ assert.ok(appliedTrapEffects[0].effects.some(effect=>effect.type==='poison_dot'),'unlocked weakening mist chain must add poison damage to the trap');
  const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,specialAbilities:{drain:[.05],heavy:[1.5,3]},stats:{atk:1000,matk:0,def:0,mdef:0}};
  state.bossTurn=0;state.bossPhase=1;state.bossBleedTurns=0;state.classGuardTurns=0;enemyHp=5000;hp=200;
  const expectedBossDamage=Math.max(1,Math.floor(1000-characterSystem.defense()));

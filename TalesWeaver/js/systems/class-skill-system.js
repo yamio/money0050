@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const TYPES=new Set(['active','chain','ultimate']);
-const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike']);
+const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike','trap_deploy','trap_poison']);
 function create(config={}){
  const rows=Array.isArray(config.skills)?config.skills:[],tree=config.skillTreeSystem,skills=Object.create(null),byNode=Object.create(null);
  if(!tree||!tree.nodes)throw new Error('職業技能系統缺少技能樹定義。');
