@@ -261,6 +261,16 @@ function applySkillPreHitEffect(skill,showHealingLog){
  applyStatusEffects(skillEffects(skill,'on_cast'),getCurrentFoe(),skill);
  for(const effect of skillEffects(skill,'on_cast')){
   if(effect.type==='apply_status')continue;
+  if(effect.type==='cleanse_status'){
+   if(!effectRoll(effect))continue;
+   const match=String(effect.condition||'').match(/^status:([a-z_]+)$/);if(!match)continue;
+   const removed=effect.target==='self'&&typeof removePlayerStatus==='function'
+    ?removePlayerStatus(match[1])
+    :effect.target==='enemy'&&equipmentAffixTargetStatusSystem
+     ?equipmentAffixTargetStatusSystem.remove(getCurrentFoe(),match[1]):false;
+   if(removed&&!getSuppressLog())pushLog('「'+skill.name+'」解除狀態：'+match[1]+'。');
+   continue;
+  }
   if(!effectConditionMatches(effect,getCurrentFoe())||!effectRoll(effect))continue;
   const value=effectValue(effect,skill);
   if(effect.type==='guard_reduction'){
@@ -270,13 +280,6 @@ function applySkillPreHitEffect(skill,showHealingLog){
    const healed=Math.max(1,Math.floor(maxHp()*value));
    setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
    if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
-  }else if(effect.type==='cleanse_status'){
-   const match=String(effect.condition||'').match(/^status:([a-z_]+)$/);if(!match)continue;
-   const removed=effect.target==='self'&&typeof removePlayerStatus==='function'
-    ?removePlayerStatus(match[1])
-    :effect.target==='enemy'&&equipmentAffixTargetStatusSystem
-     ?equipmentAffixTargetStatusSystem.remove(getCurrentFoe(),match[1]):false;
-   if(removed&&!getSuppressLog())pushLog('「'+skill.name+'」解除狀態：'+match[1]+'。');
   }else if(effect.type==='shield_absorb'){
    const shieldHp=Math.max(0,Math.floor(maxHp()*Math.max(0,value)));
    state.classShieldHp=Math.max(Number(state.classShieldHp)||0,shieldHp);
