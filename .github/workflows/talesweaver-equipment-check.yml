@@ -41,6 +41,8 @@ jobs:
         run: node TalesWeaver/tests/data-loader.test.js
       - name: Test combat and shop controllers
         run: node TalesWeaver/tests/combat-shop-controller.test.js
+      - name: Test combat clock
+        run: node TalesWeaver/tests/combat-clock.test.js
       - name: Test combat integration
         run: node TalesWeaver/tests/combat-integration.test.js
       - name: Test combat status cleanup and stun lock
