@@ -38,7 +38,7 @@ monsterStatuses.clearAll();
 assert.equal(shared.getActive('player').length,1,'clearing monster statuses must not clear player statuses in the shared engine');
 assert.deepEqual(monsterStatuses.getActive(slime),[]);
 const dotTarget={id:'dot-target',isBoss:false};
-monsterStatuses.apply(dotTarget,[{type:'bleed_dot',duration:2000,magnitude:.1}],1000);
+monsterStatuses.apply(dotTarget,[{type:'bleed_dot',duration:2,magnitude:.1}],1000);
 const dot1=monsterStatuses.advanceTime(dotTarget,1000,1000);
 assert.equal(dot1.damage,25,'DOT resolves on a fixed one-second interval');
 const dot2=monsterStatuses.advanceTime(dotTarget,1000,1000);
