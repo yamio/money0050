@@ -72,7 +72,7 @@ state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSk
  state.skillProgressByCharacter.boris=talentProgress;
  const talentDamage=actionDamage();
  assert.ok(talentDamage>classPassiveDamage,'invested character talent must increase real combat damage');
- assert.equal(turn,3,'each basic combat action must advance the class-skill turn once');
+ assert.equal(turn,5,'each completed combat action, including passive damage comparisons, must advance the class-skill turn once');
  nextSkill={id:'test_source',type:'active',name:'前置技能',resourceType:'SP',resourceCost:1,effectivePower:1.1,powerMultiplier:1.1,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[]};
  nextChain={id:'test_chain',type:'chain',name:'連鎖技能',resourceType:'SP',resourceCost:1,effectivePower:1.5,powerMultiplier:1.5,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[]};
  enemyHp=10000;sp=100;turn=0;chainTriggered=0;
