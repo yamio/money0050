@@ -39,7 +39,7 @@ const combat=TalesWeaverCombatSystem.create({
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return characterSystem.applyPlayerStatus(type,duration,magnitude);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,maxSp:()=>1000,maxMp:()=>1000,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return characterSystem.applyPlayerStatus(type,duration,magnitude);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
