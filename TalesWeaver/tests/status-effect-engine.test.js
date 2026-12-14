@@ -50,7 +50,8 @@ assert.equal(monsterStatuses.apply(slime,[{type:'silence',durationMs:2000,magnit
 assert.equal(monsterStatuses.resolveAction(slime).damageMultiplier,1,'monster silence does not weaken ordinary monsters');
 const boss={id:'shared-engine-boss',isBoss:true};
 monsterStatuses.apply(boss,[{type:'silence',durationMs:2000,magnitude:0}]);
-assert.equal(monsterStatuses.resolveAction(boss).damageMultiplier,.9,'monster silence weakens boss damage according to shared metadata');
+assert.equal(monsterStatuses.resolveAction(boss).damageMultiplier,1,'Boss silence must not reduce physical damage');
+assert.equal(monsterStatuses.resolveAction(boss).silenced,true,'Boss silence blocks magical actions');
 assert.equal(monsterStatuses.getActive(slime)[0].remainingMs,2000,'legacy action duration is converted to milliseconds at application');
 assert.equal(monsterStatuses.resolveAction(slime).skipTurn,true,'stun blocks the action while active');
 monsterStatuses.advanceTime(slime,1000,1000);
