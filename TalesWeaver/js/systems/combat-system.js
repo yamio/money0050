@@ -1,6 +1,6 @@
 (function(g){'use strict';function create(d){
 const {isOfflineBoss,offlineBossTick,isAutoBattle,advanceResources,attackInterval,getAttackRemainder,setAttackRemainder,performAction,getSuppressLog,setSuppressLog,log,
-state,skillsById,getClassSkill,getClassSkillChain,recordClassSkillUse,recordClassSkillChainUse,advanceClassSkillTurn,getCurrentFoe,effectiveFoeStats,effectiveStat,equipmentBonuses,CombatRules,magicAttackPower,attackPower,monsterAffixEffect,triggerMonsterThresholdEffects,applyMonsterDefenses,foeMaxHp,tryMonsterSplit,currentMonsterRewardGold,defeatEnemy,handlePlayerDefeat,getEnemyHp,setEnemyHp: setEnemyHpRaw,getCurrentHp,setCurrentHp: setCurrentHpRaw,getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getCurrentMonsterInstance,monsterRuntimeFlag,monsterEffectValue,setMonsterRuntimeFlag,runEnemyRetaliate,strike,playerStatusMagnitude,pushLog,toast,triggerEquipmentAffixes=()=>({}),getLastResourceFallbackMessage,setLastResourceFallbackMessage,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,runEnemyBonusAttacks,setBattleStatus,defense,magicDefense,maxHp,monsterFlagValue,applyPlayerStatus,removePlayerStatus,safeInt,equipmentAffixTargetStatusSystem,recordCombatMetric=()=>{},recordCombatTime=()=>{},beforeRetaliation=()=>{}}=d;
+state,skillsById,getClassSkill,getClassSkillChain,recordClassSkillUse,recordClassSkillChainUse,advanceClassSkillTurn,getCurrentFoe,effectiveFoeStats,effectiveStat,equipmentBonuses,CombatRules,magicAttackPower,attackPower,monsterAffixEffect,triggerMonsterThresholdEffects,applyMonsterDefenses,foeMaxHp,tryMonsterSplit,currentMonsterRewardGold,defeatEnemy,handlePlayerDefeat,getEnemyHp,setEnemyHp: setEnemyHpRaw,getCurrentHp,setCurrentHp: setCurrentHpRaw,getPlayerDefeatedThisAction,setPlayerDefeatedThisAction,getCurrentMonsterInstance,monsterRuntimeFlag,monsterEffectValue,setMonsterRuntimeFlag,runEnemyRetaliate,strike,playerStatusMagnitude,pushLog,toast,triggerEquipmentAffixes=()=>({}),getLastResourceFallbackMessage,setLastResourceFallbackMessage,getCurrentSp,setCurrentSp,getCurrentMp,setCurrentMp,maxSp,maxMp,runEnemyBonusAttacks,setBattleStatus,defense,magicDefense,maxHp,monsterFlagValue,applyPlayerStatus,removePlayerStatus,safeInt,equipmentAffixTargetStatusSystem,recordCombatMetric=()=>{},recordCombatTime=()=>{},beforeRetaliation=()=>{}}=d;
 function setEnemyHp(value){const before=Math.max(0,Number(getEnemyHp())||0),next=Number(value)||0;setEnemyHpRaw(value);if(next<before)recordCombatMetric('damageDealt',Math.min(before,before-Math.max(0,next)));}
 function setCurrentHp(value){const before=Math.max(0,Number(getCurrentHp())||0),next=Number(value)||0;setCurrentHpRaw(value);if(next<before)recordCombatMetric('damageTaken',Math.min(before,before-Math.max(0,next)));else if(next>before)recordCombatMetric('healing',Math.min(Math.max(0,maxHp()-before),next-before));}
 let enemyActionStunned=false;
@@ -303,6 +303,15 @@ function applySkillPreHitEffect(skill,showHealingLog){
    const healed=Math.max(1,Math.floor(maxHp()*value));
    setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
    if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+  }else if(effect.type==='restore_resource'){
+   const resource=String(effect.condition||'').toLowerCase();
+   if(resource==='resource:sp'&&typeof maxSp==='function'){
+    const before=getCurrentSp();setCurrentSp(Math.min(maxSp(),before+Math.max(0,Math.floor(value))));
+    const actual=Math.max(0,getCurrentSp()-before);if(actual>0&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+actual+' SP。');
+   }else if(resource==='resource:mp'&&typeof maxMp==='function'){
+    const before=getCurrentMp();setCurrentMp(Math.min(maxMp(),before+Math.max(0,Math.floor(value))));
+    const actual=Math.max(0,getCurrentMp()-before);if(actual>0&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+actual+' MP。');
+   }
   }else if(effect.type==='evade_chance'){
    state.classEvadeTurns=Math.max(Number(state.classEvadeTurns)||0,Math.max(1,Number(effect.durationTurns)||1));
    state.classEvadeChance=Math.max(Number(state.classEvadeChance)||0,Math.min(.75,value));
