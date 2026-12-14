@@ -272,7 +272,19 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+}
+// The default balance model must match current CharacterSystem growth (segmented HP + physical DEF scaling).
+{
+ const classIndex=classes.findIndex(c=>c.class_id==='guardian'),character=characters[classIndex%characters.length],level=200;
+ const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0];
+ const target=monsterById[map.boss_id],scenario={classId:'guardian',character,level,branch:'a',gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed:202612150001};
+ const defaultModel=simulate(scenario),runtimeModel=simulate({...scenario,hpGrowthModel:'B',defenseGrowthModel:'B'}),legacyModel=simulate({...scenario,hpGrowthModel:'A',defenseGrowthModel:'A'});
+ assert.equal(defaultModel.maxHp,runtimeModel.maxHp,'default simulator HP growth must match segmented CharacterSystem growth');
+ assert.equal(defaultModel.physicalDefense,runtimeModel.physicalDefense,'default simulator physical defense must match Runtime level scaling');
+ assert.equal(defaultModel.bossReceivedDamage,runtimeModel.bossReceivedDamage,'default simulator damage intake must match explicit current Runtime growth models');
+ assert.ok(defaultModel.maxHp>legacyModel.maxHp,'current segmented HP growth must exceed legacy linear HP at Lv.200');
+ assert.ok(defaultModel.physicalDefense>legacyModel.physicalDefense,'current physical DEF growth must exceed legacy no-growth model at Lv.200');
 }
 const results=[];
 for(let ci=0;ci<classes.length;ci++){
