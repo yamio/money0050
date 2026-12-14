@@ -27,7 +27,7 @@ assert.equal(system.getEffects('cs_sc_b_04')[0].type,'deploy_trap','scout B must
 assert.equal(system.getEffects('cs_sc_b_07').some(e=>e.trigger==='on_trap_trigger'),true,'scout B poison must be attached to trap triggers');
 assert.equal(system.getEffects('cs_el_a_01')[0].condition,'status:burn_dot');
 assert.equal(system.getEffects('cs_el_b_07')[0].type,'reflect_damage','elementalist B must include defensive reflection');
-assert.equal(system.getEffects('cs_cl_a_04').filter(e=>e.type==='cleanse_status').length,4,'cleric A cleanse removes five removable debuffs');
+assert.equal(system.getEffects('cs_cl_a_04').filter(e=>e.type==='cleanse_status').length,4,'cleric A cleanse removes four removable debuffs');
 assert.equal(system.getEffects('cs_cl_b_01')[0].type,'execute_bonus','cleric B must be an offensive judgement specialization');
 assert.equal(system.getEffects('cs_cl_b_04')[0].type,'restore_resource','cleric B includes MP recovery');
 
