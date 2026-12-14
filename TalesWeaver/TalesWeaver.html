@@ -666,6 +666,63 @@
       #classSkillPanel .skill-node-card > [data-skill-detail] { justify-self:start; }
     }
 
+  
+    /* Restore the game's original light parchment palette for the skill tree. */
+    #classSkillPanel .skill-tree-graph {
+      background:linear-gradient(180deg,#f8faf6,#fffdf8);
+      border-color:var(--line);
+    }
+    #classSkillPanel .skill-tree-fork { color:var(--muted); }
+    #classSkillPanel .skill-tree-fork:before,
+    #classSkillPanel .skill-tree-fork:after { border-color:#9aafa3; }
+    #classSkillPanel .skill-tree-branch {
+      border:1px solid var(--line); border-radius:7px;
+      background:rgba(255,253,248,.72); box-shadow:none;
+    }
+    #classSkillPanel .skill-tree-branch h3 {
+      color:var(--text); border-color:var(--line); background:transparent;
+    }
+    #classSkillPanel .skill-tree-branch-a h3 { color:#548d86; }
+    #classSkillPanel .skill-tree-branch-b h3 { color:#98713f; }
+    #classSkillPanel .skill-tree-node {
+      border-color:var(--line); background:#fffdf8; color:var(--text);
+    }
+    #classSkillPanel .skill-node-card {
+      border-color:#d8dfd8; color:var(--text); background:transparent;
+    }
+    #classSkillPanel .skill-node-card:after { background:#9aafa3; box-shadow:none; }
+    #classSkillPanel .skill-node-card.invested { border-color:#a9c9ae; background:#f0f7ef; }
+    #classSkillPanel .skill-node-card.invested:after { background:#79a982; box-shadow:none; }
+    #classSkillPanel .skill-node-card.available { border-color:#dfc98e; background:#fff9e9; }
+    #classSkillPanel .skill-node-card.available:after { background:#c6a34d; box-shadow:none; }
+    #classSkillPanel .skill-node-card.locked { border-color:#d8dfd8; background:#f5f6f3; }
+    #classSkillPanel .skill-node-card.blocked-points { border-color:#dfb8a9; background:#fff3ef; }
+    #classSkillPanel .skill-node-heading strong { color:var(--text); }
+    #classSkillPanel .skill-node-heading span { color:#76572a; border-color:#e1d2a8; background:#fbf7e9; }
+    #classSkillPanel .skill-node-meta { color:var(--muted); }
+    #classSkillPanel .skill-node-summary { color:#526f61; }
+    #classSkillPanel .skill-node-prerequisite { color:#8a6b38; border-color:#d9dfd8; }
+    #classSkillPanel .skill-tree-node-state { color:var(--muted); }
+    #classSkillPanel .skill-tree-node.invested .skill-tree-node-state { color:#47764e; }
+    #classSkillPanel .skill-tree-node.available .skill-tree-node-state { color:#8a6b2e; }
+    #classSkillPanel .skill-tree-node.locked .skill-tree-node-state { color:#737d75; }
+    #classSkillPanel .skill-tree-node.blocked-points .skill-tree-node-state { color:#a45f4b; }
+    #classSkillPanel .skill-node-actions button,
+    #classSkillPanel .skill-node-card > [data-skill-detail] {
+      border-color:#cbd6ce; color:#405b50; background:#f2f6f1;
+    }
+    #classSkillPanel .skill-node-actions button:first-child {
+      border-color:#d8c58f; color:#765d2e; background:#fbf6e7;
+    }
+    #classSkillPanel .skill-detail-panel {
+      border-color:var(--line); background:var(--panel); color:var(--text);
+    }
+    #classSkillPanel .skill-detail-line strong { color:#76572a; }
+    #classSkillPanel .skill-detail-line span { color:var(--text); }
+    #classSkillPanel .skill-detail-note { color:#76572a; border-color:var(--line); }
+    #classSkillPanel .skill-build-switches button { border-color:var(--line); color:var(--text); background:var(--panel); }
+    #classSkillPanel .skill-build-switches button.active { border-color:#c7a65e; color:#76572a; background:#fbf6e7; }
+
   </style>
 </head>
 <body>
