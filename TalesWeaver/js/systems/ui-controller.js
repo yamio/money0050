@@ -154,6 +154,7 @@ function createSkillDetail(node,rank,build){
     addLine('觸發條件',conditionLabel(effect.condition));
     addLine('效果數值',passiveValueLabel(effect,valueAt(previewRank)));
     addLine('觸發機率',chanceLabel(Number(effect.chance||0)+Number(effect.chancePerRank||0)*previewRank));
+    if(Number(effect.chancePerRank)>0)addLine('機率成長','每階 +'+chanceLabel(effect.chancePerRank));
     if(Number(effect.perRankValue)>0)addLine('每階成長','+'+passiveValueLabel(effect,effect.perRankValue));
     addLine('數值上限',passiveValueLabel(effect,effect.maxValue));
     if(Number(effect.durationMs)>0||Number(effect.durationTurns)>0)addLine('持續時間',durationLabel(effect.durationMs,effect.durationTurns,effect.type));
