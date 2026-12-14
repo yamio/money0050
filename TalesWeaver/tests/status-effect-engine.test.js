@@ -44,4 +44,8 @@ assert.equal(dot1.damage,25,'DOT resolves on a fixed one-second interval');
 const dot2=monsterStatuses.advanceTime(dotTarget,1000,1000);
 assert.equal(dot2.damage,25,'DOT damage is stable across elapsed-time slices');
 assert.deepEqual(monsterStatuses.getActive(dotTarget),[]);
+const zeroScaleTarget={id:'zero-scale-target',isBoss:false};
+monsterStatuses.apply(zeroScaleTarget,[{type:'burn_dot',durationMs:1000,magnitude:.1,tickDamageScale:0}]);
+assert.equal(monsterStatuses.getActive(zeroScaleTarget)[0].tickDamageScale,0,'zero DOT scale must survive status cloning');
+assert.equal(monsterStatuses.advanceTime(zeroScaleTarget,1000,1000).damage,0,'zero DOT scale must disable damage instead of falling back to 1');
 console.log('Shared millisecond status engine tests passed.');
