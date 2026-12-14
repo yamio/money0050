@@ -313,7 +313,7 @@ assert.ok(mainSource.includes('TalesWeaverSkillEffectSystem.create'), 'main must
 assert.ok(mainSource.includes('skillEffectSystem.getBonuses(progress)'), 'passive skill bonuses must be merged into character stats');
 assert.ok(htmlSource.includes('systems/skill-effect-system.js?v=20261214-5'), 'HTML must load skill effect system before main');
 assert.ok(htmlSource.includes('systems/combat-system.js?v=20261214-8'), 'HTML must load updated passive combat integration');
-assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261214-2'), 'HTML must load complete skill effect detail UI');
+assert.ok(htmlSource.includes('systems/ui-controller.js?v=20261214-3'), 'HTML must load complete skill effect detail UI');
 assert.ok(htmlSource.includes('systems/skill-tree-system.js?v=20261213-46'), 'HTML must load skill tree system before main');
 for (const id of ['classSkillPanel','classChoiceList','classMasterySummary','skillBranchTabs','skillNodeList','skillBuildSummary','characterTalentSummary']) assert.ok(htmlSource.includes('id="'+id+'"'), 'skill tree UI missing #' + id);
 assert.match(uiControllerSource, /function renderSkillTree\(/, 'UI controller must render class and skill tree progress');
