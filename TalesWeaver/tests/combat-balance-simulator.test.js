@@ -415,7 +415,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
    const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
    const boss=monsterById[map.boss_id];
    assert.ok(normalPool.length&&boss,'continuous endurance test requires normal monsters and a boss at Lv.'+level);
-   let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0,receivedPhysicalDamage=0,receivedMagicDamage=0,firstPotionDepletionAttempt=null,firstDeath=null;
+   let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,usedPotions=0,maxStreak=0,currentStreak=0,stalled=false,completedAttempts=0,totalTurns=0,receivedPhysicalDamage=0,receivedMagicDamage=0,reflectedDamage=0,firstPotionDepletionAttempt=null,firstDeath=null;
    const branchAttempts={a:0,b:0},branchDeaths={a:0,b:0};
    for(let attempt=0;attempt<100;attempt++){
     const target=(kills>0&&kills%100===99)?boss:normalPool[(kills+ci+level)%normalPool.length],branch=kills%2?'a':'b',trace=[];branchAttempts[branch]++;
@@ -427,7 +427,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',trace
     });
     completedAttempts++;totalTurns+=result.turns;usedPotions+=result.hpPotionsUsed;
-    receivedPhysicalDamage+=result.receivedPhysicalDamage;receivedMagicDamage+=result.receivedMagicDamage;
+    receivedPhysicalDamage+=result.receivedPhysicalDamage;receivedMagicDamage+=result.receivedMagicDamage;reflectedDamage+=result.reflectedDamage;
     if(firstPotionDepletionAttempt===null&&hpPotions>0&&result.hpPotionsRemaining===0)firstPotionDepletionAttempt=attempt+1;
     hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
     if(result.died){branchDeaths[branch]++;}
