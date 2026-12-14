@@ -39,7 +39,7 @@ function create(){
   if(stopped)owners.delete(key);else if(remaining.length)owners.set(key,remaining);else owners.delete(key);
   return{expired,active:stopped?[]:remaining.map(cloneEffect),stopped};
  }
- const cloneEffect=effect=>({type:effect.type,remainingMs:effect.remainingMs,magnitude:effect.magnitude,carryMs:effect.carryMs||0,damageCarry:effect.damageCarry||0,tickDamageScale:effect.tickDamageScale||1});
+ const cloneEffect=effect=>({type:effect.type,remainingMs:effect.remainingMs,magnitude:effect.magnitude,carryMs:effect.carryMs||0,damageCarry:effect.damageCarry||0,tickDamageScale:Number.isFinite(Number(effect.tickDamageScale))?Math.max(0,Number(effect.tickDamageScale)):1});
  function getActive(owner){return listOf(keyOf(owner)).map(cloneEffect);}
  function magnitude(owner,type){const effect=listOf(keyOf(owner)).find(item=>item.type===type&&item.remainingMs>0);return effect?clamp(effect.magnitude,0,.8):0;}
  function remove(owner,type){const key=keyOf(owner),next=listOf(key).filter(item=>item.type!==type);if(next.length)owners.set(key,next);else owners.delete(key);}
