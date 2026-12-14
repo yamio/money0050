@@ -179,6 +179,17 @@
       }
     }
 
+    // Index learned-skill candidates once; save validation may run repeatedly during load and recovery.
+    const activeSkillNodesByClass = Object.create(null);
+    for (const classId of Object.keys(classes)) {
+      const bySkillId = Object.create(null);
+      for (const node of nodesByClass[classId]) {
+        if (!['active', 'chain', 'ultimate'].includes(node.type) || !node.skillId) continue;
+        (bySkillId[node.skillId] ||= []).push(node);
+      }
+      activeSkillNodesByClass[classId] = bySkillId;
+    }
+
     function createProgress(characterId, activeClassId) {
       const selectedCharacter = characterIds.has(characterId) ? characterId : null;
       if (!selectedCharacter) throw new Error('建立技能進度時必須提供有效角色 ID。');
@@ -249,9 +260,11 @@
           return '職業 Build 欄位格式無效：' + classId + '/' + build.buildId;
         }
         if (new Set(build.activeSkills).size !== build.activeSkills.length ||
-            build.activeSkills.some(skillId => typeof skillId !== 'string' ||
-              !Object.values(nodes).some(node => node.classId === classId && node.skillId === skillId &&
-                integer(ranks[node.id]) > 0 && ['active', 'chain', 'ultimate'].includes(node.type)))) {
+            build.activeSkills.some(skillId => {
+              if (typeof skillId !== 'string') return true;
+              const candidates = activeSkillNodesByClass[classId][skillId];
+              return !candidates || !candidates.some(node => integer(ranks[node.id]) > 0);
+            })) {
           return 'Build 包含重複、未解鎖或不屬於該職業的主動技能：' + classId + '/' + build.buildId;
         }
         if (new Set(build.passiveSkills).size !== build.passiveSkills.length ||
