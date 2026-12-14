@@ -28,7 +28,7 @@ sw_ult_b,swordsman,b,天崩斬,ultimate,1,1,80,sw_b_08,1,cs_sw_ult_b,,swordsman_
 gd_core_01,guardian,core,守護訓練,passive,5,1,1,,0,,eff_gd_core_01,,1,守護訓練：每投資 1 Rank，DEF +0.4；Rank 5 最高 +2。
 gd_core_02,guardian,core,堅定意志,passive,5,1,5,gd_core_01,1,,eff_gd_core_02,,2,堅定意志：受到攻擊時，該次傷害降低 0.5%／Rank；Rank 5 最高減傷 2.5%。
 gd_core_03,guardian,core,防禦架勢,active,5,1,10,gd_core_02,1,cs_gd_core_03,,,3,防禦架勢：消耗 24 SP，造成 0.90 倍物理傷害，並使下一次承受的敵方攻擊傷害降低 25%。冷卻 3 回合。
-gd_core_04,guardian,core,守勢累積,passive,5,1,15,gd_core_03,1,,eff_gd_core_04,,4,守勢累積：受到傷害後有 10%／Rank 機率反擊，造成 0.2 倍 ATK／Rank；Rank 5 為 50% 機率、1.0 倍 ATK。
+gd_core_04,guardian,core,守勢累積,passive,5,1,15,gd_core_03,1,,eff_gd_core_04,,4,守勢累積：受到攻擊並承受傷害後恢復 1 SP／Rank；Rank 5 恢復 5 SP，每個玩家行動最多觸發一次。
 gd_core_05,guardian,core,鋼鐵體魄,passive,5,1,20,gd_core_04,1,,eff_gd_core_05,,5,鋼鐵體魄：每投資 1 Rank，傷害減免 +0.2%；Rank 5 最高 +1%。
 gd_core_06,guardian,core,傷害調節,active,5,1,25,gd_core_05,1,cs_gd_core_06,,,6,傷害調節：消耗 24 SP，造成 0.90 倍物理傷害，並使下一次承受的敵方攻擊傷害降低 25%。冷卻 3 回合。
 gd_core_07,guardian,core,守護專精,passive,5,1,30,gd_core_06,1,,eff_gd_core_07,,7,守護專精：每投資 1 Rank，DEF +0.4；Rank 5 最高 +2。
