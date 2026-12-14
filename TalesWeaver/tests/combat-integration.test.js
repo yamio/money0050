@@ -17,7 +17,9 @@ const actionOrder=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
 const statusEngine=TalesWeaverStatusEffectEngine.create();
-const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEngine);\nlet statusApplicationCalls=0;\nconst countedTargetStatuses={apply:(...args)=>{statusApplicationCalls++;return targetStatuses.apply(...args);},advanceTime:(...args)=>targetStatuses.advanceTime(...args),resolveAction:(...args)=>targetStatuses.resolveAction(...args),clear:(...args)=>targetStatuses.clear(...args),clearAll:(...args)=>targetStatuses.clearAll(...args),getActive:(...args)=>targetStatuses.getActive(...args)};
+const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEngine);
+let statusApplicationCalls=0;
+const countedTargetStatuses={apply:(...args)=>{statusApplicationCalls++;return targetStatuses.apply(...args);},advanceTime:(...args)=>targetStatuses.advanceTime(...args),resolveAction:(...args)=>targetStatuses.resolveAction(...args),clear:(...args)=>targetStatuses.clear(...args),clearAll:(...args)=>targetStatuses.clearAll(...args),getActive:(...args)=>targetStatuses.getActive(...args)};
 const characterSystem=TalesWeaverCharacterSystem.create({
  state,statusEffectEngine:statusEngine,characters:{boris:{bonus:1,starts:[{hp:200,sp:100,mp:100}]}},Progression,
  startFor:()=>({hp:200,sp:100,mp:100}),effectiveStat,equipmentBonuses:bonuses,
