@@ -243,7 +243,7 @@ function passiveContext(skill,target,extra={}){
  const targetMax=target?Math.max(1,Number(foeMaxHp(target))||1):1;
  return{skill,target,playerHpPct:Math.max(0,Math.min(100,getCurrentHp()/Math.max(1,maxHp())*100)),
   targetHpPct:Math.max(0,Math.min(100,getEnemyHp()/targetMax*100)),targetStatuses:activeStatuses,
-  targetIsBoss:Boolean(target&&target.isBoss),skillHitCount:Math.max(1,Number(skill&&skill.hitCount)||1),
+  targetIsBoss:Boolean(target&&target.isBoss),skillHitCount:Math.max(1,(Number(skill&&skill.hitCount)||1)+(Number(state.classComboBonusHits)||0)),
   guardActive:Number(state.classGuardTurns)>0,shieldActive:Number(state.classShieldHp)>0,...extra};
 }
 function resolvePassiveEffects(trigger,skill,target,extra={}){
