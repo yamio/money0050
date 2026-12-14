@@ -228,7 +228,7 @@ function renderSkillTree(){
    const detail=createSkillDetail(node,rank);detail.id='skillDetail_'+node.id;
    card.append(detailButton,detail);
    const actions=document.createElement('div');actions.className='skill-node-actions';
-   const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資技能點';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此節點':check.reason;invest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!check.ok){toast(check.reason);return;}investClassNode(node.id);});actions.append(invest);
+   const invest=document.createElement('button');invest.type='button';invest.dataset.nodeInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'[+]';invest.setAttribute('aria-label',rank>=node.maxRank?'技能已滿階':'投資技能點');invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資技能點':check.reason;invest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!check.ok){toast(check.reason);return;}investClassNode(node.id);});actions.append(invest);
    const skill=classSkillSystem.byNode[node.id];
    if(node.type==='passive'&&rank>0){
     const enabled=Boolean(build&&Array.isArray(build.passiveSkills)&&build.passiveSkills.includes(node.id));
