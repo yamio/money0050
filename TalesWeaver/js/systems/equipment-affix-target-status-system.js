@@ -38,9 +38,15 @@ function create(sharedEngine){
   });
   return{skipTurn,damageMultiplier,active:active.map(effect=>effect.type)};
  }
+ function remove(target,type){
+  const key=ownerKey(target);if(!key||!type)return false;
+  const existed=engine.getActive(key).some(effect=>effect.type===type);if(!existed)return false;
+  engine.remove(key,type);if(!engine.getActive(key).length)activeTargetKeys.delete(key);
+  return true;
+ }
  function clear(target){const key=ownerKey(target);if(key){engine.clear(key);activeTargetKeys.delete(key);}}
  function clearAll(){activeTargetKeys.forEach(key=>engine.clear(key));activeTargetKeys.clear();}
- return Object.freeze({apply,advanceTime,resolveAction,clear,clearAll,getActive:target=>{const key=ownerKey(target);return key?engine.getActive(key):[];}});
+ return Object.freeze({apply,remove,advanceTime,resolveAction,clear,clearAll,getActive:target=>{const key=ownerKey(target);return key?engine.getActive(key):[];}});
 }
 root.TalesWeaverEquipmentAffixTargetStatusSystem=Object.freeze({create});
 })(window);
