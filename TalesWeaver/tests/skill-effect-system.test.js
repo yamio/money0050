@@ -8,6 +8,13 @@ const parse=context.window.TalesWeaverData.parseCSV,read=n=>fs.readFileSync(path
 const chars=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
 const tree=context.window.TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds:chars});
 const effects=context.window.TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
+assert.equal(Object.keys(effects.effects).length,176,'effect registry must retain 112 class passives and 64 character talents');
+const passiveNodes=Object.values(tree.nodes).filter(node=>node.type==='passive');
+assert.equal(passiveNodes.length,112,'all 112 class passive nodes must remain defined');
+const dynamicPassives=passiveNodes.map(node=>effects.effects[node.effectId]).filter(effect=>effect&&effect.type!=='stat_flat');
+assert.equal(dynamicPassives.length,48,'48 passives must use event-driven mechanics rather than flat stats');
+assert.ok(new Set(dynamicPassives.map(effect=>effect.type)).size>=7,'passives must use multiple distinct effect mechanics');
+
 let p=tree.createProgress('boris');assert.equal(Object.keys(effects.getBonuses(p)).length,0);
 p=tree.setActiveClass(p,'swordsman').progress;p=tree.grantMasteryLevel(p,'swordsman',2).progress;p=tree.investNode(p,'swordsman','sw_core_01').progress;
 const passive=Object.values(tree.nodes).find(n=>n.classId==='swordsman'&&n.type==='passive');
@@ -16,6 +23,16 @@ p.classProgress.swordsman.nodeRanks[passive.id]=1;
 assert.equal(Object.keys(effects.getBonuses(p)).length,0,'invested passive is inactive until assigned to the active Build');
 p.classProgress.swordsman.builds[0].passiveSkills.push(passive.id);
 assert.ok(Object.keys(effects.getBonuses(p)).length>0,'active Build passive contributes its stat bonus');
+const coreTwo=tree.investNode(p,'swordsman','sw_core_02');assert.equal(coreTwo.ok,true);p=coreTwo.progress;
+p.classProgress.swordsman.builds[0].passiveSkills.push('sw_core_02');
+const triggered=effects.resolvePassives(p,'before_skill_damage',{skillHitCount:3});
+assert.equal(triggered.length,1,'active multi-hit passive must resolve when its condition matches');
+assert.equal(triggered[0].value,.01,'passive Rank 1 must apply its configured 1% damage bonus');
+assert.equal(effects.resolvePassives(p,'before_skill_damage',{skillHitCount:2}).length,0,'multi-hit passive must not trigger below its hit-count threshold');
+p.classProgress.swordsman.nodeRanks.sw_core_02=5;
+const maxRankTrigger=effects.resolvePassives(p,'before_skill_damage',{skillHitCount:3});
+assert.equal(maxRankTrigger[0].value,.05,'passive Rank 5 must scale to its configured 5% damage bonus');
+
 const switched=tree.setActiveBuild(p,'swordsman','build_2');
 assert.equal(Object.keys(effects.getBonuses(switched.progress)).length,0,'switching Build removes passives not assigned to the new Build');
 p=tree.setActiveClass(p,'guardian').progress;assert.equal(Object.keys(effects.getBonuses(p)).length,0);
