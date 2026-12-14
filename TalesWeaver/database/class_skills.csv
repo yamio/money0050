@@ -1,16 +1,16 @@
 skill_id,class_id,node_id,name,skill_type,resource_type,resource_cost,power_multiplier,per_rank_multiplier,int_scaling,hit_count,cooldown_turns,effect_type,effect_value,priority,description
-cs_sw_core_03,swordsman,sw_core_03,劍氣掌握,active,SP,22,1.25,0.12,0,1,2,damage,0,3,職業核心能力：劍氣掌握。實際數值效果待效果模組完成後定義。
-cs_sw_core_06,swordsman,sw_core_06,劍意凝聚,active,SP,22,1.25,0.12,0,1,2,damage,0,6,職業核心能力：劍意凝聚。實際數值效果待效果模組完成後定義。
-cs_sw_a_01,swordsman,sw_a_01,迅劍連斬,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,9,專精分支：迅劍連斬。實際數值效果待效果模組完成後定義。
-cs_sw_a_03,swordsman,sw_a_03,追擊步伐,chain,SP,30,1.19,0.12,0,3,1,multi_hit,0,11,專精分支：追擊步伐。前置技能成功命中後自動觸發連鎖效果。
-cs_sw_a_04,swordsman,sw_a_04,疾風劍幕,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,12,專精分支：疾風劍幕。實際數值效果待效果模組完成後定義。
-cs_sw_a_07,swordsman,sw_a_07,劍舞節奏,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,15,專精分支：劍舞節奏。實際數值效果待效果模組完成後定義。
-cs_sw_ult_a,swordsman,sw_ult_a,無雙劍舞,ultimate,SP,53,2.66,0,0,5,7,multi_hit,0,25,本職業 A 分支終極節點；與另一分支終極節點互斥。
-cs_sw_b_01,swordsman,sw_b_01,蓄力斬,active,SP,22,1.5,0.12,0,1,2,execute,0.2,17,專精分支：蓄力斬。實際數值效果待效果模組完成後定義。
-cs_sw_b_03,swordsman,sw_b_03,裂甲一擊,chain,SP,30,1.275,0.12,0,2,1,execute,0.2,19,專精分支：裂甲一擊。前置技能成功命中後自動觸發連鎖效果。
-cs_sw_b_04,swordsman,sw_b_04,穩定架勢,active,SP,22,1.5,0.12,0,1,2,execute,0.2,20,專精分支：穩定架勢。實際數值效果待效果模組完成後定義。
-cs_sw_b_07,swordsman,sw_b_07,重刃蓄勢,active,SP,22,1.5,0.12,0,1,2,execute,0.2,23,專精分支：重刃蓄勢。實際數值效果待效果模組完成後定義。
-cs_sw_ult_b,swordsman,sw_ult_b,天崩斬,ultimate,SP,53,2.85,0,0,3,7,execute,0.45,26,本職業 B 分支終極節點；與另一分支終極節點互斥。
+cs_sw_core_03,swordsman,sw_core_03,劍氣掌握,active,SP,22,1.25,0.12,0,1,2,damage,0,3,劍氣掌握：消耗 22 SP，造成 1.25 倍物理傷害；每提升 1 階，技能倍率 +0.12。冷卻 2 回合。
+cs_sw_core_06,swordsman,sw_core_06,劍意凝聚,active,SP,22,1.25,0.12,0,1,2,damage,0,6,劍意凝聚：消耗 22 SP，造成 1.25 倍物理傷害；每提升 1 階，技能倍率 +0.12。冷卻 2 回合。
+cs_sw_a_01,swordsman,sw_a_01,迅劍連斬,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,9,迅劍連斬：消耗 22 SP，連續攻擊 3 段；技能倍率 1.40 倍，每階 +0.12 倍。每階額外增加 1 段連擊（第 1 階共 4 段，第 5 階共 8 段），總倍率平均分配，不額外提高總倍率。冷卻 2 回合。
+cs_sw_a_03,swordsman,sw_a_03,追擊步伐,chain,SP,30,1.19,0.12,0,3,1,multi_hit,0,11,追擊步伐：前置技能命中後自動追加 3 段追擊；基礎倍率 1.19 倍，每階 +0.12 倍。每階額外增加 1 段追擊，總倍率平均分配。冷卻 1 回合。
+cs_sw_a_04,swordsman,sw_a_04,疾風劍幕,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,12,疾風劍幕：消耗 22 SP，連續攻擊 3 段；技能倍率 1.40 倍，每階 +0.12 倍。每階額外增加 1 段連擊，總倍率平均分配。冷卻 2 回合。
+cs_sw_a_07,swordsman,sw_a_07,劍舞節奏,active,SP,22,1.4,0.12,0,3,2,multi_hit,0,15,劍舞節奏：消耗 22 SP，連續攻擊 3 段；技能倍率 1.40 倍，每階 +0.12 倍。每階額外增加 1 段連擊，總倍率平均分配。冷卻 2 回合。
+cs_sw_ult_a,swordsman,sw_ult_a,無雙劍舞,ultimate,SP,53,2.66,0,0,5,7,multi_hit,0,25,無雙劍舞：消耗 53 SP，施展 5 段終結連擊，總倍率 2.66 倍；每段平均分配總倍率。額外追加 2 段，合計 7 段。冷卻 7 回合。
+cs_sw_b_01,swordsman,sw_b_01,蓄力斬,active,SP,22,1.5,0.12,0,1,2,execute,0.2,17,蓄力斬：消耗 22 SP，造成 1.50 倍物理傷害；每階 +0.12 倍。目標 HP ≤30% 時，傷害額外提高 20%。冷卻 2 回合。
+cs_sw_b_03,swordsman,sw_b_03,裂甲一擊,chain,SP,30,1.275,0.12,0,2,1,execute,0.2,19,裂甲一擊：前置技能命中後自動追加 2 段重擊；基礎倍率 1.275 倍，每階 +0.12 倍。目標 HP ≤30% 時，傷害額外提高 20%。冷卻 1 回合。
+cs_sw_b_04,swordsman,sw_b_04,穩定架勢,active,SP,22,1.5,0.12,0,1,2,execute,0.2,20,穩定架勢：消耗 22 SP，造成 1.50 倍物理重擊；每階 +0.12 倍。目標 HP ≤30% 時，傷害額外提高 20%。冷卻 2 回合。
+cs_sw_b_07,swordsman,sw_b_07,重刃蓄勢,active,SP,22,1.5,0.12,0,1,2,execute,0.2,23,重刃蓄勢：消耗 22 SP，造成 1.50 倍物理重擊；每階 +0.12 倍。目標 HP ≤30% 時，傷害額外提高 20%。冷卻 2 回合。
+cs_sw_ult_b,swordsman,sw_ult_b,天崩斬,ultimate,SP,53,2.85,0,0,3,7,execute,0.45,26,天崩斬：消耗 53 SP，施展 3 段終結重擊，總倍率 2.85 倍；目標 HP ≤30% 時，傷害額外提高 45%。冷卻 7 回合。
 cs_gd_core_03,guardian,gd_core_03,防禦架勢,active,SP,24,0.9,0.08,0,1,3,guard_strike,0.25,3,職業核心能力：防禦架勢。實際數值效果待效果模組完成後定義。
 cs_gd_core_06,guardian,gd_core_06,傷害調節,active,SP,24,0.9,0.08,0,1,3,guard_strike,0.25,6,職業核心能力：傷害調節。實際數值效果待效果模組完成後定義。
 cs_gd_a_01,guardian,gd_a_01,鋼壁護盾,active,SP,24,1.05,0.08,0,1,3,guard_strike,0.25,9,專精分支：鋼壁護盾。實際數值效果待效果模組完成後定義。
