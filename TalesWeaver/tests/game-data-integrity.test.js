@@ -237,7 +237,7 @@ assert.ok(htmlSource.includes('id="classSkillPanel"'),'class skill panel must be
 assert.ok(uiControllerSource.includes('masteryExpRequired(data.masteryLevel)'),'skill UI must show mastery EXP progress');
 assert.ok(uiControllerSource.includes('state.level >= 200'),'character level UI must use the level 200 cap');
 assert.ok(!uiControllerSource.includes('state.level >= 99'),'character level UI must not display MAX at level 99');
-assert.ok(htmlSource.indexOf('id="classSkillPanel"') < htmlSource.indexOf('<section class="layout">'),'class skill tree must occupy the full-width area above the main game columns');
+assert.ok(htmlSource.indexOf('id="classSkillPanel"') > htmlSource.indexOf('<div class="left-col">') && htmlSource.indexOf('id="classSkillPanel"') < htmlSource.indexOf('<summary>裝備欄</summary>'),'class skill tree must remain in the left sidebar between character status and equipment');
 assert.ok(htmlSource.includes('<summary>職業&技能樹</summary>'),'class panel must use the requested concise label');
 assert.ok(htmlSource.includes('職業&技能樹</a>'),'navigation link must use the concise class label');
 assert.ok(!htmlSource.includes('id="characterSelect"'),'game UI must not expose character switching after initial selection');
