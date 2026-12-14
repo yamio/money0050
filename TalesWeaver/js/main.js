@@ -810,7 +810,7 @@
         getCurrentMonsterInstance: () => currentMonsterInstance,
         monsterRuntimeFlag, monsterEffectValue, setMonsterRuntimeFlag,
         runEnemyBonusAttacks: target => combatSystem.enemyBonusAttacks(target),
-        strike, playerStatusMagnitude, pushLog, toast,
+        strike, playerStatusMagnitude, hasPlayerStatus: characterSystem.hasPlayerStatus, pushLog, toast,
         getLastResourceFallbackMessage: () => lastResourceFallbackMessage,
         setLastResourceFallbackMessage: value => { lastResourceFallbackMessage = value; },
         getCurrentSp: () => currentSp, setCurrentSp: value => { currentSp = value; },
