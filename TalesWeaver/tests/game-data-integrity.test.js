@@ -255,9 +255,18 @@ assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
 assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
-assert.equal(classSkillEffects.length, 72, 'expected 72 normalized class skill effect definitions');
+assert.equal(classSkillEffects.length, 108, 'expected 108 normalized class skill effect definitions');
+assert.ok(classSkills.every(skill => skill.description && !/待效果模組完成|實際數值效果待/.test(skill.description)), 'all class skills must have concrete descriptions instead of placeholders');
 for (const effect of classSkillEffects) { assert.ok(classSkillIds.has(effect.skill_id), 'class skill effect references unknown skill ' + effect.skill_id); assert.ok(['before_damage','on_cast','after_damage','on_trap_trigger'].includes(effect.trigger)); assert.ok(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status','shield_absorb','cleanse_status','evade_chance','counter_damage','reflect_damage','restore_resource','charge_next_attack','combo_hit_bonus'].includes(effect.effect_type)); assert.ok(Number(effect.chance) >= 0 && Number(effect.chance) <= 1); }
+const playerStatusTypes = new Set(['poison','slow','freeze','stun','weaken_atk','weaken_def','silence']);
+const monsterStatusTypes = new Set(['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear']);
+for (const effect of classSkillEffects.filter(row => ['apply_status','cleanse_status'].includes(row.effect_type) && /^status:/.test(row.condition))) {
+ const status = effect.condition.slice(7), allowed = effect.target === 'enemy' ? monsterStatusTypes : playerStatusTypes;
+ assert.ok(allowed.has(status), 'class skill effect targets unsupported status ' + status + ' on ' + effect.target);
+}
+
 const classSkillByNode = new Map(classSkills.map(skill => [skill.node_id, skill]));
+for (const node of skillTree) if (node.skill_id) assert.equal(node.description, classSkillByNode.get(node.node_id).description, 'skill tree description must match class skill definition ' + node.node_id);
 for (const node of skillTree) { if (['active','chain','ultimate'].includes(node.node_type)) { assert.ok(classSkillIds.has(node.skill_id), 'active node missing class skill ' + node.node_id); assert.equal(classSkillByNode.get(node.node_id).class_id, node.class_id); } else assert.equal(node.skill_id, '', 'passive node must not reference an active skill'); }
 for (const skill of classSkills) { assert.ok(['active','chain','ultimate'].includes(skill.skill_type)); assert.ok(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike','shield_strike','freeze_strike','trap_deploy','trap_poison'].includes(skill.effect_type)); assert.ok(Number(skill.resource_cost) >= 0 && Number(skill.power_multiplier) > 0 && Number(skill.cooldown_turns) >= 1); }
 assert.ok(loaderSource.includes("'skill_effects.csv','class_skills.csv','class_skill_effects.csv'"), 'loader must require normalized class skill effect data');
@@ -307,7 +316,10 @@ assert.match(uiControllerSource, /dataset\.skillDetail=node\.id/, 'every skill n
 assert.match(uiControllerSource, /data-skill-detail-panel/, 'skill details must be rendered in an accessible expandable panel');
 assert.match(uiControllerSource, /skillEffectSystem\.effects\[node\.effectId\]/, 'passive skill details must read the real effect data');
 assert.match(uiControllerSource, /skill\.powerMultiplier\+skill\.perRankMultiplier/, 'active skill details must calculate rank-specific power');
-for (const effect of ['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike']) assert.ok(uiControllerSource.includes("skill.effectType==='"+effect+"'"), 'skill details must explain effect type '+effect);
+assert.match(uiControllerSource, /effect\.type==='charge_next_attack'/, 'skill details must explain charge-only skills');
+assert.match(uiControllerSource, /effect\.type==='deploy_trap'/, 'skill details must explain trap deployment');
+assert.match(uiControllerSource, /effect\.type==='combo_hit_bonus'/, 'skill details must explain additional combo hits');
+assert.match(uiControllerSource, /skill\.description\|\|node\.description/, 'skill details must display the authored skill description');
 assert.match(uiControllerSource, /前置路徑中的主動技能成功命中後自動觸發/, 'chain skill details must explain its prerequisite hit trigger');
 assert.match(uiControllerSource, /skill\.resourceCost\+' '\+skill\.resourceType/, 'skill details must show resource cost and type');
 assert.match(uiControllerSource, /skill\.resourceType==='MP'\?'魔法攻擊/, 'skill details must distinguish physical and magical attack scaling');

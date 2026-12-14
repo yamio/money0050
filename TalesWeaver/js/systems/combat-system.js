@@ -307,7 +307,7 @@ function applySkillPreHitEffect(skill,showHealingLog){
    if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
   }else if(effect.type==='charge_next_attack'){
    state.classChargeMultiplier=Math.max(Number(state.classChargeMultiplier)||1,1+Math.max(0,Math.min(3,value)));
-   if(!getSuppressLog())pushLog('施放「'+skill.name+'」，蓄力完成；下一次攻擊傷害提高 '+Math.round((state.classChargeMultiplier-1)*100)+'%。');
+   if(!getSuppressLog())pushLog('施放「'+skill.name+'」，蓄力完成；下一次職業技能傷害提高 '+Math.round((state.classChargeMultiplier-1)*100)+'%。');
   }else if(effect.type==='combo_hit_bonus'){
    state.classComboBonusHits=Math.max(Number(state.classComboBonusHits)||0,Math.max(0,Math.min(9,Math.floor(value))));
   }else if(effect.type==='restore_resource'){
