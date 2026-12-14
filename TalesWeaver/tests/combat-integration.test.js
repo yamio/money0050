@@ -66,8 +66,8 @@ try{
  combat.performSelectedSkill(false);
  assert.equal(chainTriggered,1,'a successful prerequisite skill hit must trigger its chain skill in the same action');
  assert.equal(turn,1,'a chain follow-up must not advance the global skill turn twice');
- nextSkill={id:'test_trap',type:'active',name:'捕獸陷阱',resourceType:'SP',resourceCost:1,effectivePower:1.5,powerMultiplier:1.5,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[{id:'trap_deploy',trigger:'on_cast',type:'deploy_trap',value:0,chance:1},{id:'trap_bind',trigger:'on_trap_trigger',type:'apply_status',condition:'status:bind',value:.15,durationMs:2000,tickDamageScale:0,chance:1}]};
- nextChain={id:'test_trap_poison',type:'chain',name:'衰弱毒霧',resourceType:'SP',resourceCost:1,effectivePower:1.2,powerMultiplier:1.2,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[{id:'trap_poison',trigger:'on_trap_trigger',type:'apply_status',condition:'status:poison_dot',value:.01,durationMs:5000,tickDamageScale:1,chance:1}]};
+ nextSkill={id:'test_trap',type:'active',name:'捕獸陷阱',resourceType:'SP',resourceCost:1,effectivePower:1.5,powerMultiplier:1.5,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[{id:'trap_deploy',trigger:'on_cast',type:'deploy_trap',value:0,chance:1},{id:'trap_bind',trigger:'on_trap_trigger',type:'apply_status',target:'enemy',condition:'status:bind',value:.15,durationMs:2000,tickDamageScale:0,chance:1}]};
+ nextChain={id:'test_trap_poison',type:'chain',name:'衰弱毒霧',resourceType:'SP',resourceCost:1,effectivePower:1.2,powerMultiplier:1.2,intScaling:0,hitCount:1,effectType:'damage',effectValue:0,effects:[{id:'trap_poison',trigger:'on_trap_trigger',type:'apply_status',target:'enemy',condition:'status:poison_dot',value:.01,durationMs:5000,tickDamageScale:1,chance:1}]};
  enemyHp=10000;sp=100;actionOrder.length=0;appliedTrapEffects.length=0;
  const beforeTrap=enemyHp;combat.performSelectedSkill(false);
  assert.ok(enemyHp<beforeTrap,'deployed scout trap must deal damage before the enemy response');
