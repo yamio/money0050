@@ -175,6 +175,7 @@ const passiveDetailLines=passiveDetailPanel.children.map(line=>line.children?.ma
 assert.ok(passiveDetailLines.some(line=>line.includes('觸發時機:職業技能命中時')),'passive details must show event trigger');
 assert.ok(passiveDetailLines.some(line=>line.includes('效果數值:施加流血（強度係數 0.005）')),'passive details must show its actual mechanic and value');
 assert.ok(passiveDetailLines.some(line=>line.includes('觸發機率:5%')),'passive details must show Rank-scaled proc chance');
+assert.ok(passiveDetailLines.some(line=>line.includes('機率成長:每階 +5%')),'passive details must show per-Rank proc chance growth');
 assert.ok(passiveDetailLines.some(line=>line.includes('持續時間:3 秒')),'passive details must show status duration');
 assert.ok(passiveDetailLines.some(line=>line.includes('觸發冷卻:每個玩家行動最多觸發 1 次')),'passive details must show per-action cooldown');
 assert.ok(passiveDetailLines.some(line=>line.includes('目前配置:已啟用')),'passive details must indicate whether it is enabled in the active Build');
