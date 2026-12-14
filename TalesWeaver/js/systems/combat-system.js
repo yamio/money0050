@@ -213,7 +213,7 @@ function triggerScoutTrap(target){
   const effects=[{type:'bind',durationMs:2000,magnitude:.15}];
   if(trap.poisoned)effects.push({type:'poison_dot',durationMs:5000,magnitude:.01,tickDamageScale:1});
   equipmentAffixTargetStatusSystem.apply(target,effects);
-  if(!getSuppressLog())pushLog('陷阱束縛魔物'+(trap.poisoned?'，毒霧持續侵蝕其生命':'')+'。');
+  if(!getSuppressLog())pushLog('陷阱使魔物攻勢減弱'+(trap.poisoned?'，毒霧持續侵蝕其生命':'')+'。');
  }
  return true;
 }
