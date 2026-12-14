@@ -5,7 +5,7 @@ const STATUS_DEFINITIONS=Object.freeze({
  freeze:Object.freeze({label:'凍結',kind:'control',targets:Object.freeze(['player']),action:'skip_action'}),
  weaken_atk:Object.freeze({label:'攻擊弱化',kind:'debuff',targets:Object.freeze(['player']),action:'weaken_atk'}),
  weaken_def:Object.freeze({label:'防禦弱化',kind:'debuff',targets:Object.freeze(['player']),action:'weaken_def'}),
- silence:Object.freeze({label:'沉默',kind:'control',targets:Object.freeze(['player','monster']),actions:Object.freeze({player:'silence',monster:'boss_damage_multiplier'}),multiplier:.9}),
+ silence:Object.freeze({label:'沉默',kind:'control',targets:Object.freeze(['player','monster']),actions:Object.freeze({player:'silence',monster:'silence_boss_magic'})}),
  bleed_dot:Object.freeze({label:'流血',kind:'dot',targets:Object.freeze(['monster']),action:'dot',dot:Object.freeze({mode:'continuous',ratePerMagnitude:.25,maxRate:.04,minDamage:1})}),
  burn_dot:Object.freeze({label:'灼傷',kind:'dot',targets:Object.freeze(['monster']),action:'dot',dot:Object.freeze({mode:'continuous',ratePerMagnitude:.25,maxRate:.04,minDamage:1})}),
  poison_dot:Object.freeze({label:'中毒',kind:'dot',targets:Object.freeze(['monster']),action:'dot',dot:Object.freeze({mode:'continuous',ratePerMagnitude:.25,maxRate:.04,minDamage:1})}),
