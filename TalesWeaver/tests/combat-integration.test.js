@@ -248,6 +248,10 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
   combat.enemyRetaliates(foe);
   assert.ok(enemyHp<10000,'Guardian B counter passive must deal real counterattack damage');
   assert.equal(state.passiveNextSkillBonus,.02,'Guardian B counter follow-up must empower the next class skill by 2%');
+  nextSkill={id:'test_guardian_followup',type:'active',name:'反擊後追擊',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
+  enemyHp=10000;sp=100;const empoweredFollowup=actionDamage();
+  state.passiveNextSkillBonus=0;enemyHp=10000;sp=100;const plainFollowup=actionDamage();
+  assert.ok(empoweredFollowup>plainFollowup,'stored next-skill passive bonus must be consumed by and increase the next real class skill');
 
   activatePassives('duelist',[['du_core_04',1]]);
   hp=200;sp=50;enemyHp=10000;CombatRules.enemyAccuracy=()=>0;Math.random=()=>0.5;
