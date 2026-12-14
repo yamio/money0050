@@ -9,11 +9,11 @@ require('../js/systems/combat-system.js');
 
 const statuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
 const first={id:'slime',name:'果凍怪',isBoss:false},second={id:'wolf',name:'森林狼',isBoss:false};
-statuses.apply(first,[{type:'stun',duration:2,magnitude:0},{type:'bleed_dot',duration:3,magnitude:.1}]);
+statuses.apply(first,[{type:'stun',durationMs:2000,magnitude:0},{type:'bleed_dot',durationMs:3000,magnitude:.1,tickDamageScale:1}]);
 assert.equal(statuses.getActive(first).length,2);
 statuses.clear(first);
 assert.deepEqual(statuses.getActive(first),[],'changing targets must clear the previous monster status list');
-statuses.apply(second,[{type:'stun',duration:1,magnitude:0}]);
+statuses.apply(second,[{type:'stun',durationMs:1000,magnitude:0}]);
 assert.equal(statuses.resolveAction(second).skipTurn,true,'stun must suppress the target action');
 
 let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0;
