@@ -77,6 +77,10 @@ try{
  nextSkill={id:'test_burn',type:'active',name:'烈焰術',resourceType:'MP',resourceCost:1,effectivePower:1.4,powerMultiplier:1.4,intScaling:4,hitCount:1,effectType:'damage',effects:[{id:'burn',trigger:'after_damage',type:'apply_status',target:'enemy',condition:'status:burn_dot',value:.02,durationMs:4000,tickDamageScale:1,chance:1}]};
  nextChain=null;enemyHp=10000;mp=100;actionOrder.length=0;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
  assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='burn_dot')),'successful class skill hits must apply normalized after_damage status effects');
+  nextSkill={id:'test_frost',type:'active',name:'冰霜術',resourceType:'MP',resourceCost:1,effectivePower:1.7,powerMultiplier:1.7,intScaling:4,hitCount:1,effectType:'damage',effects:[{id:'frost',trigger:'after_damage',type:'apply_status',target:'enemy',condition:'status:stun',value:.1,durationMs:2500,tickDamageScale:0,chance:1}]};
+  nextChain=null;enemyHp=10000;mp=100;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
+  assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='stun'&&effect.durationMs===2500)),'ice spell must apply a 2.5-second stun through the shared status adapter');
+
  nextSkill={id:'test_guard',type:'active',name:'防禦架勢',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'guard',trigger:'on_cast',type:'guard_reduction',target:'self',value:.25,durationTurns:1,chance:1}]};
  nextChain=null;enemyHp=10000;sp=100;state.classGuardTurns=0;state.classGuardRate=0;
  combat.performSelectedSkill(false);
