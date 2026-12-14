@@ -26,15 +26,15 @@ function create(sharedEngine){
  function resolveAction(target){
   const key=ownerKey(target);if(!key)return{skipTurn:false,damageMultiplier:1,active:[]};
   const active=engine.getActive(key);
-  let skipTurn=false,damageMultiplier=1;
+  let skipTurn=false,damageMultiplier=1,silenced=false;
   active.forEach(effect=>{
    const definition=engine.definition(effect.type);if(!definition)return;
    const action=definition.actions?.monster||definition.action;
    if(action==='skip_action')skipTurn=true;
    else if(action==='damage_multiplier')damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
-   else if(action==='boss_damage_multiplier'&&target.isBoss)damageMultiplier=Math.min(damageMultiplier,definition.multiplier);
+   else if(action==='silence_boss_magic'&&target.isBoss)silenced=true;
   });
-  return{skipTurn,damageMultiplier,active:active.map(effect=>effect.type)};
+  return{skipTurn,damageMultiplier,silenced,active:active.map(effect=>effect.type)};
  }
  function clear(target){const key=ownerKey(target);if(key){engine.clear(key);activeTargetKeys.delete(key);}}
  function clearAll(){activeTargetKeys.forEach(key=>engine.clear(key));activeTargetKeys.clear();}
