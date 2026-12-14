@@ -6,7 +6,8 @@ function create(sharedEngine){
  const ownerKey=target=>target&&target.id?'monster:'+String(target.id):null;
  function apply(target,effects){
   const key=ownerKey(target);if(!key||!Array.isArray(effects)||!effects.length)return 0;
-  const accepted=engine.apply(key,effects,{durationUnit:'turn',maxEffects:8,maxMagnitude:.5});
+  const allowed=effects.filter(effect=>effect&&['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear'].includes(effect.type));
+  const accepted=engine.apply(key,allowed,{durationUnit:'turn',maxEffects:8,maxMagnitude:.5});
   if(accepted)activeTargetKeys.add(key);
   return accepted;
  }
