@@ -71,12 +71,12 @@ bz_ult_a,berserker,a,血色終焉,ultimate,1,1,80,bz_a_08,1,cs_bz_ult_a,,berserk
 bz_b_01,berserker,b,魔刃灌注,active,5,1,40,bz_core_08,1,cs_bz_b_01,,,17,魔刃灌注：消耗 28 SP，進入蓄力姿態，不造成直接傷害；下一次施放的職業技能傷害提高 10%，每階再提高 2.5 個百分點。冷卻 3 回合。
 bz_b_02,berserker,b,魔能裂傷,passive,5,1,45,bz_b_01,1,,eff_bz_b_02,,18,專精分支：魔能裂傷。被動效果已資料化，可隨節點階級提升。
 bz_b_03,berserker,b,侵蝕斬,chain,5,1,50,bz_b_02,1,cs_bz_b_03,,,19,侵蝕斬：前置技能命中後自動追加 2 段追擊，總倍率 1.588 倍；追擊本身獲得 15% 蓄力增幅，每階再增加 2.5 個百分點。冷卻 2 回合。
-bz_b_04,berserker,b,吞噬能量,active,5,1,55,bz_b_03,1,cs_bz_b_04,,,20,吞噬能量：消耗 28 SP，恢復 5 SP（每階 +1 SP），並進入蓄力姿態；下一次施放的職業技能傷害提高 10%，每階再提高 2.5 個百分點。本技能不造成直接傷害。冷卻 3 回合。
+bz_b_04,berserker,b,吞噬能量,active,5,1,55,bz_b_03,1,cs_bz_b_04,,,20,吞噬能量：消耗 28 SP，造成 1.85 倍物理傷害，並恢復 5 SP（每階 +1 SP）。每階技能倍率 +0.15 倍。冷卻 3 回合。
 bz_b_05,berserker,b,魔劍共鳴,passive,5,1,60,bz_b_04,1,,eff_bz_b_05,,21,專精分支：魔劍共鳴。被動效果已資料化，可隨節點階級提升。
 bz_b_06,berserker,b,深淵刻印,passive,5,1,65,bz_b_05,1,,eff_bz_b_06,,22,專精分支：深淵刻印。被動效果已資料化，可隨節點階級提升。
-bz_b_07,berserker,b,魔刃擴散,active,5,1,70,bz_b_06,1,cs_bz_b_07,,,23,魔刃擴散：消耗 28 SP，進入強化蓄力姿態，不造成直接傷害；下一次施放的職業技能傷害提高 20%，每階再提高 2.5 個百分點。冷卻 3 回合。
+bz_b_07,berserker,b,魔刃擴散,active,5,1,70,bz_b_06,1,cs_bz_b_07,,,23,魔刃擴散：消耗 28 SP，造成 1.85 倍物理傷害；目標 HP ≤50% 時，傷害提高 20%。每階技能倍率 +0.15 倍。冷卻 3 回合。
 bz_b_08,berserker,b,魔能支配,passive,5,1,75,bz_b_07,1,,eff_bz_b_08,,24,專精分支：魔能支配。被動效果已資料化，可隨節點階級提升。
-bz_ult_b,berserker,b,深淵魔劍,ultimate,1,1,80,bz_b_08,1,cs_bz_ult_b,,berserker_ultimate,26,深淵魔劍：消耗 67 SP，進入終極蓄力姿態，不造成直接傷害；下一次施放的職業技能傷害提高 35%。冷卻 7 回合。
+bz_ult_b,berserker,b,深淵魔劍,ultimate,1,1,80,bz_b_08,1,cs_bz_ult_b,,berserker_ultimate,26,深淵魔劍：消耗 67 SP，施展 3 段終結攻擊，總倍率 3.425 倍；目標 HP ≤50% 時，傷害提高 35%。冷卻 7 回合。
 du_core_01,duelist,core,決鬥技藝,passive,5,1,1,,0,,eff_du_core_01,,1,職業核心能力：決鬥技藝。被動效果已資料化，可隨節點階級提升。
 du_core_02,duelist,core,弱點洞察,passive,5,1,5,du_core_01,1,,eff_du_core_02,,2,職業核心能力：弱點洞察。被動效果已資料化，可隨節點階級提升。
 du_core_03,duelist,core,試探攻擊,active,5,1,10,du_core_02,1,cs_du_core_03,,,3,試探攻擊：消耗 20 SP，造成 1.15 倍物理傷害；目標 HP ≤30% 時，傷害提高 25%。每階技能倍率 +0.10 倍。冷卻 2 回合。
