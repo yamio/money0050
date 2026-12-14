@@ -25,7 +25,7 @@ const characterSystem=TalesWeaverCharacterSystem.create({
 });
 const CombatRules={playerAccuracy:()=>1,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
 const combat=TalesWeaverCombatSystem.create({
- isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceResources:()=>{},attackInterval:()=>2000,
+ isOfflineBoss:()=>false,offlineBossTick:()=>{},isAutoBattle:()=>true,advanceCombatTime:()=>{},attackInterval:()=>2000,
  getAttackRemainder:()=>0,setAttackRemainder:()=>{},performAction:()=>combat.performSelectedSkill(false),
  getSuppressLog:()=>true,setSuppressLog:()=>{},log:()=>{},state,skillsById:{},getClassSkill:()=>nextSkill,getClassSkillChain:source=>source&&source.id==='test_source'?nextChain:null,
  recordClassSkillUse:skill=>{turn++;},recordClassSkillChainUse:skill=>{if(skill&&skill.type==='chain')chainTriggered++;},advanceClassSkillTurn:()=>{turn++;},getCurrentFoe:()=>foe,effectiveFoeStats:target=>target.stats,
