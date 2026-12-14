@@ -190,16 +190,39 @@ function enemyRetaliatesAction(target) {
 function strikeAction(multiplier,isMagic,intScaling=4){const foe=getCurrentFoe();const foeStats=effectiveFoeStats(foe);let accuracy=Math.min(.99,CombatRules.playerAccuracy(effectiveStat('dex'),state.level,Number(foeStats.agi)||0,Number(foeStats.evasionPct)||0)*(1+equipmentBonuses().accuracyPct));const mirrorState=monsterRuntimeFlag('mirror_triggered');if(mirrorState&&mirrorState.active&&mirrorState.shield>0)accuracy*=.6;if(!CombatRules.hit(accuracy)){actionPlayerBattleStatus='你未能命中 '+foe.name+'。';if(!getSuppressLog())setBattleStatus(actionPlayerBattleStatus);return{defeated:false,target:foe,missed:true,damage:0};}const basePower=isMagic?magicAttackPower(intScaling):attackPower();const targetDefense=isMagic?(Number(foeStats.mdef)||0):(Number(foeStats.def)||0);const critChance=Math.min(.75,CombatRules.playerCriticalChance(effectiveStat('dex'),effectiveStat('agi'))+equipmentBonuses().critPct);const critical=CombatRules.hit(critChance);let damage=CombatRules.damage(basePower,multiplier,.9+Math.random()*.2,critical?1.5:1,targetDefense);const shield=foe.specialAbilities&&foe.specialAbilities.shield;if(foe.isBoss&&shield&&state.bossTurn>0&&state.bossTurn%4===3){damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,shield[0])))));if(!getSuppressLog())setBattleStatus('首領護盾減免傷害，你造成 '+damage+' 點傷害。');}if(foe.isBoss&&foe.specialAbilities&&foe.specialAbilities.counter&&Math.random()<foe.specialAbilities.counter[0]){const reflected=Math.max(1,Math.floor(damage*(foe.specialAbilities.counter[1]||.15)));setCurrentHp(getCurrentHp()-reflected);if(!getSuppressLog())pushLog('首領反擊，造成 '+reflected+' 點反射傷害。');}damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,Number(foeStats.damageReductionPct)||0)))));const affixProc=triggerEquipmentAffixes('on_hit',{foe,damage,targetHpPct:getEnemyHp()/Math.max(1,foeMaxHp(foe)),isCritical:critical,actionIntervalMs:attackInterval()});damage+=Math.max(0,Number(affixProc.bonusDamage)||0);if(equipmentAffixTargetStatusSystem&&affixProc.statusEffects&&affixProc.statusEffects.length){equipmentAffixTargetStatusSystem.apply(foe,affixProc.statusEffects);if(!getSuppressLog())pushLog('裝備詞綴對 '+foe.name+' 施加狀態：'+affixProc.statusEffects.map(x=>({bleed_dot:'流血',burn_dot:'灼傷',poison_dot:'中毒',stun:'暈眩',bind:'束縛',silence:'沉默',fear:'恐懼'}[x.type]||x.type)).join('、')+'。');}const guard=monsterAffixEffect(foe,'proc_guard_low_hp');if(guard&&getEnemyHp()<=foeMaxHp(foe)*.3)damage=Math.max(1,Math.floor(damage*(1-Math.min(.8,Math.max(0,Number(guard.effect_value)||0)))));triggerMonsterThresholdEffects(foe);damage=applyMonsterDefenses(foe,damage);setEnemyHp(getEnemyHp()-damage);if(getCurrentHp()<=0)handlePlayerDefeat();triggerMonsterThresholdEffects(foe);const unyielding=monsterAffixEffect(foe,'proc_survive_lethal');if(getEnemyHp()<=0&&unyielding&&!monsterRuntimeFlag('unyielding_used')){setEnemyHp(Math.max(1,Math.floor(foeMaxHp(foe)*Math.min(.5,Math.max(.01,Number(unyielding.effect_value)||.15)))));setMonsterRuntimeFlag('unyielding_used',{used:true});pushLog('魔物「'+foe.name+'」觸發不屈效果，保留 '+getEnemyHp()+' HP！');}if(foe.isBoss&&state.bossPhase===1&&getEnemyHp()<=foeMaxHp(foe)*((foe.specialAbilities.enrage&&foe.specialAbilities.enrage[0])||.5)){state.bossPhase=2;pushLog('首領「'+foe.name+'」進入狂暴階段！攻擊力提升。');if(!getSuppressLog())toast('首領進入第二階段！');}actionPlayerBattleStatus=(critical?'暴擊！':'')+'你對 '+foe.name+' 造成 '+damage+' 點'+(isMagic?'魔法':'物理')+'傷害。';if(!getSuppressLog())setBattleStatus(actionPlayerBattleStatus);if(getEnemyHp()<=0&&tryMonsterSplit(foe))return{defeated:false,target:foe,damage,split:true};if(getEnemyHp()<=0){if(equipmentAffixTargetStatusSystem)equipmentAffixTargetStatusSystem.clear(foe);const rewardGold=currentMonsterRewardGold(foe);const expAward=defeatEnemy(foe);pushLog((foe.isBoss?'擊敗首領 ':'擊退 ')+foe.name+'，獲得 '+expAward+' EXP、'+rewardGold+' G。');if(!getSuppressLog())setBattleStatus((foe.isBoss?'首領 ':'')+foe.name+' 已被擊敗！');return{defeated:true,target:foe,expAward};}const reflect=monsterAffixEffect(foe,'proc_reflect');if(reflect&&damage>0){const reflected=Math.max(0,Math.floor(damage*Math.min(.5,Math.max(0,Number(reflect.effect_value)||0))));if(reflected>0){setCurrentHp(getCurrentHp()-reflected);if(!getSuppressLog())pushLog('魔物「'+foe.name+'」的荊棘甲反射 '+reflected+' 點傷害。');handlePlayerDefeat();}}return{defeated:false,target:foe,damage};}
 function simulate(ms,options={}){if(!Number.isFinite(ms)||ms<=0)return 0;if(options.offline===true&&isOfflineBoss()){offlineBossTick(ms);setAttackRemainder(0);return 0;}if(!isAutoBattle()){advanceResources(ms);return 0;}let remaining=ms;const untilNext=Math.max(0,attackInterval()-getAttackRemainder());if(remaining<untilNext){advanceResources(remaining);setAttackRemainder(getAttackRemainder()+remaining);return 0;}advanceResources(untilNext);remaining-=untilNext;let completed=0,actionDuration=untilNext;const wasSuppressing=getSuppressLog();let finalEnemyBattleStatus=null,finalPlayerBattleStatus=null;try{while(true){setSuppressLog(wasSuppressing||completed>=3);actionEnemyBattleStatus=null;actionPlayerBattleStatus=null;recordCombatTime(actionDuration);performAction();finalEnemyBattleStatus=actionEnemyBattleStatus;finalPlayerBattleStatus=actionPlayerBattleStatus;completed++;const next=attackInterval();if(remaining<next)break;advanceResources(next);remaining-=next;actionDuration=next;}}finally{setSuppressLog(wasSuppressing);}if(finalEnemyBattleStatus)setBattleStatus(finalEnemyBattleStatus);else if(finalPlayerBattleStatus)setBattleStatus(finalPlayerBattleStatus);advanceResources(remaining);setAttackRemainder(remaining);if(completed>3)log('冒險持續進行中……這段時間執行了 '+completed+' 次戰鬥行動。');return completed;}
 function enemyBonusAttacks(target){if(enemyActionStunned||!target||target.isBoss||getPlayerDefeatedThisAction()||!getCurrentMonsterInstance()||getCurrentMonsterInstance().monsterId!==target.id)return;const hasteWindow=monsterRuntimeFlag('haste_window');const hasteBonus=hasteWindow&&Number(hasteWindow.remaining)>0?Math.min(.75,monsterEffectValue(target,'proc_haste_window')):0;const speedBonus=Math.max(0,Math.min(2,(Number(effectiveFoeStats(target).attackSpeedPct)||0)+hasteBonus));if(speedBonus<=0||getCurrentHp()<=0||getEnemyHp()<=0)return;const savedCarry=monsterRuntimeFlag('attack_speed_carry');let carry=Math.max(0,Math.min(2.99,Number(savedCarry&&savedCarry.value)||0))+speedBonus;let extraAttacks=0;while(carry>=1&&extraAttacks<2&&getCurrentHp()>0&&getEnemyHp()>0&&getCurrentFoe()===target){carry-=1;runEnemyRetaliate(target);extraAttacks++;if(enemyActionStunned)break;}setMonsterRuntimeFlag('attack_speed_carry',{value:carry});if(hasteWindow&&Number(hasteWindow.remaining)>0){hasteWindow.remaining--;if(hasteWindow.remaining<=0)hasteWindow.active=false;}}
+function skillEffects(skill,trigger){
+ return Array.isArray(skill&&skill.effects)?skill.effects.filter(effect=>!trigger||effect.trigger===trigger):[];
+}
+function effectValue(effect,skill){
+ const rank=Math.max(1,Number(skill&&skill.rank)||1);
+ return Math.max(0,Number(effect.value)||0)+Math.max(0,Number(effect.perRankValue)||0)*(rank-1);
+}
+function effectChance(effect){const chance=Number(effect.chance);return Number.isFinite(chance)?Math.max(0,Math.min(1,chance)):1;}
+function effectRoll(effect){const chance=effectChance(effect);return chance>=1||(chance>0&&Math.random()<chance);}
+function hasSkillEffect(skill,type,trigger){
+ return skillEffects(skill,trigger).some(effect=>effect.type===type);
+}
+function effectConditionMatches(effect,target){
+ const condition=String(effect.condition||'');
+ if(!condition)return true;
+ const hpCondition=condition.match(/^target_hp_pct_lte:(\d+(?:\.\d+)?)$/);
+ if(hpCondition)return Boolean(target&&getEnemyHp()<=foeMaxHp(target)*Number(hpCondition[1])/100);
+ return false;
+}
 function deployScoutTrap(skill,target){
  if(!target||!target.id)return false;
- scoutTrap={targetId:String(target.id),name:String(skill.name||'捕獸陷阱'),multiplier:Math.max(.1,Number(skill.effectivePower)||Number(skill.powerMultiplier)||1),poisoned:false};
+ scoutTrap={targetId:String(target.id),name:String(skill.name||'捕獸陷阱'),
+  multiplier:Math.max(.1,Number(skill.effectivePower)||Number(skill.powerMultiplier)||1),
+  effects:skillEffects(skill,'on_trap_trigger').slice()};
  if(!getSuppressLog())pushLog('你部署「'+scoutTrap.name+'」，等待魔物觸發。');
  return true;
 }
-function addScoutTrapPoison(skill,target){
+function addScoutTrapEffects(skill,target){
  if(!scoutTrap||!target||scoutTrap.targetId!==String(target.id))return false;
- scoutTrap.poisoned=true;
- if(!getSuppressLog())pushLog('「'+String(skill.name||'衰弱毒霧')+'」附著於陷阱。');
+ const additions=skillEffects(skill,'on_trap_trigger').filter(effect=>effect.type==='apply_status');
+ if(!additions.length)return false;
+ scoutTrap.effects.push(...additions);
+ if(!getSuppressLog())pushLog('「'+String(skill.name||'陷阱效果')+'」附著於陷阱。');
  return true;
 }
 function triggerScoutTrap(target){
@@ -210,25 +233,37 @@ function triggerScoutTrap(target){
  if(!getSuppressLog())pushLog('魔物觸發「'+trap.name+'」！');
  const result=strike(trap.multiplier,false,0);
  if(result&&!result.missed&&getEnemyHp()>0&&equipmentAffixTargetStatusSystem){
-  const effects=[{type:'bind',durationMs:2000,magnitude:.15}];
-  if(trap.poisoned)effects.push({type:'poison_dot',durationMs:5000,magnitude:.01,tickDamageScale:1});
-  equipmentAffixTargetStatusSystem.apply(target,effects);
-  if(!getSuppressLog())pushLog('陷阱使魔物攻勢減弱'+(trap.poisoned?'，毒霧持續侵蝕其生命':'')+'。');
+  const effects=trap.effects.filter(effect=>effect.type==='apply_status'&&effectRoll(effect))
+   .map(effect=>{
+    const condition=String(effect.condition||''),status=(condition.match(/^status:(.+)$/)||[])[1];
+    return status?{type:status,durationMs:Math.max(0,Number(effect.durationMs)||0),magnitude:effectValue(effect,trap),tickDamageScale:Math.max(0,Number(effect.tickDamageScale)||0)}:null;
+   }).filter(Boolean);
+  if(effects.length)equipmentAffixTargetStatusSystem.apply(target,effects);
+  if(!getSuppressLog()&&effects.length)pushLog('陷阱觸發狀態效果：'+effects.map(effect=>effect.type).join('、')+'。');
  }
  return true;
 }
 function performEnemyResponse(target){if(getPlayerDefeatedThisAction()||!target||getCurrentFoe()!==target||getEnemyHp()<=0)return;beforeRetaliation(target);triggerScoutTrap(target);if(!getPlayerDefeatedThisAction()&&getCurrentFoe()===target&&getEnemyHp()>0){runEnemyRetaliate(target);runEnemyBonusAttacks(target);}}
 function applySkillPreHitEffect(skill,showHealingLog){
- if(skill.effectType==='guard_strike'){state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,1);state.classGuardRate=Math.max(Number(state.classGuardRate)||0,skill.effectValue);}
- if(skill.effectType==='heal_strike'){
-  const healed=Math.max(1,Math.floor(maxHp()*skill.effectValue));
-  setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
-  if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+ for(const effect of skillEffects(skill,'on_cast')){
+  if(!effectConditionMatches(effect,getCurrentFoe())||!effectRoll(effect))continue;
+  const value=effectValue(effect,skill);
+  if(effect.type==='guard_reduction'){
+   state.classGuardTurns=Math.max(Number(state.classGuardTurns)||0,Math.max(1,Number(effect.durationTurns)||1));
+   state.classGuardRate=Math.max(Number(state.classGuardRate)||0,Math.min(.8,value));
+  }else if(effect.type==='heal_max_hp'){
+   const healed=Math.max(1,Math.floor(maxHp()*value));
+   setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
+   if(showHealingLog&&!getSuppressLog())pushLog('施放「'+skill.name+'」，恢復 '+healed+' HP。');
+  }
  }
 }
 function resolveSkillMultiplier(skill,target){
  let multiplier=Number(skill.effectivePower)||Number(skill.powerMultiplier)||1;
- if(skill.effectType==='execute'&&getEnemyHp()<=foeMaxHp(target)*.3)multiplier*=1+Math.min(.75,skill.effectValue);
+ for(const effect of skillEffects(skill,'before_damage')){
+  if(effect.type==='execute_bonus'&&effectConditionMatches(effect,target)&&effectRoll(effect))
+   multiplier*=1+Math.min(.75,effectValue(effect,skill));
+ }
  return multiplier;
 }
 function executeSkillHits(skill,multiplier,isMagic,lockedTarget){
@@ -243,11 +278,15 @@ function executeSkillHits(skill,multiplier,isMagic,lockedTarget){
  return{hitCount,totalDamage};
 }
 function applySkillDrain(skill,totalDamage,showHealingLog){
- if(skill.effectType!=='drain_strike'||totalDamage<=0)return 0;
- const healed=Math.max(1,Math.floor(totalDamage*skill.effectValue));
- setCurrentHp(Math.min(maxHp(),getCurrentHp()+healed));
- if(showHealingLog&&!getSuppressLog())pushLog('吸取生命，恢復 '+healed+' HP。');
- return healed;
+ if(totalDamage<=0)return 0;
+ let totalHealed=0;
+ for(const effect of skillEffects(skill,'after_damage')){
+  if(effect.type!=='lifesteal'||!effectRoll(effect))continue;
+  const healed=Math.max(1,Math.floor(totalDamage*effectValue(effect,skill)));
+  const before=getCurrentHp();setCurrentHp(Math.min(maxHp(),before+healed));totalHealed+=getCurrentHp()-before;
+ }
+ if(showHealingLog&&totalHealed>0&&!getSuppressLog())pushLog('技能效果恢復 '+totalHealed+' HP。');
+ return totalHealed;
 }
 function performSelectedSkill(showFeedback){
  enemyActionStunned=false;
@@ -268,12 +307,12 @@ function performSelectedSkill(showFeedback){
   retaliationTarget=getCurrentFoe();
   applySkillPreHitEffect(skill,true);
   const isMagic=skill.resourceType==='MP',lockedTarget=getCurrentFoe();
-  const primaryResult=skill.effectType==='trap_deploy'
+  const primaryResult=hasSkillEffect(skill,'deploy_trap','on_cast')
    ?(deployScoutTrap(skill,lockedTarget),{hitCount:0,totalDamage:0})
    :executeSkillHits(skill,resolveSkillMultiplier(skill,lockedTarget),isMagic,lockedTarget);
   const hitCount=primaryResult.hitCount,totalDamage=primaryResult.totalDamage;
   applySkillDrain(skill,totalDamage,true);
-  if((totalDamage>0||skill.effectType==='trap_deploy')&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
+  if((totalDamage>0||hasSkillEffect(skill,'deploy_trap','on_cast'))&&getCurrentFoe()===lockedTarget&&getEnemyHp()>0&&typeof getClassSkillChain==='function'){
    const chainSkill=getClassSkillChain(skill);
    if(chainSkill){
     const chainResource=chainSkill.resourceType==='MP'?getCurrentMp():getCurrentSp();
@@ -281,8 +320,8 @@ function performSelectedSkill(showFeedback){
      if(chainSkill.resourceType==='MP')setCurrentMp(chainResource-chainSkill.resourceCost);else setCurrentSp(chainResource-chainSkill.resourceCost);
      if(typeof recordClassSkillChainUse==='function')recordClassSkillChainUse(chainSkill);else if(typeof recordClassSkillUse==='function')recordClassSkillUse(chainSkill);
      let chainHits=0,chainDamage=0;
-     if(chainSkill.effectType==='trap_poison'){
-      if(addScoutTrapPoison(chainSkill,lockedTarget))chainHits=1;
+     if(hasSkillEffect(chainSkill,'apply_status','on_trap_trigger')){
+      if(addScoutTrapEffects(chainSkill,lockedTarget))chainHits=1;
      }else{
       applySkillPreHitEffect(chainSkill,false);
       const chainMagic=chainSkill.resourceType==='MP';

@@ -255,7 +255,7 @@ assert.equal(skillTree.length, 208, 'expected 208 class skill nodes');
 assert.equal(characterTalents.length, 64, 'expected 64 character talent nodes');
 assert.equal(skillEffects.length, skillTree.filter(n => n.node_type === 'passive').length + characterTalents.length, 'effects must cover all passive nodes and character talents');
 assert.equal(classSkills.length, 96, 'expected 96 class-specific active, chain and ultimate skills');
-assert.equal(classSkillEffects.length, 70, 'expected 70 normalized class skill effect definitions');
+assert.equal(classSkillEffects.length, 71, 'expected 71 normalized class skill effect definitions');
 for (const effect of classSkillEffects) { assert.ok(classSkillIds.has(effect.skill_id), 'class skill effect references unknown skill ' + effect.skill_id); assert.ok(['before_damage','on_cast','after_damage','on_trap_trigger'].includes(effect.trigger)); assert.ok(['execute_bonus','guard_reduction','heal_max_hp','lifesteal','deploy_trap','apply_status'].includes(effect.effect_type)); assert.ok(Number(effect.chance) >= 0 && Number(effect.chance) <= 1); }
 const classSkillByNode = new Map(classSkills.map(skill => [skill.node_id, skill]));
 for (const node of skillTree) { if (['active','chain','ultimate'].includes(node.node_type)) { assert.ok(classSkillIds.has(node.skill_id), 'active node missing class skill ' + node.node_id); assert.equal(classSkillByNode.get(node.node_id).class_id, node.class_id); } else assert.equal(node.skill_id, '', 'passive node must not reference an active skill'); }
