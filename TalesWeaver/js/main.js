@@ -766,9 +766,7 @@
           const seconds = ms / 1000;
           currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
           currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
-          state.playerStatusEffects = (Array.isArray(state.playerStatusEffects) ? state.playerStatusEffects : [])
-            .map(effect => ({ ...effect, remainingMs: Math.max(0, Number(effect.remainingMs) - ms) }))
-            .filter(effect => effect.remainingMs > 0);
+          characterSystem.advancePlayerStatusEffects(ms);
         },
         isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
