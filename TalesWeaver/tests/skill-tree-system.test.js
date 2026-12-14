@@ -178,6 +178,18 @@ legacyMixedBranch.classProgress.swordsman.nodeRanks.sw_b_01 = 1;
 legacyMixedBranch.classProgress.swordsman.skillPoints -= 1;
 assert.match(system.validateProgress(legacyMixedBranch), /A\/B 專精分支不可同時投資/,
   'save validation must reject legacy data containing both specialization branches');
+const migratedMixedBranch = system.normalizeProgress(legacyMixedBranch, 'boris');
+assert.equal(system.validateProgress(migratedMixedBranch), true,
+  'legacy mixed-branch saves must migrate into a valid state');
+assert.equal(migratedMixedBranch.classProgress.swordsman.nodeRanks.sw_core_08, 1,
+  'legacy migration must preserve core investments');
+assert.equal(migratedMixedBranch.classProgress.swordsman.nodeRanks.sw_a_01, undefined,
+  'legacy migration must refund specialization A investments');
+assert.equal(migratedMixedBranch.classProgress.swordsman.nodeRanks.sw_b_01, undefined,
+  'legacy migration must refund specialization B investments');
+assert.equal(migratedMixedBranch.classProgress.swordsman.skillPoints,
+  legacyMixedBranch.classProgress.swordsman.skillPoints + 10,
+  'legacy migration must refund all points invested in both branches');
 
 const beforeResetPoints = progress.classProgress.swordsman.skillPoints;
 const reset = system.resetClassTree(progress, 'swordsman');
