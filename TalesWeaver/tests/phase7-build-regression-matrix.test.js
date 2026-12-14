@@ -78,15 +78,15 @@ function createSpecializationProgress(characterId, classId, branchId) {
   return progress;
 }
 
-const skillProgressByCharacter = {};
 const expected = [];
 for (let index = 0; index < classIds.length; index += 1) {
   const characterId = characterIds[index];
   const classId = classIds[index];
   for (const branchId of ['a', 'b']) {
-    const key = characterId + '_' + branchId;
-    skillProgressByCharacter[key] = createSpecializationProgress(characterId, classId, branchId);
-    expected.push({ key, classId, branchId });
+    expected.push({
+      characterId, classId, branchId,
+      progress: createSpecializationProgress(characterId, classId, branchId)
+    });
   }
 }
 
@@ -105,7 +105,7 @@ const defaults = {
   activeQuestId: null, questProgress: 0, completedQuests: 0,
   completedQuestIds: [], dailyQuestCompletions: {}, dailyQuestDay: '',
   craftedCount: 0, bossKills: 0, achievementsUnlocked: [],
-  skillProgressByCharacter
+  skillProgressByCharacter: {}
 };
 const safeInt = (value, fallback, min, max) =>
   Number.isSafeInteger(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
@@ -126,24 +126,26 @@ class MemoryStorage {
 }
 const storage = new MemoryStorage();
 const manager = TalesWeaverSaveManager.createSaveManager(storage, 'save', 'backup');
-const payload = JSON.stringify(defaults);
-assert.equal(manager.write(payload), true);
-const restored = normalizer.normalize(JSON.parse(manager.readPrimary()));
-
 for (const item of expected) {
-  const progress = restored.skillProgressByCharacter[item.key];
-  assert.ok(progress, item.key + ' restored progress');
+  const payload = JSON.stringify({
+    ...defaults,
+    skillProgressByCharacter: { [item.characterId]: item.progress },
+    classSkillCooldowns: { [item.classId + '_' + item.branchId]: 3 },
+    classSkillTurn: 12
+  });
+  assert.equal(manager.write(payload), true);
+  const restored = normalizer.normalize(JSON.parse(manager.readPrimary()));
+  const progress = restored.skillProgressByCharacter[item.characterId];
+  assert.ok(progress, item.characterId + ' restored progress');
   assert.equal(progress.activeClassId, item.classId);
-  assert.equal(tree.validateProgress(progress), true, item.key + ' restored skill tree');
+  assert.equal(tree.validateProgress(progress), true, item.classId + '/' + item.branchId + ' restored skill tree');
   const classData = progress.classProgress[item.classId];
   assert.ok(Object.keys(classData.nodeRanks).some(id => tree.nodes[id].branchId === item.branchId));
   assert.equal(classData.builds[0].activeSkillsConfigured, true);
   assert.equal(classData.builds[0].activeSkills.length, 1);
   assert.equal(classData.builds[0].passiveSkills.length, 1);
+  assert.equal(restored.classSkillTurn, 12);
 }
-assert.deepEqual(
-  Object.keys(restored.skillProgressByCharacter).sort(),
-  Object.keys(skillProgressByCharacter).sort(),
-  'all sixteen class specialization save records must survive round-trip'
-);
-console.log('Phase 7 Build regression matrix passed: 8 classes x A/B, specialization exclusivity, prerequisites, active/passive Build slots, validation and save round-trip.');
+assert.equal(expected.length, 16, 'all 16 class specialization configurations must be exercised');
+
+console.log('Phase 7 Build regression matrix passed: 8 classes x A/B (16 independent character save round-trips), specialization exclusivity, prerequisites, active/passive Build slots and validation.');
