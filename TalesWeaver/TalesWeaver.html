@@ -413,6 +413,211 @@
       #classSkillPanel .skill-tree-branch h3 { position:static; }
     }
 
+
+    /* Skill tree layout refresh: compact horizontal nodes and lighter branch framing. */
+    #classSkillPanel .skill-tree-graph {
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:0;
+      padding:22px clamp(10px,2vw,24px) 26px;
+      background:
+        radial-gradient(ellipse at 50% 0%,#29463888,transparent 58%),
+        linear-gradient(180deg,#14271f,#101d18);
+    }
+    #classSkillPanel .skill-tree-core {
+      width:min(100%,760px);
+      margin:0 auto;
+    }
+    #classSkillPanel .skill-tree-fork {
+      width:min(100%,760px);
+      margin:12px auto 18px;
+      padding:14px 10px 18px;
+      color:#d9c38f;
+      font-size:10px;
+      letter-spacing:.08em;
+    }
+    #classSkillPanel .skill-tree-branches {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:clamp(14px,2vw,26px);
+      width:100%;
+      align-items:start;
+    }
+    #classSkillPanel .skill-tree-branch {
+      min-width:0;
+      padding:0;
+      border:0;
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+    }
+    #classSkillPanel .skill-tree-branch h3 {
+      display:flex;
+      align-items:center;
+      gap:9px;
+      margin:0 0 12px;
+      padding:0 0 9px;
+      border:0;
+      border-bottom:1px solid #52695b;
+      color:#e9e1ce;
+      background:transparent;
+      font-size:12px;
+      letter-spacing:.12em;
+    }
+    #classSkillPanel .skill-tree-branch h3:before {
+      content:"";
+      width:17px;
+      height:3px;
+      border-radius:3px;
+      background:#78a9a0;
+    }
+    #classSkillPanel .skill-tree-branch-b h3:before { background:#b88d60; }
+    #classSkillPanel .skill-tree-node {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:
+        "heading actions"
+        "meta actions"
+        "prerequisite detail"
+        "state state"
+        "details details";
+      align-items:center;
+      column-gap:12px;
+      row-gap:4px;
+      width:100%;
+      max-width:none;
+      margin:0 0 9px;
+      padding:10px 12px 9px;
+      border-radius:7px;
+      box-shadow:inset 0 1px #ffffff0b;
+      background:linear-gradient(105deg,#263a30,#1a2b23);
+    }
+    #classSkillPanel .skill-tree-node:before {
+      top:-10px;
+      height:9px;
+      border-color:#718779;
+    }
+    #classSkillPanel .skill-node-heading {
+      grid-area:heading;
+      min-width:0;
+      gap:10px;
+      font-size:12px;
+      line-height:1.35;
+    }
+    #classSkillPanel .skill-node-heading strong {
+      overflow-wrap:anywhere;
+      color:#f2e8d2;
+      font-size:12px;
+      letter-spacing:.02em;
+    }
+    #classSkillPanel .skill-node-heading span {
+      flex:none;
+      padding:2px 6px;
+      border:1px solid #9c8556;
+      border-radius:4px;
+      color:#e8ca8b;
+      background:#302f24;
+      font-size:9px;
+      white-space:nowrap;
+    }
+    #classSkillPanel .skill-node-meta {
+      grid-area:meta;
+      margin:0;
+      color:#b9c7bb;
+      font-size:10px;
+      line-height:1.4;
+    }
+    #classSkillPanel .skill-node-description { display:none; }
+    #classSkillPanel .skill-node-prerequisite {
+      grid-area:prerequisite;
+      min-width:0;
+      margin:0;
+      padding:0;
+      border:0;
+      color:#d1b987;
+      font-size:9px;
+      line-height:1.4;
+      overflow-wrap:anywhere;
+    }
+    #classSkillPanel .skill-tree-node-state {
+      grid-area:state;
+      margin:3px 0 0;
+      padding-top:6px;
+      border-top:1px solid #ffffff12;
+      font-size:9px;
+      letter-spacing:.02em;
+    }
+    #classSkillPanel .skill-node-card > [data-skill-detail] {
+      grid-area:detail;
+      justify-self:end;
+      padding:4px 8px;
+      border-color:#566f60;
+      color:#cbd6c9;
+      background:#263a30;
+      font-size:9px;
+      white-space:nowrap;
+    }
+    #classSkillPanel .skill-detail-panel {
+      grid-area:details;
+      width:100%;
+      margin-top:5px;
+    }
+    #classSkillPanel .skill-node-actions {
+      grid-area:actions;
+      align-self:center;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      max-width:150px;
+      margin:0;
+      gap:4px;
+    }
+    #classSkillPanel .skill-node-actions button {
+      padding:5px 8px;
+      border-color:#627b69;
+      border-radius:4px;
+      color:#e8e4d7;
+      background:#354b3b;
+      font-size:9px;
+      line-height:1.25;
+      white-space:nowrap;
+    }
+    #classSkillPanel .skill-node-actions button:first-child {
+      border-color:#a98c52;
+      color:#f0d99e;
+      background:#49402c;
+      font-weight:700;
+    }
+    #classSkillPanel .skill-tree-node.invested {
+      border-color:#719d7a;
+      background:linear-gradient(105deg,#294936,#1d3528);
+    }
+    #classSkillPanel .skill-tree-node.available {
+      border-color:#b79a5e;
+      background:linear-gradient(105deg,#49432d,#302f24);
+    }
+    #classSkillPanel .skill-tree-node.locked {
+      border-color:#45574e;
+      background:linear-gradient(105deg,#26332d,#202b26);
+    }
+    #classSkillPanel .skill-tree-node.blocked-points {
+      border-color:#a86f5c;
+      background:linear-gradient(105deg,#49332c,#302722);
+    }
+    @media (max-width:760px) {
+      #classSkillPanel .skill-tree-branches { grid-template-columns:minmax(0,1fr); gap:20px; }
+      #classSkillPanel .skill-tree-core { width:100%; }
+      #classSkillPanel .skill-tree-node { padding:9px 10px; }
+    }
+    @media (max-width:480px) {
+      #classSkillPanel .skill-tree-graph { padding:16px 8px 20px; }
+      #classSkillPanel .skill-tree-node {
+        grid-template-columns:minmax(0,1fr);
+        grid-template-areas:"heading" "meta" "prerequisite" "state" "detail" "actions" "details";
+        gap:6px;
+      }
+      #classSkillPanel .skill-node-actions { max-width:none; justify-content:flex-start; }
+      #classSkillPanel .skill-node-card > [data-skill-detail] { justify-self:start; }
+    }
   </style>
 </head>
 <body>
