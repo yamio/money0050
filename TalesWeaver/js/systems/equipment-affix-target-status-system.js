@@ -23,8 +23,8 @@ function create(sharedEngine){
   });
   return{damage,skipTurn,damageMultiplier,active:result.active.map(effect=>effect.type)};
  }
- function clear(target){const key=ownerKey(target);if(key)engine.clear(key);}
- function clearAll(){engine.clearAll();}
+ function clear(target){const key=ownerKey(target);if(key){engine.clear(key);activeTargetKeys.delete(key);}}
+ function clearAll(){activeTargetKeys.forEach(key=>engine.clear(key));activeTargetKeys.clear();}
  return Object.freeze({apply,tick,clear,clearAll,getActive:target=>{const key=ownerKey(target);return key?engine.getActive(key):[];}});
 }
 root.TalesWeaverEquipmentAffixTargetStatusSystem=Object.freeze({create});
