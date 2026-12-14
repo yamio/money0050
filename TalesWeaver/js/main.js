@@ -462,7 +462,8 @@
       const resetClassCombatEffects=()=>{
         state.classGuardTurns=0;state.classGuardRate=0;state.classShieldHp=0;state.classShieldTurns=0;
         state.classEvadeChance=0;state.classEvadeTurns=0;state.classCounterMultiplier=0;state.classCounterTurns=0;
-        state.classReflectRate=0;state.classReflectTurns=0;state.classChargeMultiplier=1;state.classComboBonusHits=0;
+        state.classReflectRate=0;state.classReflectTurns=0;state.classChargeMultiplier=1;state.classComboBonusHits=0;state.passiveNextSkillBonus=0;
+        if(skillEffectSystem&&typeof skillEffectSystem.resetEncounter==='function')skillEffectSystem.resetEncounter();
       };
       const worldSystem = window.TalesWeaverWorldSystem.create({
         maps, state, safeInt, getCurrentFoe: () => currentFoe, setCurrentFoe: value => { if(equipmentAffixTargetStatusSystem){equipmentAffixTargetStatusSystem.clear(currentFoe);equipmentAffixTargetStatusSystem.clear(value);} state.combatEncounterSerial=safeInt(state.combatEncounterSerial,0,0,Number.MAX_SAFE_INTEGER-1)+1; resetClassCombatEffects(); state.classDefenseEncounter=state.combatEncounterSerial; currentFoe = value; },
@@ -791,7 +792,7 @@
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false), beforeRetaliation: autoUsePotions,
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
-        state, skillsById, recordCombatTime: amount => { if(currentFoe && !currentFoe.isBoss) recordCombatMetric('combatTimeMs',amount); },
+        state, skillsById, skillEffectSystem, recordCombatTime: amount => { if(currentFoe && !currentFoe.isBoss) recordCombatMetric('combatTimeMs',amount); },
         getClassSkill: () => classSkillSystem.select(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], state.classSkillCooldowns, state.classSkillTurn),
          getClassSkillChain: sourceSkill => classSkillSystem.selectChain(state.skillProgressByCharacter && state.skillProgressByCharacter[state.character], sourceSkill && sourceSkill.id, state.classSkillCooldowns, state.classSkillTurn),
         recordClassSkillUse: skill => { state.classSkillCooldowns = classSkillSystem.commit(skill, state.classSkillCooldowns, state.classSkillTurn); state.classSkillTurn += 1; },
