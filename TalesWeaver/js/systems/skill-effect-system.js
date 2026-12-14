@@ -4,6 +4,22 @@ const STAT_TARGETS=new Set(['hp','sp','mp','atk','matk','def','mdef','stab','hac
 const STATUS_TYPES=new Set(['bleed_dot','burn_dot','poison_dot','stun','bind','silence','fear']);
 const EFFECT_TYPES=new Set(['stat_flat','damage_bonus','damage_reduction','next_skill_bonus','resource_restore','apply_status','counter_damage','heal','heal_bonus','shield_absorb']);
 const TRIGGERS=new Set(['always','before_skill_damage','before_damage_taken','on_skill_hit','on_critical','on_kill','on_damage_taken','on_dodge','on_status_applied','on_trap_trigger','before_heal','on_heal','on_counter','on_shield_gain']);
+const TRIGGER_COMPATIBILITY={
+ stat_flat:new Set(['always']),damage_bonus:new Set(['before_skill_damage']),damage_reduction:new Set(['before_damage_taken']),
+ next_skill_bonus:new Set(['on_critical','on_dodge','on_heal','on_counter']),
+ resource_restore:new Set(['on_critical','on_kill','on_damage_taken','on_dodge','on_status_applied','on_trap_trigger','on_heal','on_skill_hit']),
+ apply_status:new Set(['on_skill_hit','on_trap_trigger']),counter_damage:new Set(['on_damage_taken','on_dodge']),
+ heal:new Set(['on_critical','on_kill']),heal_bonus:new Set(['before_heal']),shield_absorb:new Set(['on_shield_gain','on_heal'])
+};
+function validCondition(condition){
+ if(['always','target_is_boss','guard_active','shield_active'].includes(condition))return true;
+ if(/^player_hp_pct_lte:(?:100|\\d{1,2})(?:\\.\\d+)?$/.test(condition))return true;
+ if(/^target_hp_pct_(?:lte|gte):(?:100|\\d{1,2})(?:\\.\\d+)?$/.test(condition))return true;
+ if(/^skill_hit_count_gte:\\d+$/.test(condition))return true;
+ const status=condition.match(/^target_status:([a-z_]+)$/);
+ return Boolean(status&&(status[1]==='any_control'||STATUS_TYPES.has(status[1])));
+}
+
 function number(value,fallback=0){const n=Number(value);return Number.isFinite(n)?n:fallback;}
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 function create(config={}){
@@ -27,7 +43,7 @@ function create(config={}){
    type==='heal_bonus'?target==='healing':
    type==='shield_absorb'?target==='self':false;
   if(!id||effects[id]||!EFFECT_TYPES.has(type)||!targetValid||!Number.isFinite(base)||!Number.isFinite(per)||per<0||
-    !Number.isFinite(cap)||cap<0||!TRIGGERS.has(trigger)||chance<0||chance>1||chancePerRank<0||chancePerRank>1||
+    !Number.isFinite(cap)||cap<0||!TRIGGERS.has(trigger)||!TRIGGER_COMPATIBILITY[type].has(trigger)||!validCondition(condition)||chance<0||chance>1||chancePerRank<0||chancePerRank>1||
     cooldownTurns<0||cooldownTurns>100||durationMs<0||(type==='shield_absorb'&&durationTurns<1)||
     (type==='apply_status'&&durationMs<=0)||
     (type==='stat_flat'&&trigger!=='always')||
