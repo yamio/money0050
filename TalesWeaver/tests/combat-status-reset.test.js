@@ -60,7 +60,7 @@ assert.match(main,/TalesWeaverCombatClock\.create\(\)/,'main must initialize the
 assert.match(main,/combatClock\.register\('player-systems', 10/,'player time systems must subscribe to the central clock');
 assert.match(main,/combatClock\.register\('monster-status', 20/,'monster status time must subscribe to the central clock');
 assert.match(main,/advanceCombatTime = ms => combatClock\.tick\(ms\)/,'combat actions must advance time only through the central clock');
-assert.match(main,/offlineBossTick:\\s*\\(ms\\) =>[\\s\\S]{0,350}?currentSp =/,'offline boss pause path must retain resource regeneration');
+assert.match(main,/offlineBossTick:\s*\(ms\) =>[\s\S]{0,350}?currentSp =/,'offline boss pause path must retain resource regeneration');
 
 
 console.log('Combat status cleanup and stun action-lock tests passed.');
