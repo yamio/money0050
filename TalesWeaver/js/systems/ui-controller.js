@@ -69,23 +69,38 @@ function createSkillDetail(node,rank){
   const skill=classSkillSystem&&classSkillSystem.byNode[node.id];
   if(skill){
    const power=skill.powerMultiplier+skill.perRankMultiplier*(previewRank-1),currentPower=currentRank?skill.powerMultiplier+skill.perRankMultiplier*(currentRank-1):null,nextPower=currentRank<node.maxRank?skill.powerMultiplier+skill.perRankMultiplier*currentRank:null;
-   addLine('攻擊屬性',skill.resourceType==='MP'?'魔法攻擊（依魔法攻擊力計算）':'物理攻擊（依物理攻擊力計算）');
+   const effects=Array.isArray(skill.effects)?skill.effects:[],hasCharge=effects.some(effect=>effect.type==='charge_next_attack'),hasTrap=effects.some(effect=>effect.type==='deploy_trap'),comboEffect=effects.find(effect=>effect.type==='combo_hit_bonus');
+   const setupOnly=skill.type!=='chain'&&(hasCharge||hasTrap);
    addLine('資源消耗',skill.resourceCost+' '+skill.resourceType);
    addLine('冷卻時間',skill.cooldownTurns+' 回合');
-   addLine('攻擊段數',skill.hitCount+' 段');
-   addLine('技能總倍率',skillValue(power)+' 倍'+(skill.hitCount>1?'（每段約 '+skillValue(power/skill.hitCount)+' 倍）':''));
-   if(currentRank)addLine('目前 Rank '+currentRank+' 倍率',skillValue(currentPower)+' 倍');
-   if(nextPower!==null)addLine(currentRank?'下一階倍率':'學習後倍率',skillValue(nextPower)+' 倍');
-   if(skill.perRankMultiplier>0)addLine('每階倍率成長','+'+skillValue(skill.perRankMultiplier)+' 倍');
-   if(skill.intScaling>0)addLine('INT 係數',skillValue(skill.intScaling));
-   const effectValue=Math.max(0,Math.min(.8,skill.effectValue));
-   if(skill.effectType==='damage')addLine('特殊效果','直接造成物理或魔法傷害；傷害仍受攻擊、防禦、命中與暴擊計算影響。');
-   else if(skill.effectType==='multi_hit')addLine('特殊效果','將技能總倍率分配至 '+skill.hitCount+' 次連續攻擊；各段分別判定命中與傷害。');
-   else if(skill.effectType==='execute')addLine('特殊效果','目標 HP 不高於 30% 時，技能總倍率額外提高 '+skillValue(Math.min(.75,skill.effectValue)*100)+'%；未達門檻時不觸發。');
-   else if(skill.effectType==='drain_strike')addLine('特殊效果','造成傷害後，依總傷害恢復 '+skillValue(skill.effectValue*100)+'% HP。');
-   else if(skill.effectType==='heal_strike')addLine('特殊效果','施放時立即恢復最大 HP 的 '+skillValue(skill.effectValue*100)+'%（至少恢復 1 HP）。');
-   else if(skill.effectType==='guard_strike')addLine('特殊效果','施放後，下一次承受的敵方攻擊傷害降低 '+skillValue(effectValue*100)+'%；減傷上限 80%。');
-   else addLine('特殊效果','效果類型：'+skill.effectType+'；目前沒有可辨識的效果說明。');
+   addLine('技能說明',skill.description||node.description||'');
+   if(hasTrap&&skill.type!=='chain'){
+    addLine('技能型態','陷阱部署（不直接造成傷害）');
+    addLine('陷阱倍率',skillValue(power)+' 倍'+(skill.perRankMultiplier>0?'（每階 +'+skillValue(skill.perRankMultiplier)+' 倍）':''));
+   }else if(hasCharge&&skill.type!=='chain'){
+    const charge=effects.filter(effect=>effect.type==='charge_next_attack').reduce((best,effect)=>Math.max(best,Math.max(0,Number(effect.value)||0)+Math.max(0,Number(effect.perRankValue)||0)*(previewRank-1)),0);
+    addLine('技能型態','蓄力（不直接造成傷害）');
+    addLine('蓄力效果','下一次施放的職業技能傷害提高 '+skillValue(charge*100)+'%');
+   }else{
+    addLine('攻擊屬性',skill.resourceType==='MP'?'魔法攻擊（依魔法攻擊力計算）':'物理攻擊（依物理攻擊力計算）');
+    addLine('攻擊段數',skill.hitCount+' 段');
+    addLine('技能總倍率',skillValue(power)+' 倍'+(skill.hitCount>1?'（每段約 '+skillValue(power/skill.hitCount)+' 倍）':''));
+    if(currentRank)addLine('目前 Rank '+currentRank+' 倍率',skillValue(currentPower)+' 倍');
+    if(nextPower!==null)addLine(currentRank?'下一階倍率':'學習後倍率',skillValue(nextPower)+' 倍');
+    if(skill.perRankMultiplier>0)addLine('每階倍率成長','+'+skillValue(skill.perRankMultiplier)+' 倍');
+    if(skill.intScaling>0)addLine('INT 係數',skillValue(skill.intScaling));
+    if(hasCharge&&skill.type==='chain'){
+     const charge=effects.filter(effect=>effect.type==='charge_next_attack').reduce((best,effect)=>Math.max(best,Math.max(0,Number(effect.value)||0)+Math.max(0,Number(effect.perRankValue)||0)*(previewRank-1)),0);
+     addLine('連鎖增幅','本次追擊傷害提高 '+skillValue(charge*100)+'%');
+    }
+   }
+   if(comboEffect){
+    const extraHits=Math.max(0,Math.min(9,Math.floor((Number(comboEffect.value)||0)+(Number(comboEffect.perRankValue)||0)*(previewRank-1))));
+    addLine('連擊效果','額外增加 '+extraHits+' 段攻擊；總技能倍率不變，平均分配至所有攻擊段。');
+   }
+   const effectDescriptions=effects.map(effect=>effect.description).filter(Boolean);
+   if(effectDescriptions.length)addLine('效果細節',effectDescriptions.join('；'));
+   else if(!setupOnly)addLine('特殊效果','直接造成物理或魔法傷害；傷害仍受攻擊、防禦、命中與暴擊計算影響。');
    if(node.type==='chain'){const note=document.createElement('p');note.className='skill-detail-note';note.textContent='連鎖技能：前置路徑中的主動技能成功命中後自動觸發；自訂 Build 必須將此技能加入配置，預設輪替則會自動啟用已解鎖的連鎖技能。';panel.append(note);}
    addLine('自動施放優先序',String(skill.priority)+'（未自訂 Build 輪替時，數值較高者優先）');
   }else addLine('效果狀態','找不到對應的職業技能資料，請檢查 class_skills.csv。');
