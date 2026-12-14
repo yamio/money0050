@@ -87,7 +87,7 @@ try{
   nextChain=null;enemyHp=10000;sp=100;appliedPlayerStatuses.length=0;combat.performSelectedSkill(false);
   assert.deepEqual(appliedPlayerStatuses.map(effect=>effect.type),['slow'],'on_cast self statuses must route through the player status adapter');
   assert.equal(characterSystem.applyPlayerStatus('poison',5000,.1),true);
-  characterSystem.applyPlayerStatus('stun',2500,.1);
+  characterSystem.applyPlayerStatus('stun',2500,0);
  nextSkill={id:'test_stunned_action',type:'active',name:'暈眩中技能',resourceType:'SP',resourceCost:10,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[]};
  nextChain=null;enemyHp=10000;sp=100;const stunnedEnemyHp=enemyHp;const stunnedStrikeCount=strikeCount;combat.performSelectedSkill(false);
  assert.equal(enemyHp,stunnedEnemyHp,'player stun must prevent the selected skill from dealing damage');
