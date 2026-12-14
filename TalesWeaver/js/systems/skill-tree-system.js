@@ -242,13 +242,16 @@
         }
       }
       const groups = new Set();
+      const investedBranches = new Set();
       for (const [nodeId, rank] of Object.entries(ranks)) {
         const node = nodes[nodeId];
+        if (rank > 0 && (node.branchId === 'a' || node.branchId === 'b')) investedBranches.add(node.branchId);
         if (rank > 0 && node.exclusiveGroup) {
           if (groups.has(node.exclusiveGroup)) return '互斥技能節點不可同時投資：' + node.exclusiveGroup;
           groups.add(node.exclusiveGroup);
         }
       }
+      if (investedBranches.size > 1) return 'A/B 專精分支不可同時投資：' + classId;
       if (!Array.isArray(data.builds) || data.builds.length !== 2 ||
           !['build_1', 'build_2'].every(id => data.builds.some(build => build && build.buildId === id)) ||
           !data.builds.some(build => build && build.buildId === data.activeBuildId)) {
@@ -490,6 +493,14 @@
       if (data.skillPoints < node.pointCost) return { ok: false, reason: '職業技能點不足。' };
       if (node.prerequisiteNodeId && integer(data.nodeRanks[node.prerequisiteNodeId]) < node.prerequisiteRank) {
         return { ok: false, reason: '尚未滿足前置技能節點。' };
+      }
+      if (node.branchId === 'a' || node.branchId === 'b') {
+        const oppositeBranch = node.branchId === 'a' ? 'b' : 'a';
+        const hasOppositeBranch = Object.entries(data.nodeRanks).some(([id, rank]) =>
+          rank > 0 && nodes[id] && nodes[id].classId === classId && nodes[id].branchId === oppositeBranch);
+        if (hasOppositeBranch) {
+          return { ok: false, reason: '已選擇另一條專精分支；A/B 專精必須互斥，請先重置職業技能樹。' };
+        }
       }
       if (node.exclusiveGroup && Object.entries(data.nodeRanks).some(([id, rank]) =>
         rank > 0 && nodes[id] && nodes[id].exclusiveGroup === node.exclusiveGroup && id !== nodeId)) {
