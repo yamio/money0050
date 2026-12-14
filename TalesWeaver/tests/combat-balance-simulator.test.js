@@ -327,8 +327,14 @@ const outliers=completed.filter(r=>{const median=classMedians.get(r.classId+'|'+
  const classIndex=classes.findIndex(c=>c.class_id==='berserker'),character=characters[classIndex%characters.length],level=200;
  const map=maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.min_level)<=level&&num(m.max_level)>=level).sort((a,b)=>num(b.min_level)-num(a.min_level))[0],target=monsterById[map.boss_id];
  const seed=level*1000+classIndex*100+'b'.charCodeAt(0)+target.monster_id.length;
- const paired=['a','b'].map(branch=>{const trace=[],result=simulate({classId:'berserker',character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed,trace});return{branch,seed,died:result.died,turns:result.turns,elapsedMs:result.elapsedMs,maxHp:result.maxHp,finalHp:result.finalHp,bossDamage:result.bossReceivedDamage,damageDone:result.damageDone,skillUses:result.skillUses,chainUses:result.chainUses,hpPotionsUsed:result.hpPotionsUsed,spPotionsUsed:result.spPotionsUsed,trace};});
- console.log('BERSERKER A/B SAME-SEED SURVIVAL REPLAY: '+JSON.stringify(paired.map(r=>({...r,trace:r.trace.filter(t=>t.incomingDamage>0||t.hpPotionsThisTurn>0||t.playerHpAfterEnemy<=r.maxHp*.3).slice(-24)}))));
+ const paired=['a','b'].map(branch=>{const trace=[],result=simulate({classId:'berserker',character,level,branch,gearSet:{quality:'epic',upgrade:15},target,mapLevel:num(map.min_level),seed,trace});const replayTrace=trace.filter(t=>t.incomingDamage>0||t.bossCounterDamage>0||t.hpPotionsThisTurn>0||t.playerHpAfterEnemy<=result.maxHp*.3).slice(-24);const finalTrace=replayTrace[replayTrace.length-1]||null;return{branch,seed,died:result.died,deathCause:result.died&&finalTrace?(finalTrace.bossCounterDamage>=finalTrace.playerHpAtStart?'boss_counter':finalTrace.incomingDamage>=finalTrace.playerHpBeforeEnemy?'boss_attack':'other') :null,turns:result.turns,elapsedMs:result.elapsedMs,maxHp:result.maxHp,finalHp:result.finalHp,bossDamage:result.bossReceivedDamage,damageDone:result.damageDone,skillUses:result.skillUses,chainUses:result.chainUses,hpPotionsUsed:result.hpPotionsUsed,spPotionsUsed:result.spPotionsUsed,trace:replayTrace};});
+ assert.equal(paired[0].died,false,'Berserker A same-seed control must survive');
+ assert.equal(paired[1].died,true,'Berserker B same-seed replay must reproduce the recorded survival failure');
+ assert.equal(paired[1].deathCause,'boss_counter','Berserker B replay death must be attributed to the Boss counter, not the normal Boss attack');
+ const berserkerBFinalTurn=paired[1].trace[paired[1].trace.length-1];
+ assert.ok(berserkerBFinalTurn&&berserkerBFinalTurn.bossCounterDamage>=berserkerBFinalTurn.playerHpAtStart,'Boss counter must account for the lethal HP loss');
+ assert.equal(berserkerBFinalTurn.incomingDamage,0,'the lethal replay turn must not be misreported as a normal Boss attack');
+ console.log('BERSERKER A/B SAME-SEED SURVIVAL REPLAY: '+JSON.stringify(paired));
 }
 const exactKills=results.filter(r=>r.ttkMs!==null).length;
 console.log('Combat balance simulator: '+results.length+' scenarios; '+exactKills+' exact offense kills; '+completed.length+' TTK estimates; '+deaths.length+' survival failures; '+outliers.length+' TTK outliers.');
