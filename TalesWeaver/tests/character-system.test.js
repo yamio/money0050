@@ -35,4 +35,11 @@ assert.equal(state.playerStatusEffects.find(x=>x.type==='slow').remainingMs,3000
 assert.equal(character.removePlayerStatus('slow'),true,'cleanse must remove an active player status');
 assert.equal(character.playerStatusMagnitude('slow'),0);
 assert.equal(character.removePlayerStatus('slow'),false,'cleanse must report when no matching status exists');
+hp=1;
+character.applyPlayerStatus('slow',5000,.2);
+character.applyPlayerStatus('poison',1000,.1);
+character.advancePlayerStatusEffects(1000);
+assert.equal(defeats,1,'lethal poison must invoke the player defeat handler');
+assert.deepEqual(state.playerStatusEffects,[],'player defeat must clear all remaining statuses');
+assert.equal(character.playerStatusMagnitude('slow'),0,'control statuses must not survive player defeat');
 console.log('Character stat, status, resource regeneration and attack interval tests passed.');
