@@ -2,13 +2,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),pathLib=require('node:path');
 global.window=global;global.document={getElementById:()=>null};
 require('../js/data-loader.js');require('../js/systems/skill-tree-system.js');
-require('../js/systems/skill-effect-system.js');require('../js/systems/class-skill-system.js');require('../js/systems/status-effect-engine.js');require('../js/systems/character-system.js');
+require('../js/systems/skill-effect-system.js');require('../js/systems/class-skill-system.js');require('../js/systems/status-effect-engine.js');require('../js/systems/equipment-affix-target-status-system.js');require('../js/systems/character-system.js');
 require('../js/systems/combat-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),parse=TalesWeaverData.parseCSV;
 const characterIds=['boris','lucian','mila','tichiel','maximin','ispin','sivelin','naya'];
 const tree=TalesWeaverSkillTreeSystem.create({classes:parse(read('class_mastery.csv')),nodes:parse(read('skill_tree.csv')),talents:parse(read('character_talents.csv')),masteryProgression:parse(read('class_mastery_progression.csv')),talentProgression:parse(read('character_talent_progression.csv')),characterIds});
 const effectSystem=TalesWeaverSkillEffectSystem.create({effects:parse(read('skill_effects.csv')),skillTreeSystem:tree});
 const classSkillSystem=TalesWeaverClassSkillSystem.create({skills:parse(read('class_skills.csv')),effects:parse(read('class_skill_effects.csv')),skillTreeSystem:tree});
+const sharedStatusEngine=TalesWeaverStatusEffectEngine.create();
+const monsterStatusSystem=TalesWeaverEquipmentAffixTargetStatusSystem.create(sharedStatusEngine);
 const actualSkill=id=>{const skill=classSkillSystem.getSkill(id);assert.ok(skill,'actual class skill exists: '+id);return {...skill,rank:1,effectivePower:skill.powerMultiplier};};
 const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').progress;
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0,classShieldHp:0,classShieldTurns:0};
@@ -36,7 +38,7 @@ const combat=TalesWeaverCombatSystem.create({
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
- monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},clear:()=>{},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
+ monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return monsterStatusSystem.apply(target,effects);},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return monsterStatusSystem.remove(target,type);},clear:target=>monsterStatusSystem.clear(target),resolveAction:target=>monsterStatusSystem.resolveAction(target),advanceTime:(target,ms,maxHp)=>monsterStatusSystem.advanceTime(target,ms,maxHp),getActive:target=>monsterStatusSystem.getActive(target)},
  strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
  playerStatusMagnitude:characterSystem.playerStatusMagnitude,hasPlayerStatus:characterSystem.hasPlayerStatus,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
@@ -89,12 +91,18 @@ state.skillProgressByCharacter.boris.classProgress.swordsman.builds[0].passiveSk
  assert.deepEqual(actionOrder,['potion-check','trap-status','enemy-retaliation'],'trap status must resolve after potion checks and before enemy retaliation');
  assert.ok(appliedTrapEffects[0].effects.some(effect=>effect.type==='bind'),'capture trap must apply a bind effect');
  assert.ok(appliedTrapEffects[0].effects.some(effect=>effect.type==='poison_dot'),'unlocked weakening mist chain must add poison damage to the trap');
+ assert.deepEqual(monsterStatusSystem.getActive(foe).map(effect=>effect.type).sort(),['bind','poison_dot'],'combat trap effects must persist in the shared millisecond status engine');
+ monsterStatusSystem.clear(foe);
  nextSkill={id:'test_burn',type:'active',name:'烈焰術',resourceType:'MP',resourceCost:1,effectivePower:1.4,powerMultiplier:1.4,intScaling:4,hitCount:1,effectType:'damage',effects:[{id:'burn',trigger:'after_damage',type:'apply_status',target:'enemy',condition:'status:burn_dot',value:.02,durationMs:4000,tickDamageScale:1,chance:1}]};
  nextChain=null;enemyHp=10000;mp=100;actionOrder.length=0;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
  assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='burn_dot')),'successful class skill hits must apply normalized after_damage status effects');
+ assert.ok(monsterStatusSystem.getActive(foe).some(effect=>effect.type==='burn_dot'),'burn status must be stored by the shared status engine');
+ monsterStatusSystem.clear(foe);
   nextSkill={id:'test_frost',type:'active',name:'冰霜術',resourceType:'MP',resourceCost:1,effectivePower:1.7,powerMultiplier:1.7,intScaling:4,hitCount:1,effectType:'damage',effects:[{id:'frost',trigger:'after_damage',type:'apply_status',target:'enemy',condition:'status:stun',value:.1,durationMs:2500,tickDamageScale:0,chance:1}]};
   nextChain=null;enemyHp=10000;mp=100;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
   assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='stun'&&effect.durationMs===2500)),'ice spell must apply a 2.5-second stun through the shared status adapter');
+ assert.equal(monsterStatusSystem.getActive(foe)[0].remainingMs,2500,'stun must persist for the exact configured millisecond duration');
+ monsterStatusSystem.clear(foe);
   nextSkill={id:'test_on_cast_enemy_status',type:'active',name:'起手暈眩',resourceType:'SP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'on_cast_stun',trigger:'on_cast',type:'apply_status',target:'enemy',condition:'status:stun',value:.1,durationMs:2500,tickDamageScale:0,chance:1}]};
   nextChain=null;enemyHp=10000;sp=100;appliedTrapEffects.length=0;combat.performSelectedSkill(false);
   assert.ok(appliedTrapEffects.some(entry=>entry.effects.some(effect=>effect.type==='stun'&&effect.durationMs===2500)),'on_cast enemy statuses must use the shared status adapter');
@@ -293,12 +301,16 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  assert.ok(trapStatuses.some(effect=>effect.type==='bind'&&effect.durationMs===2000),'real Scout B trap must bind for 2 seconds');
  assert.ok(trapStatuses.some(effect=>effect.type==='poison_dot'&&effect.durationMs===5000&&effect.tickDamageScale===1),'real Scout B chain must attach the configured 5-second poison status');
  assert.deepEqual(actionOrder,['potion-check','trap-status','enemy-retaliation'],'real Scout B trap statuses must resolve before enemy retaliation');
+ assert.deepEqual(monsterStatusSystem.getActive(foe).map(effect=>effect.type).sort(),['bind','poison_dot'],'real Scout B trap and chain statuses must enter the shared status engine');
+ monsterStatusSystem.clear(foe);
 
  nextSkill=actualSkill('cs_el_b_01');nextChain=null;
  enemyHp=10000;mp=100;appliedTrapEffects.length=0;Math.random=()=>0.1;
  combat.performSelectedSkill(false);
  const realIceStatus=appliedTrapEffects.flatMap(entry=>entry.effects).find(effect=>effect.type==='stun');
  assert.ok(realIceStatus,'real Elementalist B ice skill must proc stun through the shared status adapter');
+ assert.equal(monsterStatusSystem.getActive(foe)[0].type,'stun','real ice status must persist in the shared status engine');
+ monsterStatusSystem.clear(foe);
  assert.equal(realIceStatus.durationMs,2500,'real Elementalist B stun duration must be 2.5 seconds');
 
  nextSkill=actualSkill('cs_el_a_01');nextChain=null;
@@ -306,6 +318,8 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  combat.performSelectedSkill(false);
  const realBurnStatus=appliedTrapEffects.flatMap(entry=>entry.effects).find(effect=>effect.type==='burn_dot');
  assert.ok(realBurnStatus,'real Elementalist A fire skill must apply burn through the shared status adapter');
+ assert.equal(monsterStatusSystem.getActive(foe)[0].type,'burn_dot','real burn status must persist in the shared status engine');
+ monsterStatusSystem.clear(foe);
  assert.equal(realBurnStatus.durationMs,4000,'real Elementalist A burn duration must be 4 seconds');
  assert.equal(realBurnStatus.tickDamageScale,1,'real Elementalist A burn must retain its configured tick scale');
 
