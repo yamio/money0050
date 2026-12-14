@@ -485,6 +485,7 @@
         getCurrentMonsterInstance: () => currentMonsterInstance, setCurrentMonsterInstance: value => { currentMonsterInstance = value; },
         getEnemyHp: () => enemyHp, setEnemyHp: value => { enemyHp = value; },
         getCurrentHp: () => currentHp, setCurrentHp: value => { currentHp = value; }, maxHp,
+        clearPlayerStatuses: () => { statusEffectEngine.clear('player'); state.playerStatusEffects = []; },
         getPlayerDefeatedThisAction: () => playerDefeatedThisAction,
         setPlayerDefeatedThisAction: value => { playerDefeatedThisAction = value; },
         getSuppressLog: () => suppressLog, setBattleStatus: value => { $('battleStatus').textContent = value; },
