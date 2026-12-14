@@ -22,10 +22,15 @@ const normalizer = TalesWeaverSaveNormalizer.createSaveNormalizer({
   SAVE_VERSION: 3, defaults, characters: { boris: { starts: [{}] } },
   statsFromStart: () => ({ ...defaults.stats }), safeInt,
   isRecord: value => value !== null && typeof value === 'object' && !Array.isArray(value),
-  maps: [{ id: 'test_map', requirement: 1, foes: [], boss: null }],
+  maps: [{ id: 'test_map', requirement: 1, foes: [], boss: { id: 'test_boss' } }],
   itemDefinitions: {}, itemIdByName: {}, equipmentSlots: [['weapon', '武器']],
   emptyEquipment: () => ({ weapon: null }), economyConfig: { weapon_upgrade_cap: 30 },
-  skillsById: { slash: { duration: 0 } }, questDefinitions: [], achievementDefinitions: [],
+  skillsById: { slash: { duration: 0 } },
+  questDefinitions: [
+    { id: 'quest_a', amount: 5, repeatable: true },
+    { id: 'quest_b', amount: 2, repeatable: false }
+  ],
+  achievementDefinitions: [{ id: 'ach_a' }],
   skillTreeSystem: { normalizeProgress: (saved, characterId) => saved && saved.characterId === characterId
     ? { ...saved } : { schemaVersion: 1, characterId, marker: 'fresh' } }
 });
@@ -59,6 +64,25 @@ const retained = normalizer.normalize({ character: 'boris', level: 10, gold: 10,
 assert.equal(retained.skillProgressByCharacter.boris.marker, 'retained', 'valid per-character skill progress must survive normalization');
 const repaired = normalizer.normalize({ character: 'boris', level: 10, gold: 10, skillProgressByCharacter: { boris: { schemaVersion: 1, characterId: 'lucian', marker: 'wrong-character' } } });
 assert.equal(repaired.skillProgressByCharacter.boris.marker, 'fresh', 'invalid skill progress resets only its own character substate');
+const indexedDefinitions = normalizer.normalize({
+  character: 'boris', level: 10, gold: 10, map: 'test_map',
+  bossClears: ['test_boss', 'invalid_boss', 'test_boss'],
+  bossCooldowns: { test_boss: 100, invalid_boss: 200 },
+  mapsVisited: ['test_map', 'invalid_map', 'test_map'],
+  activeQuestId: 'quest_a', questProgress: 4,
+  completedQuestIds: ['quest_b', 'invalid_quest', 'quest_b'],
+  dailyQuestCompletions: { quest_a: 2, quest_b: 3, invalid_quest: 1 },
+  achievementsUnlocked: ['ach_a', 'invalid_achievement', 'ach_a']
+});
+assert.deepEqual(indexedDefinitions.bossClears, ['test_boss'], 'boss clear IDs must retain only defined bosses and remain unique');
+assert.deepEqual(indexedDefinitions.bossCooldowns, { test_boss: 100 }, 'boss cooldowns must retain only defined bosses');
+assert.deepEqual(indexedDefinitions.mapsVisited, ['test_map'], 'visited maps must retain only defined maps and remain unique');
+assert.equal(indexedDefinitions.activeQuestId, 'quest_a', 'active quest lookup must preserve valid quest IDs');
+assert.equal(indexedDefinitions.questProgress, 4, 'quest progress must use the matching quest definition');
+assert.deepEqual(indexedDefinitions.completedQuestIds, ['quest_b'], 'completed quest IDs must retain only defined quests and remain unique');
+assert.deepEqual(indexedDefinitions.dailyQuestCompletions, { quest_a: 2 }, 'daily completion counts must retain only repeatable quests');
+assert.deepEqual(indexedDefinitions.achievementsUnlocked, ['ach_a'], 'unlocked achievements must retain only defined IDs and remain unique');
+
 const maxed = normalizer.normalize({
   character: 'boris', startingType: 0, level: 200, exp: 999, gold: 10,
   stats: { ...defaults.stats }, map: 'test_map', skill: 'slash'
