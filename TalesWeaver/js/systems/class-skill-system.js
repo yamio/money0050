@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const TYPES=new Set(['active','chain','ultimate']);
-const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike']);
+const EFFECTS=new Set(['damage','multi_hit','execute','drain_strike','heal_strike','guard_strike','apply_status']);
 function create(config={}){
  const rows=Array.isArray(config.skills)?config.skills:[],tree=config.skillTreeSystem,skills=Object.create(null),byNode=Object.create(null);
  if(!tree||!tree.nodes)throw new Error('職業技能系統缺少技能樹定義。');
@@ -16,13 +16,13 @@ function create(config={}){
    !Number.isFinite(number('per_rank_multiplier'))||number('per_rank_multiplier')<0||
    !Number.isSafeInteger(number('hit_count'))||number('hit_count')<1||number('hit_count')>10||
    !Number.isSafeInteger(number('cooldown_turns'))||number('cooldown_turns')<1||
-   !Number.isFinite(number('effect_value'))||number('effect_value')<0||number('effect_value')>1){
+   !Number.isFinite(number('effect_value'))||number('effect_value')<0||number('effect_value')>1||(effect==='apply_status'&&(!String(row.status_type||'').trim()||!Number.isFinite(number('status_duration_ms'))||number('status_duration_ms')<=0))){
    throw new Error('class_skills.csv 技能資料無效或重複：'+(id||'empty'));
   }
   const skill=Object.freeze({id,classId,nodeId,name:String(row.name||id),type:row.skill_type,resourceType:resource,
    resourceCost:number('resource_cost'),powerMultiplier:number('power_multiplier'),perRankMultiplier:number('per_rank_multiplier'),
    intScaling:number('int_scaling')||0,hitCount:number('hit_count'),cooldownTurns:number('cooldown_turns'),
-   effectType:effect,effectValue:number('effect_value'),priority:number('priority')||0,description:String(row.description||'')});
+   effectType:effect,effectValue:number('effect_value'),statusType:String(row.status_type||'').trim(),statusDurationMs:number('status_duration_ms')||0,priority:number('priority')||0,description:String(row.description||'')});
   skills[id]=skill;byNode[nodeId]=skill;
  }
  const expected=Object.values(tree.nodes).filter(n=>TYPES.has(n.type)).length;
