@@ -13,7 +13,7 @@ const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,de
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
 let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0;
-const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[];
+const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[],removedEnemyStatuses=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
 const characterSystem=TalesWeaverCharacterSystem.create({
@@ -34,12 +34,12 @@ const combat=TalesWeaverCombatSystem.create({
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
- monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
+ monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return true;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
  strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
- maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return true;},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
+ maxHp:characterSystem.maxHp,monsterFlagValue:()=>0,applyPlayerStatus:(type,duration,magnitude)=>{appliedPlayerStatuses.push({type,duration,magnitude});return characterSystem.applyPlayerStatus(type,duration,magnitude);},removePlayerStatus:characterSystem.removePlayerStatus,safeInt:(v,d)=>Number.isSafeInteger(Number(v))?Number(v):d
 });
 const originalRandom=Math.random;Math.random=()=>0.5;
 function actionDamage(){const before=enemyHp;combat.performSelectedSkill(false);return before-enemyHp;}
@@ -91,6 +91,10 @@ try{
   nextChain=null;enemyHp=10000;mp=100;combat.performSelectedSkill(false);
   assert.equal(characterSystem.playerStatusMagnitude('poison'),0,'on_cast cleanse effects must remove the specified player status');
   assert.equal(characterSystem.playerStatusMagnitude('slow'),.2,'cleansing one status must preserve unrelated statuses');
+  nextSkill={id:'test_enemy_cleanse',type:'active',name:'驅散',resourceType:'MP',resourceCost:1,effectivePower:1,powerMultiplier:1,intScaling:0,hitCount:1,effectType:'damage',effects:[{id:'cleanse_stun',trigger:'on_cast',type:'cleanse_status',target:'enemy',value:0,chance:1,condition:'status:stun'}]};
+  nextChain=null;enemyHp=10000;mp=100;removedEnemyStatuses.length=0;combat.performSelectedSkill(false);
+  assert.deepEqual(removedEnemyStatuses.map(effect=>effect.type),['stun'],'enemy cleanse effects must route through the monster status adapter');
+
 
 
 
