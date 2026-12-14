@@ -102,6 +102,29 @@ const branchLaneB=branchGrid.children.find(el=>el.className.includes('skill-tree
 assert.ok(branchLaneA.find(el=>el.dataset&&el.dataset.nodeId===branchNodeA.id),'A branch nodes should be visible without switching tabs');
 assert.ok(branchLaneB.find(el=>el.dataset&&el.dataset.nodeId===branchNodeB.id),'B branch nodes should be visible without switching tabs');
 assert.equal(roots.skillNodeList.children.length,3,'tree should contain core, fork and parallel specialization lanes');
+const chargeSkill={id:'charge_test',classId:'swordsman',nodeId:branchNodeA.id,name:'蓄力測試',type:'active',resourceType:'SP',resourceCost:28,cooldownTurns:3,hitCount:1,powerMultiplier:1.85,perRankMultiplier:.15,intScaling:0,effectValue:0,effectType:'damage',priority:17,description:'蓄力測試說明',effects:[{type:'charge_next_attack',value:.1,perRankValue:.025,description:'下一次職業技能傷害提高 10%。'}]};
+classSkillSystem.byNode[branchNodeA.id]=chargeSkill;
+branchNodeA.description=chargeSkill.description;
+progress.classProgress.swordsman.nodeRanks[branchNodeA.id]=1;
+ui.renderSkillTree();
+const chargeButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetail===branchNodeA.id);
+const chargePanel=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetailPanel===branchNodeA.id);
+classSkillPanel.handlers.click.at(-1)({target:chargeButton});
+const chargeLines=chargePanel.children.map(line=>line.children?.map(child=>child.textContent).join(':')||'');
+assert.ok(chargeLines.some(line=>line.includes('技能型態:蓄力（不直接造成傷害）')),'charge skills must not be presented as direct-damage skills');
+assert.ok(chargeLines.some(line=>line.includes('蓄力效果:下一次施放的職業技能傷害提高 10%')),'charge skill preview must show its next-skill multiplier');
+assert.ok(chargeLines.some(line=>line.includes('技能說明:蓄力測試說明')),'skill detail must display its concrete description');
+const trapSkill={...chargeSkill,id:'trap_test',name:'陷阱測試',description:'陷阱測試說明',effects:[{type:'deploy_trap',value:0,description:'部署陷阱。'},{type:'apply_status',trigger:'on_trap_trigger',description:'觸發時束縛。'}]};
+classSkillSystem.byNode[branchNodeA.id]=trapSkill;
+branchNodeA.description=trapSkill.description;
+ui.renderSkillTree();
+const trapButton=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetail===branchNodeA.id);
+const trapPanel=roots.skillNodeList.find(el=>el.dataset&&el.dataset.skillDetailPanel===branchNodeA.id);
+classSkillPanel.handlers.click.at(-1)({target:trapButton});
+const trapLines=trapPanel.children.map(line=>line.children?.map(child=>child.textContent).join(':')||'');
+assert.ok(trapLines.some(line=>line.includes('技能型態:陷阱部署（不直接造成傷害）')),'trap skills must be presented as deployments, not attacks');
+assert.ok(trapLines.some(line=>line.includes('陷阱倍率:1.85 倍')),'trap details must show the actual trap multiplier');
+
 
 progress.classProgress.swordsman.nodeRanks[node.id]=1;
 ui.renderSkillTree();
