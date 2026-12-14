@@ -763,7 +763,12 @@
       equipmentAffixTargetStatusSystem=window.TalesWeaverEquipmentAffixTargetStatusSystem.create(statusEffectEngine);
       combatSystem = window.TalesWeaverCombatSystem.create({
         isOfflineBoss: () => Boolean(currentFoe && currentFoe.isBoss),
-        offlineBossTick: (ms) => { advanceResources(ms); },
+        offlineBossTick: (ms) => {
+          // 離線首領戰視為暫停：只恢復資源，不推進任何戰鬥狀態時鐘。
+          const seconds = ms / 1000;
+          currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
+          currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
+        },
         isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false), beforeRetaliation: autoUsePotions,
