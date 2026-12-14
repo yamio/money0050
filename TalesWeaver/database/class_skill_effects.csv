@@ -20,11 +20,6 @@ eff_cs_du_a_03,cs_du_a_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,t
 eff_cs_du_a_04,cs_du_a_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,精準連刺：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_du_a_07,cs_du_a_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,致命校準：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_du_ult_a,cs_du_ult_a,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,1,1,target_hp_pct_lte:30,絕命突刺：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_du_b_01,cs_du_b_01,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,招架姿態：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_du_b_03,cs_du_b_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,迅步閃避：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_du_b_04,cs_du_b_04,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,反制節奏：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_du_b_07,cs_du_b_07,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,反擊洞察：目標生命低於或等於 30% 時提高技能傷害。
-eff_cs_du_ult_b,cs_du_ult_b,before_damage,execute_bonus,enemy,0.5,0,0,0,0,0,1,1,target_hp_pct_lte:30,無懈決鬥：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_sc_core_03,cs_sc_core_03,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,快速突襲：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_sc_core_06,cs_sc_core_06,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,機動技巧：目標生命低於或等於 30% 時提高技能傷害。
 eff_cs_sc_a_01,cs_sc_a_01,before_damage,execute_bonus,enemy,0.25,0,0,0,0,0,1,1,target_hp_pct_lte:30,影刃：目標生命低於或等於 30% 時提高技能傷害。
@@ -79,3 +74,9 @@ eff_cs_bz_b_04_charge,cs_bz_b_04,on_cast,charge_next_attack,self,0.1,0.025,0,0,0
 eff_cs_bz_b_04_sp,cs_bz_b_04,on_cast,restore_resource,self,5,1,0,0,0,0,1,1,resource:sp,吞噬能量：恢復 5 SP，每階額外恢復 1 SP。
 eff_cs_bz_b_07,cs_bz_b_07,on_cast,charge_next_attack,self,0.2,0.025,0,0,0,0,1,1,,魔刃擴散：本次技能傷害提高 20%，每階再提高 2.5 個百分點。
 eff_cs_bz_ult_b,cs_bz_ult_b,on_cast,charge_next_attack,self,0.35,0,0,0,0,0,1,1,,深淵魔劍：本次終極技能傷害提高 35%。
+eff_cs_du_b_01,cs_du_b_01,on_cast,guard_reduction,self,0.3,0,0,1,0,0,1,1,,招架姿態：下一次承受的敵方攻擊傷害降低 30%。
+eff_cs_du_b_03,cs_du_b_03,on_cast,evade_chance,self,0.35,0,0,1,0,0,1,1,,迅步閃避：下一次敵方攻擊有 35% 機率完全閃避。
+eff_cs_du_b_04,cs_du_b_04,on_cast,counter_damage,self,0.8,0,0,1,0,0,1,1,,反制節奏：下一次承受攻擊且存活後，以自身攻擊力 0.80 倍反擊。
+eff_cs_du_b_07,cs_du_b_07,on_cast,counter_damage,self,1.1,0,0,1,0,0,1,1,,反擊洞察：下一次承受攻擊且存活後，以自身攻擊力 1.10 倍反擊。
+eff_cs_du_ult_b_evade,cs_du_ult_b,on_cast,evade_chance,self,0.5,0,0,1,0,0,1,1,,無懈決鬥：下一次敵方攻擊有 50% 機率完全閃避。
+eff_cs_du_ult_b_counter,cs_du_ult_b,on_cast,counter_damage,self,1.5,0,0,1,0,0,1,1,,無懈決鬥：未能閃避且存活時，以自身攻擊力 1.50 倍反擊。
