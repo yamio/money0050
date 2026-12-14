@@ -444,7 +444,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      stalled=true;hp=result.finalHp;break; // 超過單場模擬上限而未擊殺，停止該組測試。
     }
    }
-   continuousResults.push({classId:cls.class_id,branch,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled});
+   continuousResults.push({classId:cls.class_id,branch,level,mapId:map.map_id,attempts:completedAttempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,completedAttempts)*100).toFixed(2)),hpPotionsUsed:usedPotions,hpPotionsRemaining:hpPotions,firstPotionDepletionAttempt,receivedPhysicalDamage,receivedMagicDamage,reflectedDamage,firstDeath,maxConsecutiveKills:maxStreak,finalHp:Math.round(hp||0),finalMp:Math.round(mp||0),finalSp:Math.round(sp||0),averageTurns:Number((totalTurns/Math.max(1,completedAttempts)).toFixed(2)),stalled,attemptDeathFlags});
   }
   }
  }
@@ -476,7 +476,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
        initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,
        allocationMode:'balanced',hpGrowthModel:'B',defenseGrowthModel:'B',hpStatBonusMultiplier:config.multiplier
       });
-      attempts++;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;totalMaxHp+=result.maxHp;
+      attempts++;attemptDeathFlags.push(Boolean(result.died));usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;totalMaxHp+=result.maxHp;
       if(result.died){deaths++;hp=result.maxHp;}
       else if(result.killed){kills++;hp=result.finalHp;}
       else{stalled=true;hp=result.finalHp;break;}
@@ -506,7 +506,7 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
      assert.ok(map,'free attribute point comparison requires a map for Lv.'+level);
      const normalPool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
      assert.ok(normalPool.length,'free attribute point comparison requires normal monsters at Lv.'+level);
-     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0,totalElapsedMs=0,totalTurns=0;
+     let hp=null,mp=null,sp=null,hpPotions=50,kills=0,deaths=0,attempts=0,usedPotions=0,stalled=false,totalMaxHp=0,totalDamage=0,totalPhysicalDamage=0,totalMagicDamage=0,totalElapsedMs=0,totalTurns=0;const attemptDeathFlags=[];
      for(let attempt=0;attempt<100;attempt++){
       const target=normalPool[(attempt+ci+level)%normalPool.length];
       const result=simulate({
@@ -526,6 +526,25 @@ console.log('REGIONAL NORMAL-ATTACK slowest: '+JSON.stringify(regionalResults.sl
    }
   }
  }
+ const pairedFreePointResults=[];
+ for(let ci=0;ci<classes.length;ci++){
+  const cls=classes[ci];
+  for(const branch of ['a','b']){
+   for(const level of freePointLevels){
+    const current=freePointResults.find(r=>r.model==='current_3'&&r.classId===cls.class_id&&r.branch===branch&&r.level===level);
+    const proposed=freePointResults.find(r=>r.model==='proposed_5'&&r.classId===cls.class_id&&r.branch===branch&&r.level===level);
+    const pairedAttempts=Math.min(current.attemptDeathFlags.length,proposed.attemptDeathFlags.length);
+    const currentDeaths=current.attemptDeathFlags.slice(0,pairedAttempts).filter(Boolean).length;
+    const proposedDeaths=proposed.attemptDeathFlags.slice(0,pairedAttempts).filter(Boolean).length;
+    pairedFreePointResults.push({classId:cls.class_id,branch,level,pairedAttempts,currentDeaths,proposedDeaths,currentDeathRatePct:Number((currentDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),proposedDeathRatePct:Number((proposedDeaths/Math.max(1,pairedAttempts)*100).toFixed(2))});
+   }
+  }
+ }
+ const pairedAttempts=pairedFreePointResults.reduce((sum,r)=>sum+r.pairedAttempts,0);
+ const pairedCurrentDeaths=pairedFreePointResults.reduce((sum,r)=>sum+r.currentDeaths,0);
+ const pairedProposedDeaths=pairedFreePointResults.reduce((sum,r)=>sum+r.proposedDeaths,0);
+ console.log('FREE ATTRIBUTE POINTS PAIRED SUMMARY: '+JSON.stringify({groups:pairedFreePointResults.length,pairedAttempts,current3Deaths:pairedCurrentDeaths,current3DeathRatePct:Number((pairedCurrentDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),proposed5Deaths:pairedProposedDeaths,proposed5DeathRatePct:Number((pairedProposedDeaths/Math.max(1,pairedAttempts)*100).toFixed(2)),relativeDeathRateReductionPct:Number(((1-pairedProposedDeaths/Math.max(1,pairedProposedDeaths===0?1:pairedCurrentDeaths))*100).toFixed(2)),unmatchedAttempts:freePointResults.reduce((sum,r)=>sum+r.attempts,0)-2*pairedAttempts}));
+ console.log('FREE ATTRIBUTE POINTS PAIRED BY LEVEL: '+JSON.stringify(freePointLevels.map(level=>{const g=pairedFreePointResults.filter(r=>r.level===level),a=g.reduce((sum,r)=>sum+r.pairedAttempts,0),d3=g.reduce((sum,r)=>sum+r.currentDeaths,0),d5=g.reduce((sum,r)=>sum+r.proposedDeaths,0);return{level,pairedAttempts:a,current3Deaths:d3,current3DeathRatePct:Number((d3/Math.max(1,a)*100).toFixed(2)),proposed5Deaths:d5,proposed5DeathRatePct:Number((d5/Math.max(1,a)*100).toFixed(2))};})));
  for(const config of [{id:'current_3'},{id:'proposed_5'}]){
   const group=freePointResults.filter(r=>r.model===config.id),attempts=group.reduce((sum,r)=>sum+r.attempts,0),deaths=group.reduce((sum,r)=>sum+r.deaths,0);
   console.log('FREE ATTRIBUTE POINTS COMPARISON SUMMARY: '+JSON.stringify({model:config.id,pointsPerLevel:config.id==='current_3'?3:5,groups:group.length,attempts,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),hpPotionsUsed:group.reduce((sum,r)=>sum+r.hpPotionsUsed,0),meanMaxHp:Number((group.reduce((sum,r)=>sum+r.meanMaxHp*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),meanDamageDone:Number((group.reduce((sum,r)=>sum+r.meanDamageDone*r.attempts,0)/Math.max(1,attempts)).toFixed(1)),stalledGroups:group.filter(r=>r.stalled).map(r=>r.classId+' '+r.branch.toUpperCase()+' Lv.'+r.level)}));
