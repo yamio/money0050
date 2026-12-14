@@ -34,7 +34,7 @@ const combat=TalesWeaverCombatSystem.create({
  foeMaxHp:()=>10000,tryMonsterSplit:()=>false,currentMonsterRewardGold:()=>0,defeatEnemy:()=>0,handlePlayerDefeat:()=>{},
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
- monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;}},
+ monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return effects.length;},resolveAction:()=>({damageMultiplier:1,skipTurn:false})},
  strike:(multiplier,isMagic,intScaling)=>combat.strike(multiplier,isMagic,intScaling),
  playerStatusMagnitude:()=>0,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
