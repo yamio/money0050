@@ -29,6 +29,11 @@ for (const code of required) {
   assert.ok(main.includes("'" + code + "'") || combatSource.includes("'" + code + "'") || monsterRuntime.includes("'" + code + "'") || characterSource.includes("'" + code + "'"), 'missing combat integration ' + code);
 }
 assert.match(combatSource, /tryMonsterSplit\(foe\)/, 'split must intercept lethal damage');
+assert.match(combatSource, /equipmentAffixTargetStatusSystem\.advanceTime\(target,ms,foeMaxHp\(target\)\)/, 'monster DOT must advance on elapsed combat time');
+assert.match(combatSource, /equipmentAffixTargetStatusSystem\.resolveAction\(target\)/, 'monster controls must be queried without consuming turns');
+assert.doesNotMatch(combatSource, /equipmentAffixTargetStatusSystem\.tick\(/, 'monster status duration must not use action-turn ticks');
+assert.match(main, /combatSystem\.advanceMonsterStatusEffects\(ms\)/, 'main must route elapsed time to monster statuses');
+
 assert.match(combatSource, /playerStatusMagnitude\('silence'\)/, 'silence must block skill casts');
 assert.match(validator, /'silence'/, 'silence must be accepted by save import validation');
 assert.match(normalizer, /'silence'/, 'silence must survive save normalization');

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const context={window:{},Math,Number,Object,String};vm.createContext(context);
+vm.runInContext(fs.readFileSync(__dirname+'/../js/systems/status-effect-engine.js','utf8'),context);
 vm.runInContext(fs.readFileSync(__dirname+'/../js/systems/character-system.js','utf8'),context);
 const state={character:'boris',startingType:0,level:10,stats:{stab:3,hack:4,dex:2,agi:4,int:2,mr:2,def:3},autoBattle:true,playerStatusEffects:[]};
 const bonus={hp:10,sp:5,mp:4,atk:3,matk:2,def:2,mdef:1,attackSpeedPct:.05};

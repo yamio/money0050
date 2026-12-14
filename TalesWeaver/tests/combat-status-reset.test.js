@@ -3,22 +3,23 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 global.window=global;
+require('../js/systems/status-effect-engine.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 require('../js/systems/combat-system.js');
 
 const statuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
 const first={id:'slime',name:'果凍怪',isBoss:false},second={id:'wolf',name:'森林狼',isBoss:false};
-statuses.apply(first,[{type:'stun',duration:2,magnitude:0},{type:'bleed_dot',duration:3,magnitude:.1}]);
+statuses.apply(first,[{type:'stun',durationMs:2000,magnitude:0},{type:'bleed_dot',durationMs:3000,magnitude:.1,tickDamageScale:1}]);
 assert.equal(statuses.getActive(first).length,2);
 statuses.clear(first);
 assert.deepEqual(statuses.getActive(first),[],'changing targets must clear the previous monster status list');
-statuses.apply(second,[{type:'stun',duration:1,magnitude:0}]);
-assert.equal(statuses.tick(second,1000).skipTurn,true,'stun must suppress the target action');
+statuses.apply(second,[{type:'stun',durationMs:1000,magnitude:0}]);
+assert.equal(statuses.resolveAction(second).skipTurn,true,'stun must suppress the target action');
 
 let currentHp=100,enemyHp=100,retaliationCalls=0,bonusCalls=0,strikeCalls=0;
 const foe={id:'stunned_foe',name:'暈眩測試魔物',isBoss:false,stats:{atk:1,def:0,agi:0},specialAbilities:{}};
 const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
-targetStatuses.apply(foe,[{type:'stun',duration:2,magnitude:0}]);
+targetStatuses.apply(foe,[{type:'stun',durationMs:2000,magnitude:0}]);
 let combat;
 combat=TalesWeaverCombatSystem.create({
  state:{classGuardTurns:0,classGuardRate:0},getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},
@@ -39,12 +40,17 @@ combat=TalesWeaverCombatSystem.create({
  recordCombatMetric:()=>{},applyPlayerStatus:()=>{},triggerEquipmentAffixes:()=>({}),getCurrentSp:()=>0,getCurrentMp:()=>0,
  getCurrentFoe:()=>foe,getCurrentHp:()=>currentHp,getEnemyHp:()=>enemyHp
 });
+targetStatuses.apply(foe,[{type:'bleed_dot',durationMs:2000,magnitude:.1,tickDamageScale:1}]);
+combat.advanceMonsterStatusEffects(1000);
+assert.equal(enemyHp,75,'combat clock must apply monster DOT damage from elapsed milliseconds');
+assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'status time advances independently of action resolution');
 combat.performSelectedSkill(false);
 assert.equal(retaliationCalls,1,'the enemy response should be evaluated once');
 assert.equal(bonusCalls,1,'the bonus-attack phase should be reached but suppressed by stun');
 assert.equal(strikeCalls,1,'the player should still perform their own attack');
 assert.equal(currentHp,100,'a stunned monster must not damage the player');
-assert.equal(targetStatuses.getActive(foe).length,1,'stun duration should tick once for the whole response, not once per bonus hit');
+assert.equal(targetStatuses.getActive(foe).length,2,'active stun and DOT remain on the same target');
+assert.equal(targetStatuses.getActive(foe).find(x=>x.type==='stun').remainingMs,1000,'action resolution must not consume duration');
 
 const root=path.resolve(__dirname,'..');
 const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
