@@ -310,6 +310,12 @@ for(let ci=0;ci<classes.length;ci++){
   for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length};
    const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
+    // 純普攻對照：關閉主動技能與連鎖技能，保留被動屬性／被動效果，裝備與種子完全相同。
+    const basicScenario={...scenario,disableSkills:true};
+    const basicSurvival=simulate(basicScenario),basicOffense=simulate({...basicScenario,ignoreIncoming:true});
+    const basicProgress=Math.max(1,basicOffense.enemyMaxHp-basicOffense.enemyHpRemaining);
+    const basicTtkMs=basicOffense.ttkMs===null?basicOffense.elapsedMs*basicOffense.enemyMaxHp/basicProgress:basicOffense.ttkMs;
+    mapBasicAttackResults.push({mapId:map.map_id,targetId:target.monster_id,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
    assert.ok(survival.turns<=400&&offense.turns<=400,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
    assert.ok(Number.isFinite(survival.damageDone)&&Number.isFinite(offense.damageDone),'simulator must produce finite damage');
    const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining),estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
@@ -379,6 +385,7 @@ const mapBalanceGearFor=level=>level<20
  ?{equippedSlots:['weapon','body','accessory'],qualityBySlot:{weapon:'common',body:'common',accessory:'common'},upgradeBySlot:{weapon:0,body:0,accessory:0}}
  :{equippedSlots:['weapon','body','feet','accessory'],qualityBySlot:{weapon:'rare',body:'uncommon',feet:'common',accessory:'common'},upgradeBySlot:{weapon:level>=60?3:0,body:level>=60?3:0,feet:0,accessory:0}};
 const mapBalanceResults=[];
+const mapBasicAttackResults=[];
 for(let mi=0;mi<maps.length;mi++){
  const map=maps[mi],ids=String(map.monster_ids||'').split(';').filter(Boolean),pool=ids.map(id=>monsterById[id]).filter(Boolean);
  assert.ok(pool.length===ids.length&&pool.length>0,'map balance matrix requires every listed monster: '+map.map_id);
@@ -409,6 +416,11 @@ console.log('MAP UNDERGEARED BALANCE MATRIX SUMMARY: '+JSON.stringify(maps.map(m
  const summarize=group=>group.length?({n:group.length,exactKills:group.filter(r=>r.exact).length,estimatedMedianSec:Number((mapBalanceMedian(group.map(r=>r.ttkMs))/1000).toFixed(2)),p90Sec:Number((mapBalancePct(group.map(r=>r.ttkMs),.9)/1000).toFixed(2)),deaths:group.filter(r=>r.died).length,deathRatePct:Number((group.filter(r=>r.died).length/group.length*100).toFixed(2)),meanHpPotions:Number((group.reduce((sum,r)=>sum+r.hpPotionsUsed,0)/group.length).toFixed(2)),worstBuilds:group.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,3).map(r=>({classId:r.classId,branch:r.branch,level:r.playerLevel,target:r.targetId,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))}):null;
  return{mapId:map.map_id,name:map.name,levelRange:map.min_level+'-'+map.max_level,normal:summarize(normal),boss:summarize(boss)};
 })));
+console.log('MAP BASIC ATTACK ONLY SUMMARY: '+JSON.stringify(maps.map(map=>{const g=mapBasicAttackResults.filter(r=>r.mapId===map.map_id),normal=g.filter(r=>r.targetType==='普通'),boss=g.filter(r=>r.targetType==='BOSS');const summarize=group=>group.length?({n:group.length,exactKills:group.filter(r=>r.exact).length,estimatedMedianSec:Number((mapBalanceMedian(group.map(r=>r.ttkMs))/1000).toFixed(2)),p90Sec:Number((mapBalancePct(group.map(r=>r.ttkMs),.9)/1000).toFixed(2)),deaths:group.filter(r=>r.died).length,deathRatePct:Number((group.filter(r=>r.died).length/group.length*100).toFixed(2)),zeroSkillKills:group.filter(r=>r.exact).length,worstBuilds:group.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,3).map(r=>({classId:r.classId,branch:r.branch,level:r.playerLevel,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))}):null;return{mapId:map.map_id,name:map.name,normal:summarize(normal),boss:summarize(boss)};})));
+console.log('MAP BASIC ATTACK ONLY TOTAL: '+JSON.stringify({scenarios:mapBasicAttackResults.length,normal:mapBasicAttackResults.filter(r=>r.targetType==='普通').length,boss:mapBasicAttackResults.filter(r=>r.targetType==='BOSS').length,exactKills:mapBasicAttackResults.filter(r=>r.exact).length,deaths:mapBasicAttackResults.filter(r=>r.died).length,activeSkillUses:mapBasicAttackResults.reduce((n,r)=>n+r.skillUses,0),chainSkillUses:mapBasicAttackResults.reduce((n,r)=>n+r.chainUses,0)}));
+assert.equal(mapBasicAttackResults.length,mapBalanceResults.length,'basic attack-only matrix must pair every active-skill scenario');
+assert.ok(mapBasicAttackResults.every(r=>r.skillUses===0&&r.chainUses===0),'basic attack-only scenarios must never use active or chain skills');
+assert.ok(mapBasicAttackResults.every(r=>Number.isFinite(r.ttkMs)),'basic attack-only matrix must produce finite TTK measurements');
 console.log('MAP UNDERGEARED BALANCE MATRIX TOTAL: '+JSON.stringify({maps:maps.length,scenarios:mapBalanceResults.length,normal:mapBalanceResults.filter(r=>r.targetType==='普通').length,boss:mapBalanceResults.filter(r=>r.targetType==='BOSS').length,exactKills:mapBalanceResults.filter(r=>r.exact).length,deaths:mapBalanceResults.filter(r=>r.died).length,profiles:[...new Set(mapBalanceResults.map(r=>r.gearProfile))]}));
 assert.equal(mapBalanceResults.length,maps.reduce((sum,map)=>sum+(String(map.monster_ids||'').split(';').filter(Boolean).length+(map.boss_id?1:0))*classes.length*2,0),'map balance matrix must cover every normal monster and every configured regional boss for all 16 locked Builds');
 assert.ok(mapBalanceResults.every(r=>Number.isFinite(r.ttkMs)&&Number.isFinite(r.maxHp)),'map balance matrix must produce finite combat measurements');
