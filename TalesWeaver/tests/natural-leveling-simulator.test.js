@@ -19,7 +19,7 @@ const mastery=rows('class_mastery_progression.csv'),talentProgression=rows('char
 const characterRows=rows('characters.csv'),characters=[...new Map(characterRows.map(r=>[r.character_id,r])).values()];
 const tree=TalesWeaverSkillTreeSystem.create({classes,nodes,talents,masteryProgression:mastery,talentProgression,characterIds:characters.map(r=>r.character_id)});
 const skillEffects=rows('skill_effects.csv'),skillEffectSystem=TalesWeaverSkillEffectSystem.create({effects:skillEffects,skillTreeSystem:tree});
-const classSkills=rows('class_skills.csv'),classSkillSystem=TalesWeaverClassSkillSystem.create({skills:classSkills,skillTreeSystem:tree});
+const classSkills=rows('class_skills.csv'),classSkillEffects=rows('class_skill_effects.csv'),classSkillSystem=TalesWeaverClassSkillSystem.create({skills:classSkills,effects:classSkillEffects,skillTreeSystem:tree});
 const equipmentRows=rows('equipment.csv'),qualities=rows('equipment_quality.csv'),equipmentAffixes=rows('equipment_affixes.csv'),equipmentPools=rows('equipment_affix_pools.csv');
 const equipmentSystem=TalesWeaverEquipmentSystem.create({qualities,affixes:equipmentAffixes,pools:equipmentPools,upgrades:rows('upgrade_rates.csv'),protection:rows('upgrade_protection.csv'),durability:rows('durability.csv')});
 const monsterRows=rows('monsters.csv'),monsterById=Object.fromEntries(monsterRows.map(r=>[r.monster_id,r]));
