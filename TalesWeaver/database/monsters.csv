@@ -82,7 +82,7 @@ mon_genesis_guard,創世守衛,185,48279,234,24,254,20,27991,2282,2282,普通,ge
 primordial_titan,原初巨神,189,284910,25,24,86,20,199969,15923,15923,BOSS,primordial_heart,1.0,2,shield:0.4;heavy:1.5:3;bleed:1:0.013;drain:0.022;enrage:0.55:1.2,151,151,rockbeak.gif
 mon_eternal_sentinel,永劫守塔者,188,51012,143,24,0,20,29704,2379,2379,普通,eternal_shard,0.3,1,,118,108,rockbeak.gif
 mon_endwyrm_descendant,終末龍裔,192,43911,146,25,0,21,32153,2515,2515,普通,endwyrm_scale,0.28,1,,120,110,bubu.gif
-mon_primordial_archmage,原初魔導師,196,59049,248,25,269,21,34803,2659,2659,普通,origin_ink,0.22,1,,122,113,mingkus.gif
+mon_primordial_archmage,原初魔導師,196,53144,223,23,242,19,34803,2659,2659,普通,origin_ink,0.22,1,,122,113,mingkus.gif
 mon_spire_arbiter,天塔裁決者,200,57161,152,26,164,22,37672,2811,2811,普通,spire_alloy,0.2,1,,125,115,duck-warrior.gif
 eternal_core,永劫之核,200,313850,27,26,95,21,226033,16868,16868,BOSS,eternal_core,1.0,2,shield:0.4;heavy:1.5:3;counter:0.02:0.03;bleed:1:0.013;drain:0.025;enrage:0.6:1.2,160,160,rockbeak.gif
 mon_mist_thorn_spider,霧棘獵蛛,20,1800,20,3,17,6,185,40,40,普通,moss_spore,0.25,1,,18,18,green-poison-jelly-chicken.gif
@@ -108,7 +108,7 @@ mon_dusk_watchman,墮光守望者,138,30219,174,19,189,15,11045,1188,1188,普通
 mon_time_eater,時砂吞噬者,145,34471,110,20,0,16,12687,1309,1309,普通,timesand,0.3,1,,91,84,rockbeak.gif
 mon_broken_clock_knight,破碎時鐘騎士,153,36041,194,21,210,17,14865,1463,1463,普通,temporal_shard,0.22,1,,96,89,mingkus.gif
 mon_abyssal_whale,深淵巨鯨,160,32648,122,22,0,18,17075,1613,1613,普通,voidscale,0.3,1,,100,93,rockbeak.gif
-mon_darktide_hunter,暗潮獵手,168,42094,213,22,230,18,20006,1802,1802,普通,blacktide_residue,0.22,1,,105,97,mingkus.gif
+mon_darktide_hunter,暗潮獵手,168,37885,192,20,207,16,20006,1802,1802,普通,blacktide_residue,0.22,1,,105,97,mingkus.gif
 mon_primordial_claw,太初裂爪獸,175,36173,222,23,0,19,22981,1987,1987,普通,primordial_seed,0.3,1,,110,101,rockbeak.gif
 mon_chaos_vine,混沌巨藤,183,41923,139,24,150,20,26925,2221,2221,普通,chaos_pollen,0.22,1,,114,106,mingkus.gif
 mon_eternal_hunter,永劫巡獵者,190,45021,145,25,0,21,30929,2447,2447,普通,eternal_shard,0.3,1,,119,110,rockbeak.gif
