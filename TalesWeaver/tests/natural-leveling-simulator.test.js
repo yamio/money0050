@@ -174,10 +174,10 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   return damage;
  }
  function playerAttack(skill){
-  const isMagic=skill?skill.resourceType==='MP':basicAttackMode==='magic',hits=skill?Math.max(1,Math.min(10,skill.hitCount)):1;
+  const isMagic=skill?skill.resourceType==='MP':basicAttackMode==='magic'&&['elementalist','cleric'].includes(classId),hits=skill?Math.max(1,Math.min(10,skill.hitCount)):1;
   let multiplier=skill?skill.effectivePower:1;
   if(skill&&skill.effectType==='execute'&&enemyHp<=enemyMaxHp*.3)multiplier*=1+Math.min(.75,skill.effectValue);
-  const lockedTarget=runtimeTarget,base=isMagic?magicPower(skill.intScaling):attackPower();let total=0;
+  const lockedTarget=runtimeTarget,base=isMagic?magicPower(skill?skill.intScaling:4):attackPower();let total=0;
   for(let i=0;i<hits&&enemyHp>0;i++){
    const accuracy=Math.min(.99,CombatRules.playerAccuracy(stats.dex,level,enemyStats.agi,num(enemyStats.evasionPct))*(1+bonus('accuracyPct')));
    if(!CombatRules.hit(accuracy,random()))continue;
