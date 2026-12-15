@@ -401,7 +401,7 @@ for(let mi=0;mi<maps.length;mi++){
     const basicSurvival=simulate(basicScenario),basicOffense=simulate({...basicScenario,ignoreIncoming:true});
     const basicProgress=Math.max(1,basicOffense.enemyMaxHp-basicOffense.enemyHpRemaining);
     const basicTtkMs=basicOffense.ttkMs===null?basicOffense.elapsedMs*basicOffense.enemyMaxHp/basicProgress:basicOffense.ttkMs;
-    mapBasicAttackResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,maxHp:basicSurvival.maxHp,finalHp:basicSurvival.hp,physicalDamage:basicSurvival.receivedPhysicalDamage,magicDamage:basicSurvival.receivedMagicDamage,hpPotionsUsed:basicSurvival.hpPotionsUsed,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
+    mapBasicAttackResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,maxHp:basicSurvival.maxHp,finalHp:basicSurvival.finalHp,physicalDamage:basicSurvival.receivedPhysicalDamage,magicDamage:basicSurvival.receivedMagicDamage,hpPotionsUsed:basicSurvival.hpPotionsUsed,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
 
     const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
     const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
