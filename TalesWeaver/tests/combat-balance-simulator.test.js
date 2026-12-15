@@ -192,9 +192,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(boss){
    bossTurn++;const enrage=abilities.enrage&&enemyHp<=enemyMaxHp*abilities.enrage[0]?(abilities.enrage[1]||1.3):1;
    const heavy=abilities.heavy||[1.65,3],heavyEvery=Math.max(1,Math.floor(heavy[1]||3)),isHeavy=bossTurn%heavyEvery===0;
-   if(isHeavy)bleedTurns=Math.max(bleedTurns,Math.floor((abilities.bleed||[3,.025])[0]||3));
+   if(isHeavy&&abilities.bleed)bleedTurns=Math.max(bleedTurns,Math.floor(abilities.bleed[0]||3));
    let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
-   if(bleedTurns>0){const bleed=abilities.bleed||[3,.025];incoming+=Math.max(1,Math.floor(maxHp*(bleed[1]||.025)));bleedTurns--;}
+   if(abilities.bleed&&bleedTurns>0){incoming+=Math.max(1,Math.floor(maxHp*(abilities.bleed[1]||.025)));bleedTurns--;}
    const proc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
    bossReceivedDamage+=incoming;receivedPhysicalDamage+=incoming;
    playerHp=Math.max(0,playerHp-incoming);
