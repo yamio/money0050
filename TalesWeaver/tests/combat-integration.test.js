@@ -17,7 +17,7 @@ const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,de
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
 let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0,strikeCount=0;
-const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[],removedEnemyStatuses=[];
+const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[],removedEnemyStatuses=[],strikeModes=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
 const characterSystem=TalesWeaverCharacterSystem.create({
@@ -39,7 +39,7 @@ const combat=TalesWeaverCombatSystem.create({
  getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},
  getPlayerDefeatedThisAction:()=>false,setPlayerDefeatedThisAction:()=>{},getCurrentMonsterInstance:()=>null,
  monsterRuntimeFlag:()=>false,monsterEffectValue:()=>0,setMonsterRuntimeFlag:()=>{},runEnemyRetaliate:()=>actionOrder.push('enemy-retaliation'),beforeRetaliation:()=>{actionOrder.push('potion-check');if(hp<=20)hp=80;},equipmentAffixTargetStatusSystem:{apply:(target,effects)=>{actionOrder.push('trap-status');appliedTrapEffects.push({target,effects});return monsterStatusSystem.apply(target,effects);},remove:(target,type)=>{removedEnemyStatuses.push({target,type});return monsterStatusSystem.remove(target,type);},clear:target=>monsterStatusSystem.clear(target),resolveAction:target=>monsterStatusSystem.resolveAction(target),advanceTime:(target,ms,maxHp)=>monsterStatusSystem.advanceTime(target,ms,maxHp),getActive:target=>monsterStatusSystem.getActive(target)},
- strike:(multiplier,isMagic,intScaling)=>{strikeCount++;return combat.strike(multiplier,isMagic,intScaling);},
+ strike:(multiplier,isMagic,intScaling)=>{strikeCount++;strikeModes.push({isMagic,intScaling});return combat.strike(multiplier,isMagic,intScaling);},
  playerStatusMagnitude:characterSystem.playerStatusMagnitude,hasPlayerStatus:characterSystem.hasPlayerStatus,pushLog:()=>{},toast:()=>{},getLastResourceFallbackMessage:()=>'',setLastResourceFallbackMessage:()=>{},
  getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  runEnemyBonusAttacks:()=>{},setBattleStatus:()=>{},defense:characterSystem.defense,magicDefense:characterSystem.magicDefense,
@@ -336,5 +336,21 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  const guardianCounterHp=enemyHp;
  combat.enemyRetaliates(foe);
  assert.ok(enemyHp<guardianCounterHp,'real Guardian B counter must deal damage after surviving an enemy attack');
+
+ nextSkill=null;nextChain=null;
+ for(const classId of ['elementalist','cleric']){
+  state.character='tichiel';
+  state.skillProgressByCharacter.tichiel=tree.setActiveClass(tree.createProgress('tichiel'),classId).progress;
+  enemyHp=10000;mp=73;const beforeModes=strikeModes.length;
+  combat.performSelectedSkill(false);
+  assert.equal(strikeModes.length,beforeModes+1,classId+' basic attack must perform exactly one strike');
+  assert.deepEqual(strikeModes.at(-1),{isMagic:true,intScaling:4},classId+' basic attack must use the magic formula with INT coefficient 4');
+  assert.equal(mp,73,classId+' magic basic attack must not consume MP');
+ }
+ state.character='boris';
+ state.skillProgressByCharacter.boris=tree.setActiveClass(tree.createProgress('boris'),'swordsman').progress;
+ enemyHp=10000;const beforePhysical=strikeModes.length;combat.performSelectedSkill(false);
+ assert.equal(strikeModes.length,beforePhysical+1,'physical class basic attack must perform one strike');
+ assert.deepEqual(strikeModes.at(-1),{isMagic:false,intScaling:0},'physical class basic attack must remain physical');
  }finally{Math.random=originalRandom;}
 console.log('Combat integration tests passed: real CombatSystem strike uses CharacterSystem stats with class passive and character talent bonuses.');

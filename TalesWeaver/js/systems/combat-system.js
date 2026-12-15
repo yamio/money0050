@@ -454,7 +454,7 @@ function performSelectedSkill(showFeedback){
  enemyActionStunned=false;
  setPlayerDefeatedThisAction(false);
  let retaliationTarget=getCurrentFoe();
- const basic=()=>{retaliationTarget=getCurrentFoe();strike(1,false);advanceClassSkillTurn();};
+ const basic=()=>{retaliationTarget=getCurrentFoe();const progress=state.skillProgressByCharacter&&state.skillProgressByCharacter[state.character],classId=progress&&progress.activeClassId,isMagicBasic=classId==='elementalist'||classId==='cleric';strike(1,isMagicBasic,isMagicBasic?4:0);advanceClassSkillTurn();};
  const fallback=resource=>{const message=resource+' 不足，已改用普通攻擊。';if(showFeedback)toast(message);else if(getLastResourceFallbackMessage()!==message)setBattleStatus(message);setLastResourceFallbackMessage(message);basic();};
  if(hasPlayerStatus('silence')){if(!getSuppressLog())pushLog('你受到沉默影響，無法施放職業技能，改以普通攻擊應戰。');basic();performEnemyResponse(retaliationTarget);if(skillEffectSystem&&skillEffectSystem.advanceTurn)skillEffectSystem.advanceTurn();return;}
  if(hasPlayerStatus('freeze')||hasPlayerStatus('stun')){if(!getSuppressLog())pushLog(hasPlayerStatus('stun')?'你受到暈眩影響，無法完成本次行動。':'你受到凍結影響，無法完成本次行動。');advanceClassSkillTurn();performEnemyResponse(retaliationTarget);if(skillEffectSystem&&skillEffectSystem.advanceTurn)skillEffectSystem.advanceTurn();return;}

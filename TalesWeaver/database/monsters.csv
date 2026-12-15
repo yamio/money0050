@@ -58,7 +58,7 @@ astral_warden,星界守望者,114,236834,15,16,44,12,82335,10205,10205,BOSS,astr
 mon_forge_thrall,熔爐苦役魔,113,24106,142,16,0,13,6727,839,839,普通,forge_emberhide,0.3,1,,70,65,rockbeak.gif
 mon_magma_colossus,熔岩巨像,117,26013,89,16,0,13,7281,887,887,普通,magma_ingot,0.28,1,,73,67,bubu.gif
 mon_rune_salamander,符火蜥蜴,121,25259,153,17,166,14,7881,937,937,普通,rune_ash,0.22,1,,75,70,mingkus.gif
-mon_furnace_priest,鍛爐祭司,125,27249,158,18,171,14,8531,991,991,普通,furnace_heart,0.2,1,,78,72,duck-warrior.gif
+mon_furnace_priest,鍛爐祭司,125,24524,142,16,154,13,8531,991,991,普通,furnace_heart,0.2,1,,78,72,duck-warrior.gif
 abyssal_forgemaster,深淵鑄主,129,154309,11,18,50,14,110813,12571,12571,BOSS,forge_crown,1.0,2,shield:0.35;heavy:1.5:3;counter:0.02:0.03;enrage:0.5:1.2,103,103,rockbeak.gif
 mon_skyward_patrol,光翼巡守,128,24996,97,18,0,14,9053,1033,1033,普通,skyfeather,0.3,1,,80,74,rockbeak.gif
 mon_cloud_griffin,雲海獅鷲,132,24263,167,18,0,14,9800,1092,1092,普通,cloudglass,0.28,1,,82,76,bubu.gif
@@ -78,11 +78,11 @@ void_abyssal_lord,虛空海淵主,174,335607,14,23,75,18,162087,14101,14101,BOSS
 mon_primordial_elemental,原初元素獸,173,32892,131,22,0,18,22071,1931,1931,普通,primordial_seed,0.3,1,,108,100,rockbeak.gif
 mon_ancient_crystal_drake,太古晶甲龍,177,41665,134,23,0,19,23890,2042,2042,普通,origin_crystal,0.28,1,,110,102,bubu.gif
 mon_chaos_sprout,混沌芽靈,181,38126,229,23,248,20,25859,2159,2159,普通,chaos_pollen,0.22,1,,113,104,mingkus.gif
-mon_genesis_guard,創世守衛,185,48279,234,24,254,20,27991,2282,2282,普通,genesis_rune,0.2,1,,115,106,duck-warrior.gif
+mon_genesis_guard,創世守衛,185,43451,211,22,229,18,27991,2282,2282,普通,genesis_rune,0.2,1,,115,106,duck-warrior.gif
 primordial_titan,原初巨神,189,284910,25,24,86,20,199969,15923,15923,BOSS,primordial_heart,1.0,2,shield:0.4;heavy:1.5:3;bleed:1:0.013;drain:0.022;enrage:0.55:1.2,151,151,rockbeak.gif
 mon_eternal_sentinel,永劫守塔者,188,51012,143,24,0,20,29704,2379,2379,普通,eternal_shard,0.3,1,,118,108,rockbeak.gif
 mon_endwyrm_descendant,終末龍裔,192,43911,146,25,0,21,32153,2515,2515,普通,endwyrm_scale,0.28,1,,120,110,bubu.gif
-mon_primordial_archmage,原初魔導師,196,59049,248,25,269,21,34803,2659,2659,普通,origin_ink,0.22,1,,122,113,mingkus.gif
+mon_primordial_archmage,原初魔導師,196,53144,223,23,242,19,34803,2659,2659,普通,origin_ink,0.22,1,,122,113,mingkus.gif
 mon_spire_arbiter,天塔裁決者,200,57161,152,26,164,22,37672,2811,2811,普通,spire_alloy,0.2,1,,125,115,duck-warrior.gif
 eternal_core,永劫之核,200,313850,27,26,95,21,226033,16868,16868,BOSS,eternal_core,1.0,2,shield:0.4;heavy:1.5:3;counter:0.02:0.03;bleed:1:0.013;drain:0.025;enrage:0.6:1.2,160,160,rockbeak.gif
 mon_mist_thorn_spider,霧棘獵蛛,20,1800,20,3,17,6,185,40,40,普通,moss_spore,0.25,1,,18,18,green-poison-jelly-chicken.gif
@@ -106,9 +106,9 @@ mon_furnace_arcanist,熔爐秘法師,123,26260,155,18,168,14,8206,964,964,普通
 mon_sacred_griffin,聖庭翼獸,130,25984,99,18,0,14,9427,1063,1063,普通,skyfeather,0.3,1,,82,75,rockbeak.gif
 mon_dusk_watchman,墮光守望者,138,30219,174,19,189,15,11045,1188,1188,普通,sanctum_bloom,0.22,1,,86,80,mingkus.gif
 mon_time_eater,時砂吞噬者,145,34471,110,20,0,16,12687,1309,1309,普通,timesand,0.3,1,,91,84,rockbeak.gif
-mon_broken_clock_knight,破碎時鐘騎士,153,36041,194,21,210,17,14865,1463,1463,普通,temporal_shard,0.22,1,,96,89,mingkus.gif
+mon_broken_clock_knight,破碎時鐘騎士,153,32437,175,19,189,15,14865,1463,1463,普通,temporal_shard,0.22,1,,96,89,mingkus.gif
 mon_abyssal_whale,深淵巨鯨,160,32648,122,22,0,18,17075,1613,1613,普通,voidscale,0.3,1,,100,93,rockbeak.gif
-mon_darktide_hunter,暗潮獵手,168,42094,213,22,230,18,20006,1802,1802,普通,blacktide_residue,0.22,1,,105,97,mingkus.gif
+mon_darktide_hunter,暗潮獵手,168,37885,192,20,207,16,20006,1802,1802,普通,blacktide_residue,0.22,1,,105,97,mingkus.gif
 mon_primordial_claw,太初裂爪獸,175,36173,222,23,0,19,22981,1987,1987,普通,primordial_seed,0.3,1,,110,101,rockbeak.gif
 mon_chaos_vine,混沌巨藤,183,41923,139,24,150,20,26925,2221,2221,普通,chaos_pollen,0.22,1,,114,106,mingkus.gif
 mon_eternal_hunter,永劫巡獵者,190,45021,145,25,0,21,30929,2447,2447,普通,eternal_shard,0.3,1,,119,110,rockbeak.gif
