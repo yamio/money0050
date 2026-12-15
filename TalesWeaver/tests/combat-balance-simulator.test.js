@@ -182,7 +182,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    damage+=Math.max(0,num(proc.bonusDamage));
    if(proc.statusEffects.length)targetStatuses.apply(lockedTarget,proc.statusEffects,interval());
    total+=finishDamage(damage);
-   if(!ignoreIncoming&&boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0]))){const beforeCounter=playerHp;playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));counterDamageThisTurn+=beforeCounter-playerHp;}
+   if(!ignoreIncoming&&boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0]))){const beforeCounter=playerHp;playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));counterDamageThisTurn+=beforeCounter-playerHp;counterDamage+=beforeCounter-playerHp;}
   }
   if(skill&&skill.effectType==='heal_strike')playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(maxHp*skill.effectValue)));
   if(skill&&skill.effectType==='drain_strike'&&total>0)playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(total*skill.effectValue)));
@@ -192,9 +192,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(boss){
    bossTurn++;const enrage=abilities.enrage&&enemyHp<=enemyMaxHp*abilities.enrage[0]?(abilities.enrage[1]||1.3):1;
    const heavy=abilities.heavy||[1.65,3],heavyEvery=Math.max(1,Math.floor(heavy[1]||3)),isHeavy=bossTurn%heavyEvery===0;
-   if(isHeavy)bleedTurns=Math.max(bleedTurns,Math.floor((abilities.bleed||[3,.025])[0]||3));
+   if(isHeavy&&abilities.bleed)bleedTurns=Math.max(bleedTurns,Math.floor(abilities.bleed[0]||3));
    let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
-   if(bleedTurns>0){const bleed=abilities.bleed||[3,.025];incoming+=Math.max(1,Math.floor(maxHp*(bleed[1]||.025)));bleedTurns--;}
+   if(abilities.bleed&&bleedTurns>0){incoming+=Math.max(1,Math.floor(maxHp*(abilities.bleed[1]||.025)));bleedTurns--;}
    const proc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
    bossReceivedDamage+=incoming;receivedPhysicalDamage+=incoming;
    playerHp=Math.max(0,playerHp-incoming);
@@ -243,7 +243,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(runtime.hasteRemaining>0)runtime.hasteRemaining--;
   if(effectValue('proc_dread_aura')>0){runtime.dreadTurn++;if(runtime.dreadTurn%4===0){applyPlayerStatus('weaken_atk',4000,Math.min(.5,effectValue('proc_dread_aura')));applyPlayerStatus('weaken_def',4000,Math.min(.5,effectValue('proc_dread_aura')));}}
  }
- let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0;
+ let died=false,killed=false,skillUses=0,chainUses=0,damageDone=0,counterDamage=0;
  while(turn<400&&timeMs<900000){
   const hpAtTurnStart=playerHp,hpPotionsAtTurnStart=hpPotions;counterDamageThisTurn=0;reflectedDamageThisTurn=0;
   const elapsed=interval();advance(elapsed);timeMs+=elapsed;
@@ -276,7 +276,16 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,reflectedDamage,physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,hpLevelGrowth,effectiveDef:stats.def,effectiveMr:stats.mr,equipmentHp:bonus('hp'),finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,counterDamage,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,reflectedDamage,enemyAtk:num(enemyStats.atk),physicalDefense:defense(),magicDefense:magicDefense(),hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,hpLevelGrowth,effectiveDef:stats.def,effectiveMr:stats.mr,equipmentHp:bonus('hp'),finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+}
+// Bosses without an explicit bleed ability must not receive the legacy default bleed.
+{
+ const classIndex=classes.findIndex(x=>x.class_id==='swordsman'),character=characters[classIndex%characters.length];
+ const base={monster_id:'phase_boss_without_bleed',monster_type:'BOSS',level:200,hp:1000000000,atk:0,def:0,matk:0,mdef:0,dex:0,agi:0};
+ const options={classId:'swordsman',character,level:200,branch:'a',gearSet:{quality:'common',upgrade:0},mapLevel:200,seed:202612150053,disableSkills:true,potionStock:0,mpPotionStock:0,spPotionStock:0};
+ const withoutBleed=simulate({...options,target:{...base,special_abilities:'heavy:1.5:3'}});
+ const withBleed=simulate({...options,target:{...base,special_abilities:'heavy:1.5:3;bleed:3:0.025'}});
+ assert.ok(withoutBleed.receivedPhysicalDamage<withBleed.receivedPhysicalDamage,'Bosses without bleed must take less damage than identical bosses with explicit bleed');
 }
 // Monster reflect only applies when the target survives the hit, matching CombatSystem.strikeAction.
 {
@@ -401,7 +410,7 @@ for(let mi=0;mi<maps.length;mi++){
     const basicSurvival=simulate(basicScenario),basicOffense=simulate({...basicScenario,ignoreIncoming:true});
     const basicProgress=Math.max(1,basicOffense.enemyMaxHp-basicOffense.enemyHpRemaining);
     const basicTtkMs=basicOffense.ttkMs===null?basicOffense.elapsedMs*basicOffense.enemyMaxHp/basicProgress:basicOffense.ttkMs;
-    mapBasicAttackResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,maxHp:basicSurvival.maxHp,finalHp:basicSurvival.finalHp,physicalDamage:basicSurvival.receivedPhysicalDamage,magicDamage:basicSurvival.receivedMagicDamage,hpPotionsUsed:basicSurvival.hpPotionsUsed,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
+    mapBasicAttackResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,maxHp:basicSurvival.maxHp,finalHp:basicSurvival.finalHp,physicalDamage:basicSurvival.receivedPhysicalDamage,magicDamage:basicSurvival.receivedMagicDamage,counterDamage:basicSurvival.counterDamage,enemyAtk:basicSurvival.enemyAtk,hpPotionsUsed:basicSurvival.hpPotionsUsed,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
 
     const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
     const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
@@ -420,7 +429,7 @@ console.log('MAP UNDERGEARED BALANCE MATRIX SUMMARY: '+JSON.stringify(maps.map(m
 console.log('MAP UNDERGEARED PER MONSTER SUMMARY: '+JSON.stringify([...new Set(mapBalanceResults.map(r=>r.targetId))].map(targetId=>{const g=mapBalanceResults.filter(r=>r.targetId===targetId),first=g[0],normal=g.filter(r=>r.targetType==='普通'),boss=g.filter(r=>r.targetType==='BOSS');const summarize=group=>group.length?({n:group.length,exact:group.filter(r=>r.exact).length,medianSec:Number((mapBalanceMedian(group.map(r=>r.ttkMs))/1000).toFixed(1)),p90Sec:Number((mapBalancePct(group.map(r=>r.ttkMs),.9)/1000).toFixed(1)),deaths:group.filter(r=>r.died).length,meanPhysicalDamage:Number((group.reduce((sum,r)=>sum+r.physicalDamage,0)/group.length).toFixed(0)),meanMagicDamage:Number((group.reduce((sum,r)=>sum+r.magicDamage,0)/group.length).toFixed(0)),meanHpPotions:Number((group.reduce((sum,r)=>sum+r.hpPotionsUsed,0)/group.length).toFixed(1))}):null;return{id:targetId,name:first.targetName,map:first.mapName,type:first.targetType,normal:summarize(normal),boss:summarize(boss)};})));
 console.log('MAP BASIC ATTACK ONLY SUMMARY: '+JSON.stringify(maps.map(map=>{const g=mapBasicAttackResults.filter(r=>r.mapId===map.map_id),normal=g.filter(r=>r.targetType==='普通'),boss=g.filter(r=>r.targetType==='BOSS');const summarize=group=>group.length?({n:group.length,exact:group.filter(r=>r.exact).length,medianSec:Number((mapBalanceMedian(group.map(r=>r.ttkMs))/1000).toFixed(1)),p90Sec:Number((mapBalancePct(group.map(r=>r.ttkMs),.9)/1000).toFixed(1)),deaths:group.filter(r=>r.died).length}):null;return{id:map.map_id,name:map.name,normal:summarize(normal),boss:summarize(boss)};})));
 console.log('MAP BASIC ATTACK ONLY TOTAL: '+JSON.stringify({scenarios:mapBasicAttackResults.length,normal:mapBasicAttackResults.filter(r=>r.targetType==='普通').length,boss:mapBasicAttackResults.filter(r=>r.targetType==='BOSS').length,exact:mapBasicAttackResults.filter(r=>r.exact).length,deaths:mapBasicAttackResults.filter(r=>r.died).length,activeUses:mapBasicAttackResults.reduce((n,r)=>n+r.skillUses,0),chainUses:mapBasicAttackResults.reduce((n,r)=>n+r.chainUses,0)}));
-console.log('MAP BASIC ATTACK ONLY PER MONSTER: '+JSON.stringify([...new Set(mapBasicAttackResults.map(r=>r.targetId))].map(id=>{const g=mapBasicAttackResults.filter(r=>r.targetId===id),first=g[0],deaths=g.filter(r=>r.died);return{id,name:first.targetName,map:first.mapName,type:first.targetType,n:g.length,deaths:deaths.length,deathBuilds:deaths.map(r=>({classId:r.classId,branch:r.branch,level:r.playerLevel,turns:r.turns,maxHp:r.maxHp,finalHp:r.finalHp,physicalDamage:r.physicalDamage,magicDamage:r.magicDamage,hpPotionsUsed:r.hpPotionsUsed})),meanPhysicalDamage:Number((g.reduce((n,r)=>n+r.physicalDamage,0)/g.length).toFixed(0)),meanMagicDamage:Number((g.reduce((n,r)=>n+r.magicDamage,0)/g.length).toFixed(0)),meanHpPotions:Number((g.reduce((n,r)=>n+r.hpPotionsUsed,0)/g.length).toFixed(2))};})));
+console.log('MAP BASIC ATTACK ONLY PER MONSTER: '+JSON.stringify([...new Set(mapBasicAttackResults.map(r=>r.targetId))].map(id=>{const g=mapBasicAttackResults.filter(r=>r.targetId===id),first=g[0],deaths=g.filter(r=>r.died);return{id,name:first.targetName,map:first.mapName,type:first.targetType,enemyAtk:first.enemyAtk,n:g.length,deaths:deaths.length,deathBuilds:deaths.map(r=>({classId:r.classId,branch:r.branch,level:r.playerLevel,turns:r.turns,maxHp:r.maxHp,finalHp:r.finalHp,physicalDamage:r.physicalDamage,magicDamage:r.magicDamage,counterDamage:r.counterDamage,hpPotionsUsed:r.hpPotionsUsed})),meanPhysicalDamage:Number((g.reduce((n,r)=>n+r.physicalDamage,0)/g.length).toFixed(0)),meanMagicDamage:Number((g.reduce((n,r)=>n+r.magicDamage,0)/g.length).toFixed(0)),meanCounterDamage:Number((g.reduce((n,r)=>n+r.counterDamage,0)/g.length).toFixed(0)),meanHpPotions:Number((g.reduce((n,r)=>n+r.hpPotionsUsed,0)/g.length).toFixed(2))};})));
 assert.equal(mapBasicAttackResults.length,mapBalanceResults.length,'basic attack-only matrix must pair every active-skill scenario');
 assert.ok(mapBasicAttackResults.every(r=>r.skillUses===0&&r.chainUses===0),'basic attack-only scenarios must never use active or chain skills');
 assert.ok(mapBasicAttackResults.every(r=>Number.isFinite(r.ttkMs)),'basic attack-only matrix must produce finite TTK measurements');

@@ -41,14 +41,16 @@ function enemyRetaliatesAction(target) {
           const heavyMultiplier = useHeavy ? (heavy[0] || 1.65) : 1;
           incoming = Math.max(1, Math.floor((Number(effectiveFoeStats(target).atk) || 0) * enrageMultiplier * heavyMultiplier - defense()));
           if (useHeavy) {
-            const bleed = abilities.bleed || [3, .025];
-            state.bossBleedTurns = Math.max(state.bossBleedTurns, Math.floor(bleed[0] || 3));
+            if (abilities.bleed) {
+              state.bossBleedTurns = Math.max(state.bossBleedTurns, Math.floor(abilities.bleed[0] || 3));
+            } else {
+              state.bossBleedTurns = 0;
+            }
             if (!getSuppressLog()) toast('首領施放重擊！');
             pushLog('首領「' + target.name + '」施放重擊。');
           }
-          if (state.bossBleedTurns > 0) {
-            const bleedConfig = (target.specialAbilities && target.specialAbilities.bleed) || [3, .025];
-            const bleed = Math.max(1, Math.floor(maxHp() * (bleedConfig[1] || .025)));
+          if (abilities.bleed && state.bossBleedTurns > 0) {
+            const bleed = Math.max(1, Math.floor(maxHp() * (abilities.bleed[1] || .025)));
             setCurrentHp(getCurrentHp() - bleed);
             state.bossBleedTurns -= 1;
             if (!getSuppressLog()) setBattleStatus('受到首領流血效果，額外損失 ' + bleed + ' HP。');
