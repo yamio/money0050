@@ -285,7 +285,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const onKillProc=killed?equipmentProcs.trigger('on_kill',{foe:runtimeTarget,log:false}):{goldMultiplier:0};
  return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,rewardGoldMin:Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),rewardGoldMax:Math.max(Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),num(enemyStats.goldMax,num(target.gold_max))),died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,onKillGoldMultiplier:num(onKillProc.goldMultiplier),affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
-// Natural Lv.1-60 progression: 24 Ispin/class journeys, deterministic RNG,
+// Natural Lv.1-200 progression: 24 class/weapon journeys, deterministic RNG,
 // EXP/mastery growth, attribute points, skill unlocks, common-quality loot,
 // HP/MP/SP/potion carry-over and map progression.
 function naturalMasteryLevel(exp){let level=1;for(const row of mastery){if(num(row.cumulative_exp)<=exp)level=num(row.mastery_level);else break;}return Math.min(100,level);}
@@ -319,7 +319,7 @@ function naturalGearDrop(map,foe,kills,level,loadout,random){
 function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical',disableSkills=false){
  const random=seeded(610000+seedIndex*7919+classId.length*97),branch='a';
  let level=1,exp=0,masteryLevel=1,masteryExp=0,gold=50,hp=null,mp=null,sp=null,hpPotions=5,kills=0,deaths=0,attempts=0,usedPotions=0,notKilled=0,streak=0,maxStreak=0,elapsedMs=0,totalExp=0,totalGoldFees=0,totalRecoveryFees=0,stalled=false;
- const loadout={},mapStats={},levelEvents=[],loot=[];const maxAttempts=disableSkills?12000:50000;let currentFoe=null,shopTrips=0,potionsPurchased=0,potionCosts=0,stalledEncounter=null,skippedEncounters=0;
+ const loadout={},mapStats={},levelEvents=[],loot=[];const maxAttempts=disableSkills&&basicAttackMode==='physical'?12000:50000;let currentFoe=null,shopTrips=0,potionsPurchased=0,potionCosts=0,stalledEncounter=null,skippedEncounters=0;
  while(level<200&&attempts<maxAttempts){
   const map=naturalMap(level);if(!map){stalled=true;break;}
   if(hpPotions===0){
@@ -369,7 +369,7 @@ function classBalanceSummary(journeys){
   const group=journeys.filter(row=>row.classId===classId),sum=key=>group.reduce((total,row)=>total+num(row[key]),0),loot=group.flatMap(row=>row.loot||[]),qualityCounts={};
   loot.forEach(item=>{const quality=String(item.quality||'unknown');qualityCounts[quality]=(qualityCounts[quality]||0)+1;});
   const finalSlots=group.reduce((total,row)=>total+Object.keys(row.loadout||{}).length,0);
-  result[classId]={journeys:group.length,completed:group.filter(row=>row.level>=60&&!row.stalled).length,levels:group.map(row=>row.level),avgElapsedMinutes:+(sum('elapsedMinutes')/group.length).toFixed(1),avgExpPerMinute:+(group.reduce((total,row)=>total+num(row.totalExp),0)/Math.max(1,sum('elapsedMinutes'))).toFixed(1),attempts:sum('attempts'),kills:sum('kills'),deaths:sum('deaths'),deathRatePct:+(100*sum('deaths')/Math.max(1,sum('attempts'))).toFixed(2),potions:sum('usedPotions'),avgPotions:+(sum('usedPotions')/group.length).toFixed(1),lootCount:loot.length,avgLoot:+(loot.length/group.length).toFixed(1),finalEquippedSlots:+(finalSlots/group.length).toFixed(2),sixSlotCompletions:group.filter(row=>Object.keys(row.loadout||{}).length===6).length,lootQuality:qualityCounts,goldRemaining:sum('gold'),battleFees:sum('totalGoldFees'),recoveryFees:sum('totalRecoveryFees'),potionCosts:sum('potionCosts'),shopTrips:sum('shopTrips')};
+  result[classId]={journeys:group.length,completed:group.filter(row=>row.level>=200&&!row.stalled).length,levels:group.map(row=>row.level),avgElapsedMinutes:+(sum('elapsedMinutes')/group.length).toFixed(1),avgExpPerMinute:+(group.reduce((total,row)=>total+num(row.totalExp),0)/Math.max(1,sum('elapsedMinutes'))).toFixed(1),attempts:sum('attempts'),kills:sum('kills'),deaths:sum('deaths'),deathRatePct:+(100*sum('deaths')/Math.max(1,sum('attempts'))).toFixed(2),potions:sum('usedPotions'),avgPotions:+(sum('usedPotions')/group.length).toFixed(1),lootCount:loot.length,avgLoot:+(loot.length/group.length).toFixed(1),finalEquippedSlots:+(finalSlots/group.length).toFixed(2),sixSlotCompletions:group.filter(row=>Object.keys(row.loadout||{}).length===6).length,lootQuality:qualityCounts,goldRemaining:sum('gold'),battleFees:sum('totalGoldFees'),recoveryFees:sum('totalRecoveryFees'),potionCosts:sum('potionCosts'),shopTrips:sum('shopTrips')};
  }
  return result;
 }
