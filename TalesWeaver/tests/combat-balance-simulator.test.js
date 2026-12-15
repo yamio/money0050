@@ -310,12 +310,6 @@ for(let ci=0;ci<classes.length;ci++){
   for(const gearSet of GEAR_SETS)for(const branch of ['a','b'])for(const target of [normal,boss]){
    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed:level*1000+ci*100+branch.charCodeAt(0)+target.monster_id.length};
    const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
-    // 純普攻對照：關閉主動技能與連鎖技能，保留被動屬性／被動效果，裝備與種子完全相同。
-    const basicScenario={...scenario,disableSkills:true};
-    const basicSurvival=simulate(basicScenario),basicOffense=simulate({...basicScenario,ignoreIncoming:true});
-    const basicProgress=Math.max(1,basicOffense.enemyMaxHp-basicOffense.enemyHpRemaining);
-    const basicTtkMs=basicOffense.ttkMs===null?basicOffense.elapsedMs*basicOffense.enemyMaxHp/basicProgress:basicOffense.ttkMs;
-    mapBasicAttackResults.push({mapId:map.map_id,targetId:target.monster_id,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
    assert.ok(survival.turns<=400&&offense.turns<=400,'simulator exceeded turn cap for '+cls.class_id+' Lv.'+level);
    assert.ok(Number.isFinite(survival.damageDone)&&Number.isFinite(offense.damageDone),'simulator must produce finite damage');
    const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining),estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
@@ -402,6 +396,13 @@ for(let mi=0;mi<maps.length;mi++){
     const seed=202612190000+mi*1000000+ci*10000+branch.charCodeAt(0)*100+target.monster_id.length;
     const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed,allocationMode:'balanced',potionStock:10,potionRestore:.35,mpPotionStock:0,spPotionStock:0,hpGrowthModel:'B',defenseGrowthModel:'B',attributePointsPerLevel:3};
     const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
+    // 純普攻對照：關閉主動技能與連鎖技能，保留被動屬性／被動效果，裝備與種子完全相同。
+    const basicScenario={...scenario,disableSkills:true};
+    const basicSurvival=simulate(basicScenario),basicOffense=simulate({...basicScenario,ignoreIncoming:true});
+    const basicProgress=Math.max(1,basicOffense.enemyMaxHp-basicOffense.enemyHpRemaining);
+    const basicTtkMs=basicOffense.ttkMs===null?basicOffense.elapsedMs*basicOffense.enemyMaxHp/basicProgress:basicOffense.ttkMs;
+    mapBasicAttackResults.push({mapId:map.map_id,targetId:target.monster_id,targetType:isBoss?'BOSS':'普通',playerLevel:level,classId:cls.class_id,branch,exact:basicOffense.ttkMs!==null,ttkMs:basicTtkMs,died:basicSurvival.died,turns:basicSurvival.turns,skillUses:basicSurvival.skillUses,chainUses:basicSurvival.chainUses,damageDone:basicSurvival.damageDone});
+
     const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
     const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
     mapBalanceResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',targetLevel:num(target.level),playerLevel:level,classId:cls.class_id,branch,exact:offense.ttkMs!==null,ttkMs:estimatedTtkMs,died:survival.died,turns:survival.turns,maxHp:survival.maxHp,physicalDamage:survival.receivedPhysicalDamage,magicDamage:survival.receivedMagicDamage,hpPotionsUsed:survival.hpPotionsUsed,affixIds:survival.affixIds,gearProfile:level<20?'3/6 common +0':'4/6 mixed +0/+3'});
