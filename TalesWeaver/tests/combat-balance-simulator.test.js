@@ -393,11 +393,11 @@ for(let mi=0;mi<maps.length;mi++){
    const cls=classes[ci],character=characters[ci%characters.length];
    for(const branch of ['a','b']){
     const seed=202612190000+mi*1000000+ci*10000+branch.charCodeAt(0)*100+target.monster_id.length;
-    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed,allocationMode:'balanced',potionStock:0,mpPotionStock:0,spPotionStock:0,hpGrowthModel:'B',defenseGrowthModel:'B',attributePointsPerLevel:3};
+    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed,allocationMode:'balanced',potionStock:10,potionRestore:redPotionRestore,mpPotionStock:0,spPotionStock:0,hpGrowthModel:'B',defenseGrowthModel:'B',attributePointsPerLevel:3};
     const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
     const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
     const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
-    mapBalanceResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',targetLevel:num(target.level),playerLevel:level,classId:cls.class_id,branch,exact:offense.ttkMs!==null,ttkMs:estimatedTtkMs,died:survival.died,turns:survival.turns,maxHp:survival.maxHp,physicalDamage:survival.receivedPhysicalDamage,magicDamage:survival.receivedMagicDamage,affixIds:survival.affixIds,gearProfile:level<20?'3/6 common +0':'4/6 mixed +0/+3'});
+    mapBalanceResults.push({mapId:map.map_id,mapName:map.name,targetId:target.monster_id,targetName:target.name,targetType:isBoss?'BOSS':'普通',targetLevel:num(target.level),playerLevel:level,classId:cls.class_id,branch,exact:offense.ttkMs!==null,ttkMs:estimatedTtkMs,died:survival.died,turns:survival.turns,maxHp:survival.maxHp,physicalDamage:survival.receivedPhysicalDamage,magicDamage:survival.receivedMagicDamage,hpPotionsUsed:survival.hpPotionsUsed,affixIds:survival.affixIds,gearProfile:level<20?'3/6 common +0':'4/6 mixed +0/+3'});
    }
   }
  }
@@ -406,7 +406,7 @@ const mapBalanceMedian=values=>{const sorted=values.slice().sort((a,b)=>a-b);ret
 const mapBalancePct=(values,p)=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted.length?sorted[Math.floor((sorted.length-1)*p)]:null;};
 console.log('MAP UNDERGEARED BALANCE MATRIX SUMMARY: '+JSON.stringify(maps.map(map=>{
  const g=mapBalanceResults.filter(r=>r.mapId===map.map_id),normal=g.filter(r=>r.targetType==='普通'),boss=g.filter(r=>r.targetType==='BOSS');
- const summarize=group=>group.length?({n:group.length,exactKills:group.filter(r=>r.exact).length,estimatedMedianSec:Number((mapBalanceMedian(group.map(r=>r.ttkMs))/1000).toFixed(2)),p90Sec:Number((mapBalancePct(group.map(r=>r.ttkMs),.9)/1000).toFixed(2)),deaths:group.filter(r=>r.died).length,deathRatePct:Number((group.filter(r=>r.died).length/group.length*100).toFixed(2)),worstBuilds:group.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,3).map(r=>({classId:r.classId,branch:r.branch,level:r.playerLevel,target:r.targetId,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))}):null;
+ const summarize=group=>group.length?({n:group.length,exactKills:group.filter(r=>r.exact).length,estimatedMedianSec:Number((mapBalanceMedian(group.map(r=>r.ttkMs))/1000).toFixed(2)),p90Sec:Number((mapBalancePct(group.map(r=>r.ttkMs),.9)/1000).toFixed(2)),deaths:group.filter(r=>r.died).length,deathRatePct:Number((group.filter(r=>r.died).length/group.length*100).toFixed(2)),meanHpPotions:Number((group.reduce((sum,r)=>sum+r.hpPotionsUsed,0)/group.length).toFixed(2)),worstBuilds:group.slice().sort((a,b)=>b.ttkMs-a.ttkMs).slice(0,3).map(r=>({classId:r.classId,branch:r.branch,level:r.playerLevel,target:r.targetId,ttkSec:Number((r.ttkMs/1000).toFixed(1)),exact:r.exact,died:r.died}))}):null;
  return{mapId:map.map_id,name:map.name,levelRange:map.min_level+'-'+map.max_level,normal:summarize(normal),boss:summarize(boss)};
 })));
 console.log('MAP UNDERGEARED BALANCE MATRIX TOTAL: '+JSON.stringify({maps:maps.length,scenarios:mapBalanceResults.length,normal:mapBalanceResults.filter(r=>r.targetType==='普通').length,boss:mapBalanceResults.filter(r=>r.targetType==='BOSS').length,exactKills:mapBalanceResults.filter(r=>r.exact).length,deaths:mapBalanceResults.filter(r=>r.died).length,profiles:[...new Set(mapBalanceResults.map(r=>r.gearProfile))]}));
