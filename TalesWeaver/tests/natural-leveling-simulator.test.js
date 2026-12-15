@@ -89,6 +89,7 @@ function gearFor(level,gearSet,random,stats){
    const definition=equipmentRows.find(row=>row.item_id===instance.equipmentId);if(!definition)continue;
    const itemStats=equipmentSystem.calculateStats(definition,instance);
    Object.entries(itemStats).forEach(([key,value])=>totals[key]=(totals[key]||0)+num(value));
+   (Array.isArray(instance.affixes)?instance.affixes:[]).forEach(id=>{const affix=equipmentAffixes.find(a=>a.affix_id===id);if(affix&&affix.effect_type==='proc')equippedAffixes.push(affix);});
   }
   return{totals,affixes:equippedAffixes};
  }
