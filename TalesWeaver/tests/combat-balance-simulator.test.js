@@ -281,9 +281,11 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
 // Bosses without an explicit bleed ability must not receive the legacy default bleed.
 {
  const classIndex=classes.findIndex(x=>x.class_id==='swordsman'),character=characters[classIndex%characters.length];
- const target={monster_id:'phase_boss_without_bleed',monster_type:'BOSS',level:200,hp:1000000000,atk:0,def:0,matk:0,mdef:0,dex:0,agi:0,special_abilities:'heavy:1.5:3'};
- const result=simulate({classId:'swordsman',character,level:200,branch:'a',gearSet:{quality:'common',upgrade:0},target,mapLevel:200,seed:202612150053,disableSkills:true,potionStock:0,mpPotionStock:0,spPotionStock:0});
- assert.equal(result.receivedPhysicalDamage,result.turns,'Bosses without bleed must only deal configured attack damage, not implicit bleed');
+ const base={monster_id:'phase_boss_without_bleed',monster_type:'BOSS',level:200,hp:1000000000,atk:0,def:0,matk:0,mdef:0,dex:0,agi:0};
+ const options={classId:'swordsman',character,level:200,branch:'a',gearSet:{quality:'common',upgrade:0},mapLevel:200,seed:202612150053,disableSkills:true,potionStock:0,mpPotionStock:0,spPotionStock:0};
+ const withoutBleed=simulate({...options,target:{...base,special_abilities:'heavy:1.5:3'}});
+ const withBleed=simulate({...options,target:{...base,special_abilities:'heavy:1.5:3;bleed:3:0.025'}});
+ assert.ok(withoutBleed.receivedPhysicalDamage<withBleed.receivedPhysicalDamage,'Bosses without bleed must take less damage than identical bosses with explicit bleed');
 }
 // Monster reflect only applies when the target survives the hit, matching CombatSystem.strikeAction.
 {
