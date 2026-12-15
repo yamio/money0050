@@ -10,6 +10,7 @@ require('../js/systems/class-skill-system.js');
 require('../js/systems/equipment-system.js');
 require('../js/systems/monster-affix-system.js');
 require('../js/systems/equipment-affix-effect-system.js');
+require('../js/systems/status-effect-engine.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),csv=TalesWeaverData.parseCSV;
 const rows=name=>csv(read(name));
