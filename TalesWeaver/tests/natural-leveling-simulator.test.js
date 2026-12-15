@@ -14,6 +14,12 @@ require('../js/systems/status-effect-engine.js');
 require('../js/systems/equipment-affix-target-status-system.js');
 const root=pathLib.resolve(__dirname,'..'),read=name=>fs.readFileSync(pathLib.join(root,'database',name),'utf8'),csv=TalesWeaverData.parseCSV;
 const rows=name=>csv(read(name));
+const economyConfig=Object.fromEntries(rows('economy.csv').map(row=>[String(row.parameter||'').trim(),num(row.value)]));
+const shopInventory=rows('shop_inventory.csv');
+const healthPotionPrice=num(shopInventory.find(row=>row.item_id==='health_potion')?.buy_price,25);
+assert.ok(Number.isFinite(economyConfig.battle_fee_rate)&&economyConfig.battle_fee_rate>=0,'economy.csv must define battle_fee_rate');
+assert.ok(Number.isFinite(economyConfig.recovery_fee_rate)&&economyConfig.recovery_fee_rate>=0,'economy.csv must define recovery_fee_rate');
+assert.ok(healthPotionPrice>0,'shop_inventory.csv must define a health potion price');
 TalesWeaverProgression.loadTable(rows('level_progression.csv'));
 const classes=rows('class_mastery.csv'),nodes=rows('skill_tree.csv'),talents=rows('character_talents.csv');
 const mastery=rows('class_mastery_progression.csv'),talentProgression=rows('character_talent_progression.csv');
@@ -315,9 +321,9 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
  while(level<60&&attempts<maxAttempts){
   const map=naturalMap(level);if(!map){stalled=true;break;}
   if(hpPotions===0){
-   const npcs=rows('npcs.csv'),stock=rows('shop_inventory.csv');
+   const npcs=rows('npcs.csv'),stock=shopInventory;
    const merchant=npcs.find(n=>n.town_id===map.town_id&&n.role==='merchant'&&stock.some(x=>x.npc_id===n.npc_id&&x.item_id==='health_potion'&&num(x.required_level)<=level));
-   if(merchant&&gold>=25){const quantity=Math.min(5,Math.floor(gold/25));gold-=quantity*25;hpPotions+=quantity;potionsPurchased+=quantity;potionCosts+=quantity*25;shopTrips++;}
+   if(merchant&&gold>=healthPotionPrice){const quantity=Math.min(5,Math.floor(gold/healthPotionPrice));gold-=quantity*healthPotionPrice;hpPotions+=quantity;potionsPurchased+=quantity;potionCosts+=quantity*healthPotionPrice;shopTrips++;}
   }
   const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);if(!pool.length){stalled=true;break;}
   const foe=currentFoe||pool[Math.floor(random()*pool.length)];currentFoe=foe;const gearSet={quality:'natural',upgrade:0,loadout};
@@ -325,14 +331,14 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
   attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
   const bucket=mapStats[map.map_id]||(mapStats[map.map_id]={map:map.name,attempts:0,kills:0,deaths:0,ttk:[],potions:0,exp:0});
   bucket.attempts++;bucket.potions+=result.hpPotionsUsed;
-  if(result.died){deaths++;bucket.deaths++;const fee=Math.min(gold,Math.max(Math.ceil(level*.5),Math.floor(gold*.015)));gold-=fee;totalRecoveryFees+=fee;hp=result.maxHp;streak=0;}
+  if(result.died){deaths++;bucket.deaths++;const fee=Math.min(gold,Math.max(Math.ceil(level*.5),Math.floor(gold*economyConfig.recovery_fee_rate)));gold-=fee;totalRecoveryFees+=fee;hp=result.maxHp;streak=0;}
   else if(result.killed){
    kills++;bucket.kills++;streak++;maxStreak=Math.max(maxStreak,streak);hp=result.finalHp;
    const rate=TalesWeaverProgression.expMultiplier(level,num(foe.level)),award=Math.floor(num(foe.exp)*rate);totalExp+=award;bucket.exp+=award;exp+=award;if(award>0){const mastery=advanceNaturalMastery(masteryLevel,masteryExp,Math.max(1,Math.floor(award*.05)),level);masteryLevel=mastery.level;masteryExp=mastery.exp;}
    const before=level;if(level<60&&exp>=TalesWeaverProgression.expRequired(level)){exp-=TalesWeaverProgression.expRequired(level);level++;hp=null;}
    if(level>before)levelEvents.push({level,kills,totalExp});
    const drop=naturalGearDrop(map,foe,kills,level,loadout,random);if(drop)loot.push({...drop,atLevel:level});currentFoe=null;
-   const gross=Math.floor(num(foe.gold_min)+(num(foe.gold_max)-num(foe.gold_min))*random()),fee=Math.ceil(gross*.20);gold+=Math.max(0,gross-fee);totalGoldFees+=fee;
+   const goldMin=Math.max(0,num(foe.gold_min)),goldMax=Math.max(goldMin,num(foe.gold_max)),gross=goldMin+Math.floor(random()*(goldMax-goldMin+1)),fee=Math.min(gold+gross,Math.ceil(gross*economyConfig.battle_fee_rate));gold+=gross-fee;totalGoldFees+=fee;
    bucket.ttk.push(result.ttkMs===null?result.elapsedMs:result.ttkMs);
   }else{notKilled++;stalled=true;break;}
  }
