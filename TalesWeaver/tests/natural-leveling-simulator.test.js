@@ -27,7 +27,7 @@ const characterRows=rows('characters.csv'),characters=[...new Map(characterRows.
 const tree=TalesWeaverSkillTreeSystem.create({classes,nodes,talents,masteryProgression:mastery,talentProgression,characterIds:characters.map(r=>r.character_id)});
 const skillEffects=rows('skill_effects.csv'),skillEffectSystem=TalesWeaverSkillEffectSystem.create({effects:skillEffects,skillTreeSystem:tree});
 const classSkills=rows('class_skills.csv'),classSkillEffects=rows('class_skill_effects.csv'),classSkillSystem=TalesWeaverClassSkillSystem.create({skills:classSkills,effects:classSkillEffects,skillTreeSystem:tree});
-const equipmentRows=rows('equipment.csv'),qualities=rows('equipment_quality.csv'),equipmentAffixes=rows('equipment_affixes.csv'),equipmentPools=rows('equipment_affix_pools.csv');
+const equipmentRows=rows('equipment.csv'),qualities=rows('equipment_quality.csv'),equipmentAffixes=rows('equipment_affixes.csv'),equipmentPools=rows('equipment_affix_pools.csv'),equipmentDropPools=rows('equipment_drop_pools.csv'),npcsRows=rows('npcs.csv');
 const equipmentSystem=TalesWeaverEquipmentSystem.create({qualities,affixes:equipmentAffixes,pools:equipmentPools,upgrades:rows('upgrade_rates.csv'),protection:rows('upgrade_protection.csv'),durability:rows('durability.csv')});
 const monsterRows=rows('monsters.csv'),monsterById=Object.fromEntries(monsterRows.map(r=>[r.monster_id,r]));
 const maps=rows('maps.csv'),monsterAffixes=rows('monster_affixes.csv'),monsterEffects=rows('monster_affix_effects.csv'),monsterRules=rows('monster_affix_rules.csv'),monsterCompatibility=rows('monster_affix_compatibility.csv');
@@ -305,10 +305,10 @@ function naturalProgress(characterId,classId,branch,characterLevel,masteryLevel)
  for(const talent of talentNodes){if(characterLevel<talent.requiredCharacterLevel)continue;if(talent.prerequisiteTalentId&&num(talentProgress.nodeRanks[talent.prerequisiteTalentId])<talent.prerequisiteRank)continue;const rank=Math.min(talent.maxRank,Math.floor(talentProgress.points/talent.pointCost));if(rank>0){talentProgress.nodeRanks[talent.id]=rank;talentProgress.points-=rank*talent.pointCost;}}
  return progress;
 }
-function naturalMap(level){return maps.filter(m=>m.map_id!=='shattered_rift'&&num(m.required_level,num(m.min_level))<=level).sort((a,b)=>num(b.required_level,num(b.min_level))-num(a.required_level,num(a.min_level)))[0];}
+const naturalMaps=maps.filter(m=>m.map_id!=='shattered_rift').sort((a,b)=>num(b.required_level,num(b.min_level))-num(a.required_level,num(a.min_level)));\nfunction naturalMap(level){return naturalMaps.find(m=>num(m.required_level,num(m.min_level))<=level);}
 function naturalGearDrop(map,foe,kills,level,loadout,random){
  const foeLevel=num(foe.level),rate=foeLevel>=13?.005:(foeLevel>=8?.0035:.0025);if(kills%200!==0&&random()>=rate)return null;
- const pool=rows('equipment_drop_pools.csv').filter(r=>r.map_id===map.map_id);
+ const pool=equipmentDropPools.filter(r=>r.map_id===map.map_id);
  let candidates=pool.filter(r=>num(r.required_level)<=num(foe.level)&&num(r.required_level)>=Math.max(1,num(foe.level)-9));
  if(!candidates.length)candidates=pool.filter(r=>num(r.required_level)<=num(foe.level)).sort((a,b)=>num(b.required_level)-num(a.required_level)).slice(0,12);
  if(!candidates.length)return null;const total=candidates.reduce((s,r)=>s+Math.max(0,num(r.drop_weight,1)),0);let ticket=random()*Math.max(1,total);
@@ -323,7 +323,7 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
  while(level<200&&attempts<maxAttempts){
   const map=naturalMap(level);if(!map){stalled=true;break;}
   if(hpPotions===0){
-   const npcs=rows('npcs.csv'),stock=shopInventory;
+   const npcs=npcsRows,stock=shopInventory;
    const merchant=npcs.find(n=>n.town_id===map.town_id&&n.role==='merchant'&&stock.some(x=>x.npc_id===n.npc_id&&x.item_id==='health_potion'&&num(x.required_level)<=level));
    if(merchant&&gold>=healthPotionPrice){const quantity=Math.min(5,Math.floor(gold/healthPotionPrice));gold-=quantity*healthPotionPrice;hpPotions+=quantity;potionsPurchased+=quantity;potionCosts+=quantity*healthPotionPrice;shopTrips++;}
   }
