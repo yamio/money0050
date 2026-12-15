@@ -152,9 +152,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
  const effectFor=code=>affixIds.map(id=>affixEffectRows.find(e=>e.affix_id===id&&e.effect_code===code)).find(Boolean)||null;
  const effectValue=code=>num(effectFor(code)&&effectFor(code).effect_value);
  const runtime={firstStrike:false,unyielding:false,split:0,hitCount:0,periodicShield:0,lowShield:0,mirrorShield:0,summons:0,summonTurn:0,worldGuardTurn:0,phaseEternal:false,phaseCataclysm:false,regenCarry:0,attackCarry:0,apocalypseTriggered:false,summonerTriggered:false,hasteRemaining:0,dreadTurn:0};
- const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0;
+ const cooldowns={};let playerGuardTurns=0,playerGuardRate=0,enemyStatusDamageMultiplier=1;let receivedPhysicalDamage=0,receivedMagicDamage=0,bossReceivedDamage=0;let playerAttackAttempts=0,playerAttackHits=0,enemyAttackAttempts=0,enemyAttackHits=0,enemyAttackMisses=0,guardDamageReduced=0,healingByPotion=0,healingBySkill=0,healingByDrain=0,healingByEquipment=0,lastDamageSource=null;
  const targetStatuses=TalesWeaverEquipmentAffixTargetStatusSystem.create();
- const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{playerHp=v;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
+ const equipmentProcs=equipmentEffectSystem.create({getEquippedAffixes:()=>gear.affixes,random,getCurrentHp:()=>playerHp,setCurrentHp:v=>{const before=playerHp;playerHp=v;if(v>before)healingByEquipment+=v-before;},maxHp:()=>maxHp,getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},maxMp:()=>maxMp,getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},maxSp:()=>maxSp,pushLog:()=>{}});
  const playerStatuses={};
  function applyPlayerStatus(type,duration,magnitude){const old=playerStatuses[type];playerStatuses[type]={remaining:Math.max(old?old.remaining:0,duration),magnitude:Math.max(old?old.magnitude:0,magnitude),carry:old?old.carry:0};}
  function status(type){const x=playerStatuses[type];return x&&x.remaining>0?x.magnitude:0;}
@@ -187,7 +187,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   const lockedTarget=runtimeTarget,base=isMagic?magicPower(skill?skill.intScaling:4):attackPower();let total=0;
   for(let i=0;i<hits&&enemyHp>0;i++){
    const accuracy=Math.min(.99,CombatRules.playerAccuracy(stats.dex,level,enemyStats.agi,num(enemyStats.evasionPct))*(1+bonus('accuracyPct')));
-   if(!CombatRules.hit(accuracy,random()))continue;
+   playerAttackAttempts++;if(!CombatRules.hit(accuracy,random()))continue;playerAttackHits++;
    const critChance=Math.min(.75,CombatRules.playerCriticalChance(stats.dex,stats.agi)+bonus('critPct')),critical=CombatRules.hit(critChance,random());
    let damage=CombatRules.damage(base,multiplier/hits,.9+random()*.2,critical?1.5:1,isMagic?enemyStats.mdef:enemyStats.def);
    if(boss&&abilities.shield&&bossTurn>0&&bossTurn%4===3)damage=Math.max(1,Math.floor(damage*(1-Math.max(0,Math.min(.8,abilities.shield[0])))));
@@ -198,8 +198,8 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    total+=finishDamage(damage);
    if(!ignoreIncoming&&boss&&abilities.counter&&random()<Math.max(0,Math.min(.75,abilities.counter[0])))playerHp=Math.max(0,playerHp-Math.max(1,Math.floor(damage*(abilities.counter[1]||.15))));
   }
-  if(skill&&skill.effectType==='heal_strike')playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(maxHp*skill.effectValue)));
-  if(skill&&skill.effectType==='drain_strike'&&total>0)playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(total*skill.effectValue)));
+  if(skill&&skill.effectType==='heal_strike'){const before=playerHp;playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(maxHp*skill.effectValue)));healingBySkill+=playerHp-before;}
+  if(skill&&skill.effectType==='drain_strike'&&total>0){const before=playerHp;playerHp=Math.min(maxHp,playerHp+Math.max(1,Math.floor(total*skill.effectValue)));healingByDrain+=playerHp-before;}
   return total;
  }
  function enemyAttack(){
@@ -209,13 +209,13 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    if(isHeavy&&abilities.bleed)bleedTurns=Math.max(bleedTurns,Math.floor(abilities.bleed[0]||3));
    let incoming=Math.max(1,Math.floor(enemyStats.atk*enrage*(isHeavy?(heavy[0]||1.65):1)-defense()));incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
    if(bleedTurns>0){const bleed=abilities.bleed||[3,.025];incoming+=Math.max(1,Math.floor(maxHp*(bleed[1]||.025)));bleedTurns--;}
-   const proc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
+   const proc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(proc.damageReduction))));if(playerGuardTurns>0){const beforeGuard=incoming;incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));guardDamageReduced+=beforeGuard-incoming;playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
    bossReceivedDamage+=incoming;receivedPhysicalDamage+=incoming;
-   playerHp=Math.max(0,playerHp-incoming);
+   if(incoming>0)lastDamageSource='physical';playerHp=Math.max(0,playerHp-incoming);
    if(abilities.drain&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.max(0,Math.min(.2,abilities.drain[0]))));
   }else{
-   const accuracy=CombatRules.enemyAccuracy(enemyStats.dex,stats.agi,enemyStats.accuracyPct);
-   if(CombatRules.hit(accuracy,random())){
+   const accuracy=CombatRules.enemyAccuracy(enemyStats.dex,stats.agi,enemyStats.accuracyPct);enemyAttackAttempts++;
+   if(CombatRules.hit(accuracy,random())){enemyAttackHits++;
     const armorPen=num(enemyStats.armorPenPct),damageMultiplier=1+Math.max(0,num(enemyStats.damagePct)),critical=CombatRules.hit(CombatRules.enemyCriticalChance(enemyStats.critPct),random());
     let incoming=CombatRules.incomingDamage(enemyStats.matk>0?enemyStats.matk:enemyStats.atk,enemyStats.matk>0?magicDefense():defense(),armorPen,damageMultiplier,critical?1.5:1);incoming=Math.max(0,Math.floor(incoming*enemyStatusDamageMultiplier));
     if(effectValue('proc_first_strike')>0&&!runtime.firstStrike){incoming=Math.max(1,Math.floor(incoming*(1+Math.min(2,effectValue('proc_first_strike')))));runtime.firstStrike=true;}
@@ -229,11 +229,12 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
     const lightning=effectValue('proc_element_lightning');if(lightning>0&&random()<Math.min(.75,lightning))incoming+=Math.max(1,Math.floor(enemyStats.atk*.25));
     const surge=effectValue('proc_element_surge');if(surge>0&&random()<Math.min(.75,surge)){const element=Math.floor(random()*3);if(element===0)incoming+=Math.max(1,Math.floor(enemyStats.atk*.2));else if(element===1)applyPlayerStatus('slow',3500,.2);else incoming+=Math.max(1,Math.floor(enemyStats.atk*.25));}
     const primal=effectValue('proc_primal_elements');if(primal>0&&random()<Math.min(.75,primal)){incoming+=Math.max(1,Math.floor(incoming*Math.min(.75,primal)));const cycle=runtime.dreadTurn++%3;if(cycle===0)applyPlayerStatus('weaken_def',4000,.15);else if(cycle===1)applyPlayerStatus('slow',3500,.2);}
-    const damageProc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(damageProc.damageReduction))));if(playerGuardTurns>0){incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
+    const damageProc=equipmentProcs.trigger('on_damage_taken',{foe:runtimeTarget,damage:incoming,log:false});incoming=Math.max(0,Math.floor(incoming*(1-num(damageProc.damageReduction))));if(playerGuardTurns>0){const beforeGuard=incoming;incoming=Math.max(1,Math.floor(incoming*(1-playerGuardRate)));guardDamageReduced+=beforeGuard-incoming;playerGuardTurns--;if(playerGuardTurns<=0)playerGuardRate=0;}
     if(enemyStats.matk>0)receivedMagicDamage+=incoming;else receivedPhysicalDamage+=incoming;
-    playerHp=Math.max(0,playerHp-incoming);
+    if(incoming>0)lastDamageSource=enemyStats.matk>0?'magic':'physical';playerHp=Math.max(0,playerHp-incoming);
     const steal=effectValue('proc_lifesteal');if(steal>0&&incoming>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.min(.5,steal)));
    }
+  }else enemyAttackMisses++;
   }
   const lethal=!ignoreIncoming&&playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:runtimeTarget,damage:0,log:false}):null;
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
@@ -271,7 +272,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   }
   if(enemyHp<=0){killed=true;break;}
   if(playerHp>0){
-   if(playerHp/maxHp<=.5&&hpPotions>0){playerHp=Math.min(maxHp,playerHp+Math.floor(maxHp*potionRestore));hpPotions--;}
+   if(playerHp/maxHp<=.5&&hpPotions>0){const before=playerHp;playerHp=Math.min(maxHp,playerHp+Math.floor(maxHp*potionRestore));healingByPotion+=playerHp-before;hpPotions--;}
    if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*potionRestore));mpPotions--;}
    if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*potionRestore));spPotions--;}
   }
@@ -283,7 +284,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   turn++;
  }
  const onKillProc=killed?equipmentProcs.trigger('on_kill',{foe:runtimeTarget,log:false}):{goldMultiplier:0};
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,rewardGoldMin:Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),rewardGoldMax:Math.max(Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),num(enemyStats.goldMax,num(target.gold_max))),died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,onKillGoldMultiplier:num(onKillProc.goldMultiplier),affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,playerAttackAttempts,playerAttackHits,enemyAttackAttempts,enemyAttackHits,enemyAttackMisses,playerHitRatePct:Number((playerAttackHits/Math.max(1,playerAttackAttempts)*100).toFixed(2)),enemyHitRatePct:Number((enemyAttackHits/Math.max(1,enemyAttackAttempts)*100).toFixed(2)),effectiveDefense:defense(),effectiveMagicDefense:magicDefense(),guardDamageReduced,healingByPotion,healingBySkill,healingByDrain,healingByEquipment,lastDamageSource,enemyHpRemaining:enemyHp,enemyMaxHp,rewardGoldMin:Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),rewardGoldMax:Math.max(Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),num(enemyStats.goldMax,num(target.gold_max))),died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,onKillGoldMultiplier:num(onKillProc.goldMultiplier),affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 // Natural Lv.1-200 progression: 24 class/weapon journeys, deterministic RNG,
 // EXP/mastery growth, attribute points, skill unlocks, common-quality loot,
@@ -341,7 +342,7 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
   const pool=naturalSpawnPool(map,level);if(!pool.length){stalled=true;break;}
   const foe=currentFoe||pool[Math.floor(random()*pool.length)];currentFoe=foe;const gearSet={quality:'natural',upgrade:0,loadout};
   const result=simulate({classId,character,level,branch,gearSet,target:foe,mapLevel:num(map.min_level),seed:Math.floor(random()*0x7fffffff),potionStock:hpPotions,potionRestore:.35,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',masteryLevel,naturalProgressMode:true,basicAttackMode,disableSkills});
-  attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;const monsterKey=map.map_id+':'+foe.monster_id,monsterBucket=monsterStats[monsterKey]||(monsterStats[monsterKey]={monsterId:foe.monster_id,monsterName:foe.name,mapId:map.map_id,mapName:map.name,attempts:0,deaths:0,potions:0});monsterBucket.attempts++;monsterBucket.potions+=result.hpPotionsUsed;if(result.died)monsterBucket.deaths++;
+  attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;const monsterKey=map.map_id+':'+foe.monster_id,monsterBucket=monsterStats[monsterKey]||(monsterStats[monsterKey]={monsterId:foe.monster_id,monsterName:foe.name,mapId:map.map_id,mapName:map.name,attempts:0,deaths:0,potions:0,playerAttempts:0,playerHits:0,enemyAttempts:0,enemyHits:0,physicalDamage:0,magicDamage:0,guardDamageReduced:0,potionHealing:0,skillHealing:0,drainHealing:0,equipmentHealing:0,deathSources:{}});monsterBucket.attempts++;monsterBucket.potions+=result.hpPotionsUsed;monsterBucket.playerAttempts+=result.playerAttackAttempts;monsterBucket.playerHits+=result.playerAttackHits;monsterBucket.enemyAttempts+=result.enemyAttackAttempts;monsterBucket.enemyHits+=result.enemyAttackHits;monsterBucket.physicalDamage+=result.receivedPhysicalDamage;monsterBucket.magicDamage+=result.receivedMagicDamage;monsterBucket.guardDamageReduced+=result.guardDamageReduced;monsterBucket.potionHealing+=result.healingByPotion;monsterBucket.skillHealing+=result.healingBySkill;monsterBucket.drainHealing+=result.healingByDrain;monsterBucket.equipmentHealing+=result.healingByEquipment;if(result.died){monsterBucket.deaths++;const source=result.lastDamageSource||'unknown';monsterBucket.deathSources[source]=(monsterBucket.deathSources[source]||0)+1;}
   const bucket=mapStats[map.map_id]||(mapStats[map.map_id]={map:map.name,attempts:0,kills:0,deaths:0,ttk:[],potions:0,exp:0});
   bucket.attempts++;bucket.potions+=result.hpPotionsUsed;
   if(result.died){deaths++;bucket.deaths++;const fee=Math.min(gold,Math.max(Math.ceil(level*.5),Math.floor(gold*economyConfig.recovery_fee_rate)));gold-=fee;totalRecoveryFees+=fee;hp=result.maxHp;streak=0;}
@@ -358,7 +359,7 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
  const mapRows=Object.entries(mapStats).map(([mapId,v])=>{const sorted=v.ttk.slice().sort((a,b)=>a-b);return{mapId,...v,medianTtkSec:sorted.length?Number((sorted[Math.floor(sorted.length/2)]/1000).toFixed(1)):null,p90TtkSec:sorted.length?Number((sorted[Math.floor(sorted.length*.9)]/1000).toFixed(1)):null};});
  return{character:character.name,classId,weaponType:character.type,basicAttackMode,level,exp,masteryLevel,masteryExp,gold,hpPotions,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),usedPotions,maxConsecutiveKills:maxStreak,notKilled,skippedEncounters,stalled:stalled||level<targetLevel,elapsedMinutes:Number((elapsedMs/60000).toFixed(1)),totalExp,totalGoldFees,totalRecoveryFees,shopTrips,potionsPurchased,potionCosts,stalledEncounter,loadout,loot,levelEvents,maps:mapRows,monsterStats:Object.values(monsterStats)};
 }
-function runNaturalBatch(basicAttackMode){const journeys=[];for(const cls of classes){const characterId=['elementalist','cleric'].includes(cls.class_id)?'tichiel':'ispin';const variants=characterRows.filter(r=>r.character_id===characterId);for(const row of variants)journeys.push(runNaturalJourney(row,cls.class_id,journeys.length,basicAttackMode));}return journeys;}
+function runNaturalBatch(basicAttackMode){const journeys=[];for(const cls of classes){const characterId=['elementalist','cleric'].includes(cls.class_id)?'tichiel':'ispin';const variants=characterRows.filter(r=>r.character_id===characterId);for(const row of variants)for(let replicate=0;replicate<2;replicate++)journeys.push(runNaturalJourney(row,cls.class_id,journeys.length,basicAttackMode));}return journeys;}
 const naturalPhysical=runNaturalBatch('physical'),naturalMagic=runNaturalBatch('magic');
 const berserkerClassIndex=classes.findIndex(c=>c.class_id==='berserker'),berserkerVariants=characterRows.filter(r=>r.character_id==='ispin');
 const berserkerBranchB=berserkerVariants.map((row,i)=>runNaturalJourney(row,'berserker',berserkerClassIndex*berserkerVariants.length+i,'magic',false,200,'b'));
@@ -401,8 +402,8 @@ console.log('NATURAL LV1-200 MONSTER DEATH HOTSPOTS: '+JSON.stringify(monsterHot
 console.log('BERSERKER BRANCH A/B LV1-200: '+JSON.stringify({branchA:berserkerBranchSummary(naturalMagic.filter(r=>r.classId==='berserker')),branchB:berserkerBranchSummary(berserkerBranchB),branchBDetails:berserkerBranchB.map(r=>({weaponType:r.weaponType,level:r.level,deaths:r.deaths,attempts:r.attempts,deathRatePct:r.deathRatePct,usedPotions:r.usedPotions,elapsedMinutes:r.elapsedMinutes,stalled:r.stalled}))}));
 
 console.log('NATURAL LV1-200 A/B DETAILS: '+JSON.stringify({physical:naturalPhysical,magicBasic:naturalMagic}));
-assert.equal(naturalPhysical.length,24,'physical baseline must simulate eight classes x three class-appropriate weapon variants');
-assert.equal(naturalMagic.length,24,'magic-basic experiment must simulate the same 24 journeys');
+assert.equal(naturalPhysical.length,48,'physical baseline must simulate eight classes x three weapon variants x two seeds');
+assert.equal(naturalMagic.length,48,'magic-basic experiment must simulate the same 48 journeys');
 assert.equal(purePhysical.length,6,'pure-basic physical caster baseline must simulate six caster weapon variants');
 assert.equal(pureMagic.length,6,'pure-basic magic caster experiment must simulate the same six caster weapon variants');
 assert.ok([...naturalPhysical,...naturalMagic].every(r=>r.attempts<=50000),'natural journey attempts must be bounded at 50000');
