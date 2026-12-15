@@ -511,9 +511,9 @@ for (const id of reducedMonsterIds) {
 assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('mon_crystal_bug')[stat])),
   [2800, 35, 3, 0, 2, 16, 13], 'Crystal Cave regular monster stats must be reduced by 20%');
 assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('crystal_colossus')[stat])),
-  [30950, 28, 8, 0, 3, 26, 26], 'Crystal Cave boss stats must include the undergeared TTK recalibration');
+  [49600, 77, 8, 0, 3, 26, 26], 'Crystal Cave boss stats must remain at the pre-boss-rebalance values');
 assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('eternal_core')[stat])),
-  [377816, 66, 41, 77, 33, 160, 160], 'final-map boss stats must include the undergeared TTK recalibration');
+  [814258, 184, 41, 212, 33, 160, 160], 'final-map boss stats must remain at the pre-boss-rebalance values');
 assert.equal(Number(monsterById.get('mon_crystal_bug').exp), 290, 'monster EXP must remain unchanged');
 assert.equal(Number(monsterById.get('mon_crystal_bug').gold_min), 55, 'monster gold must remain unchanged');
 assert.equal(Number(monsterById.get('mon_jelly_chicken').hp), 110, 'monsters before Crystal Cave must remain unchanged');
