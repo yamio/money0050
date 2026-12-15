@@ -443,7 +443,12 @@
       const playerStatusMagnitude = (...args) => characterSystem.playerStatusMagnitude(...args);
       const advancePlayerStatusEffects = (...args) => characterSystem.advancePlayerStatusEffects(...args);
       let combatSystem = null;
-      const advanceResources = (ms) => { characterSystem.advanceResources(ms); if (combatSystem) combatSystem.advanceMonsterStatusEffects(ms); };
+      const combatClock = window.TalesWeaverCombatClock.create();
+      combatClock.register('player-systems', 10, ms => characterSystem.advanceResources(ms));
+      combatClock.register('monster-status', 20, ms => {
+        if (combatSystem) combatSystem.advanceMonsterStatusEffects(ms);
+      });
+      const advanceCombatTime = ms => combatClock.tick(ms);
       const expNeeded = () => characterSystem.expNeeded();
       const attackInterval = () => characterSystem.attackInterval();
       let pendingCharacter = state.character;
@@ -788,7 +793,7 @@
           currentSp = Math.min(maxSp(), currentSp + (3 + effectiveStat('mr') * .2) * seconds);
           currentMp = Math.min(maxMp(), currentMp + (1 + effectiveStat('mr') * .1) * seconds);
         },
-        isAutoBattle: () => state.autoBattle, advanceResources, attackInterval,
+        isAutoBattle: () => state.autoBattle, advanceCombatTime, attackInterval,
         getAttackRemainder: () => attackRemainder, setAttackRemainder: value => { attackRemainder = value; },
         performAction: () => performSelectedSkill(false), beforeRetaliation: autoUsePotions,
         getSuppressLog: () => suppressLog, setSuppressLog: value => { suppressLog = value; }, log: pushLog,
