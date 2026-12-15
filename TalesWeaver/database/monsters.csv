@@ -39,12 +39,12 @@ mon_ruin_statue,遺跡石像,60,10764,40,8,0,7,1450,230,230,普通,ancient_fragm
 mon_rune_guard,符文守衛,62,12191,78,9,0,7,1580,250,250,普通,rune_stone,0.25,1,,38,26,rockbeak.gif
 mon_seal_mage,封印術士,64,10138,81,9,84,26,1660,270,270,普通,seal_ink,0.25,1,,42,32,mingkus.gif
 mon_ancient_automaton,古代戰偶,66,14573,84,9,0,7,1820,290,290,普通,ancient_gear,0.25,1,,34,20,duck-warrior.gif
-ancient_sentinel,失落王陵守墓者,68,59904,26,11,0,5,11500,2200,2550,BOSS,boss_core,1.0,2,shield:0.35;heavy:1.5:3;counter:0.02:0.03;enrage:0.5:1.2,54,54,rockbeak.gif
+ancient_sentinel,失落王陵守墓者,68,59904,19,11,0,5,11500,2200,2550,BOSS,boss_core,1.0,2,shield:0.35;heavy:1.5:3;counter:0.02:0.03;enrage:0.5:1.2,54,54,rockbeak.gif
 mon_rift_stalker,裂隙獵影,75,14196,95,10,0,9,1470,216,216,普通,rift_essence,0.25,1,,46,50,black-cat.gif
 mon_chaos_beast,混沌晶獸,77,15982,98,10,0,9,1590,234,234,普通,chaos_crystal,0.25,1,,43,36,poison-scorpion.gif
 mon_mana_devourer,魔力吞噬者,80,16683,101,11,106,32,1740,252,252,普通,mana_residue,0.25,1,,48,40,green-poison-jelly-chicken.gif
 mon_void_ranger,虛空巡狩者,82,22023,62,11,0,10,1890,270,270,普通,void_core,0.25,1,,51,44,rockbeak.gif
-rift_watcher,裂隙監視者,84,111872,35,13,151,22,20500,3600,3950,BOSS,boss_core,1.0,2,shield:0.3;heavy:1.5:3;drain:0.02;enrage:0.5:1.2,67,67,green-poison-jelly-chicken.gif
+rift_watcher,裂隙監視者,84,111872,26,13,151,22,20500,3600,3950,BOSS,boss_core,1.0,2,shield:0.3;heavy:1.5:3;drain:0.02;enrage:0.5:1.2,67,67,green-poison-jelly-chicken.gif
 mon_final_acolyte,終焉侍從,88,17122,111,12,0,10,1278,182,182,普通,dragon_scale,0.25,1,,54,48,duck-warrior.gif
 mon_abyss_wyvern,深淵翼龍,91,18159,115,13,0,10,1383,196,196,普通,dragon_membrane,0.25,1,,58,56,rockbeak.gif
 mon_end_warlock,終末術士,93,16403,118,13,122,37,1470,207,207,普通,end_rune,0.25,1,,60,51,mingkus.gif
