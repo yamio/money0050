@@ -235,8 +235,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
     if(enemyStats.matk>0)receivedMagicDamage+=incoming;else receivedPhysicalDamage+=incoming;
     if(incoming>0)lastDamageSource=enemyStats.matk>0?'magic':'physical';playerHp=Math.max(0,playerHp-incoming);
     const steal=effectValue('proc_lifesteal');if(steal>0&&incoming>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(incoming*Math.min(.5,steal)));
-   }
-  }else enemyAttackMisses++;
+   }else enemyAttackMisses++;
   }
   const lethal=!ignoreIncoming&&playerHp<=0?equipmentProcs.trigger('on_lethal',{foe:runtimeTarget,damage:0,log:false}):null;
   if(lethal&&lethal.revive&&playerHp<=0)playerHp=Math.max(1,Math.floor(lethal.healing||1));
