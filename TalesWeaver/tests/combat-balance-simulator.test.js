@@ -393,7 +393,7 @@ for(let mi=0;mi<maps.length;mi++){
    const cls=classes[ci],character=characters[ci%characters.length];
    for(const branch of ['a','b']){
     const seed=202612190000+mi*1000000+ci*10000+branch.charCodeAt(0)*100+target.monster_id.length;
-    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed,allocationMode:'balanced',potionStock:10,potionRestore:redPotionRestore,mpPotionStock:0,spPotionStock:0,hpGrowthModel:'B',defenseGrowthModel:'B',attributePointsPerLevel:3};
+    const scenario={classId:cls.class_id,character,level,branch,gearSet,target,mapLevel:num(map.min_level),seed,allocationMode:'balanced',potionStock:10,potionRestore:.35,mpPotionStock:0,spPotionStock:0,hpGrowthModel:'B',defenseGrowthModel:'B',attributePointsPerLevel:3};
     const survival=simulate(scenario),offense=simulate({...scenario,ignoreIncoming:true});
     const progress=Math.max(1,offense.enemyMaxHp-offense.enemyHpRemaining);
     const estimatedTtkMs=offense.ttkMs===null?offense.elapsedMs*offense.enemyMaxHp/progress:offense.ttkMs;
