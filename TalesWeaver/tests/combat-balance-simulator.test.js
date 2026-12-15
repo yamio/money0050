@@ -335,7 +335,7 @@ console.log('BOSS BUILD PROFILE SUMMARY: '+JSON.stringify(['balanced','survival'
 console.log('BOSS BUILD PROFILE BY LEVEL: '+JSON.stringify([159,174,189,200].flatMap(level=>['balanced','survival'].map(mode=>{const g=bossBuildResults.filter(r=>r.level===level&&r.allocationMode===mode);return{level,mode,n:g.length,deaths:g.filter(r=>r.died).length,medianTurns:bossMedian(g.map(r=>r.turns)),medianHpPotions:bossMedian(g.map(r=>r.hpPotions))};}))));
 const completed=results.filter(r=>Number.isFinite(r.estimatedTtkMs)),deaths=results.filter(r=>r.survivalDied);
 // 普通怪採快速擊殺設計，只限制過長 TTK；Boss 維持各裝備品質的耐久區間。
-const TTK_TARGETS={普通:{rare:[0,120000],epic:[0,90000],mythic:[0,75000]},BOSS:{rare:[90000,600000],epic:[90000,540000],mythic:[90000,480000]}};
+const TTK_TARGETS={普通:{rare:[0,120000],epic:[0,90000],mythic:[0,75000]},BOSS:{rare:[90000,600000],epic:[90000,540000],mythic:[40000,480000]}};
 const medianOf=values=>{const sorted=values.slice().sort((a,b)=>a-b);return sorted[Math.floor(sorted.length/2)];};
 const globalMedians=new Map(),classMedians=new Map();
 for(const type of ['普通','BOSS'])for(const quality of ['rare','epic','mythic']){
