@@ -305,7 +305,8 @@ function naturalProgress(characterId,classId,branch,characterLevel,masteryLevel)
  for(const talent of talentNodes){if(characterLevel<talent.requiredCharacterLevel)continue;if(talent.prerequisiteTalentId&&num(talentProgress.nodeRanks[talent.prerequisiteTalentId])<talent.prerequisiteRank)continue;const rank=Math.min(talent.maxRank,Math.floor(talentProgress.points/talent.pointCost));if(rank>0){talentProgress.nodeRanks[talent.id]=rank;talentProgress.points-=rank*talent.pointCost;}}
  return progress;
 }
-const naturalMaps=maps.filter(m=>m.map_id!=='shattered_rift').sort((a,b)=>num(b.required_level,num(b.min_level))-num(a.required_level,num(a.min_level)));\nfunction naturalMap(level){return naturalMaps.find(m=>num(m.required_level,num(m.min_level))<=level);}
+const naturalMaps=maps.filter(m=>m.map_id!=='shattered_rift').sort((a,b)=>num(b.required_level,num(b.min_level))-num(a.required_level,num(a.min_level)));
+function naturalMap(level){return naturalMaps.find(m=>num(m.required_level,num(m.min_level))<=level);}
 function naturalGearDrop(map,foe,kills,level,loadout,random){
  const foeLevel=num(foe.level),rate=foeLevel>=13?.005:(foeLevel>=8?.0035:.0025);if(kills%200!==0&&random()>=rate)return null;
  const pool=equipmentDropPools.filter(r=>r.map_id===map.map_id);
