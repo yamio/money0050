@@ -317,10 +317,10 @@ function naturalGearDrop(map,foe,kills,level,loadout,random){
  if(!item)return null;const old=loadout[item.slot]||null,instance=equipmentSystem.generateInstance(item,{level:num(foe.level),random});
  loadout[item.slot]=instance;return{itemId:item.item_id,slot:item.slot,replaced:old,quality:instance.quality,affixes:instance.affixes};
 }
-function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical',disableSkills=false,targetLevel=200){
- const random=seeded(610000+seedIndex*7919+classId.length*97),branch='a';
+function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical',disableSkills=false,targetLevel=200,branch='a'){
+ const random=seeded(610000+seedIndex*7919+classId.length*97);
  let level=1,exp=0,masteryLevel=1,masteryExp=0,gold=50,hp=null,mp=null,sp=null,hpPotions=5,kills=0,deaths=0,attempts=0,usedPotions=0,notKilled=0,streak=0,maxStreak=0,elapsedMs=0,totalExp=0,totalGoldFees=0,totalRecoveryFees=0,stalled=false;
- const loadout={},mapStats={},levelEvents=[],loot=[];const maxAttempts=basicAttackMode==='physical'&&['elementalist','cleric'].includes(classId)?12000:50000;let currentFoe=null,shopTrips=0,potionsPurchased=0,potionCosts=0,stalledEncounter=null,skippedEncounters=0;
+ const loadout={},mapStats={},monsterStats={},levelEvents=[],loot=[];const maxAttempts=basicAttackMode==='physical'&&['elementalist','cleric'].includes(classId)?12000:50000;let currentFoe=null,shopTrips=0,potionsPurchased=0,potionCosts=0,stalledEncounter=null,skippedEncounters=0;
  while(level<targetLevel&&attempts<maxAttempts){
   const map=naturalMap(level);if(!map){stalled=true;break;}
   if(hpPotions===0){
@@ -331,7 +331,7 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
   const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);if(!pool.length){stalled=true;break;}
   const foe=currentFoe||pool[Math.floor(random()*pool.length)];currentFoe=foe;const gearSet={quality:'natural',upgrade:0,loadout};
   const result=simulate({classId,character,level,branch,gearSet,target:foe,mapLevel:num(map.min_level),seed:Math.floor(random()*0x7fffffff),potionStock:hpPotions,potionRestore:.35,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',masteryLevel,naturalProgressMode:true,basicAttackMode,disableSkills});
-  attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;
+  attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;const monsterBucket=monsterStats[foe.monster_id]||(monsterStats[foe.monster_id]={monsterId:foe.monster_id,monsterName:foe.name,mapId:map.map_id,mapName:map.name,attempts:0,deaths:0,potions:0});monsterBucket.attempts++;monsterBucket.potions+=result.hpPotionsUsed;if(result.died)monsterBucket.deaths++;
   const bucket=mapStats[map.map_id]||(mapStats[map.map_id]={map:map.name,attempts:0,kills:0,deaths:0,ttk:[],potions:0,exp:0});
   bucket.attempts++;bucket.potions+=result.hpPotionsUsed;
   if(result.died){deaths++;bucket.deaths++;const fee=Math.min(gold,Math.max(Math.ceil(level*.5),Math.floor(gold*economyConfig.recovery_fee_rate)));gold-=fee;totalRecoveryFees+=fee;hp=result.maxHp;streak=0;}
@@ -346,10 +346,12 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
   }else{notKilled++;skippedEncounters++;if(!stalledEncounter)stalledEncounter={monsterId:foe.monster_id,monsterName:foe.name,mapId:map.map_id,turns:result.turns,elapsedMs:result.elapsedMs,damageDone:result.damageDone,enemyHpRemaining:result.enemyHpRemaining,enemyMaxHp:result.enemyMaxHp,playerHp:result.finalHp,maxHp:result.maxHp,finalMp:result.finalMp,maxMp:result.maxMp,affixIds:result.affixIds};currentFoe=null;}
  }
  const mapRows=Object.entries(mapStats).map(([mapId,v])=>{const sorted=v.ttk.slice().sort((a,b)=>a-b);return{mapId,...v,medianTtkSec:sorted.length?Number((sorted[Math.floor(sorted.length/2)]/1000).toFixed(1)):null,p90TtkSec:sorted.length?Number((sorted[Math.floor(sorted.length*.9)]/1000).toFixed(1)):null};});
- return{character:character.name,classId,weaponType:character.type,basicAttackMode,level,exp,masteryLevel,masteryExp,gold,hpPotions,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),usedPotions,maxConsecutiveKills:maxStreak,notKilled,skippedEncounters,stalled:stalled||level<targetLevel,elapsedMinutes:Number((elapsedMs/60000).toFixed(1)),totalExp,totalGoldFees,totalRecoveryFees,shopTrips,potionsPurchased,potionCosts,stalledEncounter,loadout,loot,levelEvents,maps:mapRows};
+ return{character:character.name,classId,weaponType:character.type,basicAttackMode,level,exp,masteryLevel,masteryExp,gold,hpPotions,attempts,kills,deaths,deathRatePct:Number((deaths/Math.max(1,attempts)*100).toFixed(2)),usedPotions,maxConsecutiveKills:maxStreak,notKilled,skippedEncounters,stalled:stalled||level<targetLevel,elapsedMinutes:Number((elapsedMs/60000).toFixed(1)),totalExp,totalGoldFees,totalRecoveryFees,shopTrips,potionsPurchased,potionCosts,stalledEncounter,loadout,loot,levelEvents,maps:mapRows,monsterStats:Object.values(monsterStats)};
 }
 function runNaturalBatch(basicAttackMode){const journeys=[];for(const cls of classes){const characterId=['elementalist','cleric'].includes(cls.class_id)?'tichiel':'ispin';const variants=characterRows.filter(r=>r.character_id===characterId);for(const row of variants)journeys.push(runNaturalJourney(row,cls.class_id,journeys.length,basicAttackMode));}return journeys;}
 const naturalPhysical=runNaturalBatch('physical'),naturalMagic=runNaturalBatch('magic');
+const berserkerClassIndex=classes.findIndex(c=>c.class_id==='berserker'),berserkerVariants=characterRows.filter(r=>r.character_id==='ispin');
+const berserkerBranchB=berserkerVariants.map((row,i)=>runNaturalJourney(row,'berserker',berserkerClassIndex*berserkerVariants.length+i,'magic',false,200,'b'));
 function runPureBasicBatch(basicAttackMode){
  const journeys=[];
  for(const cls of classes.filter(c=>['elementalist','cleric'].includes(c.class_id))){
@@ -376,6 +378,12 @@ function classBalanceSummary(journeys){
 }
 console.log('NATURAL LV1-200 CLASS BALANCE: '+JSON.stringify({physical:classBalanceSummary(naturalPhysical),magicBasic:classBalanceSummary(naturalMagic)}));
 console.log('NATURAL LV1-200 A/B SUMMARY: '+JSON.stringify({physical:batchSummary(naturalPhysical),magicBasic:batchSummary(naturalMagic)}));
+
+const monsterHotspots=(()=>{const grouped={};for(const journey of naturalMagic)for(const row of journey.monsterStats||[]){const key=journey.classId+'|'+row.mapId+'|'+row.monsterId;const x=grouped[key]||(grouped[key]={classId:journey.classId,mapId:row.mapId,mapName:row.mapName,monsterId:row.monsterId,monsterName:row.monsterName,attempts:0,deaths:0,potions:0});x.attempts+=row.attempts;x.deaths+=row.deaths;x.potions+=row.potions;}return Object.values(grouped).map(x=>({...x,deathRatePct:Number((x.deaths/Math.max(1,x.attempts)*100).toFixed(2))})).sort((a,b)=>b.deaths-a.deaths).slice(0,30);})();
+const berserkerBranchSummary=journeys=>({journeys:journeys.length,completed:journeys.filter(r=>r.level>=200&&!r.stalled).length,avgDeathRatePct:Number((journeys.reduce((s,r)=>s+r.deaths,0)/Math.max(1,journeys.reduce((s,r)=>s+r.attempts,0))*100).toFixed(3)),deaths:journeys.reduce((s,r)=>s+r.deaths,0),attempts:journeys.reduce((s,r)=>s+r.attempts,0),avgPotions:Number((journeys.reduce((s,r)=>s+r.usedPotions,0)/Math.max(1,journeys.length)).toFixed(1)),avgElapsedMinutes:Number((journeys.reduce((s,r)=>s+r.elapsedMinutes,0)/Math.max(1,journeys.length)).toFixed(1)),avgExpPerMinute:Number((journeys.reduce((s,r)=>s+r.totalExp,0)/Math.max(1,journeys.reduce((s,r)=>s+r.elapsedMinutes,0))).toFixed(1))});
+console.log('NATURAL LV1-200 MONSTER DEATH HOTSPOTS: '+JSON.stringify(monsterHotspots));
+console.log('BERSERKER BRANCH A/B LV1-200: '+JSON.stringify({branchA:berserkerBranchSummary(naturalMagic.filter(r=>r.classId==='berserker')),branchB:berserkerBranchSummary(berserkerBranchB),branchBDetails:berserkerBranchB.map(r=>({weaponType:r.weaponType,level:r.level,deaths:r.deaths,attempts:r.attempts,deathRatePct:r.deathRatePct,usedPotions:r.usedPotions,elapsedMinutes:r.elapsedMinutes,stalled:r.stalled}))}));
+
 console.log('NATURAL LV1-200 A/B DETAILS: '+JSON.stringify({physical:naturalPhysical,magicBasic:naturalMagic}));
 assert.equal(naturalPhysical.length,24,'physical baseline must simulate eight classes x three class-appropriate weapon variants');
 assert.equal(naturalMagic.length,24,'magic-basic experiment must simulate the same 24 journeys');
