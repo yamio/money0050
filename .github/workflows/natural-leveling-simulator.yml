@@ -20,5 +20,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run natural Lv.1-60 journeys
+      - name: Run natural Lv.1-200 journeys
         run: node TalesWeaver/tests/natural-leveling-simulator.test.js
