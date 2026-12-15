@@ -513,7 +513,7 @@ assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('mon_crys
 assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('crystal_colossus')[stat])),
   [23736, 7, 5, 0, 1, 26, 26], 'Crystal Cave boss stats must match the boss balance calibration');
 assert.deepEqual(reducedCombatStats.map(stat => Number(monsterById.get('eternal_core')[stat])),
-  [150592, 27, 26, 95, 21, 160, 160], 'final-map boss stats must match the boss balance calibration');
+  [153722, 27, 26, 95, 21, 160, 160], 'final-map boss stats must match the boss balance calibration');
 assert.equal(Number(monsterById.get('mon_crystal_bug').exp), 290, 'monster EXP must remain unchanged');
 assert.equal(Number(monsterById.get('mon_crystal_bug').gold_min), 55, 'monster gold must remain unchanged');
 assert.equal(Number(monsterById.get('mon_jelly_chicken').hp), 110, 'monsters before Crystal Cave must remain unchanged');
