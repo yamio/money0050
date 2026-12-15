@@ -281,7 +281,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
   if(enemyHp<=0){killed=true;break;}
   turn++;
  }
- return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
+ return{ttkMs:killed?timeMs:null,elapsedMs:timeMs,enemyHpRemaining:enemyHp,enemyMaxHp,rewardGoldMin:Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),rewardGoldMax:Math.max(Math.max(0,num(enemyStats.goldMin,num(target.gold_min))),num(enemyStats.goldMax,num(target.gold_max))),died,killed,turns:turn,skillUses,chainUses,damageDone,receivedPhysicalDamage,receivedMagicDamage,bossReceivedDamage,hpPotionsUsed:hpPotionStart-hpPotions,mpPotionsUsed:mpPotionStock-mpPotions,spPotionsUsed:spPotionStock-spPotions,finalHp:playerHp,maxHp,finalMp:mp,maxMp,finalSp:sp,maxSp,hpPotionsRemaining:hpPotions,affixIds:[...affixIds],gearQuality:gearSet.quality,upgrade:gearSet.upgrade,branch};
 }
 // Natural Lv.1-60 progression: 24 Ispin/class journeys, deterministic RNG,
 // EXP/mastery growth, attribute points, skill unlocks, common-quality loot,
@@ -338,7 +338,7 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
    const before=level;if(level<60&&exp>=TalesWeaverProgression.expRequired(level)){exp-=TalesWeaverProgression.expRequired(level);level++;hp=null;}
    if(level>before)levelEvents.push({level,kills,totalExp});
    const drop=naturalGearDrop(map,foe,kills,level,loadout,random);if(drop)loot.push({...drop,atLevel:level});currentFoe=null;
-   const goldMin=Math.max(0,num(foe.gold_min)),goldMax=Math.max(goldMin,num(foe.gold_max)),gross=goldMin+Math.floor(random()*(goldMax-goldMin+1)),fee=Math.min(gold+gross,Math.ceil(gross*economyConfig.battle_fee_rate));gold+=gross-fee;totalGoldFees+=fee;
+   const goldMin=result.rewardGoldMin,goldMax=Math.max(goldMin,result.rewardGoldMax),gross=goldMin+Math.floor(random()*(goldMax-goldMin+1)),fee=Math.min(gold+gross,Math.ceil(gross*economyConfig.battle_fee_rate));gold+=gross-fee;totalGoldFees+=fee;
    bucket.ttk.push(result.ttkMs===null?result.elapsedMs:result.ttkMs);
   }else{notKilled++;stalled=true;break;}
  }
