@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+global.window=global;
+require('../js/systems/combat-clock.js');
+const clock=TalesWeaverCombatClock.create();
+const events=[];
+clock.register('monster-status',20,(ms,now,tick)=>events.push(['monster',ms,now,tick]));
+clock.register('player-systems',10,(ms,now,tick)=>events.push(['player',ms,now,tick]));
+const first=clock.tick(37.5,{source:'realtime'});
+assert.deepEqual(events,[
+ ['player',37.5,37.5,1],
+ ['monster',37.5,37.5,1]
+],'subscribers must run in stable priority order and receive the exact elapsed time');
+assert.equal(first.nowMs,37.5);
+assert.equal(clock.now(),37.5);
+assert.equal(clock.getTickCount(),1);
+clock.tick(1462.5);
+assert.equal(clock.now(),1500,'the clock must not quantize elapsed time to a fixed interval');
+assert.equal(clock.getTickCount(),2);
+assert.equal(events[2][1],1462.5);
+clock.pause();
+assert.equal(clock.tick(1000).advancedMs,0,'paused combat time must not advance');
+assert.equal(clock.now(),1500);
+clock.resume();
+clock.tick(500);
+assert.equal(clock.now(),2000);
+assert.equal(clock.getTickCount(),3);
+assert.equal(clock.unregister('monster-status'),true);
+clock.tick(10);
+assert.equal(events.filter(x=>x[0]==='monster').length,3,'unregistered subscribers must stop receiving ticks');
+assert.equal(clock.snapshot().subscriberCount,1);
+assert.throws(()=>clock.register('player-systems',0,()=>{}),/Duplicate/);
+assert.throws(()=>clock.register('bad',0,null),/handler/);
+let reentrant;
+const nested=TalesWeaverCombatClock.create();
+nested.register('recursive',0,()=>nested.tick(1));
+assert.throws(()=>nested.tick(1),/re-entrant/);
+nested.reset(25);
+assert.equal(nested.now(),25);
+assert.equal(nested.getTickCount(),0);
+console.log('Combat clock tests passed: exact elapsed-time ticks, stable ordering, pause/resume and lifecycle.');
