@@ -239,6 +239,7 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    x.remaining-=elapsed;
   }
   Object.keys(playerStatuses).forEach(k=>{if(playerStatuses[k].remaining<=0)delete playerStatuses[k];});
+  const targetStatusTick=targetStatuses.advanceTime(runtimeTarget,ms,enemyMaxHp);if(targetStatusTick.damage>0)enemyHp=Math.max(0,enemyHp-targetStatusTick.damage);
   const regen=Math.max(runtime.phaseEternal?.02:0,effectValue('proc_regen_per_second'));if(regen>0&&enemyHp>0)enemyHp=Math.min(enemyMaxHp,enemyHp+Math.floor(enemyMaxHp*regen*seconds));
   if(effectValue('proc_summon_minion')>0&&enemyHp<=enemyMaxHp*.7&&!runtime.summonerTriggered){runtime.summonerTriggered=true;runtime.summons=Math.min(3,runtime.summons+1);}
   if(effectValue('proc_apocalypse_summon')>0&&enemyHp<=enemyMaxHp*.4&&!runtime.apocalypseTriggered){runtime.apocalypseTriggered=true;runtime.summons=Math.min(3,runtime.summons+Math.max(1,Math.floor(effectValue('proc_apocalypse_summon'))));}
@@ -267,10 +268,9 @@ function simulate({classId,character,level,branch,gearSet,target,mapLevel,seed,i
    if(mp/maxMp<=.3&&mpPotions>0){mp=Math.min(maxMp,mp+Math.floor(maxMp*potionRestore));mpPotions--;}
    if(sp/maxSp<=.3&&spPotions>0){sp=Math.min(maxSp,sp+Math.floor(maxSp*potionRestore));spPotions--;}
   }
-  const statusTick=targetStatuses.tick(runtimeTarget,enemyMaxHp);enemyStatusDamageMultiplier=num(statusTick.damageMultiplier,1);
-  if(statusTick.damage>0)enemyHp=Math.max(0,enemyHp-statusTick.damage);
   if(enemyHp<=0){killed=true;break;}
-  if(!ignoreIncoming&&!statusTick.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
+  const statusAction=targetStatuses.resolveAction(runtimeTarget);enemyStatusDamageMultiplier=num(statusAction.damageMultiplier,1);
+  if(!ignoreIncoming&&!statusAction.skipTurn)enemyAttack();enemyStatusDamageMultiplier=1;
   if(!ignoreIncoming&&playerHp<=0){died=true;break;}
   if(enemyHp<=0){killed=true;break;}
   turn++;
