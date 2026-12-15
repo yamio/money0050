@@ -307,6 +307,16 @@ function naturalProgress(characterId,classId,branch,characterLevel,masteryLevel)
 }
 const naturalMaps=maps.filter(m=>m.map_id!=='shattered_rift').sort((a,b)=>num(b.required_level,num(b.min_level))-num(a.required_level,num(a.min_level)));
 function naturalMap(level){return naturalMaps.find(m=>num(m.required_level,num(m.min_level))<=level);}
+function naturalSpawnPool(map,playerLevel){
+ const all=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);
+ const inRange=all.filter(foe=>num(foe.level)>=(num(map.min_level)||1)&&num(foe.level)<=(num(map.max_level)||99));
+ const candidates=inRange.filter(foe=>num(foe.level)<=playerLevel+3);
+ return candidates.length?candidates:(inRange.length?inRange:all);
+}
+const earlyMap12=maps.find(m=>m.map_id==='crandia12'),earlyMap13=maps.find(m=>m.map_id==='crandia13');
+assert.ok(!naturalSpawnPool(earlyMap12,5).some(foe=>['mon_red_cat','mon_duck_warrior'].includes(foe.monster_id)),'Lv.5 spawn pool must exclude monsters above Lv.8');
+assert.ok(!naturalSpawnPool(earlyMap13,10).some(foe=>['mon_rockbeak','mon_poison_scorpion'].includes(foe.monster_id)),'Lv.10 spawn pool must exclude monsters above Lv.13');
+assert.ok(naturalSpawnPool(earlyMap13,14).some(foe=>foe.monster_id==='mon_poison_scorpion'),'Lv.14 spawn pool may include Lv.17 monsters');
 function naturalGearDrop(map,foe,kills,level,loadout,random){
  const foeLevel=num(foe.level),rate=foeLevel>=13?.005:(foeLevel>=8?.0035:.0025);if(kills%200!==0&&random()>=rate)return null;
  const pool=equipmentDropPools.filter(r=>r.map_id===map.map_id);
@@ -328,7 +338,7 @@ function runNaturalJourney(character,classId,seedIndex,basicAttackMode='physical
    const merchant=npcs.find(n=>n.town_id===map.town_id&&n.role==='merchant'&&stock.some(x=>x.npc_id===n.npc_id&&x.item_id==='health_potion'&&num(x.required_level)<=level));
    if(merchant&&gold>=healthPotionPrice){const quantity=Math.min(5,Math.floor(gold/healthPotionPrice));gold-=quantity*healthPotionPrice;hpPotions+=quantity;potionsPurchased+=quantity;potionCosts+=quantity*healthPotionPrice;shopTrips++;}
   }
-  const pool=String(map.monster_ids||'').split(';').map(id=>monsterById[id]).filter(Boolean);if(!pool.length){stalled=true;break;}
+  const pool=naturalSpawnPool(map,level);if(!pool.length){stalled=true;break;}
   const foe=currentFoe||pool[Math.floor(random()*pool.length)];currentFoe=foe;const gearSet={quality:'natural',upgrade:0,loadout};
   const result=simulate({classId,character,level,branch,gearSet,target:foe,mapLevel:num(map.min_level),seed:Math.floor(random()*0x7fffffff),potionStock:hpPotions,potionRestore:.35,initialHp:hp,initialMp:mp,initialSp:sp,initialHpPotions:hpPotions,mpPotionStock:0,spPotionStock:0,allocationMode:'balanced',masteryLevel,naturalProgressMode:true,basicAttackMode,disableSkills});
   attempts++;elapsedMs+=result.elapsedMs;usedPotions+=result.hpPotionsUsed;hpPotions=result.hpPotionsRemaining;mp=result.finalMp;sp=result.finalSp;const monsterKey=map.map_id+':'+foe.monster_id,monsterBucket=monsterStats[monsterKey]||(monsterStats[monsterKey]={monsterId:foe.monster_id,monsterName:foe.name,mapId:map.map_id,mapName:map.name,attempts:0,deaths:0,potions:0});monsterBucket.attempts++;monsterBucket.potions+=result.hpPotionsUsed;if(result.died)monsterBucket.deaths++;
