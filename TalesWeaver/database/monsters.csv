@@ -35,7 +35,7 @@ mon_ice_spirit,冰晶妖,50,9438,63,7,66,20,980,165,165,普通,ice_dust,0.25,1,,
 mon_frost_crab,霜甲巨蟹,52,10636,66,7,0,6,1080,180,180,普通,frost_plate,0.25,1,,28,16,scorpion.gif
 mon_frost_watcher,冰原守望者,54,10730,68,7,0,6,1180,195,195,普通,ice_core,0.25,1,,34,22,millennium-tree-spirit.gif
 frost_queen,永霜女王,56,40704,66,14,61,22,6800,1350,1700,BOSS,boss_core,1.0,2,shield:0.3;heavy:1.55:3;bleed:2:0.03;enrage:0.5:1.35,45,45,kuromino.gif
-mon_ruin_statue,遺跡石像,60,10764,46,8,0,7,1450,230,230,普通,ancient_fragment,0.25,1,,36,16,bubu.gif
+mon_ruin_statue,遺跡石像,60,10764,45,8,0,7,1450,230,230,普通,ancient_fragment,0.25,1,,36,16,bubu.gif
 mon_rune_guard,符文守衛,62,12191,78,9,0,7,1580,250,250,普通,rune_stone,0.25,1,,38,26,rockbeak.gif
 mon_seal_mage,封印術士,64,10138,81,9,84,26,1660,270,270,普通,seal_ink,0.25,1,,42,32,mingkus.gif
 mon_ancient_automaton,古代戰偶,66,14573,84,9,0,7,1820,290,290,普通,ancient_gear,0.25,1,,34,20,duck-warrior.gif
