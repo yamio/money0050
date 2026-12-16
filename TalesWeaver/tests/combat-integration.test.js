@@ -16,7 +16,7 @@ const progress=tree.setActiveClass(tree.createProgress('boris'),'swordsman').pro
 const state={character:'boris',startingType:0,level:20,stats:{stab:10,hack:10,dex:10,agi:10,int:10,mr:10,def:10},playerStatusEffects:[],skillProgressByCharacter:{boris:progress},autoBattle:true,classGuardTurns:0,classGuardRate:0,classShieldHp:0,classShieldTurns:0};
 const bonuses=()=>{const result={stab:0,hack:0,dex:0,agi:0,int:0,mr:0,def:0,hp:0,mp:0,sp:0,atk:0,matk:0,mdef:0,critPct:0,evasionPct:0,accuracyPct:0,attackSpeedPct:0,damageReductionPct:0};Object.entries(effectSystem.getBonuses(state.skillProgressByCharacter.boris)).forEach(([k,v])=>result[k]=(result[k]||0)+v);return result;};
 const effectiveStat=key=>(state.stats[key]||0)+(bonuses()[key]||0);
-let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0,strikeCount=0;
+let hp=200,sp=100,mp=100,enemyHp=10000,turn=0,nextSkill=null,nextChain=null,chainTriggered=0,strikeCount=0,summonsRuntime=null;
 const actionOrder=[],appliedTrapEffects=[],appliedPlayerStatuses=[],removedEnemyStatuses=[],strikeModes=[];
 const foe={id:'test_foe',name:'測試魔物',level:20,isBoss:false,specialAbilities:{},stats:{atk:1,def:0,agi:0,evasionPct:0,damageReductionPct:0}};
 const Progression={expRequired:()=>100};
@@ -25,7 +25,7 @@ const characterSystem=TalesWeaverCharacterSystem.create({
  startFor:()=>({hp:200,sp:100,mp:100}),effectiveStat,equipmentBonuses:bonuses,
  getCurrentHp:()=>hp,setCurrentHp:v=>{hp=v;},getCurrentSp:()=>sp,setCurrentSp:v=>{sp=v;},getCurrentMp:()=>mp,setCurrentMp:v=>{mp=v;},
  getCurrentFoe:()=>foe,getEnemyHp:()=>enemyHp,setEnemyHp:v=>{enemyHp=v;},monsterAffixEffect:()=>null,
- monsterRuntimeFlag:()=>false,setMonsterRuntimeFlag:()=>{},foeMaxHp:()=>10000,handlePlayerDefeat:()=>{},getSuppressLog:()=>true,pushLog:()=>{}
+ monsterRuntimeFlag:key=>key==='summons_triggered'?summonsRuntime:false,setMonsterRuntimeFlag:()=>{},foeMaxHp:()=>10000,handlePlayerDefeat:()=>{},getSuppressLog:()=>true,pushLog:()=>{}
 });
 const CombatRules={playerAccuracy:()=>1,enemyAccuracy:()=>1,enemyCriticalChance:()=>0,hit:()=>true,playerCriticalChance:()=>0,damage:(base,multiplier,variance,critical,defense)=>Math.max(1,Math.floor(base*multiplier*variance*critical-defense)),incomingDamage:()=>1};
 const combat=TalesWeaverCombatSystem.create({
@@ -336,6 +336,14 @@ const boss={id:'drain_boss',name:'吸血首領',level:200,isBoss:true,hp:10000,s
  const guardianCounterHp=enemyHp;
  combat.enemyRetaliates(foe);
  assert.ok(enemyHp<guardianCounterHp,'real Guardian B counter must deal damage after surviving an enemy attack');
+ 
+ // Summoned-minion retaliation reads the same effective foe stats in the shared post-hit path.
+ hp=200;enemyHp=10000;summonsRuntime={count:1,turn:2};
+ state.classShieldHp=0;state.classShieldTurns=0;state.classGuardTurns=0;state.classCounterTurns=0;state.classReflectTurns=0;
+ const beforeSummonRetaliationHp=hp;
+ combat.enemyRetaliates(foe);
+ assert.equal(beforeSummonRetaliationHp-hp,2,'summoned minion retaliation must add 8% of effective ATK (minimum 1) without a ReferenceError');
+ summonsRuntime=null;
 
  nextSkill=null;nextChain=null;
  for(const classId of ['elementalist','cleric']){
