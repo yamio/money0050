@@ -461,7 +461,36 @@
       #classSkillPanel .skill-tree-branch h3 { position:static; }
     }
 
-  </style>
+  
+    /* Compact selectable dot-list for class skills. */
+    #classSkillPanel .skill-tree-graph { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+    #classSkillPanel .skill-tree-lane { display:grid; justify-items:stretch; align-content:start; gap:4px; }
+    #classSkillPanel .skill-tree-core { width:100%; }
+    #classSkillPanel .skill-tree-node { width:100%; max-width:none; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+    #classSkillPanel .skill-tree-node:before, #classSkillPanel .skill-node-card:after { display:none; }
+    #classSkillPanel .skill-node-heading { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:28px; margin:0; padding:3px 6px; border-radius:5px; }
+    #classSkillPanel .skill-node-heading strong { order:2; font-size:11px; font-weight:600; color:var(--text); }
+    #classSkillPanel .skill-node-heading span { display:none; }
+    #classSkillPanel .skill-node-dot { order:1; flex:0 0 13px; width:13px; height:13px; min-width:13px; padding:0; border:2px solid #9aa9a1; border-radius:50%; background:transparent; box-shadow:none; }
+    #classSkillPanel .skill-tree-node.invested .skill-node-dot { border-color:#4b9a70; background:#4b9a70; }
+    #classSkillPanel .skill-tree-node.available .skill-node-dot { border-color:#bd963f; }
+    #classSkillPanel .skill-tree-node.locked .skill-node-dot { border-color:#aab4ae; }
+    #classSkillPanel .skill-tree-node.blocked-points .skill-node-dot { border-color:#bd7662; }
+    #classSkillPanel .skill-tree-node.expanded .skill-node-dot { border-color:var(--cyan); background:var(--cyan); box-shadow:0 0 0 3px #8db8bc33; }
+    #classSkillPanel .skill-tree-node:not(.expanded) > :not(.skill-node-heading) { display:none !important; }
+    #classSkillPanel .skill-tree-node.expanded { margin:2px 0 7px; padding:0; border:0; background:transparent; }
+    #classSkillPanel .skill-tree-node.expanded > :not(.skill-node-heading) { display:block; }
+    #classSkillPanel .skill-tree-node.expanded > .skill-node-heading { background:var(--panel); }
+    #classSkillPanel .skill-tree-node.expanded > .skill-node-meta,
+    #classSkillPanel .skill-tree-node.expanded > .skill-node-summary,
+    #classSkillPanel .skill-tree-node.expanded > .skill-tree-node-state,
+    #classSkillPanel .skill-tree-node.expanded > .skill-node-actions,
+    #classSkillPanel .skill-tree-node.expanded > .skill-detail-panel { margin-left:22px; padding:6px 9px; border-left:1px solid var(--line); background:var(--panel); }
+    #classSkillPanel .skill-tree-node.expanded > .skill-node-heading { margin-left:0; }
+    #classSkillPanel .skill-tree-node.expanded > .skill-node-actions { display:flex; flex-wrap:wrap; gap:5px; }
+    #classSkillPanel .skill-tree-node.expanded .skill-node-actions button { padding:5px 8px; font-size:10px; }
+    @media (max-width:620px) { #classSkillPanel .skill-tree-branches { grid-template-columns:minmax(0,1fr); } }
+</style>
 </head>
 <body>
   <main class="shell">
