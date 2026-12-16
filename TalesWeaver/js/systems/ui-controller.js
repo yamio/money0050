@@ -396,26 +396,30 @@ function renderSkillTree(){
   const button=document.createElement('button');button.type='button';button.dataset.talentBranch=branch;button.className=activeTalentBranch===branch?'active':'';button.textContent=label;talentTabs.append(button);
  });
  talentSummary.append(talentTabs);
- const talentNodes=document.createElement('div');talentNodes.className='skill-node-list';
+ const talentNodes=document.createElement('div');talentNodes.className='skill-node-list skill-tree-graph';
  (skillTreeSystem.talentsByCharacter[state.character]||[]).filter(node=>node.branchId===activeTalentBranch).forEach(node=>{
   const rank=Number(talent.nodeRanks&&talent.nodeRanks[node.id])||0;
   const check=skillTreeSystem.canInvestTalent(progress,level(),node.id);
-  const card=document.createElement('article');card.className='skill-node-card'+(rank?' invested':'');
-  const heading=document.createElement('div');heading.className='skill-node-heading';
+  const status=rank>0?'invested':(check.ok?'available':(check.reason==='角色天賦點不足。'?'blocked-points':'locked'));
+  const card=document.createElement('article');card.className='skill-node-card skill-tree-node '+status;card.dataset.nodeId=node.id;card.dataset.status=status;
+  const heading=document.createElement('div');heading.className='skill-node-heading skill-node-compact-heading';
+  const dot=document.createElement('button');dot.type='button';dot.className='skill-node-dot';dot.dataset.talentToggle=node.id;dot.setAttribute('aria-expanded','false');dot.setAttribute('aria-label','顯示 '+node.name+' 天賦資訊');
   const name=document.createElement('strong');name.textContent=node.name;
-  const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
-  heading.append(name,rankText);
+  const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;rankText.hidden=true;
+  heading.append(dot,name,rankText);card.append(heading);
+  const details=document.createElement('div');details.className='skill-talent-details';
   const meta=document.createElement('div');meta.className='skill-node-meta';
   meta.textContent='角色 Lv.'+node.requiredCharacterLevel+'｜消耗 '+node.pointCost+' 天賦點｜角色專屬被動';
   const description=document.createElement('div');description.className='skill-node-description';description.textContent=node.description;
-  card.append(heading,meta,description);
-  if(node.prerequisiteTalentId){const prerequisite=skillTreeSystem.talents[node.prerequisiteTalentId];const line=document.createElement('div');line.className='skill-node-meta';line.textContent='前置天賦：'+(prerequisite?prerequisite.name:node.prerequisiteTalentId)+' Rank '+node.prerequisiteRank;card.append(line);}
+  details.append(meta,description);
+  if(node.prerequisiteTalentId){const prerequisite=skillTreeSystem.talents[node.prerequisiteTalentId];const line=document.createElement('div');line.className='skill-node-meta';line.textContent='前置天賦：'+(prerequisite?prerequisite.name:node.prerequisiteTalentId)+' Rank '+node.prerequisiteRank;details.append(line);}
   const effect=skillEffectSystem&&skillEffectSystem.effects[node.effectId];
-  if(effect){const line=document.createElement('div');line.className='skill-node-meta';const value=Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*(rank||1));line.textContent='效果：'+(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,value)+(rank?'｜目前 Rank '+rank:'｜Rank 1 預覽');card.append(line);}
+  if(effect){const line=document.createElement('div');line.className='skill-node-meta';const value=Math.min(effect.maxValue,effect.baseValue+effect.perRankValue*(rank||1));line.textContent='效果：'+(STAT_LABELS[effect.target]||effect.target)+' +'+formatEffectValue(effect.target,value)+(rank?'｜目前 Rank '+rank:'｜Rank 1 預覽');details.append(line);}
+  const stateLabel=document.createElement('div');stateLabel.className='skill-tree-node-state';stateLabel.textContent=rank>0?'已投入 Rank '+rank:check.ok?'條件符合，可投資':check.reason;details.append(stateLabel);
   const actions=document.createElement('div');actions.className='skill-node-actions';
-  const invest=document.createElement('button');invest.type='button';invest.dataset.talentInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'投資天賦點';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此天賦':check.reason;
+  const invest=document.createElement('button');invest.type='button';invest.dataset.talentInvest=node.id;invest.textContent=rank>=node.maxRank?'已滿階':'＋ 投資天賦點（'+node.pointCost+' 點）';invest.disabled=rank>=node.maxRank;invest.title=check.ok?'投資此天賦':check.reason;
   invest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();if(!check.ok){toast(check.reason);return;}investCharacterTalent(node.id);});
-  actions.append(invest);card.append(actions);talentNodes.append(card);
+  actions.append(invest);details.append(actions);card.append(details);talentNodes.append(card);
  });
  talentSummary.append(talentNodes);
 }
@@ -794,6 +798,7 @@ function bindGameEvents(h){
   else if(target.dataset.skillMove)h.moveBuildSkill(target.dataset.skillMove,target.dataset.direction);
   else if(target.dataset.skillBranch){activeSkillBranch=target.dataset.skillBranch;renderSkillTree();}
   else if(target.dataset.talentBranch){activeTalentBranch=target.dataset.talentBranch;renderSkillTree();}
+  else if(target.dataset.talentToggle){const card=target.closest('.skill-tree-node'),expanded=card&&!card.classList.contains('expanded');if(card){card.classList.toggle('expanded',expanded);target.setAttribute('aria-expanded',String(expanded));}}
   else if(target.dataset.talentReset)resetCharacterTalentTree();
  });
 }
