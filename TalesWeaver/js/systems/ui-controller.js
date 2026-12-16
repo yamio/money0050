@@ -26,7 +26,7 @@ const MAP_BANDS=[
 ];
 const initialMapBand=MAP_BANDS.findIndex(band=>level()>=band.min&&level()<=band.max);
 let activeMapBand=Math.max(0,initialMapBand);
-let activeSkillBranch='core';
+let activeSkillBranch=null;
  let activeTalentBranch='a';
 function showScreen(name){$('startScreen').hidden=name!=='start';$('characterScreen').hidden=name!=='characters';$('gameScreen').hidden=name!=='game';}
 function renderStartingPreview(characterId,typeIndex){
@@ -291,18 +291,20 @@ function renderSkillTree(){
   const coreLane=document.createElement('section');coreLane.className='skill-tree-lane skill-tree-core';coreLane.setAttribute('aria-label','核心技能主幹');
   const fork=document.createElement('div');fork.className='skill-tree-fork';fork.textContent='核心主幹完成後，選擇專精方向';
   const branchGrid=document.createElement('div');branchGrid.className='skill-tree-branches';
-  const branchLanes={
-   core:coreLane,
-   a:document.createElement('section'),
-   b:document.createElement('section')
-  };
-  branchLanes.a.className='skill-tree-lane skill-tree-branch skill-tree-branch-a';
-  branchLanes.b.className='skill-tree-lane skill-tree-branch skill-tree-branch-b';
-  branchLanes.a.setAttribute('aria-label',cls.branchAName||'專精分支 A');
-  branchLanes.b.setAttribute('aria-label',cls.branchBName||'專精分支 B');
-  const branchHeadingA=document.createElement('h3');branchHeadingA.textContent=cls.branchAName||'專精分支 A';branchLanes.a.append(branchHeadingA);
-  const branchHeadingB=document.createElement('h3');branchHeadingB.textContent=cls.branchBName||'專精分支 B';branchLanes.b.append(branchHeadingB);
-  branchGrid.append(branchLanes.a,branchLanes.b);
+  const branchLanes={core:coreLane},branchContent={};
+  const investedBranches=new Set(Object.entries(data.nodeRanks||{}).filter(([,rank])=>Number(rank)>0).map(([nodeId])=>skillTreeSystem.nodes[nodeId]).filter(node=>node&&node.classId===classId&&(node.branchId==='a'||node.branchId==='b')).map(node=>node.branchId));
+  const committedBranch=investedBranches.size===1?[...investedBranches][0]:null;
+  const shownBranch=committedBranch||activeSkillBranch;
+  [['a',cls.branchAName||'專精分支 A'],['b',cls.branchBName||'專精分支 B']].forEach(([branch,label])=>{
+   if(committedBranch&&branch!==committedBranch)return;
+   const lane=document.createElement('section');lane.className='skill-tree-lane skill-tree-branch skill-tree-branch-'+branch;
+   lane.setAttribute('aria-label',label);
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='skill-branch-toggle';toggle.dataset.skillBranch=branch;
+   toggle.setAttribute('aria-expanded',String(shownBranch===branch));toggle.textContent=(shownBranch===branch?'▼ ':'▶ ')+label;
+   const content=document.createElement('div');content.className='skill-branch-content';content.id='skillBranch_'+classId+'_'+branch;content.hidden=shownBranch!==branch;
+   toggle.setAttribute('aria-controls',content.id);
+   lane.append(toggle,content);branchLanes[branch]=content;branchContent[branch]=content;branchGrid.append(lane);
+  });
   nodesRoot.append(coreLane,fork,branchGrid);
   skillTreeSystem.nodesByClass[classId].slice().sort((a,b)=>a.sortOrder-b.sortOrder).forEach(node=>{
    const rank=Number(data.nodeRanks[node.id])||0,check=skillTreeSystem.canInvest(progress,classId,node.id);
@@ -371,7 +373,7 @@ function renderSkillTree(){
      const down=document.createElement('button');down.type='button';down.dataset.skillMove=skill.id;down.dataset.direction='down';down.textContent='↓';down.disabled=activeSkills.indexOf(skill.id)===activeSkills.length-1;actions.append(down);
     }
    }
-   card.append(actions);branchLanes[node.branchId].append(card);
+   card.append(actions);(node.branchId==='core'?branchLanes.core:branchContent[node.branchId])?.append(card);
   });
  }
  if(progress.recovery){
