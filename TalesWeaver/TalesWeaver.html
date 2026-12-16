@@ -510,6 +510,19 @@
       padding:5px 8px; font-size:10px;
     }
 
+
+    /* Collapsible A/B specialization branches. */
+    #classSkillPanel .skill-tree-branch { display:block; min-width:0; }
+    #classSkillPanel .skill-branch-toggle {
+      display:flex; align-items:center; width:100%; gap:7px; padding:7px 9px;
+      border:0; border-radius:5px; background:var(--panel); color:var(--text);
+      font-size:11px; font-weight:800; text-align:left; cursor:pointer;
+    }
+    #classSkillPanel .skill-tree-branch-a > .skill-branch-toggle { border-left:3px solid var(--cyan); }
+    #classSkillPanel .skill-tree-branch-b > .skill-branch-toggle { border-left:3px solid var(--gold); }
+    #classSkillPanel .skill-branch-content { padding:7px 4px 2px; }
+    #classSkillPanel .skill-branch-content[hidden] { display:none !important; }
+
 </style>
 </head>
 <body>
