@@ -29,6 +29,7 @@ function enemyRetaliatesAction(target) {
         // 控制與削弱效果在魔物行動時查詢；持續時間由共用戰鬥時鐘推進。
         let affixStatusDamageMultiplier=1;
         if(equipmentAffixTargetStatusSystem){const status=equipmentAffixTargetStatusSystem.resolveAction(target);affixStatusDamageMultiplier=status.damageMultiplier;if(status.skipTurn){enemyActionStunned=true;if(!getSuppressLog())pushLog(target.name+' 受到暈眩，無法行動。');return;}}
+        const targetStats = effectiveFoeStats(target);
         let incoming;
         let critical = false;
         if (target.isBoss) {
@@ -56,7 +57,6 @@ function enemyRetaliatesAction(target) {
             if (!getSuppressLog()) setBattleStatus('受到首領流血效果，額外損失 ' + bleed + ' HP。');
           }
         } else {
-          const targetStats = effectiveFoeStats(target);
           const timewarp = monsterEffectValue(target, 'proc_haste_window');
           if (timewarp > 0) {
             const turn = monsterFlagValue('timewarp_turn', 'value', 0) + 1;
