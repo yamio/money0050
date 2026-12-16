@@ -490,6 +490,26 @@
     #classSkillPanel .skill-tree-node.expanded > .skill-node-actions { display:flex; flex-wrap:wrap; gap:5px; }
     #classSkillPanel .skill-tree-node.expanded .skill-node-actions button { padding:5px 8px; font-size:10px; }
     @media (max-width:620px) { #classSkillPanel .skill-tree-branches { grid-template-columns:minmax(0,1fr); } }
+
+    /* Character talent compact-list details: override the generic hidden skill description. */
+    #classSkillPanel .skill-tree-node.expanded > .skill-talent-details {
+      display:block; margin-left:22px; padding:6px 9px;
+      border-left:1px solid var(--line); background:var(--panel);
+    }
+    #classSkillPanel .skill-talent-details .skill-node-description {
+      display:block; margin-top:4px; color:var(--muted);
+      font-size:10px; line-height:1.45; overflow-wrap:anywhere;
+    }
+    #classSkillPanel .skill-talent-details .skill-node-meta {
+      margin-top:4px; color:var(--muted); font-size:10px; line-height:1.4;
+    }
+    #classSkillPanel .skill-talent-details .skill-node-actions {
+      display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;
+    }
+    #classSkillPanel .skill-talent-details .skill-node-actions button {
+      padding:5px 8px; font-size:10px;
+    }
+
 </style>
 </head>
 <body>
@@ -773,7 +793,7 @@
    <script src="./js/systems/achievement-system.js?v=20261213-46" defer></script>
    <script src="./js/systems/combat-system.js?v=20261214-8" defer></script>
    <script src="./js/systems/shop-controller.js?v=20261213-57" defer></script>
-   <script src="./js/systems/ui-controller.js?v=20261214-3" defer></script>
+   <script src="./js/systems/ui-controller.js?v=20261216-1" defer></script>
    <script src="./js/data/boss-abilities.js?v=20261213-46" defer></script>
    <script src="./js/main.js?v=20261214-4" defer></script>
 
