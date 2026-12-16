@@ -311,7 +311,10 @@ function renderSkillTree(){
    const heading=document.createElement('div');heading.className='skill-node-heading';
    const name=document.createElement('strong');name.textContent=node.name;
    const rankText=document.createElement('span');rankText.textContent='Rank '+rank+'/'+node.maxRank;
-   heading.append(name,rankText);
+   const dot=document.createElement('button');dot.type='button';dot.className='skill-node-dot';dot.dataset.skillToggle=node.id;dot.setAttribute('aria-expanded','false');dot.setAttribute('aria-label','顯示 '+node.name+' 資訊');
+   rankText.hidden=true;
+   heading.classList.add('skill-node-compact-heading');
+   heading.append(dot,name,rankText);
    const meta=document.createElement('div');meta.className='skill-node-meta';meta.textContent='熟練 Lv.'+node.requiredMasteryLevel+'｜消耗 '+node.pointCost+' 點｜'+({active:'主動',passive:'被動',chain:'連鎖',support:'輔助',ultimate:'終極'}[node.type]||node.type);
    card.append(heading,meta);
     const effectSummary=document.createElement('div');effectSummary.className='skill-node-summary';
@@ -784,6 +787,7 @@ function bindGameEvents(h){
   else if(target.dataset.saveRecovery==='discard')discardClassRecovery();
   else if(target.dataset.classId)h.selectClass(target.dataset.classId);
   else if(target.dataset.skillReset)resetClassTree();
+  else if(target.dataset.skillToggle){const card=target.closest('.skill-tree-node'),expanded=card&&!card.classList.contains('expanded');if(card){card.classList.toggle('expanded',expanded);target.setAttribute('aria-expanded',String(expanded));}}
   else if(target.dataset.skillDetail){const detail=classSkillPanel.querySelector('[data-skill-detail-panel="'+target.dataset.skillDetail+'"]');if(detail){detail.hidden=!detail.hidden;target.setAttribute('aria-expanded',String(!detail.hidden));target.textContent=detail.hidden?'技能詳情':'收合詳情';}}
   else if(target.dataset.buildSelect)h.switchBuild(target.dataset.buildSelect);
   else if(target.dataset.buildSkill)h.toggleBuildSkill(target.dataset.buildSkill);
