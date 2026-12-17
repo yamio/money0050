@@ -567,6 +567,27 @@ function renderGame(){
             $('enemyAffixes').append(badge);
           });
         }
+        const summonVisuals = $('enemySummons');
+        if (summonVisuals) {
+          summonVisuals.replaceChildren();
+          const summonCount = !currentFoe.isBoss ? Math.max(0, Math.min(3, Number((monsterRuntimeFlag('summons_triggered') || {}).count) || 0)) : 0;
+          summonVisuals.hidden = summonCount === 0;
+          summonVisuals.setAttribute('aria-label', summonCount ? '召喚支援單位 ' + summonCount + ' 隻' : '目前沒有召喚支援單位');
+          summonVisuals.title = summonCount ? '召喚支援 ×' + summonCount + '（協同追加傷害，非獨立攻擊目標）' : '';
+          for (let index = 0; index < summonCount; index += 1) {
+            const unit = document.createElement('span');
+            unit.className = 'summon-unit';
+            unit.textContent = '👾';
+            unit.setAttribute('aria-hidden', 'true');
+            summonVisuals.append(unit);
+          }
+          if (summonCount > 1) {
+            const count = document.createElement('span');
+            count.className = 'summon-count';
+            count.textContent = '×' + summonCount;
+            summonVisuals.append(count);
+          }
+        }
         $('enemyCount').textContent = '本區 ' + (state.kills % 37) + ' 隻';
         $('enemyImage').src = 'assets/' + currentFoe.image;
         $('enemyImage').alt = currentFoe.name;
